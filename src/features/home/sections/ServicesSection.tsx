@@ -1,8 +1,6 @@
-import Image from "next/image"
+import { ServiceVisual } from "./ServiceVisual"
 import Link from "next/link"
 import { anchors } from "@/config/routes"
-import { BackgroundVideo } from "@/components/media/BackgroundVideo"
-import { media } from "@/data/media"
 
 export function ServicesSection() {
   return (
@@ -30,8 +28,7 @@ export function ServicesSection() {
             href={anchors.services}
           >
             <div className={"media"}>
-              <BackgroundVideo media={media.agents} />
-              <span className={"n"}>{"01"}</span>
+              <ServiceVisual kind="agents" />
             </div>
             <div className={"svc-b"}>
               <h3>{"AI Agents & Automation"}</h3>
@@ -67,14 +64,7 @@ export function ServicesSection() {
             href={anchors.services}
           >
             <div className={"media"}>
-              <Image
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
-                src={"/images/home/photo-1531545514256-b1400bc00f31.jpg"}
-                alt={"Team reviewing a website on a laptop"}
-                loading={"lazy"}
-              />
-              <span className={"n"}>{"02"}</span>
+              <ServiceVisual kind="web" />
             </div>
             <div className={"svc-b"}>
               <h3>{"AI Web & Product"}</h3>
@@ -110,14 +100,7 @@ export function ServicesSection() {
             href={anchors.services}
           >
             <div className={"media"}>
-              <Image
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
-                src={"/images/home/photo-1603201667230-bd139210db18.jpg"}
-                alt={"Team collaborating on an online store"}
-                loading={"lazy"}
-              />
-              <span className={"n"}>{"03"}</span>
+              <ServiceVisual kind="commerce" />
             </div>
             <div className={"svc-b"}>
               <h3>{"AI Commerce"}</h3>
@@ -153,8 +136,7 @@ export function ServicesSection() {
             href={anchors.services}
           >
             <div className={"media"}>
-              <BackgroundVideo media={media.documentService} />
-              <span className={"n"}>{"04"}</span>
+              <ServiceVisual kind="integration" />
             </div>
             <div className={"svc-b"}>
               <h3>{"AI Integration & Data"}</h3>
@@ -190,14 +172,7 @@ export function ServicesSection() {
             href={anchors.services}
           >
             <div className={"media"}>
-              <Image
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
-                src={"/images/home/photo-1522071820081-009f0129c71c.jpg"}
-                alt={"Team discussing growth plans"}
-                loading={"lazy"}
-              />
-              <span className={"n"}>{"05"}</span>
+              <ServiceVisual kind="growth" />
             </div>
             <div className={"svc-b"}>
               <h3>{"AI Growth & Search"}</h3>
@@ -233,8 +208,7 @@ export function ServicesSection() {
             href={anchors.services}
           >
             <div className={"media"}>
-              <BackgroundVideo media={media.strategy} />
-              <span className={"n"}>{"06"}</span>
+              <ServiceVisual kind="operations" />
             </div>
             <div className={"svc-b"}>
               <h3>{"AI Strategy & Operations"}</h3>

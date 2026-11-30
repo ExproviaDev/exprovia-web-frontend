@@ -1,0 +1,159 @@
+.visual {
+  display: block;
+  width: 100%;
+  height: 100%;
+  --ink: #1b1530;
+  --hot: #0ffe8b;
+  font-family: var(--fb);
+}
+
+.violet {
+  --surface: #eee7ff;
+  --shade: #e4d7fc;
+  --accent: #5b3df5;
+}
+.peach {
+  --surface: #fff1e6;
+  --shade: #ffe0c9;
+  --accent: #ab4a20;
+}
+.green {
+  --surface: #e4faef;
+  --shade: #d0f6e3;
+  --accent: #0b7858;
+}
+
+.visual text {
+  fill: var(--ink);
+  font-size: 34px;
+  font-weight: 600;
+}
+.visual .title {
+  font-size: 39px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+.visual .small {
+  font-size: 30px;
+}
+.visual .inverse {
+  fill: #fff;
+}
+.backdrop {
+  fill: var(--surface);
+}
+.frame {
+  fill: #ffffff92;
+  stroke: white;
+  stroke-width: 2px;
+}
+.white {
+  fill: #fff;
+}
+.tint {
+  fill: var(--shade);
+}
+.mint {
+  fill: #c7f8de;
+}
+.dark {
+  fill: var(--ink);
+}
+.skeleton {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 28%, white);
+  stroke-width: 7px;
+  stroke-linecap: round;
+}
+.signal {
+  fill: var(--hot);
+  stroke: #0b7858;
+  stroke-width: 2px;
+}
+.outline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4px;
+  stroke-linecap: round;
+}
+.bag {
+  fill: var(--shade);
+  stroke: var(--accent);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.route,
+.travel,
+.chart {
+  fill: none;
+  stroke-width: 7px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.route {
+  stroke: #a4d8bb;
+}
+.travel {
+  stroke: var(--accent);
+  stroke-dasharray: 12 18;
+}
+.chart {
+  stroke: var(--accent);
+  stroke-dasharray: 100;
+}
+.check {
+  fill: none;
+  stroke: var(--hot);
+  stroke-width: 11px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .signal {
+    animation: breathe 2.8s ease-in-out infinite;
+  }
+  .reply {
+    animation: settle 3.6s ease-in-out infinite;
+  }
+  .travel {
+    animation: flow 1.5s linear infinite;
+  }
+  .chart {
+    animation: draw 4.4s ease-in-out infinite;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.48;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes settle {
+  0%,
+  100% {
+    opacity: 0.64;
+  }
+  50%,
+  75% {
+    opacity: 1;
+  }
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -60;
+  }
+}
+@keyframes draw {
+  0% {
+    stroke-dashoffset: 92;
+  }
+  58%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}

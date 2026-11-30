@@ -180,11 +180,7 @@ export function Footer() {
               <stop offset="1" stopColor="#8f7cff" stopOpacity="0" />
             </linearGradient>
           </defs>
-          <text
-            x="0"
-            y="190"
-            fill="url(#footer-wordmark)"
-          >
+          <text x="0" y="190" fill="url(#footer-wordmark)">
             {site.name}
           </text>
           {/* the dot of the "i" in the logo's green (measured from the glyph) */}

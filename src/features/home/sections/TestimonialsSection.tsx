@@ -1,3 +1,6 @@
+import { ReviewCarousel } from "./ReviewCarousel"
+import styles from "./ReviewCarousel.module.css"
+
 export function TestimonialsSection() {
   return (
     <section className={"sec s-rev"} id={"reviews"} aria-labelledby={"h-rev"}>
@@ -10,7 +13,7 @@ export function TestimonialsSection() {
           </div>
           <p className={"lede"}>{"4.9 average across 593+ reviews."}</p>
         </div>
-        <div className={"g3"} data-reveal-group>
+        <ReviewCarousel>
           <figure className={"rev glass"} data-reveal="fade">
             <span className={"stars"} aria-label={"5 stars"}>
               {"★★★★★"}
@@ -113,6 +116,11 @@ export function TestimonialsSection() {
               </span>
             </figcaption>
           </figure>
+        </ReviewCarousel>
+        <div className={styles.all}>
+          <a className="btn pri" href="#">
+            View all reviews
+          </a>
         </div>
       </div>
     </section>

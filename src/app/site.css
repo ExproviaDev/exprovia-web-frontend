@@ -894,16 +894,12 @@ img {
   align-items: center;
 }
 .spot-v {
-  padding: clamp(28px, 4vw, 56px);
+  padding: clamp(14px, 2vw, 28px);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 26px;
   border-radius: var(--r);
-}
-.spot-v .laptop {
-  width: 100%;
-  max-width: 640px;
 }
 .arch {
   display: flex;
@@ -1768,17 +1764,6 @@ h3 {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.svc:focus-visible .media img,
-.svc:focus-visible .media video {
-  transform: scale(1.06);
-}
-@media (hover: hover) and (pointer: fine) {
-  .svc:hover .media img,
-  .svc:hover .media video {
-    transform: scale(1.06);
-  }
 }
 .media .n {
   position: absolute;

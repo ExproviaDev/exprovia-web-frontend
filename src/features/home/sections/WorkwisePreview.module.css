@@ -1,0 +1,167 @@
+.figure {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.dashboard {
+  overflow: hidden;
+  border: 1px solid #e5def0;
+  border-radius: 19px;
+  background: #faf8ff;
+  box-shadow: 0 16px 38px -26px #2b194a66;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px clamp(12px, 2vw, 21px);
+  background: var(--fg);
+  color: white;
+  line-height: 1.2;
+}
+
+.header small {
+  display: block;
+  margin-top: 3px;
+  color: #e3d8fa;
+  font-size: 12px;
+}
+
+.symbol {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--G);
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.preview {
+  margin-inline-start: auto;
+  padding: 5px 8px;
+  border: 1px solid #ffffff42;
+  border-radius: 999px;
+  color: #e3d8fa;
+  font-size: 12px;
+}
+
+.workspace {
+  padding: clamp(12px, 2vw, 22px);
+}
+
+.workspace h4 {
+  margin: 0 0 12px;
+  font-size: clamp(17px, 2vw, 26px);
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(5px, 1vw, 10px);
+  margin: 0 0 13px;
+}
+
+.metrics > div,
+.workflow {
+  min-width: 0;
+  padding: clamp(7px, 1.2vw, 13px);
+  border: 1px solid #e9e1f4;
+  border-radius: 12px;
+  background: white;
+}
+
+.metrics dt {
+  color: var(--mut);
+  font-size: clamp(10px, 1vw, 13px);
+  line-height: 1.2;
+}
+
+.metrics dd {
+  margin: 4px 0 0;
+  color: #4b30c3;
+  font-size: clamp(19px, 2.6vw, 34px);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.workflows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 9px;
+}
+
+.workflow h5 {
+  margin: 0 0 7px;
+  font-size: clamp(13px, 1.15vw, 16px);
+  font-weight: 700;
+}
+
+.request {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 8px;
+  padding-block: 6px;
+  border-bottom: 1px solid #f1edf7;
+  font-size: 13px;
+}
+
+.request:last-child {
+  border-bottom: 0;
+}
+
+.approved,
+.pending {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #e2faed;
+  color: #145e41;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pending {
+  background: #fff0d7;
+  color: #714810;
+}
+
+.assistant {
+  background: #f2ebff;
+}
+
+.spark {
+  color: #5030c8;
+}
+
+.assistant p {
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: #fff;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.assistant .reply {
+  margin-top: 5px;
+  background: #e1faeb;
+}
+
+.figure figcaption {
+  margin-top: 9px;
+  color: var(--mut);
+  font-size: 13px;
+}
+
+@media (max-width: 500px) {
+  .workflows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,58 @@
+.controls {
+  display: none;
+}
+
+.all {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(24px, 3vw, 44px);
+}
+
+@media (max-width: 640px) {
+  .track.track {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 12px;
+  }
+
+  .track > figure {
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    margin-top: 8px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .controls button {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--G);
+    color: var(--fg);
+    font: 600 18px var(--fb);
+    cursor: pointer;
+  }
+
+  .controls button:disabled {
+    background: #fff;
+    opacity: 0.5;
+    cursor: default;
+  }
+}

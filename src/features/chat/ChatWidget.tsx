@@ -126,6 +126,7 @@ export function ChatWidget() {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     ask(draft)
+    event.currentTarget.querySelector("input")?.focus({ preventScroll: true })
   }
 
   return (

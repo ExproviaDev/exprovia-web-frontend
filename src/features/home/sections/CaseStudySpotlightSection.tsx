@@ -1,5 +1,5 @@
 import Image from "next/image"
-import type { CSSProperties } from "react"
+import { WorkwisePreview } from "./WorkwisePreview"
 import Link from "next/link"
 import { anchors } from "@/config/routes"
 
@@ -22,53 +22,8 @@ export function CaseStudySpotlightSection() {
         </div>
         <div className={"spot"}>
           <div className={"spot-v glass"} data-reveal="fade">
-            <div className={"laptop"} aria-hidden={"true"}>
-              <div className={"scr"}>
-                <div className={"ui-side"}>
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                </div>
-                <div className={"ui-main"}>
-                  <div className={"ui-row"}>
-                    <div className={"ui-s"}>
-                      <b>{"Headcount 248"}</b>
-                      <i />
-                    </div>
-                    <div className={"ui-s"}>
-                      <b>{"Present 231"}</b>
-                      <i />
-                    </div>
-                    <div className={"ui-s"}>
-                      <b>{"On leave 17"}</b>
-                      <i />
-                    </div>
-                  </div>
-                  <div className={"ui-row f"}>
-                    <div className={"ui-c"}>
-                      <span style={{ height: "38%" } as CSSProperties} />
-                      <span style={{ height: "60%" } as CSSProperties} />
-                      <span style={{ height: "50%" } as CSSProperties} />
-                      <span style={{ height: "78%" } as CSSProperties} />
-                      <span style={{ height: "62%" } as CSSProperties} />
-                      <span style={{ height: "86%" } as CSSProperties} />
-                      <span style={{ height: "72%" } as CSSProperties} />
-                      <span style={{ height: "94%" } as CSSProperties} />
-                    </div>
-                    <div className={"ui-l side"}>
-                      <i />
-                      <i />
-                      <i />
-                      <i />
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className={"base"} />
-            </div>
-            <div className={"arch"} aria-label={"Architecture"}>
+            <WorkwisePreview />
+            <div className={"arch"} aria-label="Workwise architecture">
               <span className={"tech"}>
                 <Image
                   unoptimized

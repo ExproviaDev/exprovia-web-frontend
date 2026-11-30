@@ -26,14 +26,15 @@ test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
     page.getByRole("contentinfo").getByRole("img", { name: "Exprovia" }),
   ).toBeVisible()
   const dead = await page
-    .locator('a[href*="#"]')
+    .locator('a[href*="#"]:not([href="#"])')
     .evaluateAll((links) =>
       links
         .map((link) => new URL((link as HTMLAnchorElement).href).hash.slice(1))
         .filter((id) => !document.getElementById(id)),
     )
   expect(dead).toEqual([])
-  await expect(page.locator("video")).toHaveCount(6)
+  await expect(page.locator("video")).toHaveCount(3)
+  await expect(page.locator("#services .media svg")).toHaveCount(6)
   expect(
     await page
       .locator("video")
@@ -364,10 +365,9 @@ test("Velora case study is linked, responsive, and interactive", async ({
   await expect(
     main.getByRole("article").locator(":scope > section[id]:not(:last-child)"),
   ).toHaveCount(12)
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-    "content",
-    /noindex/,
-  )
+  await expect(
+    page.locator('meta[name="robots"][content="noindex, follow"]'),
+  ).toHaveCount(1)
   await expect(
     main.getByRole("img", { name: /Lifestyle products/ }),
   ).toBeVisible()
@@ -442,4 +442,129 @@ test("case study workflow tabs keep panel dimensions while switching", async ({
       ).toEqual(size)
     }
   }
+})
+
+test("site chat answers suggested and typed questions and restores focus", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 740 })
+  await page.goto("/")
+  const launcher = page.getByRole("button", {
+    name: "Open Exprovia chat",
+    exact: true,
+  })
+  await launcher.click()
+  const chat = page.getByRole("dialog", { name: "Exprovia Assistant" })
+  await expect(chat).toBeVisible()
+  await expect(
+    chat
+      .getByRole("group", { name: "Suggested questions" })
+      .getByRole("button"),
+  ).toHaveCount(4)
+  await chat
+    .getByRole("button", {
+      name: "Can you automate customer support?",
+      exact: true,
+    })
+    .click()
+  await expect(chat.getByRole("status", { name: /is typing/ })).toBeVisible()
+  await expect(
+    chat.getByRole("link", { name: "Try the Velora demo" }),
+  ).toBeVisible()
+  await chat
+    .getByRole("textbox", { name: "Your message" })
+    .fill("What is the project budget?")
+  await chat.getByRole("button", { name: "Send message" }).click()
+  await expect(
+    chat.getByRole("link", { name: "Discuss your budget" }),
+  ).toBeVisible()
+  expect(
+    await chat.evaluate((node) => node.getBoundingClientRect().right),
+  ).toBeLessThanOrEqual(390)
+  await page.keyboard.press("Escape")
+  await expect(chat).toHaveCount(0)
+  await expect(launcher).toBeFocused()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Talk to our AI", exact: true })
+    .click()
+  await expect(chat).toBeVisible()
+  await expect(
+    chat.getByRole("link", { name: "Discuss your budget" }),
+  ).toBeVisible()
+})
+
+test("service illustrations and the Workwise dashboard stay legible", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/")
+  const visuals = page.locator("#services .media > svg")
+  await expect(visuals).toHaveCount(6)
+  await page.evaluate(() => document.fonts.ready)
+  expect(
+    await visuals.evaluateAll((items) =>
+      items.every((svg) =>
+        [...svg.querySelectorAll("text")].every((node) => {
+          const box = node.getBBox()
+          return (
+            box.x >= 0 &&
+            box.x + box.width <= 640 &&
+            box.y >= 0 &&
+            box.y + box.height <= 400
+          )
+        }),
+      ),
+    ),
+  ).toBe(true)
+  await expect(visuals.first()).toHaveCSS("transform", "none")
+  expect(
+    await visuals.evaluateAll((items) =>
+      items.every((svg) => svg.getAnimations({ subtree: true }).length === 0),
+    ),
+  ).toBe(true)
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await expect
+    .poll(() =>
+      visuals.evaluateAll((items) =>
+        items.every((svg) => svg.getAnimations({ subtree: true }).length > 0),
+      ),
+    )
+    .toBe(true)
+  const spotlight = page.locator("#spotlight")
+  await expect(
+    spotlight.getByRole("heading", { name: "Workforce overview" }),
+  ).toBeVisible()
+  await expect(
+    spotlight.getByText(/Workwise dashboard preview.*sample data/),
+  ).toBeVisible()
+  await expect(spotlight.locator("video")).toHaveCount(0)
+  const overflows = await spotlight
+    .locator("figure")
+    .evaluate((element) => element.scrollWidth > element.clientWidth)
+  expect(overflows).toBe(false)
+})
+
+test("mobile reviews show one card at a time with carousel controls", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/#reviews")
+  const track = page.locator("#review-slides")
+  const review = track.locator("figure")
+  const width = await track.evaluate((node) => node.clientWidth)
+  expect(
+    Math.abs((await review.first().boundingBox())!.width - width),
+  ).toBeLessThan(2)
+  const controls = page.getByRole("group", { name: "Review slides" })
+  await expect(controls).toContainText("1 / 6")
+  await controls.getByRole("button", { name: "Next review" }).click()
+  await expect(controls).toContainText("2 / 6")
+  await expect(review.nth(1)).toBeInViewport({ ratio: 0.95 })
+  await controls.getByRole("button", { name: "Previous review" }).click()
+  await expect(controls).toContainText("1 / 6")
+  await expect(
+    page.getByRole("link", { name: "View all reviews" }),
+  ).toHaveAttribute("href", "#")
 })

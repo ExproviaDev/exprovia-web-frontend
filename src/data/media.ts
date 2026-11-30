@@ -11,19 +11,7 @@ function video(file: string, label: string): VideoMedia {
 export const media = {
   hero: video(
     "cross_platform_real_animated_ui",
-    "Animated dashboard and mobile app sharing a backend",
-  ),
-  agents: video(
-    "ai_agent_automation_02",
-    "AI agent qualifying an incoming lead",
-  ),
-  documentService: video(
-    "ai_document_processing_04",
-    "Automated document processing dashboard",
-  ),
-  strategy: video(
-    "fullstack_web_lifecycle_smooth_english_web_720p60",
-    "The path of a web request through a full-stack application",
+    "Exprovia overview of AI-assisted product and engineering workflows",
   ),
   featuredWork: video(
     "ai_document_processing_04",

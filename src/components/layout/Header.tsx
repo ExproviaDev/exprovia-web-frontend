@@ -145,9 +145,7 @@ export function Header() {
           </ul>
         </Nav>
         <div className="hcta">
-          <ChatLink className="btn ghost hide-m">
-            {"Talk to our AI"}
-          </ChatLink>
+          <ChatLink className="btn ghost hide-m">{"Talk to our AI"}</ChatLink>
           <Link className="btn pri" href={anchors.contact}>
             {"Book a call"}
             <Arrow />
