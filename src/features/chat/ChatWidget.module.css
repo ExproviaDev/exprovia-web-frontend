@@ -35,9 +35,10 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 56px;
-  padding: 0 20px 0 8px;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
   margin-left: auto;
   border: 0;
   border-radius: 999px;
@@ -572,13 +573,6 @@
   .widget {
     right: max(14px, env(safe-area-inset-right));
     bottom: max(14px, env(safe-area-inset-bottom));
-  }
-  .launcher {
-    min-height: 56px;
-    padding: 0 8px;
-  }
-  .launcher > span:last-child {
-    display: none;
   }
   .panel {
     position: fixed;

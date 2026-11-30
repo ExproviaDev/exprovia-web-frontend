@@ -249,6 +249,12 @@
   gap: 12px 20px;
   margin-top: clamp(12px, 2vw, 24px);
   padding-block: 18px 8px;
+  /* keep "Back to top" clear of the fixed chat launcher (56px wide, 24px
+     from the viewport edge) wherever the page gutter is narrower than it */
+  padding-inline-end: max(
+    0px,
+    calc(92px - clamp(20px, 4vw, 72px) - max(0px, (100vw - 1680px) / 2))
+  );
   border-top: 1px solid var(--footer-line);
   font-size: 14px;
   color: var(--footer-text);
@@ -298,7 +304,8 @@
   font-family: var(--fd);
   font-size: 200px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
+  text-rendering: geometricPrecision;
 }
 
 @media (max-width: 1000px) {

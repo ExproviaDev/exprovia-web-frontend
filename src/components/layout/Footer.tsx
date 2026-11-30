@@ -180,7 +180,14 @@ export function Footer() {
               <stop offset="1" stopColor="#8f7cff" stopOpacity="0" />
             </linearGradient>
           </defs>
-          <text x="0" y="190" fill="url(#footer-wordmark)">
+          {/* each glyph is pinned to an absolute x so the dot below stays on
+              the "i" in every browser, regardless of font hinting, kerning or
+              letter-spacing support (mobile Safari drifted otherwise) */}
+          <text
+            x="0 119 222.2 337.2 415.8 524.4 627.8 676"
+            y="190"
+            fill="url(#footer-wordmark)"
+          >
             {site.name}
           </text>
           {/* the dot of the "i" in the logo's green (measured from the glyph) */}

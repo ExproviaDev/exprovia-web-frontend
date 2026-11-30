@@ -296,7 +296,6 @@ export function ChatWidget() {
         <span className={styles.launcherIcon}>
           <ChatIcon close={open} />
         </span>
-        <span>{open ? "Close" : "Chat with us"}</span>
       </button>
     </div>
   )
