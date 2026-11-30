@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { anchors } from "@/config/routes"
+import { anchors, pages } from "@/config/routes"
 import { BackgroundVideo } from "@/components/media/BackgroundVideo"
 import { media } from "@/data/media"
 
@@ -75,6 +75,10 @@ export function FeaturedWorkSection() {
                 </div>
                 <div className={"base"} />
               </div>
+              <div className={"ov glass"}>
+                <b>{"Payroll approved"}</b>
+                <span>{"248 employees · ready in 4 hours"}</span>
+              </div>
             </div>
             <div className={"cb"}>
               <div className={"meta"}>
@@ -129,6 +133,10 @@ export function FeaturedWorkSection() {
                   </div>
                 </div>
               </div>
+              <div className={"ov glass"}>
+                <b>{"Route optimised"}</b>
+                <span>{"6 jobs planned · 42 minutes of driving saved"}</span>
+              </div>
             </div>
             <div className={"cb"}>
               <div className={"meta"}>
@@ -169,6 +177,10 @@ export function FeaturedWorkSection() {
                   </div>
                 </div>
                 <div className={"base"} />
+              </div>
+              <div className={"ov glass"}>
+                <b>{"Exam auto-marked"}</b>
+                <span>{"1,240 results published instantly"}</span>
               </div>
             </div>
             <div className={"cb"}>
@@ -281,7 +293,7 @@ export function FeaturedWorkSection() {
           </Link>
         </div>
         <div className={"more"}>
-          <Link className={"btn ghost"} href={anchors.work}>
+          <Link className={"btn pri"} href={pages.caseStudies}>
             {"All case studies"}
           </Link>
         </div>

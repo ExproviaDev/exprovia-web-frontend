@@ -510,9 +510,9 @@ test("service illustrations and the Workwise dashboard stay legible", async ({
           const box = node.getBBox()
           return (
             box.x >= 0 &&
-            box.x + box.width <= 640 &&
+            box.x + box.width <= 480 &&
             box.y >= 0 &&
-            box.y + box.height <= 400
+            box.y + box.height <= 300
           )
         }),
       ),

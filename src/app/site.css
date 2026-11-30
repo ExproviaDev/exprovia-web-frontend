@@ -616,20 +616,13 @@ img {
   color: var(--acc);
 }
 .more {
-  margin-top: 40px;
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(24px, 3vw, 44px);
 }
 .laptop {
   width: 86%;
   max-width: 480px;
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.case:focus-visible .laptop {
-  transform: scale(1.04);
-}
-@media (hover: hover) and (pointer: fine) {
-  .case:hover .laptop {
-    transform: scale(1.04);
-  }
 }
 .laptop .scr {
   background: #fff;
@@ -651,26 +644,9 @@ img {
   background: #111;
   border-radius: 22px;
   padding: 7px;
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .phone.p2 {
   margin-top: 36px;
-}
-.case:focus-visible .phone {
-  transform: translateY(-8px) rotate(-3deg);
-}
-@media (hover: hover) and (pointer: fine) {
-  .case:hover .phone {
-    transform: translateY(-8px) rotate(-3deg);
-  }
-}
-.case:focus-visible .phone.p2 {
-  transform: translateY(6px) rotate(3deg);
-}
-@media (hover: hover) and (pointer: fine) {
-  .case:hover .phone.p2 {
-    transform: translateY(6px) rotate(3deg);
-  }
 }
 .pscr {
   background: #fff;
@@ -1936,6 +1912,14 @@ h3 {
 }
 .ov b {
   font-size: 14px;
+}
+/* device mockups sit higher so the caption box overlaps only their base */
+.stage:not(.photo):has(> .ov) {
+  align-items: flex-start;
+  padding-top: 22px;
+}
+.stage:not(.photo) > .ov {
+  background: rgba(255, 255, 255, 0.8);
 }
 .cb {
   padding: 20px 14px 14px;

@@ -3,110 +3,226 @@
   width: 100%;
   height: 100%;
   --ink: #1b1530;
+  --muted: #6e6787;
   --hot: #0ffe8b;
+  --ok: #0b7858;
+  --ok-tint: #d9f8e8;
   font-family: var(--fb);
+  text-rendering: geometricPrecision;
 }
 
 .violet {
-  --surface: #eee7ff;
-  --shade: #e4d7fc;
+  --surface: #f1ecff;
+  --shade: #e9e1ff;
   --accent: #5b3df5;
+  --glow: #b9a6ff;
 }
 .peach {
-  --surface: #fff1e6;
-  --shade: #ffe0c9;
-  --accent: #ab4a20;
+  --surface: #fff3ea;
+  --shade: #ffe6d4;
+  --accent: #c0592b;
+  --glow: #ffc6a3;
 }
 .green {
-  --surface: #e4faef;
-  --shade: #d0f6e3;
+  --surface: #e9fbf2;
+  --shade: #d5f5e5;
   --accent: #0b7858;
+  --glow: #9cf0c8;
 }
 
-.visual text {
-  fill: var(--ink);
-  font-size: 34px;
-  font-weight: 600;
-}
-.visual .title {
-  font-size: 39px;
-  font-weight: 700;
-  letter-spacing: -0.8px;
-}
-.visual .small {
-  font-size: 30px;
-}
-.visual .inverse {
-  fill: #fff;
-}
+/* surfaces */
 .backdrop {
   fill: var(--surface);
 }
-.frame {
-  fill: #ffffff92;
-  stroke: white;
-  stroke-width: 2px;
+.glowStop {
+  stop-color: var(--glow);
 }
-.white {
+.dot {
+  fill: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.card {
   fill: #fff;
+  stroke: rgba(27, 21, 48, 0.07);
+  stroke-width: 1;
+}
+.soft {
+  fill: #f4f2f9;
+}
+.well {
+  fill: #faf9fd;
+  stroke: rgba(27, 21, 48, 0.07);
+  stroke-width: 1;
 }
 .tint {
   fill: var(--shade);
 }
-.mint {
-  fill: #c7f8de;
+.accentFill {
+  fill: var(--accent);
 }
-.dark {
+.inkFill {
   fill: var(--ink);
 }
-.skeleton {
+.okFill {
+  fill: var(--ok-tint);
+}
+.rule,
+.ruleSoft {
   fill: none;
-  stroke: color-mix(in srgb, var(--accent) 28%, white);
-  stroke-width: 7px;
+  stroke: rgba(27, 21, 48, 0.08);
+  stroke-width: 1;
+}
+.ruleSoft {
+  stroke: rgba(27, 21, 48, 0.05);
+}
+.line,
+.lineThin {
+  fill: none;
+  stroke: #e4e0ee;
+  stroke-width: 6;
   stroke-linecap: round;
 }
-.signal {
-  fill: var(--hot);
-  stroke: #0b7858;
-  stroke-width: 2px;
+.lineThin {
+  stroke-width: 5;
 }
-.outline {
+
+/* glyphs */
+.okMark {
   fill: none;
-  stroke: var(--accent);
-  stroke-width: 4px;
+  stroke: var(--ok);
+  stroke-width: 2.2;
   stroke-linecap: round;
-}
-.bag {
-  fill: var(--shade);
-  stroke: var(--accent);
-  stroke-width: 5px;
   stroke-linejoin: round;
 }
+.icon,
+.iconMuted {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.iconMuted {
+  stroke: var(--muted);
+  stroke-width: 1.6;
+}
+.onAccent {
+  fill: #fff;
+}
+.accentGlyph {
+  fill: var(--accent);
+}
+.hotGlyph {
+  fill: var(--hot);
+}
+.star {
+  fill: #f5a524;
+}
+.live {
+  fill: var(--hot);
+  stroke: #fff;
+  stroke-width: 2;
+}
+.gaugeTrack,
+.gauge {
+  fill: none;
+  stroke-width: 3;
+}
+.gaugeTrack {
+  stroke: var(--ok-tint);
+}
+.gauge {
+  stroke: #12b76a;
+  stroke-linecap: round;
+}
+
+/* type */
+.visual text {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.visual .display {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.visual .stat {
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+.visual .h {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+.visual .h2 {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.visual .b {
+  font-size: 13px;
+  font-weight: 500;
+}
+.visual .btn {
+  font-size: 12px;
+  font-weight: 600;
+}
+.visual .chip {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.visual .s {
+  font-size: 12px;
+  fill: var(--muted);
+}
+.visual .xs {
+  font-size: 11px;
+  fill: var(--muted);
+}
+.visual .xsInk {
+  font-size: 11px;
+  font-weight: 600;
+}
+.visual .micro {
+  font-size: 8.5px;
+  font-weight: 700;
+}
+.visual .inverse {
+  fill: #fff;
+}
+.visual .inverseMuted {
+  fill: #bdb6d6;
+}
+.visual .accentText {
+  fill: var(--accent);
+}
+.visual .okText {
+  fill: var(--ok);
+}
+.visual .link {
+  fill: #3d2bd6;
+}
+
+/* motion */
 .route,
 .travel,
 .chart {
   fill: none;
-  stroke-width: 7px;
+  stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .route {
-  stroke: #a4d8bb;
+  stroke: color-mix(in srgb, var(--accent) 22%, white);
 }
 .travel {
   stroke: var(--accent);
-  stroke-dasharray: 12 18;
+  stroke-dasharray: 4 10;
 }
 .chart {
   stroke: var(--accent);
   stroke-dasharray: 100;
-}
-.check {
-  fill: none;
-  stroke: var(--hot);
-  stroke-width: 11px;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -114,45 +230,44 @@
     animation: breathe 2.8s ease-in-out infinite;
   }
   .reply {
-    animation: settle 3.6s ease-in-out infinite;
+    animation: float 5s ease-in-out infinite;
   }
   .travel {
-    animation: flow 1.5s linear infinite;
+    animation: flow 1.4s linear infinite;
   }
   .chart {
-    animation: draw 4.4s ease-in-out infinite;
+    animation: draw 5s ease-in-out infinite;
   }
 }
 
 @keyframes breathe {
   0%,
   100% {
-    opacity: 0.48;
+    opacity: 0.55;
   }
   50% {
     opacity: 1;
   }
 }
-@keyframes settle {
+@keyframes float {
   0%,
   100% {
-    opacity: 0.64;
+    transform: translateY(0);
   }
-  50%,
-  75% {
-    opacity: 1;
+  50% {
+    transform: translateY(-3px);
   }
 }
 @keyframes flow {
   to {
-    stroke-dashoffset: -60;
+    stroke-dashoffset: -28;
   }
 }
 @keyframes draw {
   0% {
-    stroke-dashoffset: 92;
+    stroke-dashoffset: 100;
   }
-  58%,
+  55%,
   100% {
     stroke-dashoffset: 0;
   }
