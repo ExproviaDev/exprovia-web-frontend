@@ -134,14 +134,13 @@
   .case,
   .post,
   .why-pts > div,
-  .steps li,
-  .stack > div
+  .steps li
 ) {
   position: relative;
   isolation: isolate;
   transition:
-    box-shadow 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-    border-color 0.35s ease;
+    box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* cursor-following light (position set by ScrollReveal) */
@@ -155,8 +154,7 @@
     .case,
     .post,
     .why-pts > div,
-    .steps li,
-    .stack > div
+    .steps li
   )::after {
   content: "";
   display: block;
@@ -170,7 +168,7 @@
     transparent 60%
   );
   opacity: 0;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
@@ -196,8 +194,7 @@
       .case,
       .post,
       .why-pts > div,
-      .steps li,
-      .stack > div
+      .steps li
     ):hover {
     border-color: rgba(91, 61, 245, 0.38);
     box-shadow:
@@ -215,8 +212,7 @@
       .case,
       .post,
       .why-pts > div,
-      .steps li,
-      .stack > div
+      .steps li
     ):hover::after {
     opacity: 1;
   }

@@ -5,7 +5,7 @@ import { useEffect } from "react"
 
 /** Cards that get a soft cursor-following highlight on hover. */
 const SPOTLIGHT =
-  ".card, .svc, .goal, .ind, .model, .rev, .case, .post, .why-pts > div, .steps li, .stack > div"
+  ".card, .svc, .goal, .ind, .model, .rev, .case, .post, .why-pts > div, .steps li"
 
 /**
  * Site-wide scroll reveal. Elements marked `data-reveal="rise" | "fade"` that
@@ -42,22 +42,21 @@ export function ScrollReveal() {
                 .filter(Boolean).length || 1
             : 1
           const rise = element.dataset.reveal === "rise"
-          // "rise" slides headings up; "fade" brings cards into focus in
-          // place so their layout boxes never move during the reveal.
+          // "rise" slides headings up; "fade" brings cards in place so their
+          // layout boxes never move. Only opacity and translate animate:
+          // both stay on the compositor, so glass cards (backdrop-filter)
+          // are not re-rasterised every frame the way a blur filter was.
           const animation = element.animate(
             rise
               ? [
-                  { opacity: 0, translate: "0 36px" },
+                  { opacity: 0, translate: "0 24px" },
                   { opacity: 1, translate: "none" },
                 ]
-              : [
-                  { opacity: 0, filter: "blur(8px)" },
-                  { opacity: 1, filter: "blur(0)" },
-                ],
+              : [{ opacity: 0 }, { opacity: 1 }],
             {
-              duration: rise ? 900 : 800,
-              delay: (index % columns) * 90,
-              easing: "cubic-bezier(.16,1,.3,1)",
+              duration: rise ? 1000 : 900,
+              delay: (index % columns) * 80,
+              easing: "cubic-bezier(.22,1,.36,1)",
               fill: "backwards",
             },
           )

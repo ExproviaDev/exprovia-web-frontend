@@ -49,6 +49,12 @@ export function BackgroundVideo({ media }: { media: VideoMedia }) {
       poster={media.poster}
       aria-label={media.label || undefined}
       aria-hidden={media.label ? undefined : true}
+      onEnded={(event) => {
+        // `loop` can stall at the end in some browsers; restart explicitly
+        const element = event.currentTarget
+        element.currentTime = 0
+        void element.play().catch(() => {})
+      }}
       onError={() => {
         video.current?.removeAttribute("src")
         video.current?.load()

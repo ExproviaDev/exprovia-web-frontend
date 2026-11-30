@@ -407,11 +407,6 @@ img {
   }
 }
 /* grids */
-.cards4 {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 20px;
-}
 .card {
   padding: 32px;
   display: flex;
@@ -428,11 +423,6 @@ img {
 .card p {
   color: var(--mut);
   font-size: 15px;
-}
-.svcs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-  gap: 20px;
 }
 .svc {
   display: flex;
@@ -568,11 +558,6 @@ img {
   opacity: 0.85;
 }
 /* cases + mockups */
-.cases {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-  gap: 28px;
-}
 .case {
   display: flex;
   flex-direction: column;
@@ -936,11 +921,6 @@ img {
 .spot-t .btn {
   align-self: flex-start;
 }
-.inds {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 16px;
-}
 .ind {
   padding: 26px;
   display: flex;
@@ -1023,11 +1003,6 @@ img {
   font-size: 14px;
   color: var(--mut);
 }
-.models {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 16px;
-}
 .model {
   padding: 26px;
   display: flex;
@@ -1103,11 +1078,6 @@ img {
   color: var(--mut);
   font-size: 15px;
 }
-.revs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  gap: 20px;
-}
 .rev {
   margin: 0;
   padding: 30px;
@@ -1126,27 +1096,6 @@ img {
 .rev figcaption {
   font-size: 14px;
   color: var(--mut);
-}
-.stack {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
-  gap: 24px;
-}
-.stack h3 {
-  font: 600 14px var(--fb);
-  color: var(--mut);
-  margin-bottom: 10px;
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.chips span {
-  padding: 8px 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  font-size: 14px;
 }
 .band {
   display: flex;
@@ -1173,11 +1122,6 @@ img {
 .band .kick {
   color: var(--accfg);
   opacity: 0.8;
-}
-.posts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  gap: 22px;
 }
 .post {
   display: flex;
@@ -1393,13 +1337,19 @@ h3 {
   --tc: #0b8f6e;
   --tt: rgba(15, 163, 127, 0.12);
 }
+/* Cards sit on soft, already-blurred colour glows, so a backdrop blur adds
+   almost nothing visible there while costing a full re-blur of everything
+   behind each card on every frame. Only glass laid over photos and video
+   keeps the real frosted blur. */
 .glass {
   background: rgba(255, 255, 255, 0.58);
-  backdrop-filter: blur(18px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow:
     0 24px 50px -32px rgba(27, 21, 48, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+:is(.ov, .vtag, .why-img figcaption).glass {
+  backdrop-filter: blur(18px) saturate(160%);
 }
 .glass-d {
   background: rgba(255, 255, 255, 0.07);
@@ -1416,28 +1366,39 @@ h3 {
   position: relative;
   z-index: 1;
 }
+/* soft colour glows. A radial gradient reproduces the old 520px disc with
+   blur(90px) without a full-size filter pass on every section. The box is
+   larger by the blur spread; the negative margin keeps the same centre. */
 .blob {
   position: absolute;
-  width: 520px;
-  height: 520px;
+  width: 880px;
+  height: 880px;
+  margin: -180px;
   border-radius: 50%;
-  filter: blur(90px);
+  background: radial-gradient(
+    closest-side,
+    var(--blob) 0%,
+    var(--blob) 28%,
+    color-mix(in srgb, var(--blob) 50%, transparent) 59%,
+    color-mix(in srgb, var(--blob) 12%, transparent) 82%,
+    transparent 100%
+  );
   opacity: 0.38;
   pointer-events: none;
   z-index: 0;
 }
 .b-p {
-  background: #7c5cff;
+  --blob: #7c5cff;
   left: -160px;
   top: -120px;
 }
 .b-s {
-  background: #ff9a6b;
+  --blob: #ff9a6b;
   right: -160px;
   top: 30%;
 }
 .b-t {
-  background: #3dd6ae;
+  --blob: #3dd6ae;
   left: 30%;
   bottom: -260px;
   opacity: 0.3;
@@ -2253,23 +2214,6 @@ h3 {
   justify-content: center;
   font-weight: 700;
 }
-/* stack */
-.stack {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 16px;
-}
-.stack > div {
-  border-radius: 22px;
-  padding: 24px;
-}
-.stack h3 {
-  color: var(--fg);
-  font-size: 16px;
-  margin-bottom: 14px;
-}
-.chips {
-  gap: 8px;
-}
 .tech {
   display: inline-flex;
   align-items: center;
@@ -2445,11 +2389,6 @@ summary::after {
   background: #fff;
   color: #1b1530;
 }
-@media (max-width: 1200px) {
-  .stack {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
 @media (max-width: 1100px) {
   .g3,
   .g4 {
@@ -2462,8 +2401,7 @@ summary::after {
 }
 @media (max-width: 640px) {
   .g3,
-  .g4,
-  .stack {
+  .g4 {
     grid-template-columns: 1fr;
   }
   .bento {
