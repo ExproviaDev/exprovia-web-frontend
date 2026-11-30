@@ -12,3 +12,7 @@ export const anchors = {
   contact: "/#contact",
   reviews: "/#reviews",
 } as const
+
+export const pages = {
+  caseStudies: "/case-studies",
+} as const

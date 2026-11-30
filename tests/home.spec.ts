@@ -333,3 +333,113 @@ test("FAQ expands and collapses through intermediate heights", async ({
   }
   await expect(faq).not.toHaveAttribute("open", "")
 })
+
+test("Velora case study is linked, responsive, and interactive", async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/")
+  await page
+    .getByRole("navigation", { name: "Main", exact: true })
+    .getByRole("link", { name: "Case Study", exact: true })
+    .click()
+  await expect(page).toHaveURL(/\/case-studies$/)
+  await expect(page).toHaveTitle(/Velora Commerce Case Study/)
+  const main = page.getByRole("main")
+  const roadmap = main.getByRole("navigation", { name: "Case Study Roadmap" })
+  const currentSection = roadmap.locator('[aria-current="location"]')
+  await expect(currentSection).toContainText("Overview")
+  await expect(currentSection).toHaveCSS(
+    "background-color",
+    "rgb(15, 254, 139)",
+  )
+  await roadmap.getByRole("link", { name: "Architecture", exact: true }).click()
+  await expect(page).toHaveURL(/#architecture$/)
+  await expect(currentSection).toContainText("Architecture")
+  await main
+    .locator("#experience")
+    .evaluate((section) => section.scrollIntoView({ block: "start" }))
+  await expect(currentSection).toContainText("Experience")
+  await expect(
+    main.getByRole("article").locator(":scope > section[id]:not(:last-child)"),
+  ).toHaveCount(12)
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    /noindex/,
+  )
+  await expect(
+    main.getByRole("img", { name: /Lifestyle products/ }),
+  ).toBeVisible()
+  const video = main.locator("video")
+  await expect(video).toHaveAttribute("controls", "")
+  const source = await video.locator("source").getAttribute("src")
+  expect((await request.head(source!)).ok()).toBe(true)
+  await main.getByRole("link", { name: "Try the demo" }).click()
+  await expect(page).toHaveURL(/#features$/)
+  await expect(currentSection).toContainText("Features")
+  for (const [name, text] of [
+    ["Ask about returns", "30 days"],
+    ["Talk to support", "VC-312"],
+    ["Track an order", "V-1042"],
+  ]) {
+    const button = main.getByRole("button", { name, exact: true })
+    await button.click()
+    await expect(button).toHaveAttribute("aria-pressed", "true")
+    await expect(button).toHaveCSS("background-color", "rgb(15, 254, 139)")
+    await expect(main.getByText(text, { exact: false })).toBeVisible()
+  }
+  for (const width of [360, 390, 768, 901, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width)
+  }
+  await page.setViewportSize({ width: 1024, height: 560 })
+  await main
+    .locator("#outcome")
+    .evaluate((section) => section.scrollIntoView({ block: "start" }))
+  await expect(currentSection).toContainText("Outcome")
+  await expect(currentSection).toBeInViewport()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole("button", { name: "Menu", exact: true }).click()
+  await expect(
+    page
+      .getByRole("navigation", { name: "Main", exact: true })
+      .getByRole("link", { name: "Case Study", exact: true }),
+  ).toBeVisible()
+})
+
+test("case study workflow tabs keep panel dimensions while switching", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/case-studies#features")
+  const demo = page
+    .getByRole("group", { name: "Preview a support workflow" })
+    .locator("..")
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.evaluate(() => document.fonts.ready)
+    const size = await demo.evaluate((node) => [
+      node.getBoundingClientRect().width,
+      node.getBoundingClientRect().height,
+    ])
+    for (const name of [
+      "Ask about returns",
+      "Talk to support",
+      "Track an order",
+    ]) {
+      await demo.getByRole("button", { name, exact: true }).click()
+      await expect(
+        demo.getByRole("button", { name, exact: true }),
+      ).toHaveAttribute("aria-pressed", "true")
+      expect(
+        await demo.evaluate((node) => [
+          node.getBoundingClientRect().width,
+          node.getBoundingClientRect().height,
+        ]),
+      ).toEqual(size)
+    }
+  }
+})

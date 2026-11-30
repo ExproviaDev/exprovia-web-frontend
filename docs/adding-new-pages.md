@@ -11,6 +11,10 @@
 9. For nested pages, render a breadcrumb in a labeled navigation list, mark the current page with `aria-current="page"`, and derive any BreadcrumbList structured data from those same destinations.
 10. Add published, indexable URLs to `src/app/sitemap.ts`, resolving them against the configured site URL and keeping the indexing gate. Verify the new route, metadata, sitemap and missing-slug behavior after a build.
 
+## Using the case study example
+
+The `/case-studies` route renders the Velora Commerce demonstration. Keep the section copy, facts, metrics, cover, and optional video together in a typed `CaseStudy` record. Use the current record in `src/features/case-studies/velora.ts` as the example and supply the record to `CaseStudyPage`. Use the `demo` prop only for the Velora support preview. Verify outcomes and obtain approval for any client quotation before adding a real project to the sitemap.
+
 ## Consultation integration
 
 Reuse `consultationSchema` on the server when a delivery provider is selected. A route handler or Server Action can limit request size and rate, verify spam controls, forward validated fields using server-only credentials, and return explicit invalid, failed, or accepted outcomes. Update the form to show an in-flight state and confirm success only after the provider accepts the request. Keep the current local validation and email fallback until the integration is configured.

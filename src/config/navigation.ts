@@ -1,6 +1,7 @@
-import { anchors } from "@/config/routes"
+import { anchors, pages } from "@/config/routes"
 
-type Href = (typeof anchors)[keyof typeof anchors]
+type Href =
+  (typeof anchors)[keyof typeof anchors] | (typeof pages)[keyof typeof pages]
 type Tone = "p" | "s" | "t"
 
 export type NavLink = { label: string; href: Href }
@@ -40,8 +41,7 @@ const icons = {
   cart: "M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2M10 21h.01M17 21h.01",
   plug: "M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5",
   chart: "M3 3v18h18M7 15l4-4 3 3 6-6M15 8h5v5",
-  compass:
-    "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z",
+  compass: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z",
   building:
     "M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4",
   target:
@@ -217,6 +217,7 @@ export const megaMenus = [services, solutions] as const
 
 export const primaryLinks: readonly NavLink[] = [
   { label: "Work", href: anchors.work },
+  { label: "Case Study", href: pages.caseStudies },
   { label: "Insights", href: anchors.insights },
   { label: "Company", href: anchors.company },
 ]
