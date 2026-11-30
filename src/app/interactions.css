@@ -1,0 +1,286 @@
+[data-reveal-pending]:not(:focus-within) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal-pending]:not(:focus-within) {
+    opacity: 1;
+  }
+}
+
+/* ───────────── buttons ───────────── */
+.btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  letter-spacing: -0.005em;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+.btn svg {
+  flex: none;
+  transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.btn:active {
+  transform: translateY(0) scale(0.98);
+}
+.btn.pri {
+  color: #fff;
+  background: linear-gradient(135deg, #7357ff 0%, #5b3df5 48%, #4a2ee0 100%);
+  border-color: transparent;
+  background-origin: border-box;
+  box-shadow:
+    0 1px 2px rgba(27, 21, 48, 0.16),
+    0 14px 30px -14px rgba(91, 61, 245, 0.9);
+}
+.btn.pri::before,
+.btn.inv::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 70%
+  );
+  translate: -110% 0;
+  transition: translate 0.75s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+.btn.inv::before {
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(91, 61, 245, 0.14) 50%,
+    transparent 70%
+  );
+}
+.btn.ghost {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: var(--line2);
+  box-shadow: 0 1px 2px rgba(27, 21, 48, 0.06);
+}
+.btn.inv {
+  box-shadow: 0 14px 30px -16px rgba(27, 21, 48, 0.6);
+}
+
+.btn.pri:focus-visible,
+.btn.inv:focus-visible,
+.btn.ghost:focus-visible {
+  transform: translateY(-1px);
+}
+.btn.pri:focus-visible::before,
+.btn.inv:focus-visible::before {
+  translate: 110% 0;
+}
+.btn.ghost:focus-visible {
+  background: #fff;
+  border-color: rgba(91, 61, 245, 0.45);
+  color: var(--P);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:is(.pri, .inv, .ghost):hover {
+    transform: translateY(-1px);
+  }
+  .btn:hover svg {
+    translate: 3px 0;
+  }
+  .btn.pri:hover {
+    background: linear-gradient(135deg, #6a4dff 0%, #5236ec 48%, #4127d4 100%);
+    box-shadow:
+      0 2px 4px rgba(27, 21, 48, 0.16),
+      0 20px 36px -14px rgba(91, 61, 245, 0.95);
+  }
+  .btn.pri:hover::before,
+  .btn.inv:hover::before {
+    translate: 110% 0;
+  }
+  .btn.ghost:hover {
+    background: #fff;
+    border-color: rgba(91, 61, 245, 0.45);
+    color: var(--P);
+    box-shadow: 0 12px 26px -16px rgba(91, 61, 245, 0.55);
+  }
+  .btn.inv:hover {
+    box-shadow: 0 20px 40px -16px rgba(27, 21, 48, 0.7);
+  }
+}
+
+/* ───────────── cards ───────────── */
+:is(
+  .card,
+  .svc,
+  .goal,
+  .ind,
+  .model,
+  .rev,
+  .case,
+  .post,
+  .why-pts > div,
+  .steps li,
+  .stack > div
+) {
+  position: relative;
+  isolation: isolate;
+  transition:
+    box-shadow 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.35s ease;
+}
+
+/* cursor-following light (position set by ScrollReveal) */
+:is(
+    .card,
+    .svc,
+    .goal,
+    .ind,
+    .model,
+    .rev,
+    .case,
+    .post,
+    .why-pts > div,
+    .steps li,
+    .stack > div
+  )::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(91, 61, 245, 0.1),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+:is(.svc, .goal, .ind, .case, .post):focus-visible,
+:is(.card, .svc, .goal, .ind, .model, .rev, .case, .post):focus-within {
+  border-color: rgba(91, 61, 245, 0.4);
+}
+:is(.svc, .goal, .ind, .case, .post):focus-visible {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 30px 48px -28px rgba(91, 61, 245, 0.5),
+    0 0 0 1px rgba(91, 61, 245, 0.14);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(
+      .card,
+      .svc,
+      .goal,
+      .ind,
+      .model,
+      .rev,
+      .case,
+      .post,
+      .why-pts > div,
+      .steps li,
+      .stack > div
+    ):hover {
+    border-color: rgba(91, 61, 245, 0.38);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 30px 48px -28px rgba(91, 61, 245, 0.5),
+      0 0 0 1px rgba(91, 61, 245, 0.12);
+  }
+  :is(
+      .card,
+      .svc,
+      .goal,
+      .ind,
+      .model,
+      .rev,
+      .case,
+      .post,
+      .why-pts > div,
+      .steps li,
+      .stack > div
+    ):hover::after {
+    opacity: 1;
+  }
+  .ind.x:hover {
+    box-shadow: 0 30px 48px -24px rgba(91, 61, 245, 0.75);
+  }
+}
+
+/* industry accent: a clean bar instead of a thick curved top border */
+.ind {
+  overflow: hidden;
+}
+/* industry accent: a soft corner glow in the card's own colour, and on
+   hover a matching border with the arrow filling in */
+.ind:not(.x)::before {
+  content: "";
+  position: absolute;
+  top: -70px;
+  right: -70px;
+  z-index: -1;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--tt), transparent);
+  opacity: 0.9;
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.4s ease;
+  pointer-events: none;
+}
+.ind em {
+  transition:
+    transform 0.3s,
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+.ind:not(.x):focus-visible {
+  border-color: color-mix(in srgb, var(--tc) 45%, transparent);
+}
+.ind:not(.x):focus-visible em {
+  background: var(--tc);
+  color: #fff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ind:not(.x):hover {
+    border-color: color-mix(in srgb, var(--tc) 45%, transparent);
+  }
+  .ind:not(.x):hover::before {
+    transform: scale(1.6);
+    opacity: 1;
+  }
+  .ind:not(.x):hover em {
+    background: var(--tc);
+    color: #fff;
+  }
+}
+
+@supports (interpolate-size: allow-keywords) and
+  selector(details::details-content) {
+  .faq-l details {
+    interpolate-size: allow-keywords;
+  }
+
+  .faq-l details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 220ms ease,
+      content-visibility 320ms allow-discrete;
+  }
+
+  .faq-l details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}

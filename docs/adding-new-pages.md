@@ -1,0 +1,17 @@
+# Adding pages and features
+
+1. For a static page, add `src/app/<route>/page.tsx` with a default server component and a visible `main` with `id="main"` and `tabIndex={-1}`. The root layout supplies the global navigation and footer.
+2. For service details, put approved typed records in `src/data/services.ts`. Create `src/app/services/[category]/[slug]/page.tsx`, resolve both route parameters and call `notFound()` for missing records. Use `generateStaticParams` for approved entries when the catalog can be built statically.
+3. For case studies, use `work/[slug]/page.tsx` with a typed catalog of approved case studies. Resolve the slug, share a presentation component, and only link proof cards when the destination has been published.
+4. For articles, follow the same pattern under `insights/[slug]/page.tsx`. Keep the content and publication dates in a typed source and check that the article is public before serving or listing it.
+5. Update destinations in `src/config/routes.ts` when replacing a homepage anchor with a route. Add new links with `next/link` in the shared header or footer where appropriate. Use `/#section-id` from routes outside the homepage.
+6. Put reusable sections under their feature directory. Keep content and page assembly on the server and add a client boundary only for the interactive portion.
+7. Store images in `public/images/<feature>`, clips in `public/videos/<feature>`, and matching posters in `public/posters/<feature>`. Update `src/data/media.ts` for homepage clips. Give meaningful content descriptive alternative text and reserve its dimensions.
+8. Export `metadata` from static route components, or derive it via `generateMetadata` for dynamic routes. Supply titles, descriptions, canonicals, and social fields. Reuse `JsonLd` for approved Service, Article, or other structured data.
+9. For nested pages, render a breadcrumb in a labeled navigation list, mark the current page with `aria-current="page"`, and derive any BreadcrumbList structured data from those same destinations.
+10. Add published, indexable URLs to `src/app/sitemap.ts`, resolving them against the configured site URL and keeping the indexing gate. Verify the new route, metadata, sitemap and missing-slug behavior after a build.
+
+## Consultation integration
+
+Reuse `consultationSchema` on the server when a delivery provider is selected. A route handler or Server Action can limit request size and rate, verify spam controls, forward validated fields using server-only credentials, and return explicit invalid, failed, or accepted outcomes. Update the form to show an in-flight state and confirm success only after the provider accepts the request. Keep the current local validation and email fallback until the integration is configured.
+

@@ -1,0 +1,335 @@
+import { expect, test } from "@playwright/test"
+
+test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  page.on("console", (message) => {
+    if (message.type() === "error")
+      errors.push(`${message.text()} ${message.location().url}`)
+  })
+  page.on("response", (response) => {
+    if (response.status() >= 400) errors.push(response.url())
+  })
+
+  await page.goto("/")
+  await expect(page.locator("main > section")).toHaveCount(17)
+  await expect(page.locator("h1")).toHaveCount(1)
+  await expect(page).toHaveTitle(/Exprovia/)
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    "content",
+    /Exprovia/,
+  )
+  await expect(
+    page.getByRole("banner").getByRole("img", { name: "Exprovia" }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole("contentinfo").getByRole("img", { name: "Exprovia" }),
+  ).toBeVisible()
+  const dead = await page
+    .locator('a[href*="#"]')
+    .evaluateAll((links) =>
+      links
+        .map((link) => new URL((link as HTMLAnchorElement).href).hash.slice(1))
+        .filter((id) => !document.getElementById(id)),
+    )
+  expect(dead).toEqual([])
+  await expect(page.locator("video")).toHaveCount(6)
+  expect(
+    await page
+      .locator("video")
+      .evaluateAll((videos) =>
+        videos.every((video) => !(video as HTMLVideoElement).currentSrc),
+      ),
+  ).toBe(true)
+  for (const video of await page.locator("video").all()) {
+    expect(
+      (await request.get((await video.getAttribute("poster"))!)).ok(),
+    ).toBe(true)
+  }
+  await page.evaluate(async () => {
+    await Promise.all(
+      Array.from(document.images, (image) => {
+        image.loading = "eager"
+        return image.decode().catch(() => {})
+      }),
+    )
+  })
+  expect(
+    await page
+      .locator("img")
+      .evaluateAll((images) =>
+        images
+          .filter((image) => !(image as HTMLImageElement).naturalWidth)
+          .map((image) => (image as HTMLImageElement).currentSrc),
+      ),
+  ).toEqual([])
+  expect(errors).toEqual([])
+  expect((await request.get("/robots.txt")).ok()).toBe(true)
+  expect((await request.get("/sitemap.xml")).ok()).toBe(true)
+  const missing = await request.get("/missing-page")
+  expect(missing.status()).toBe(404)
+  expect(await missing.text()).toContain("Page not found")
+})
+
+test("desktop menu hover, keyboard, Escape and outside click", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/")
+  const services = page.getByRole("button", { name: "Services" })
+  const solutions = page.getByRole("button", { name: "Solutions" })
+  await services.hover()
+  await expect(services).toHaveAttribute("aria-expanded", "true")
+  await expect(
+    page.getByRole("link", { name: "AI Chatbots", exact: true }),
+  ).toBeVisible()
+  await page.getByRole("link", { name: "AI Chatbots", exact: true }).hover()
+  await expect(services).toHaveAttribute("aria-expanded", "true")
+  await services.focus()
+  await page.keyboard.press("Escape")
+  await expect(services).toHaveAttribute("aria-expanded", "false")
+  await solutions.focus()
+  await page.keyboard.press("Enter")
+  await expect(solutions).toHaveAttribute("aria-expanded", "true")
+  await page.keyboard.press("Tab")
+  await expect(page.locator("#panel-solutions a").first()).toBeFocused()
+  // Click the page just below the full-width panel.
+  const panel = await page.locator("#panel-solutions").boundingBox()
+  await page.mouse.click(panel!.x + 40, panel!.y + panel!.height + 40)
+  await expect(solutions).toHaveAttribute("aria-expanded", "false")
+})
+
+test("mobile navigation, FAQ, approval and dry-run contact form", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/")
+  const toggle = page.getByRole("button", { name: "Menu" })
+  await toggle.click()
+  await page.getByRole("button", { name: "Services" }).click()
+  await page.getByRole("link", { name: "AI Chatbots", exact: true }).click()
+  await expect(page).toHaveURL(/#services$/)
+  await expect(toggle).toHaveAttribute("aria-expanded", "false")
+  const faq = page.locator(".faq-l details").nth(1)
+  await faq.locator("summary").click()
+  await expect(faq).toHaveAttribute("open", "")
+  await page.getByRole("button", { name: "Approve", exact: true }).click()
+  await expect(
+    page.getByRole("button", { name: "Approved", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true")
+  const submit = page.getByRole("button", { name: "Book my free consultation" })
+  await submit.click()
+  await expect(page.getByText("Enter your name.")).toBeVisible()
+  await expect(page.getByText("Enter a valid business email.")).toBeVisible()
+  await page.getByLabel("Name", { exact: true }).fill("Jane Cooper")
+  await page.getByLabel("Business email").fill("jane@example.com")
+  await submit.click()
+  await expect(page.getByRole("status")).toContainText(
+    "Online booking is unavailable",
+  )
+})
+
+test("decorative video plays on screen and pauses for reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/")
+  const hero = page.locator(".bt-vid video")
+  await expect
+    .poll(() =>
+      hero.evaluate((video) => (video as HTMLVideoElement).currentTime),
+    )
+    .toBeGreaterThan(0)
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await expect
+    .poll(() => hero.evaluate((video) => (video as HTMLVideoElement).paused))
+    .toBe(true)
+})
+
+test("desktop hover survives the header gap and clears when leaving", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/")
+  const services = page.getByRole("button", { name: "Services" })
+  await expect(async () => {
+    await page.mouse.move(5, 5)
+    await services.hover()
+    await expect(services).toHaveAttribute("aria-expanded", "true", {
+      timeout: 300,
+    })
+  }).toPass()
+  const menuLink = page.getByRole("link", { name: "AI Chatbots", exact: true })
+  const target = await menuLink.boundingBox()
+  expect(target).not.toBeNull()
+  await page.mouse.move(target!.x + 10, target!.y + 5, { steps: 6 })
+  await expect(services).toHaveAttribute("aria-expanded", "true")
+  // Leave the full-width panel downward, onto the page.
+  const panel = await page.locator("#panel-services").boundingBox()
+  await page.mouse.move(30, panel!.y + panel!.height + 30)
+  await expect(services).toHaveAttribute("aria-expanded", "false")
+
+  const card = page.locator(".svc").first()
+  await card.scrollIntoViewIfNeeded()
+  const bounds = await card.boundingBox()
+  const restingShadow = await card.evaluate(
+    (element) => getComputedStyle(element).boxShadow,
+  )
+  await card.hover({ position: { x: 24, y: bounds!.height - 2 } })
+  await expect
+    .poll(() => card.evaluate((element) => getComputedStyle(element).boxShadow))
+    .toContain("48px")
+  expect(await card.boundingBox()).toEqual(bounds)
+  await page.mouse.move(5, 500)
+  await expect
+    .poll(() => card.evaluate((element) => getComputedStyle(element).boxShadow))
+    .toBe(restingShadow)
+})
+
+test("mobile submenu scrolls and resets across the desktop breakpoint", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 650 })
+  await page.goto("/")
+  await page.getByRole("button", { name: "Menu" }).click()
+  await page.getByRole("button", { name: "Services" }).click()
+  const nav = page.getByRole("navigation", { name: "Main", exact: true })
+  expect(
+    await nav.evaluate(
+      (element) => element.scrollHeight > element.clientHeight,
+    ),
+  ).toBe(true)
+  const featured = nav.getByRole("link", { name: /AI Discovery Sprint/ })
+  await featured.scrollIntoViewIfNeeded()
+  await expect(featured).toBeInViewport()
+  await page.setViewportSize({ width: 1024, height: 650 })
+  await expect(page.getByRole("button", { name: "Services" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  )
+  await page.setViewportSize({ width: 390, height: 650 })
+  await expect(page.getByRole("button", { name: "Menu" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  )
+})
+
+test("homepage stays within the viewport at mobile, tablet and desktop widths", async ({
+  page,
+}) => {
+  for (const width of [360, 390, 640, 768, 900, 901, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto("/")
+    await expect(page.locator("main > section")).toHaveCount(17)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width)
+  }
+})
+
+test("solution photos stay clipped to their cards during reveal and hover", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.addInitScript(() => {
+    const nativeAnimate = Element.prototype.animate
+    Element.prototype.animate = function (frames, options) {
+      if (this.matches("#goals .goal")) {
+        const runs = Number(this.getAttribute("data-test-reveal-runs") ?? 0)
+        this.setAttribute("data-test-reveal-runs", String(runs + 1))
+      }
+      return nativeAnimate.call(this, frames, options)
+    }
+  })
+  await page.goto("/")
+  const services = page.getByRole("button", { name: "Services" })
+  await expect(async () => {
+    await page.mouse.move(5, 5)
+    await services.hover()
+    await expect(services).toHaveAttribute("aria-expanded", "true", {
+      timeout: 300,
+    })
+  }).toPass()
+  await page.mouse.move(5, 5)
+  const card = page.locator("#goals .goal").first()
+  const frame = card.locator(".gimg")
+  const image = frame.locator("img")
+  await card.scrollIntoViewIfNeeded()
+  await expect(card).toHaveAttribute("data-test-reveal-runs", "1")
+  await expect
+    .poll(() =>
+      image.evaluate((element) => (element as HTMLImageElement).naturalWidth),
+    )
+    .toBeGreaterThan(0)
+  const bounds = await frame.boundingBox()
+  expect(bounds!.width).toBeLessThan(500)
+  expect(bounds!.height).toBeCloseTo(bounds!.width / 2, 0)
+  expect(await image.boundingBox()).toEqual(bounds)
+  await card.hover()
+  expect(await image.boundingBox()).toEqual(bounds)
+  await expect
+    .poll(() => card.evaluate((element) => element.getAnimations().length))
+    .toBe(0)
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }))
+  await card.scrollIntoViewIfNeeded()
+  expect(
+    await card.evaluate(
+      (element) =>
+        element
+          .getAnimations()
+          .filter((animation) => !(animation instanceof CSSTransition)).length,
+    ),
+  ).toBe(0)
+})
+
+test("header remains visible while scrolling and footer is reachable", async ({
+  page,
+}) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto("/")
+    const header = page.getByRole("banner")
+    const footer = page.getByRole("contentinfo")
+    await expect(header).toBeInViewport()
+    await page.evaluate(() =>
+      window.scrollTo(0, document.documentElement.scrollHeight),
+    )
+    await expect(footer).toBeInViewport()
+    await expect(header).toBeInViewport()
+    expect((await header.boundingBox())?.y).toBe(0)
+  }
+})
+
+test("FAQ expands and collapses through intermediate heights", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/")
+  const faq = page.locator(".faq-l details").nth(1)
+  await faq.scrollIntoViewIfNeeded()
+  const sizes = await faq.evaluate(async (item) => {
+    const trigger = item.querySelector("summary")!
+    async function sampleTransition() {
+      trigger.click()
+      const heights = []
+      const start = performance.now()
+      do {
+        heights.push(item.getBoundingClientRect().height)
+        await new Promise(requestAnimationFrame)
+      } while (performance.now() - start < 430)
+      heights.push(item.getBoundingClientRect().height)
+      return heights
+    }
+    return { open: await sampleTransition(), close: await sampleTransition() }
+  })
+  for (const heights of [sizes.open, sizes.close]) {
+    const [low, high] = [Math.min(...heights), Math.max(...heights)]
+    expect(high - low).toBeGreaterThan(10)
+    expect(
+      heights.some((height) => height > low + 2 && height < high - 2),
+    ).toBe(true)
+  }
+  await expect(faq).not.toHaveAttribute("open", "")
+})

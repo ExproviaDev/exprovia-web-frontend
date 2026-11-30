@@ -1,0 +1,26 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./site.css";
+@import "./header.css";
+@import "./interactions.css";
+
+@theme inline {
+  --color-brand: var(--P);
+  --color-accent: var(--S);
+  --color-background: var(--bg);
+  --font-sans: var(--font-outfit);
+}
+
+html {
+  scroll-padding-top: 100px;
+}
+.form .field-error {
+  color: #9c2239;
+}
+.form [aria-invalid="true"] {
+  border-color: #9c2239;
+}
+.form [role="status"] a {
+  text-decoration: underline;
+}
