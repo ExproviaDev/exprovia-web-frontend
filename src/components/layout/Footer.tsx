@@ -186,6 +186,8 @@ export function Footer() {
           >
             {site.name}
           </text>
+          {/* the dot of the "i" in the logo's green (measured from the glyph) */}
+          <circle className={styles.dot} cx="653.5" cy="62.5" r="17" />
         </svg>
         <div className={styles.bottom}>
           <small>

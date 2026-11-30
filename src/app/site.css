@@ -1397,6 +1397,11 @@ body {
   --fd: var(--font-outfit), "Outfit", sans-serif;
   --fb: var(--font-outfit), "Outfit", sans-serif;
   --hover: rgba(91, 61, 245, 0.08);
+  /* brand green from the logo, for actions and highlights */
+  --G: #0ffe8b;
+  --G-deep: #05e47b;
+  --G-ink: #1b1530;
+  --G-text: #04864a;
 }
 h1,
 h2,
@@ -1419,7 +1424,6 @@ h3 {
 .glass {
   background: rgba(255, 255, 255, 0.58);
   backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow:
     0 24px 50px -32px rgba(27, 21, 48, 0.45),
@@ -1428,7 +1432,6 @@ h3 {
 .glass-d {
   background: rgba(255, 255, 255, 0.07);
   backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
 .sec,
@@ -1890,10 +1893,10 @@ h3 {
   line-height: 1.6;
 }
 .fstep.on {
-  background: var(--S);
-  border-color: var(--S);
-  color: #1b1530;
-  box-shadow: 0 24px 50px -20px rgba(255, 122, 69, 0.8);
+  background: var(--G);
+  border-color: var(--G);
+  color: var(--G-ink);
+  box-shadow: 0 24px 50px -22px rgba(15, 254, 139, 0.55);
 }
 .fstep.on small,
 .fstep.on span {
@@ -2046,17 +2049,17 @@ h3 {
   }
 }
 .ind.x {
-  background: var(--P);
-  border-color: var(--P);
-  color: #fff;
-  box-shadow: 0 24px 50px -32px rgba(27, 21, 48, 0.45);
+  background: var(--G);
+  border-color: var(--G);
+  color: var(--G-ink);
+  box-shadow: 0 24px 50px -30px rgba(5, 200, 108, 0.7);
 }
 .ind.x span {
-  color: #e6e0ff;
+  color: rgba(27, 21, 48, 0.78);
 }
 .ind.x em {
-  background: #fff;
-  color: var(--P);
+  background: var(--G-ink);
+  color: var(--G);
 }
 /* process */
 .steps {
@@ -2260,6 +2263,9 @@ h3 {
   flex-wrap: wrap;
   gap: 10px;
 }
+.band-l svg {
+  color: var(--G);
+}
 .band-l li {
   display: inline-flex;
   align-items: center;
@@ -2342,8 +2348,8 @@ summary::after {
   box-sizing: content-box;
   padding: 5px;
   border-radius: 50%;
-  background: rgba(91, 61, 245, 0.1);
-  color: var(--P);
+  background: var(--G);
+  color: var(--G-ink);
 }
 .s-con .form {
   border-radius: var(--r);

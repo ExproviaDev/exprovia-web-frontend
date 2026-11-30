@@ -1,9 +1,8 @@
 /* ───────────── header + mega menu ───────────── */
 .hdr {
   --gut: clamp(20px, 4vw, 72px);
-  background: rgba(255, 248, 238, 0.8);
-  backdrop-filter: blur(18px) saturate(170%);
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  background: rgba(255, 248, 238, 0.66);
+  backdrop-filter: blur(28px) saturate(180%);
   border-bottom: 1px solid var(--line);
 }
 .bar {
@@ -51,7 +50,7 @@
 }
 .nav > ul > li[data-on] > :is(a, button),
 .nav > ul > .dd.open[data-on] > button {
-  color: #fff;
+  color: var(--G-ink);
 }
 /* sliding highlight (positioned by Nav) */
 .nav-pill {
@@ -62,8 +61,8 @@
   width: 0;
   height: 0;
   border-radius: 999px;
-  background: var(--P);
-  box-shadow: 0 8px 18px -8px rgba(91, 61, 245, 0.8);
+  background: var(--G);
+  box-shadow: 0 8px 18px -8px rgba(5, 200, 108, 0.75);
   opacity: 0;
   pointer-events: none;
   transition:
@@ -414,7 +413,7 @@
 }
 @keyframes hdr-raise {
   to {
-    background-color: rgba(255, 250, 244, 0.92);
+    background-color: rgba(255, 250, 244, 0.74);
     box-shadow: 0 14px 34px -24px rgba(27, 21, 48, 0.4);
   }
 }
@@ -489,8 +488,8 @@
   }
   .nav > ul > .dd.open > button,
   .nav > ul > .dd.open[data-on] > button {
-    background: var(--P);
-    color: #fff;
+    background: var(--G);
+    color: var(--G-ink);
   }
   .drop {
     position: static;

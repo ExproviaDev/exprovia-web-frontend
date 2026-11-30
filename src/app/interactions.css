@@ -28,14 +28,19 @@
 .btn:active {
   transform: translateY(0) scale(0.98);
 }
+/* primary action: the exact logo green (#0ffe8b) with the logo's dark text */
+.btn {
+  --brand-green: #0ffe8b;
+  --brand-green-deep: #05e47b;
+  --brand-ink: #1b1530;
+}
 .btn.pri {
-  color: #fff;
-  background: linear-gradient(135deg, #7357ff 0%, #5b3df5 48%, #4a2ee0 100%);
+  color: var(--brand-ink);
+  background: var(--brand-green);
   border-color: transparent;
-  background-origin: border-box;
   box-shadow:
-    0 1px 2px rgba(27, 21, 48, 0.16),
-    0 14px 30px -14px rgba(91, 61, 245, 0.9);
+    0 1px 2px rgba(27, 21, 48, 0.14),
+    0 14px 28px -14px rgba(5, 200, 108, 0.85);
 }
 .btn.pri::before,
 .btn.inv::before {
@@ -46,7 +51,7 @@
   background: linear-gradient(
     115deg,
     transparent 30%,
-    rgba(255, 255, 255, 0.32) 50%,
+    rgba(255, 255, 255, 0.55) 50%,
     transparent 70%
   );
   translate: -110% 0;
@@ -62,9 +67,11 @@
   );
 }
 .btn.ghost {
-  background: rgba(255, 255, 255, 0.75);
+  background-color: rgba(255, 255, 255, 0.75);
   border-color: var(--line2);
   box-shadow: 0 1px 2px rgba(27, 21, 48, 0.06);
+  transition-duration: 0.4s;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .btn.inv {
   box-shadow: 0 14px 30px -16px rgba(27, 21, 48, 0.6);
@@ -75,14 +82,17 @@
 .btn.ghost:focus-visible {
   transform: translateY(-1px);
 }
+.btn.pri:focus-visible {
+  background: var(--brand-green-deep);
+}
 .btn.pri:focus-visible::before,
 .btn.inv:focus-visible::before {
   translate: 110% 0;
 }
 .btn.ghost:focus-visible {
-  background: #fff;
-  border-color: rgba(91, 61, 245, 0.45);
-  color: var(--P);
+  background-color: #f3fff9;
+  border-color: rgba(5, 228, 123, 0.55);
+  color: var(--G-ink);
 }
 @media (hover: hover) and (pointer: fine) {
   .btn:is(.pri, .inv, .ghost):hover {
@@ -92,20 +102,21 @@
     translate: 3px 0;
   }
   .btn.pri:hover {
-    background: linear-gradient(135deg, #6a4dff 0%, #5236ec 48%, #4127d4 100%);
+    background: var(--brand-green-deep);
     box-shadow:
-      0 2px 4px rgba(27, 21, 48, 0.16),
-      0 20px 36px -14px rgba(91, 61, 245, 0.95);
+      0 2px 4px rgba(27, 21, 48, 0.14),
+      0 18px 34px -14px rgba(5, 200, 108, 0.95);
   }
   .btn.pri:hover::before,
   .btn.inv:hover::before {
     translate: 110% 0;
   }
+  /* pairs with the green primary: green edge and glow, dark text */
   .btn.ghost:hover {
-    background: #fff;
-    border-color: rgba(91, 61, 245, 0.45);
-    color: var(--P);
-    box-shadow: 0 12px 26px -16px rgba(91, 61, 245, 0.55);
+    background-color: #f3fff9;
+    border-color: rgba(5, 228, 123, 0.55);
+    color: var(--G-ink);
+    box-shadow: 0 14px 30px -18px rgba(5, 200, 108, 0.6);
   }
   .btn.inv:hover {
     box-shadow: 0 20px 40px -16px rgba(27, 21, 48, 0.7);
@@ -210,7 +221,8 @@
     opacity: 1;
   }
   .ind.x:hover {
-    box-shadow: 0 30px 48px -24px rgba(91, 61, 245, 0.75);
+    border-color: var(--G-deep);
+    box-shadow: 0 30px 48px -22px rgba(5, 200, 108, 0.75);
   }
 }
 
@@ -235,6 +247,14 @@
     transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
     opacity 0.4s ease;
   pointer-events: none;
+}
+/* on the green card the cursor light is white, not purple */
+.ind.x::after {
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(255, 255, 255, 0.45),
+    transparent 60%
+  );
 }
 .ind em {
   transition:
