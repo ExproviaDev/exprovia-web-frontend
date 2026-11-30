@@ -1,6 +1,7 @@
 ﻿import Image from "next/image"
 import Link from "next/link"
 import { anchors } from "@/config/routes"
+import { ChatLink } from "@/features/chat/ChatLink"
 import { megaMenus, type NavLink } from "@/config/navigation"
 import { site } from "@/config/site"
 import { ScrollTopLink } from "@/components/ScrollTopLink"
@@ -85,9 +86,9 @@ export function Footer() {
             <Link className="btn pri lg" href={anchors.contact}>
               Book a consultation <Arrow />
             </Link>
-            <Link className={`btn lg ${styles.ghost}`} href={anchors.ai}>
+            <ChatLink className={`btn lg ${styles.ghost}`}>
               Talk to our AI
-            </Link>
+            </ChatLink>
           </div>
         </div>
 

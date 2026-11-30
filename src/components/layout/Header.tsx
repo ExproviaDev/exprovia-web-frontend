@@ -1,6 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { anchors } from "@/config/routes"
+import { ChatLink } from "@/features/chat/ChatLink"
 import { site } from "@/config/site"
 import { ScrollTopLink } from "@/components/ScrollTopLink"
 import { megaMenus, primaryLinks, type MegaMenu } from "@/config/navigation"
@@ -144,9 +145,9 @@ export function Header() {
           </ul>
         </Nav>
         <div className="hcta">
-          <Link className="btn ghost hide-m" href={anchors.ai}>
+          <ChatLink className="btn ghost hide-m">
             {"Talk to our AI"}
-          </Link>
+          </ChatLink>
           <Link className="btn pri" href={anchors.contact}>
             {"Book a call"}
             <Arrow />

@@ -5,6 +5,7 @@ import { site } from "@/config/site"
 import { Header } from "@/components/layout/Header"
 import { Footer } from "@/components/layout/Footer"
 import { ScrollReveal } from "@/components/ScrollReveal"
+import { ChatWidget } from "@/features/chat/ChatWidget"
 import "./globals.css"
 
 const outfit = localFont({
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Header />
         {children}
         <Footer />
+        <ChatWidget />
         <ScrollReveal />
       </body>
     </html>
