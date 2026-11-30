@@ -1,278 +1,122 @@
-import Image from "next/image"
+﻿import Image from "next/image"
+import styles from "./TechnologyStackSection.module.css"
+
+const categories = [
+  {
+    name: "AI models",
+    description: "Models for reasoning, content and code.",
+    icon: "M12 3 3 8l9 5 9-5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5",
+    tools: [
+      ["OpenAI"],
+      ["Claude", "anthropic"],
+      ["Gemini", "googlegemini"],
+      ["Llama", "meta"],
+    ],
+  },
+  {
+    name: "Frameworks",
+    description: "Libraries for building and scaling applications.",
+    icon: "m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16",
+    tools: [
+      ["LangChain", "langchain"],
+      ["Python", "python"],
+      ["Hugging Face", "huggingface"],
+      ["MCP", "modelcontextprotocol"],
+    ],
+  },
+  {
+    name: "Automation",
+    description: "Tools that connect systems and run workflows.",
+    icon: "m13 2-9 12h7l-1 8 10-12h-7l1-8Z",
+    tools: [
+      ["n8n", "n8n"],
+      ["Make", "make"],
+      ["Zapier", "zapier"],
+    ],
+  },
+  {
+    name: "Platforms",
+    description: "Platforms for websites, applications and online stores.",
+    icon: "m3 5 9-3 9 3v11l-9 4-9-4V5Zm0 0 9 4 9-4m-9 4v11",
+    tools: [
+      ["Next.js", "nextdotjs"],
+      ["NestJS", "nestjs"],
+      ["React", "react"],
+      ["WordPress", "wordpress"],
+      ["WooCommerce", "woocommerce"],
+      ["Shopify", "shopify"],
+    ],
+  },
+  {
+    name: "Data & Cloud",
+    description: "Databases, hosting and cloud infrastructure.",
+    icon: "M6 18h12a4 4 0 0 0 .2-8 6 6 0 0 0-11.6 1A3.5 3.5 0 0 0 6 18Z",
+    tools: [
+      ["PostgreSQL", "postgresql"],
+      ["MongoDB", "mongodb"],
+      ["Google Cloud", "googlecloud"],
+      ["Vercel", "vercel"],
+      ["Docker", "docker"],
+    ],
+  },
+] as const
+
 export function TechnologyStackSection() {
   return (
-    <section className={"sec s-stack"} aria-labelledby={"h-stack"}>
-      <div className={"blob b-p"} />
-      <div className={"wrap"}>
-        <div className={"sh"} data-reveal="rise">
+    <section className="sec s-stack" aria-labelledby="h-stack">
+      <div className="blob b-p" />
+      <div className="wrap">
+        <div className="sh" data-reveal="rise">
           <div>
-            <span className={"kick"}>{"Stack"}</span>
-            <h2 id={"h-stack"}>{"The AI & tech stack behind our work"}</h2>
+            <span className="kick">Stack</span>
+            <h2 id="h-stack">The AI &amp; tech stack behind our work</h2>
           </div>
-          <p className={"lede"}>
-            {
-              "We pick tools per project for quality, cost and privacy — never one-size-fits-all."
-            }
+          <p className="lede">
+            We pick tools per project for quality, cost and privacy — never
+            one-size-fits-all.
           </p>
         </div>
-        <div className={"stack"}>
-          <div className={"glass"}>
-            <h3>{"AI models"}</h3>
-            <div className={"chips"}>
-              <span className={"tech"}>{"OpenAI"}</span>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/anthropic.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"Claude"}
-              </span>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/googlegemini.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"Gemini"}
-              </span>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/meta.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"Llama"}
-              </span>
-            </div>
-          </div>
-          <div className={"glass"}>
-            <h3>{"Frameworks"}</h3>
-            <div className={"chips"}>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/langchain.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"LangChain"}
-              </span>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/python.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"Python"}
-              </span>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/huggingface.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"Hugging Face"}
-              </span>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/modelcontextprotocol.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"MCP"}
-              </span>
-            </div>
-          </div>
-          <div className={"glass"}>
-            <h3>{"Automation"}</h3>
-            <div className={"chips"}>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/n8n.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"n8n"}
-              </span>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/make.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"Make"}
-              </span>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/zapier.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"Zapier"}
-              </span>
-            </div>
-          </div>
-          <div className={"glass"}>
-            <h3>{"Platforms"}</h3>
-            <div className={"chips"}>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/nextdotjs.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"Next.js"}
-              </span>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/nestjs.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"NestJS"}
-              </span>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/react.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"React"}
-              </span>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/wordpress.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"WordPress"}
-              </span>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/woocommerce.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"WooCommerce"}
-              </span>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/shopify.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"Shopify"}
-              </span>
-            </div>
-          </div>
-          <div className={"glass"}>
-            <h3>{"Data & Cloud"}</h3>
-            <div className={"chips"}>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/postgresql.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"PostgreSQL"}
-              </span>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/mongodb.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"MongoDB"}
-              </span>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/googlecloud.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"Google Cloud"}
-              </span>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/vercel.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"Vercel"}
-              </span>
-              <span className={"tech"}>
-                <Image
-                  unoptimized
-                  src={"/icons/docker.svg"}
-                  alt={""}
-                  width={"20"}
-                  height={"20"}
-                  loading={"lazy"}
-                />
-                {"Docker"}
-              </span>
-            </div>
-          </div>
+        <div className={styles.grid} data-reveal-group>
+          {categories.map(({ name, description, icon, tools }) => (
+            <article className={styles.card} key={name} data-reveal="fade">
+              <div className={styles.heading}>
+                <span className={styles.icon}>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d={icon} />
+                  </svg>
+                </span>
+                <div>
+                  <h3>{name}</h3>
+                  <p>{description}</p>
+                </div>
+              </div>
+              <div className={styles.illustration} aria-hidden="true" />
+              <ul className={styles.chips}>
+                {tools.map(([label, logo]) => (
+                  <li className={styles.chip} key={label}>
+                    {logo && (
+                      <Image
+                        src={`/icons/${logo}.svg`}
+                        alt=""
+                        width={20}
+                        height={20}
+                        unoptimized
+                      />
+                    )}
+                    {label}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
         </div>
       </div>
     </section>
