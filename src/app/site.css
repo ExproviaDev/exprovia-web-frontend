@@ -2063,23 +2063,131 @@ h3 {
 }
 /* process */
 .steps {
-  gap: 16px;
+  gap: 22px;
 }
-.steps li {
-  border-radius: 20px;
-  padding: 24px;
-  gap: 8px;
+.s-proc .steps li {
+  --step-ring: rgba(91, 61, 245, 0.1);
+  border-radius: 24px;
+  padding: 26px 24px 28px;
+  gap: 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.72));
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 0 0 1px var(--step-ring),
+    inset 0 1px 0 #fff,
+    0 2px 4px rgba(27, 21, 48, 0.03),
+    0 22px 44px -28px rgba(56, 34, 160, 0.35);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.45s ease;
 }
-.steps li::before,
-.steps li::after {
+.steps li::before {
   display: none;
 }
+/* Active card: the first by default, or whichever card is hovered. */
+.s-proc .steps:not(:hover) li:first-child,
+.s-proc .steps li:hover,
+.s-proc .steps li:focus-within {
+  --step-ring: rgba(91, 61, 245, 0.55);
+  background:
+    radial-gradient(140% 90% at 100% 0%, rgba(91, 61, 245, 0.14), transparent 55%),
+    linear-gradient(180deg, #fff, #faf7ff);
+  box-shadow:
+    0 0 0 1.5px var(--step-ring),
+    inset 0 1px 0 #fff,
+    0 4px 10px -4px rgba(91, 61, 245, 0.18),
+    0 34px 60px -30px rgba(91, 61, 245, 0.55);
+}
+@media (hover: hover) and (pointer: fine) {
+  .s-proc .steps li:hover {
+    transform: translateY(-6px);
+  }
+}
+.step-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.steps .step-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 19px;
+  color: var(--P);
+  background: linear-gradient(150deg, #f3efff, #e4dcff);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 1px rgba(91, 61, 245, 0.1),
+    0 10px 22px -12px rgba(91, 61, 245, 0.55);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.35s ease,
+    color 0.35s ease;
+}
+.s-proc .steps:not(:hover) li:first-child .step-icon,
+.s-proc .steps li:hover .step-icon {
+  color: #fff;
+  background: linear-gradient(150deg, #7b62ff, var(--P));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 12px 24px -10px rgba(91, 61, 245, 0.7);
+}
+.s-proc .steps li:hover .step-icon {
+  transform: rotate(-6deg) scale(1.05);
+}
 .steps small {
-  color: var(--S);
-  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff3ec, #ffe6d9);
+  box-shadow: inset 0 0 0 1px rgba(255, 122, 69, 0.22);
+  color: #e0561f;
+  font: 700 13.5px var(--fd);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.steps b {
+  font-size: 23px;
+  letter-spacing: -0.01em;
 }
 .steps span {
   line-height: 1.6;
+  font-size: 15px;
+}
+.steps .step-arrow {
+  position: absolute;
+  top: 50%;
+  left: -11px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -6px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--P);
+  font-size: 0;
+  line-height: 0;
+  box-shadow:
+    0 0 0 1px rgba(91, 61, 245, 0.16),
+    0 8px 18px -8px rgba(91, 61, 245, 0.5);
+}
+@media (max-width: 1100px) {
+  .steps .step-arrow {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-proc .steps li,
+  .s-proc .steps li:hover,
+  .s-proc .steps li:hover .step-icon {
+    transform: none;
+    transition: none;
+  }
 }
 .sub-h {
   font-size: 28px;
