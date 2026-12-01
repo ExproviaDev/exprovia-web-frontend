@@ -1,9 +1,9 @@
 ﻿import Image from "next/image"
 import Link from "next/link"
-import { ChatLink } from "@/features/chat/ChatLink"
+import { ChatLink } from "@/components/widgets/ChatLink"
 import type { FooterNavigation } from "@/types/api.types"
 import { site } from "@/config/site"
-import { ScrollTopLink } from "@/components/ScrollTopLink"
+import { ScrollTopLink } from "@/components/ui/ScrollTopLink"
 import styles from "./Footer.module.css"
 
 function Icon({ d }: { d: string }) {

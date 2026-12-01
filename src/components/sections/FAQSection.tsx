@@ -1,4 +1,4 @@
-import { faqs } from "@/data/faqs"
+import { faqs } from "@/mocks/faqs.mock"
 
 export function FAQSection() {
   return (

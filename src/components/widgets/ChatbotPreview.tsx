@@ -1,8 +1,8 @@
 ﻿"use client"
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
-import { ServiceIcon } from "@/features/services/ServiceIcon"
-import type { ChatScenario } from "@/features/services/types"
+import { ServiceIcon } from "@/components/ui/ServiceIcon"
+import type { ChatScenario } from "@/types/api.types"
 import styles from "./ChatbotPreview.module.css"
 
 /** Pause before a visitor message appears. */

@@ -2,8 +2,8 @@ import type { CSSProperties } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { anchors, pages } from "@/config/routes"
-import { BackgroundVideo } from "@/components/media/BackgroundVideo"
-import { media } from "@/data/media"
+import { BackgroundVideo } from "@/components/ui/BackgroundVideo"
+import { media } from "@/config/media"
 
 export function FeaturedWorkSection() {
   return (
@@ -293,7 +293,7 @@ export function FeaturedWorkSection() {
           </Link>
         </div>
         <div className={"more"}>
-          <Link className={"btn pri"} href={pages.caseStudies}>
+          <Link className={"btn pri"} href={pages.veloraCaseStudy}>
             {"All case studies"}
           </Link>
         </div>

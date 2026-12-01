@@ -22,17 +22,45 @@ npm start
 
 Run `npx playwright install chromium` once and then `npm test` against the completed production build. On Windows, set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` to use installed Microsoft Edge. The suite starts a local production server on port 3100 and checks navigation, responsive access, motion preferences, and the consultation form.
 
-## Where to work
+## Project structure
+
+```
+src/
+├── app/
+│   ├── (marketing)/
+│   │   ├── layout.tsx                 # Marketing-only behaviour (scroll reveal)
+│   │   ├── page.tsx                   # Homepage
+│   │   ├── services/[slug]/page.tsx   # Service detail pages
+│   │   ├── locations/[slug]/page.tsx  # Localized landing pages
+│   │   └── case-studies/[slug]/page.tsx
+│   ├── api/
+│   │   ├── revalidate/route.ts        # CMS revalidation webhook
+│   │   └── chat/route.ts              # Site assistant endpoint
+│   ├── globals.css
+│   └── layout.tsx                     # Header, footer and chat widget for every page
+├── components/
+│   ├── layout/      # Header (Navbar), MegaMenu, Footer
+│   ├── sections/    # Page sections and page templates (HeroSection, ServicesGrid, StatsCounter, ServiceDetailPage, CaseStudyPage, LocationPage)
+│   ├── widgets/     # Interactive client pieces (LeadCaptureForm, AiChatbotWidget, ChatbotPreview, ServiceSubnav)
+│   └── ui/          # Reusable primitives (ServiceIcon, JsonLd, BackgroundVideo, ScrollReveal)
+├── config/          # routes.ts (anchors, pages, path helpers), site.ts, media.ts
+├── mocks/           # Typed mocks matching the API contract (bootstrap, services, serviceDetails, caseStudies, locations, faqs)
+├── services/        # apiClient.ts, contentService.ts (data getters), chatService.ts
+├── types/           # api.types.ts (single source of truth)
+└── utils/           # jsonLd.ts, cn.ts, consultationSchema.ts
+```
 
 | Location | Contents |
 | --- | --- |
-| `src/app` | Shared layouts, homepage route, metadata, crawler files and 404 |
+| `src/app` | Layouts, routes, metadata, crawler files, API route handlers and 404 |
 | `src/components/layout` | Header, desktop and mobile navigation, and footer |
-| `src/components/media` | Viewport-aware background video |
-| `src/components/sections` | Marketing page sections, including the hero, stats, services grid and CTA banner |
-| `src/components/widgets` | Consultation form and chat UI |
-| `src/features/contact`, `src/features/chat` | Shared consultation validation and local chat behavior |
-| `src/config`, `src/data` | Site identity, current anchor destinations and video slots |
+| `src/components/sections` | Marketing sections and the shared page templates for services, case studies and locations |
+| `src/components/widgets` | Client Components: consultation form, chat widget, chat preview, case-study demo and on-page navigation |
+| `src/components/ui` | Small reusable primitives used across sections |
+| `src/config` | Site identity, routes and path helpers, homepage video slots |
+| `src/mocks` | Content served in mock mode, typed against `src/types/api.types.ts` |
+| `src/services` | API client, content getters used by pages, and the site assistant |
+| `src/utils` | Structured data builders, class-name helper and consultation validation |
 | `src/app/site.css`, `src/app/interactions.css` | Design tokens, responsive layouts, hover and reveal styles |
 | `public`, `tests` | Site media and browser verification |
 
@@ -62,17 +90,20 @@ The form validates locally and displays the configured consultation email, if av
 
 Mock mode is the default. To enable live content, set `NEXT_PUBLIC_USE_MOCK=false`, `BACKEND_API_URL` and the server-only `SITE_API_KEY` before building. The client sends `x-site-key` on server requests, rejects redirects and uses a one-hour revalidation interval with content-specific tags. This implementation assumes `GET /bootstrap` returns a bare bootstrap object and `GET /services` returns an array containing the requested featured IDs. The services request is only needed when a referenced card is absent from the bootstrap response. Confirm these endpoint paths and response shapes with the Hono team before deploying live mode.
 
-The existing homepage shell, case-study route, local contact form and chat remain available. The services route engine, location SEO and revalidation webhook, lead integration, streaming chat and Lighthouse targets belong to Milestones 2–4. The example environment file leaves secrets empty. Supply them through the hosting environment.
+The homepage, service, case-study and location routes, the revalidation webhook and the chat endpoint are in place (see below). Live content endpoints for services, case studies and locations, lead integration, streaming AI chat and Lighthouse targets belong to Milestones 2–4. The example environment file leaves secrets empty. Supply them through the hosting environment.
 
-## Reserved marketing and API paths
+## Dynamic routes and API
 
-The marketing route group preserves the public URLs for the homepage and the existing case-study page. The folders below contain only tracking markers until their route implementations are ready.
+Pages read content through the getters in `src/services/contentService.ts`. Service details, case studies and locations come from `src/mocks` until the content API defines their endpoints, so switching to live data only changes that file.
 
-| Folder | Future entry point |
-| --- | --- |
-| `src/app/(marketing)/services` | `page.tsx` and `[slug]/page.tsx` for the service catalog |
-| `src/app/(marketing)/case-studies/[slug]` | `page.tsx` for individual case studies |
-| `src/app/(marketing)/locations/[slug]` | `page.tsx` for localized landing pages |
-| `src/app/api/revalidate` | `route.ts` for the CMS revalidation webhook |
+| Route | Content | Notes |
+| --- | --- | --- |
+| `/services/[slug]` | `src/mocks/serviceDetails.mock.ts` | `/services/ai-chatbots` is published. Add a `ServiceDetail` record to publish another service. |
+| `/case-studies/[slug]` | `src/mocks/caseStudies.mock.ts` | Velora lives at `/case-studies/velora`. `/case-studies` redirects there permanently (see `next.config.ts`). Demonstration studies are `noindex` and left out of the sitemap. |
+| `/locations/[slug]` | `src/mocks/locations.mock.ts` | Uses the `LocationPageResponse` contract. Empty for now, so every location returns 404. |
+| `POST /api/revalidate` | — | Requires `Authorization: Bearer $REVALIDATION_SECRET`. Body: `{ "tags": [...], "paths": [...] }`. Returns 503 until the secret is set. |
+| `POST /api/chat` | `src/services/chatService.ts` | Body: `{ "message": "..." }`. Answers from the same local topic matching as the chat widget. No AI provider is connected yet. |
 
-Future backend adapters belong in `src/services/leadService.ts` and `src/services/chatService.ts`. Future location and case-study fixtures belong in `src/mocks/locations.mock.ts` and `src/mocks/caseStudies.mock.ts`. The current form and chatbot live in `src/components/widgets` and use their existing local behavior.
+Each dynamic route sets `dynamicParams = false` and builds only the slugs returned by its getter, so unpublished slugs return 404. The sitemap is generated from the same getters and keeps the `SITE_INDEXABLE` gate.
+
+Future backend adapters for the consultation form belong in `src/services/leadService.ts`. The current form and chat widget live in `src/components/widgets` and keep their existing local behaviour.

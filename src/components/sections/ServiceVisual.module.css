@@ -38,7 +38,11 @@
   stop-color: var(--glow);
 }
 .dot {
-  fill: color-mix(in srgb, var(--accent) var(--mix-service-illustration-fill), var(--palette-transparent));
+  fill: color-mix(
+    in srgb,
+    var(--accent) var(--mix-service-illustration-fill),
+    var(--palette-transparent)
+  );
 }
 .card {
   fill: var(--palette-white);
@@ -214,7 +218,11 @@
   stroke-linejoin: round;
 }
 .route {
-  stroke: color-mix(in srgb, var(--accent) var(--mix-service-illustration-stroke), var(--palette-white));
+  stroke: color-mix(
+    in srgb,
+    var(--accent) var(--mix-service-illustration-stroke),
+    var(--palette-white)
+  );
 }
 .travel {
   stroke: var(--accent);

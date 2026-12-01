@@ -31,7 +31,11 @@
   align-items: center;
   gap: var(--space-6);
   padding: var(--space-14) 0;
-  background: linear-gradient(180deg, var(--palette-shade-1f1838), var(--palette-shade-15102b));
+  background: linear-gradient(
+    180deg,
+    var(--palette-shade-1f1838),
+    var(--palette-shade-15102b)
+  );
 }
 .symbol {
   display: grid;
@@ -129,7 +133,11 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--palette-violet), var(--palette-shade-ff9a6b));
+  background: linear-gradient(
+    135deg,
+    var(--palette-violet),
+    var(--palette-shade-ff9a6b)
+  );
   color: var(--palette-white);
   font-size: var(--text-size-10-5);
   font-weight: 700;
@@ -233,7 +241,11 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--palette-violet), var(--palette-brand-purple));
+  background: linear-gradient(
+    90deg,
+    var(--palette-violet),
+    var(--palette-brand-purple)
+  );
 }
 
 /* panels */
@@ -331,7 +343,11 @@
 
 /* assistant */
 .assistant {
-  background: linear-gradient(180deg, var(--palette-shade-f7f3ff), var(--palette-white) 70%);
+  background: linear-gradient(
+    180deg,
+    var(--palette-shade-f7f3ff),
+    var(--palette-white) 70%
+  );
   border-color: var(--palette-shade-e4dbff);
 }
 .bot {
@@ -356,14 +372,16 @@
 }
 .ask {
   justify-self: end;
-  border-radius: var(--radius-12) var(--radius-12) var(--radius-4) var(--radius-12);
+  border-radius: var(--radius-12) var(--radius-12) var(--radius-4)
+    var(--radius-12);
   background: var(--violet);
   color: var(--palette-white);
 }
 .answer {
   justify-self: start;
   border: 1px solid var(--hair);
-  border-radius: var(--radius-12) var(--radius-12) var(--radius-12) var(--radius-4);
+  border-radius: var(--radius-12) var(--radius-12) var(--radius-12)
+    var(--radius-4);
   background: var(--palette-white);
 }
 .source {

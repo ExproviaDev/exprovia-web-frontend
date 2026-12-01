@@ -1,4 +1,5 @@
-import { anchors, pages } from "@/config/routes"
+import { anchors, pages, paths } from "@/config/routes"
+import { serviceCatalog } from "./serviceCatalog.mock"
 import { featuredServices } from "./services.mock"
 import type {
   BootstrapResponse,
@@ -23,93 +24,31 @@ const icons = {
     "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",
 } as const
 
+/** Mega-menu icon for each catalog capability. */
+const pillarIcons: Record<string, string> = {
+  "ai-agents": icons.bot,
+  "ai-web-product": icons.globe,
+  "ai-commerce": icons.cart,
+  "ai-integration-data": icons.plug,
+  "ai-growth-search": icons.chart,
+  "ai-strategy-ops": icons.compass,
+}
+
 const services = {
-  columns: [
-    {
-      title: "AI Agents & Automation",
-      href: anchors.services,
-      icon: icons.bot,
-      tone: "p",
-      viewAll: anchors.services,
-      links: [
-        { label: "AI Chatbots", href: pages.aiChatbots },
-        { label: "Custom AI Agents", href: anchors.services },
-        { label: "AI Voice Agents", href: anchors.services },
-        { label: "Workflow Automation", href: anchors.services },
-        { label: "Customer Support Automation", href: anchors.services },
-      ],
-    },
-    {
-      title: "AI Web & Product",
-      href: anchors.services,
-      icon: icons.globe,
-      tone: "s",
-      viewAll: anchors.services,
-      links: [
-        { label: "AI-Powered Websites", href: anchors.services },
-        { label: "WordPress & WooCommerce", href: anchors.services },
-        { label: "Shopify Development", href: anchors.services },
-        { label: "Custom Web Apps", href: anchors.services },
-        { label: "SaaS & MVP", href: anchors.services },
-      ],
-    },
-    {
-      title: "AI Commerce",
-      href: anchors.services,
-      icon: icons.cart,
-      tone: "t",
-      viewAll: anchors.services,
-      links: [
-        { label: "Shopping Assistant", href: anchors.services },
-        { label: "Agentic Commerce", href: anchors.services },
-        { label: "Smart Product Search", href: anchors.services },
-        { label: "Upsell & Cross-sell", href: anchors.services },
-        { label: "Store Ops Automation", href: anchors.services },
-      ],
-    },
-    {
-      title: "AI Integration & Data",
-      href: anchors.services,
-      icon: icons.plug,
-      tone: "p",
-      viewAll: anchors.services,
-      links: [
-        { label: "LLM API Integration", href: anchors.services },
-        { label: "MCP Servers & Tools", href: anchors.services },
-        { label: "CRM & ERP Automation", href: anchors.services },
-        { label: "Document Processing (OCR)", href: anchors.services },
-        { label: "Analytics & BI", href: anchors.services },
-      ],
-    },
-    {
-      title: "AI Growth & Search",
-      href: anchors.services,
-      icon: icons.chart,
-      tone: "s",
-      viewAll: anchors.services,
-      links: [
-        { label: "SEO, AEO & GEO", href: anchors.services },
-        { label: "CRO & Content", href: anchors.services },
-        { label: "Lead Scoring", href: anchors.services },
-        { label: "Sentiment Analysis", href: anchors.services },
-        { label: "Retention Systems", href: anchors.services },
-      ],
-    },
-    {
-      title: "AI Strategy & Ops",
-      href: anchors.services,
-      icon: icons.compass,
-      tone: "t",
-      viewAll: anchors.services,
-      links: [
-        { label: "AI Strategy & Discovery", href: anchors.services },
-        { label: "Security & Guardrails", href: anchors.services },
-        { label: "LLMOps & Monitoring", href: anchors.services },
-        { label: "Cloud for AI", href: anchors.services },
-        { label: "Managed AI Support", href: anchors.services },
-      ],
-    },
-  ],
+  // Built from the service catalog so the menu and /services always match.
+  columns: serviceCatalog.map((pillar) => ({
+    title: pillar.title,
+    href: paths.catalog(pillar.id),
+    icon: pillarIcons[pillar.id] ?? icons.spark,
+    tone: pillar.tone,
+    viewAll: paths.catalog(pillar.id),
+    links: pillar.services.map((service) => ({
+      label: service.name,
+      href: service.slug
+        ? paths.service(service.slug)
+        : paths.catalog(service.id),
+    })),
+  })),
   feature: {
     href: anchors.sprint,
     image: "/images/home/photo-1522071901873-411886a10004.jpg",
@@ -185,9 +124,9 @@ const solutions = {
 const columns: FooterNavigation["columns"] = [
   {
     title: "Services",
-    links: services.columns.map(({ title }) => ({
+    links: serviceCatalog.map(({ id, title }) => ({
       label: title,
-      href: anchors.services,
+      href: paths.catalog(id),
     })),
   },
   {
@@ -220,7 +159,7 @@ const companies = [
 
 const quickLinks: NavigationItem[] = [
   { id: "work", label: "Work", href: anchors.work },
-  { id: "case-study", label: "Case Study", href: pages.caseStudies },
+  { id: "case-study", label: "Case Study", href: pages.veloraCaseStudy },
   { id: "insights", label: "Insights", href: anchors.insights },
   { id: "company", label: "Company", href: anchors.company },
 ]

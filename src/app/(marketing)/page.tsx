@@ -15,10 +15,11 @@ import { CtaBanner } from "@/components/sections/CtaBanner"
 import { InsightsSection } from "@/components/sections/InsightsSection"
 import { FAQSection } from "@/components/sections/FAQSection"
 import { ContactSection } from "@/components/sections/ContactSection"
-import { HomeAnimation } from "@/features/home/HomeAnimation"
+import { HomeAnimation } from "@/components/widgets/HomeAnimation"
 import type { Metadata } from "next"
 import { site } from "@/config/site"
-import { JsonLd, organization, website } from "@/lib/structured-data"
+import { JsonLd } from "@/components/ui/JsonLd"
+import { organization, website } from "@/utils/jsonLd"
 
 import {
   getBootstrapData,

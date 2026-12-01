@@ -193,8 +193,14 @@
   --palette-black-opacity-6: rgba(var(--rgb-black), 0.05882353);
   --palette-black-opacity-45: rgba(var(--rgb-black), 0.45098039);
   --palette-black-opacity-80: rgba(var(--rgb-black), 0.8);
-  --palette-brand-green-hover-opacity-55: rgba(var(--rgb-brand-green-hover), 0.54901961);
-  --palette-brand-green-hover-opacity-60: rgba(var(--rgb-brand-green-hover), 0.6);
+  --palette-brand-green-hover-opacity-55: rgba(
+    var(--rgb-brand-green-hover),
+    0.54901961
+  );
+  --palette-brand-green-hover-opacity-60: rgba(
+    var(--rgb-brand-green-hover),
+    0.6
+  );
   --palette-brand-green-opacity-12: rgba(var(--rgb-brand-green), 0.12156863);
   --palette-brand-green-opacity-15: rgba(var(--rgb-brand-green), 0.14901961);
   --palette-brand-green-opacity-16: rgba(var(--rgb-brand-green), 0.16078431);
@@ -229,12 +235,30 @@
   --palette-brand-purple-opacity-70: rgba(var(--rgb-brand-purple), 0.70196078);
   --palette-brand-purple-opacity-75: rgba(var(--rgb-brand-purple), 0.74901961);
   --palette-brand-purple-opacity-90: rgba(var(--rgb-brand-purple), 0.90196078);
-  --palette-footer-background-opacity-4: rgba(var(--rgb-footer-background), 0.03921569);
-  --palette-footer-background-opacity-6: rgba(var(--rgb-footer-background), 0.05882353);
-  --palette-footer-background-opacity-8: rgba(var(--rgb-footer-background), 0.07843137);
-  --palette-footer-background-opacity-18: rgba(var(--rgb-footer-background), 0.18039216);
-  --palette-footer-background-opacity-22: rgba(var(--rgb-footer-background), 0.21960784);
-  --palette-footer-background-opacity-35: rgba(var(--rgb-footer-background), 0.34901961);
+  --palette-footer-background-opacity-4: rgba(
+    var(--rgb-footer-background),
+    0.03921569
+  );
+  --palette-footer-background-opacity-6: rgba(
+    var(--rgb-footer-background),
+    0.05882353
+  );
+  --palette-footer-background-opacity-8: rgba(
+    var(--rgb-footer-background),
+    0.07843137
+  );
+  --palette-footer-background-opacity-18: rgba(
+    var(--rgb-footer-background),
+    0.18039216
+  );
+  --palette-footer-background-opacity-22: rgba(
+    var(--rgb-footer-background),
+    0.21960784
+  );
+  --palette-footer-background-opacity-35: rgba(
+    var(--rgb-footer-background),
+    0.34901961
+  );
   --palette-ink-opacity-0: rgba(var(--rgb-ink), 0);
   --palette-ink-opacity-3: rgba(var(--rgb-ink), 0.03137255);
   --palette-ink-opacity-4: rgba(var(--rgb-ink), 0.03921569);
@@ -257,7 +281,10 @@
   --palette-ink-opacity-70: rgba(var(--rgb-ink), 0.70196078);
   --palette-ink-opacity-78: rgba(var(--rgb-ink), 0.78039216);
   --palette-ink-opacity-90: rgba(var(--rgb-ink), 0.90196078);
-  --palette-page-background-opacity-66: rgba(var(--rgb-page-background), 0.65882353);
+  --palette-page-background-opacity-66: rgba(
+    var(--rgb-page-background),
+    0.65882353
+  );
   --palette-shade-10b981-opacity-0: rgba(var(--rgb-shade-10b981), 0);
   --palette-shade-10b981-opacity-14: rgba(var(--rgb-shade-10b981), 0.14117647);
   --palette-shade-10b981-opacity-50: rgba(var(--rgb-shade-10b981), 0.50196078);

@@ -1,5 +1,5 @@
-import { BackgroundVideo } from "@/components/media/BackgroundVideo"
-import { media } from "@/data/media"
+import { BackgroundVideo } from "@/components/ui/BackgroundVideo"
+import { media } from "@/config/media"
 
 export function WhyChooseUsSection() {
   return (

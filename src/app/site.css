@@ -825,8 +825,15 @@ img {
   border-radius: var(--radius-8);
   background: var(--palette-shade-eef3f8);
   background-image:
-    linear-gradient(var(--palette-shade-dde6ef) 1px, var(--palette-transparent) 1px),
-    linear-gradient(90deg, var(--palette-shade-dde6ef) 1px, var(--palette-transparent) 1px);
+    linear-gradient(
+      var(--palette-shade-dde6ef) 1px,
+      var(--palette-transparent) 1px
+    ),
+    linear-gradient(
+      90deg,
+      var(--palette-shade-dde6ef) 1px,
+      var(--palette-transparent) 1px
+    );
   background-size: 14px 14px;
   position: relative;
 }
@@ -1355,8 +1362,18 @@ h3 {
     closest-side,
     var(--blob) 0%,
     var(--blob) 28%,
-    color-mix(in srgb, var(--blob) var(--mix-blob-core), var(--palette-transparent)) 59%,
-    color-mix(in srgb, var(--blob) var(--mix-blob-edge), var(--palette-transparent)) 82%,
+    color-mix(
+        in srgb,
+        var(--blob) var(--mix-blob-core),
+        var(--palette-transparent)
+      )
+      59%,
+    color-mix(
+        in srgb,
+        var(--blob) var(--mix-blob-edge),
+        var(--palette-transparent)
+      )
+      82%,
     var(--palette-transparent) 100%
   );
   opacity: 0.38;
@@ -1602,8 +1619,16 @@ h3 {
   inset: 0;
   z-index: 0;
   background:
-    radial-gradient(45% 60% at 12% 0%, var(--palette-brand-purple-opacity-42), var(--palette-transparent) 70%),
-    radial-gradient(40% 55% at 95% 100%, var(--palette-brand-orange-opacity-22), var(--palette-transparent) 70%),
+    radial-gradient(
+      45% 60% at 12% 0%,
+      var(--palette-brand-purple-opacity-42),
+      var(--palette-transparent) 70%
+    ),
+    radial-gradient(
+      40% 55% at 95% 100%,
+      var(--palette-brand-orange-opacity-22),
+      var(--palette-transparent) 70%
+    ),
     var(--palette-shade-17112e);
 }
 /* engineering grid, fading out toward the edges */
@@ -1612,12 +1637,27 @@ h3 {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(var(--palette-white-opacity-6) 1px, var(--palette-transparent) 1px),
-    linear-gradient(90deg, var(--palette-white-opacity-6) 1px, var(--palette-transparent) 1px);
+    linear-gradient(
+      var(--palette-white-opacity-6) 1px,
+      var(--palette-transparent) 1px
+    ),
+    linear-gradient(
+      90deg,
+      var(--palette-white-opacity-6) 1px,
+      var(--palette-transparent) 1px
+    );
   background-size: 64px 64px;
   background-position: center top;
-  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, var(--palette-black) 25%, var(--palette-transparent) 80%);
-  mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, var(--palette-black) 25%, var(--palette-transparent) 80%);
+  -webkit-mask-image: radial-gradient(
+    ellipse 75% 70% at 50% 35%,
+    var(--palette-black) 25%,
+    var(--palette-transparent) 80%
+  );
+  mask-image: radial-gradient(
+    ellipse 75% 70% at 50% 35%,
+    var(--palette-black) 25%,
+    var(--palette-transparent) 80%
+  );
 }
 /* soft glow behind the workflow steps */
 .ai-bg::after {
@@ -1628,7 +1668,11 @@ h3 {
   width: min(1100px, 90%);
   height: 60%;
   translate: -50% 0;
-  background: radial-gradient(closest-side, var(--palette-violet-opacity-28), var(--palette-transparent));
+  background: radial-gradient(
+    closest-side,
+    var(--palette-violet-opacity-28),
+    var(--palette-transparent)
+  );
   filter: blur(20px);
 }
 /* grids */
@@ -1814,13 +1858,25 @@ h3 {
   margin: 0;
 }
 .st-p {
-  background: linear-gradient(135deg, var(--palette-shade-e6dfff), var(--palette-shade-c9bbff));
+  background: linear-gradient(
+    135deg,
+    var(--palette-shade-e6dfff),
+    var(--palette-shade-c9bbff)
+  );
 }
 .st-s {
-  background: linear-gradient(135deg, var(--palette-shade-ffe3d4), var(--palette-shade-ffc0a0));
+  background: linear-gradient(
+    135deg,
+    var(--palette-shade-ffe3d4),
+    var(--palette-shade-ffc0a0)
+  );
 }
 .st-t {
-  background: linear-gradient(135deg, var(--palette-shade-d6f3e8), var(--palette-shade-a9e6cf));
+  background: linear-gradient(
+    135deg,
+    var(--palette-shade-d6f3e8),
+    var(--palette-shade-a9e6cf)
+  );
 }
 .stage.photo {
   padding: 0;
@@ -1976,7 +2032,11 @@ h3 {
   border-radius: var(--radius-24);
   padding: var(--space-26) var(--space-24) var(--space-28);
   gap: var(--space-10);
-  background: linear-gradient(180deg, var(--palette-white-opacity-92), var(--palette-white-opacity-72));
+  background: linear-gradient(
+    180deg,
+    var(--palette-white-opacity-92),
+    var(--palette-white-opacity-72)
+  );
   border: 1px solid var(--palette-white-opacity-95);
   box-shadow:
     0 0 0 1px var(--step-ring),
@@ -1997,7 +2057,11 @@ h3 {
 .s-proc .steps li:focus-within {
   --step-ring: var(--palette-brand-purple-opacity-55);
   background:
-    radial-gradient(140% 90% at 100% 0%, var(--palette-brand-purple-opacity-14), var(--palette-transparent) 55%),
+    radial-gradient(
+      140% 90% at 100% 0%,
+      var(--palette-brand-purple-opacity-14),
+      var(--palette-transparent) 55%
+    ),
     linear-gradient(180deg, var(--palette-white), var(--palette-shade-faf7ff));
   box-shadow:
     0 0 0 1.5px var(--step-ring),
@@ -2024,7 +2088,11 @@ h3 {
   height: 60px;
   border-radius: var(--radius-19);
   color: var(--P);
-  background: linear-gradient(150deg, var(--palette-shade-f3efff), var(--palette-shade-e4dcff));
+  background: linear-gradient(
+    150deg,
+    var(--palette-shade-f3efff),
+    var(--palette-shade-e4dcff)
+  );
   box-shadow:
     inset 0 1px 0 var(--palette-white),
     0 0 0 1px var(--palette-brand-purple-opacity-10),
@@ -2048,7 +2116,11 @@ h3 {
 .steps small {
   padding: var(--space-5) var(--space-12);
   border-radius: var(--radius-999);
-  background: linear-gradient(180deg, var(--palette-shade-fff3ec), var(--palette-shade-ffe6d9));
+  background: linear-gradient(
+    180deg,
+    var(--palette-shade-fff3ec),
+    var(--palette-shade-ffe6d9)
+  );
   box-shadow: inset 0 0 0 1px var(--palette-brand-orange-opacity-22);
   color: var(--palette-shade-e0561f);
   font: 700 13.5px var(--fd);
@@ -2127,7 +2199,11 @@ h3 {
 .why-img {
   border-radius: var(--radius-28);
   /* matches the footage's own light canvas so the mockup window floats on it */
-  background: radial-gradient(ellipse at 50% 45%, var(--palette-shade-f6f6f3), var(--palette-shade-ecece9));
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    var(--palette-shade-f6f6f3),
+    var(--palette-shade-ecece9)
+  );
   border: 1px solid var(--palette-ink-opacity-6);
 }
 .why-img video {
@@ -2212,7 +2288,11 @@ h3 {
 }
 /* insights follows the cream band: fade in from cream instead of a hard edge */
 .s-ins {
-  background: linear-gradient(180deg, var(--bg) 0, var(--palette-shade-f8f4ff) 240px);
+  background: linear-gradient(
+    180deg,
+    var(--bg) 0,
+    var(--palette-shade-f8f4ff) 240px
+  );
 }
 .band {
   padding: 0;
@@ -2232,11 +2312,32 @@ h3 {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(55% 120% at 0% 0%, var(--palette-brand-purple-opacity-75), var(--palette-transparent) 65%),
-    radial-gradient(45% 110% at 100% 100%, var(--palette-brand-orange-opacity-45), var(--palette-transparent) 60%),
-    radial-gradient(35% 70% at 75% 0%, var(--palette-violet-opacity-35), var(--palette-transparent) 70%),
-    linear-gradient(var(--palette-white-opacity-4) 1px, var(--palette-transparent) 1px) 0 0 / 100% 48px,
-    linear-gradient(90deg, var(--palette-white-opacity-4) 1px, var(--palette-transparent) 1px) 0 0 / 48px 100%;
+    radial-gradient(
+      55% 120% at 0% 0%,
+      var(--palette-brand-purple-opacity-75),
+      var(--palette-transparent) 65%
+    ),
+    radial-gradient(
+      45% 110% at 100% 100%,
+      var(--palette-brand-orange-opacity-45),
+      var(--palette-transparent) 60%
+    ),
+    radial-gradient(
+      35% 70% at 75% 0%,
+      var(--palette-violet-opacity-35),
+      var(--palette-transparent) 70%
+    ),
+    linear-gradient(
+        var(--palette-white-opacity-4) 1px,
+        var(--palette-transparent) 1px
+      )
+      0 0 / 100% 48px,
+    linear-gradient(
+        90deg,
+        var(--palette-white-opacity-4) 1px,
+        var(--palette-transparent) 1px
+      )
+      0 0 / 48px 100%;
 }
 .band-in {
   position: relative;
@@ -2326,9 +2427,22 @@ summary::after {
 /* starts on the FAQ's cream and fades to lavender, so there is no seam */
 .s-con {
   background:
-    radial-gradient(40% 45% at 8% 70%, var(--palette-violet-opacity-14), var(--palette-transparent) 70%),
-    radial-gradient(40% 45% at 95% 90%, var(--palette-shade-ff9a6b-opacity-14), var(--palette-transparent) 70%),
-    linear-gradient(180deg, var(--bg) 0, var(--palette-shade-f6f1ff) 45%, var(--palette-shade-f1ebff));
+    radial-gradient(
+      40% 45% at 8% 70%,
+      var(--palette-violet-opacity-14),
+      var(--palette-transparent) 70%
+    ),
+    radial-gradient(
+      40% 45% at 95% 90%,
+      var(--palette-shade-ff9a6b-opacity-14),
+      var(--palette-transparent) 70%
+    ),
+    linear-gradient(
+      180deg,
+      var(--bg) 0,
+      var(--palette-shade-f6f1ff) 45%,
+      var(--palette-shade-f1ebff)
+    );
 }
 .s-con .blob {
   display: none;

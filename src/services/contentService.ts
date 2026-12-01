@@ -2,12 +2,21 @@
 
 import { cache } from "react"
 import { z } from "zod"
-import { anchors, pages } from "@/config/routes"
+import { anchors, pages, paths } from "@/config/routes"
 import { bootstrapMock } from "@/mocks/bootstrap.mock"
+import { caseStudies } from "@/mocks/caseStudies.mock"
+import { locations } from "@/mocks/locations.mock"
+import { serviceCatalog, serviceGoals } from "@/mocks/serviceCatalog.mock"
+import { serviceDetails } from "@/mocks/serviceDetails.mock"
 import type {
   BootstrapResponse,
+  CaseStudy,
   FeaturedService,
+  LocationPageResponse,
   MegaMenu,
+  ServiceDetail,
+  ServiceGoal,
+  ServicePillar,
 } from "@/types/api.types"
 import { apiClient } from "./apiClient"
 
@@ -15,6 +24,11 @@ const implementedLinks = new Set<string>([
   "/",
   ...Object.values(anchors),
   ...Object.values(pages),
+  // Capability and service cards on /services.
+  ...serviceCatalog.flatMap(({ id, services }) => [
+    paths.catalog(id),
+    ...services.map((service) => paths.catalog(service.id)),
+  ]),
 ])
 const href = z
   .string()
@@ -151,12 +165,20 @@ export function getMegaMenus(
       .filter((category) => (category.menu ?? "services") === menu.id)
       .map((category) => ({
         ...category,
+        href:
+          menu.id === "services" && category.href === anchors.services
+            ? pages.services
+            : category.href,
+        view_all:
+          menu.id === "services" && category.view_all?.href === anchors.services
+            ? { ...category.view_all, href: pages.services }
+            : category.view_all,
         items: category.items.map((item) =>
-          menu.id === "services" &&
-          item.href === anchors.services &&
-          item.label.trim().toLowerCase() === "ai chatbots"
-            ? { ...item, href: pages.aiChatbots }
-            : item,
+          menu.id !== "services" || item.href !== anchors.services
+            ? item
+            : item.label.trim().toLowerCase() === "ai chatbots"
+              ? { ...item, href: pages.aiChatbots }
+              : { ...item, href: pages.services },
         ),
       }))
     menu.feature = navigation.menu_features?.[menu.id]
@@ -183,7 +205,7 @@ export async function getFeaturedServices(
         title: service.title,
         description: service.short_description,
         features: service.features,
-        href: anchors.services,
+        href: pages.services,
         tone: "p",
       })
     }
@@ -202,3 +224,42 @@ export function getFooterColumns(navigation: BootstrapResponse["navigation"]) {
     ]
   )
 }
+
+// Service detail pages, case studies and location pages are served from the
+// typed mocks until the content API defines their endpoints. Pages call these
+// getters, so switching to live data only changes this file.
+
+export const getServiceDetails = cache(
+  async (): Promise<readonly ServiceDetail[]> => serviceDetails,
+)
+
+export const getServiceDetail = cache(
+  async (slug: string): Promise<ServiceDetail | undefined> =>
+    serviceDetails.find((service) => service.slug === slug),
+)
+
+export const getCaseStudies = cache(
+  async (): Promise<readonly CaseStudy[]> => caseStudies,
+)
+
+export const getCaseStudy = cache(
+  async (slug: string): Promise<CaseStudy | undefined> =>
+    caseStudies.find((study) => study.slug === slug),
+)
+
+export const getLocations = cache(
+  async (): Promise<readonly LocationPageResponse[]> => locations,
+)
+
+export const getLocation = cache(
+  async (slug: string): Promise<LocationPageResponse | undefined> =>
+    locations.find((location) => location.slug === slug),
+)
+
+export const getServiceCatalog = cache(
+  async (): Promise<readonly ServicePillar[]> => serviceCatalog,
+)
+
+export const getServiceGoals = cache(
+  async (): Promise<readonly ServiceGoal[]> => serviceGoals,
+)

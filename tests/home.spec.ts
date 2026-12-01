@@ -29,7 +29,10 @@ test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
     .locator('a[href*="#"]:not([href="#"])')
     .evaluateAll((links) =>
       links
-        .map((link) => new URL((link as HTMLAnchorElement).href).hash.slice(1))
+        .map((link) => new URL((link as HTMLAnchorElement).href))
+        // Links such as /services#custom-ai-agents target another page.
+        .filter((url) => url.pathname === location.pathname)
+        .map((url) => url.hash.slice(1))
         .filter((id) => !document.getElementById(id)),
     )
   expect(dead).toEqual([])
@@ -118,14 +121,16 @@ test("mobile navigation, FAQ, approval and dry-run contact form", async ({
     .getByRole("navigation", { name: "Breadcrumb" })
     .getByRole("link", { name: "Services", exact: true })
     .click()
-  await expect(page).toHaveURL(/#services$/)
+  await expect(page).toHaveURL(/\/services$/)
   const faq = page.locator(".faq-l details").nth(1)
   await faq.locator("summary").click()
   await expect(faq).toHaveAttribute("open", "")
+  await page.goto("/#ai")
   await page.getByRole("button", { name: "Approve", exact: true }).click()
   await expect(
     page.getByRole("button", { name: "Approved", exact: true }),
   ).toHaveAttribute("aria-pressed", "true")
+  await page.goto("/#contact")
   const submit = page.getByRole("button", { name: "Book my free consultation" })
   await submit.click()
   await expect(page.getByText("Enter your name.")).toBeVisible()
@@ -353,7 +358,7 @@ test("Velora case study is linked, responsive, and interactive", async ({
     .getByRole("navigation", { name: "Main", exact: true })
     .getByRole("link", { name: "Case Study", exact: true })
     .click()
-  await expect(page).toHaveURL(/\/case-studies$/)
+  await expect(page).toHaveURL(/\/case-studies\/velora$/)
   await expect(page).toHaveTitle(/Velora Commerce Case Study/)
   const main = page.getByRole("main")
   const roadmap = main.getByRole("navigation", { name: "Case Study Roadmap" })
@@ -422,7 +427,7 @@ test("case study workflow tabs keep panel dimensions while switching", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" })
-  await page.goto("/case-studies#features")
+  await page.goto("/case-studies/velora#features")
   const demo = page
     .getByRole("group", { name: "Preview a support workflow" })
     .locator("..")
@@ -603,7 +608,7 @@ test("AI Chatbots service has working examples, FAQ and consultation links", asy
   await expect(question.locator("..")).toHaveAttribute("open", "")
   await expect(
     page.getByRole("link", { name: "View the case study" }),
-  ).toHaveAttribute("href", "/case-studies")
+  ).toHaveAttribute("href", "/case-studies/velora")
 
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 })
@@ -664,4 +669,44 @@ test("AI chatbots service page sections, anchors and responsive layout", async (
     page.getByRole("heading", { name: "Start small or go straight to launch" }),
   ).toBeInViewport()
   expect(errors).toEqual([])
+})
+
+test("dynamic routes, redirects and API route handlers", async ({
+  page,
+  request,
+}) => {
+  // The old case-study URL redirects permanently to the slug route.
+  const moved = await request.get("/case-studies", { maxRedirects: 0 })
+  expect(moved.status()).toBe(308)
+  expect(moved.headers()["location"]).toBe("/case-studies/velora")
+  await page.goto("/case-studies")
+  await expect(page).toHaveURL(/\/case-studies\/velora$/)
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+
+  // Only published slugs are built.
+  for (const path of [
+    "/services/not-a-service",
+    "/case-studies/not-a-study",
+    "/locations/london",
+  ]) {
+    expect((await request.get(path)).status()).toBe(404)
+  }
+
+  // Chat answers from the site assistant and validates input.
+  const chat = await request.post("/api/chat", {
+    data: { message: "How much does a project cost?" },
+  })
+  expect(chat.ok()).toBe(true)
+  expect((await chat.json()).reply.text).toContain("Pricing")
+  expect(
+    (await request.post("/api/chat", { data: { message: "" } })).status(),
+  ).toBe(400)
+
+  // The revalidation webhook never runs without the configured secret.
+  const revalidate = await request.post("/api/revalidate", {
+    headers: { authorization: "Bearer wrong-secret" },
+    data: { tags: ["bootstrap"] },
+  })
+  expect([401, 503]).toContain(revalidate.status())
+  expect((await revalidate.json()).revalidated).toBe(false)
 })

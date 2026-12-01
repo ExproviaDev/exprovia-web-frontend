@@ -14,7 +14,7 @@ import {
   openChatEvent,
   suggestedQuestions,
   type Reply,
-} from "@/features/chat/assistant"
+} from "@/services/chatService"
 import styles from "./ChatWidget.module.css"
 
 type Turn = { question: string; reply?: Reply }

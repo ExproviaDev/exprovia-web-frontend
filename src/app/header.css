@@ -267,8 +267,16 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, var(--palette-ink-opacity-0) 20%, var(--palette-ink-opacity-90)),
-    linear-gradient(150deg, var(--palette-brand-purple-opacity-55), var(--palette-brand-purple-opacity-0) 60%);
+    linear-gradient(
+      180deg,
+      var(--palette-ink-opacity-0) 20%,
+      var(--palette-ink-opacity-90)
+    ),
+    linear-gradient(
+      150deg,
+      var(--palette-brand-purple-opacity-55),
+      var(--palette-brand-purple-opacity-0) 60%
+    );
 }
 .mf-t {
   position: absolute;
@@ -323,7 +331,11 @@
   }
 }
 .mega-foot {
-  background: linear-gradient(90deg, var(--palette-shade-f6f2ff), var(--palette-shade-fff4ec));
+  background: linear-gradient(
+    90deg,
+    var(--palette-shade-f6f2ff),
+    var(--palette-shade-fff4ec)
+  );
   border-top: 1px solid var(--line);
   font-size: var(--text-size-14);
   color: var(--mut);

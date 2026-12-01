@@ -1,11 +1,11 @@
 import Link from "next/link"
 import { anchors } from "@/config/routes"
-import { BackgroundVideo } from "@/components/media/BackgroundVideo"
-import { media } from "@/data/media"
-import { ApprovalButton } from "@/features/home/ApprovalButton"
+import { BackgroundVideo } from "@/components/ui/BackgroundVideo"
+import { media } from "@/config/media"
+import { ApprovalButton } from "@/components/widgets/ApprovalButton"
 
 import type { BootstrapResponse } from "@/types/api.types"
-import { StatsSection } from "./StatsSection"
+import { StatsCounter } from "./StatsCounter"
 
 export function HeroSection({
   homepage,
@@ -101,7 +101,7 @@ export function HeroSection({
               </div>
             </div>
           </div>
-          <StatsSection stats={homepage.hero_stats} />
+          <StatsCounter stats={homepage.hero_stats} />
           <div className={"bt bt-sp"}>
             <small>{"Start small"}</small>
             <b>{"AI Discovery Sprint in 10 days"}</b>

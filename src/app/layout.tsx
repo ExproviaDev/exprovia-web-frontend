@@ -4,7 +4,6 @@ import type { ReactNode } from "react"
 import { site } from "@/config/site"
 import { Navbar } from "@/components/layout/Navbar"
 import { Footer } from "@/components/layout/Footer"
-import { ScrollReveal } from "@/components/ScrollReveal"
 import { AiChatbotWidget } from "@/components/widgets/AiChatbotWidget"
 import {
   getBootstrapData,
@@ -46,7 +45,6 @@ export default async function RootLayout({
           columns={getFooterColumns(navigation)}
         />
         <AiChatbotWidget />
-        <ScrollReveal />
       </body>
     </html>
   )

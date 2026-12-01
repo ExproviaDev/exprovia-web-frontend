@@ -5,11 +5,20 @@
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(60% 50% at 0% 0%, var(--palette-brand-purple-opacity-32), var(--palette-transparent) 70%),
-    radial-gradient(50% 45% at 100% 100%, var(--palette-brand-orange-opacity-18), var(--palette-transparent) 70%),
+    radial-gradient(
+      60% 50% at 0% 0%,
+      var(--palette-brand-purple-opacity-32),
+      var(--palette-transparent) 70%
+    ),
+    radial-gradient(
+      50% 45% at 100% 100%,
+      var(--palette-brand-orange-opacity-18),
+      var(--palette-transparent) 70%
+    ),
     var(--palette-footer-background);
   color: var(--palette-white);
-  padding-block: clamp(var(--space-56), 7vw, var(--space-104)) clamp(var(--space-10), 1.5vw, var(--space-24));
+  padding-block: clamp(var(--space-56), 7vw, var(--space-104))
+    clamp(var(--space-10), 1.5vw, var(--space-24));
 }
 
 /* CTA card */
@@ -22,7 +31,11 @@
   padding: clamp(var(--space-28), 4vw, var(--space-56));
   border-radius: var(--radius-32);
   background:
-    linear-gradient(135deg, var(--palette-brand-purple-opacity-28), var(--palette-brand-orange-opacity-12)),
+    linear-gradient(
+      135deg,
+      var(--palette-brand-purple-opacity-28),
+      var(--palette-brand-orange-opacity-12)
+    ),
     var(--palette-white-opacity-4);
   border: 1px solid var(--palette-white-opacity-14);
   box-shadow:
@@ -87,7 +100,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
   gap: var(--space-40) clamp(var(--space-24), 4vw, var(--space-64));
-  padding-block: clamp(var(--space-48), 6vw, var(--space-88)) clamp(var(--space-28), 3vw, var(--space-44));
+  padding-block: clamp(var(--space-48), 6vw, var(--space-88))
+    clamp(var(--space-28), 3vw, var(--space-44));
 }
 .logo {
   display: inline-block;
@@ -253,7 +267,10 @@
      from the viewport edge) wherever the page gutter is narrower than it */
   padding-inline-end: max(
     var(--space-0),
-    calc(var(--space-92) - var(--gut) - max(var(--space-0), (100vw - var(--content-max-width)) / 2))
+    calc(
+      var(--space-92) - var(--gut) -
+        max(var(--space-0), (100vw - var(--content-max-width)) / 2)
+    )
   );
   border-top: 1px solid var(--footer-line);
   font-size: var(--text-size-14);

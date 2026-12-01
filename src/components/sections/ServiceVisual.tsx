@@ -235,7 +235,13 @@ const visuals: Record<
           rx="10"
           fill="url(#sv-web-hero)"
         />
-        <circle cx="300" cy="126" r="18" fill="var(--palette-white)" opacity="0.35" />
+        <circle
+          cx="300"
+          cy="126"
+          r="18"
+          fill="var(--palette-white)"
+          opacity="0.35"
+        />
         <rect
           x="214"
           y="190"
@@ -258,7 +264,14 @@ const visuals: Record<
             className={styles.inkFill}
             filter={`url(#sv-${kind}-shadow)`}
           />
-          <rect x="343" y="77" width="98" height="198" rx="14" fill="var(--palette-white)" />
+          <rect
+            x="343"
+            y="77"
+            width="98"
+            height="198"
+            rx="14"
+            fill="var(--palette-white)"
+          />
           <rect
             x="376"
             y="82"
@@ -363,9 +376,28 @@ const visuals: Record<
           d="M100 88h66a6 6 0 0 1 6 5.6l4 50a6 6 0 0 1-6 6.4H96a6 6 0 0 1-6-6.4l4-50a6 6 0 0 1 6-5.6Z"
           fill="url(#sv-commerce-bag)"
         />
-        <path d="M93 104h80" stroke="var(--palette-shade-8a4526)" strokeWidth="2" opacity="0.5" />
-        <rect x="126" y="100" width="14" height="10" rx="2.5" fill="var(--palette-shade-f2c27b)" />
-        <rect x="54" y="46" width="52" height="20" rx="10" fill="var(--palette-white)" />
+        <path
+          d="M93 104h80"
+          stroke="var(--palette-shade-8a4526)"
+          strokeWidth="2"
+          opacity="0.5"
+        />
+        <rect
+          x="126"
+          y="100"
+          width="14"
+          height="10"
+          rx="2.5"
+          fill="var(--palette-shade-f2c27b)"
+        />
+        <rect
+          x="54"
+          y="46"
+          width="52"
+          height="20"
+          rx="10"
+          fill="var(--palette-white)"
+        />
         <text x="80" y="60" textAnchor="middle" className={styles.micro}>
           Bestseller
         </text>
@@ -407,9 +439,24 @@ const visuals: Record<
           Picked for you
         </text>
         {[
-          { y: 72, name: "Laptop sleeve", price: "$49", tone: "var(--palette-shade-e9d6c6)" },
-          { y: 112, name: "Travel wallet", price: "$35", tone: "var(--palette-shade-d6dde9)" },
-          { y: 152, name: "Rain cover", price: "$22", tone: "var(--palette-shade-d3e9dc)" },
+          {
+            y: 72,
+            name: "Laptop sleeve",
+            price: "$49",
+            tone: "var(--palette-shade-e9d6c6)",
+          },
+          {
+            y: 112,
+            name: "Travel wallet",
+            price: "$35",
+            tone: "var(--palette-shade-d6dde9)",
+          },
+          {
+            y: 152,
+            name: "Rain cover",
+            price: "$22",
+            tone: "var(--palette-shade-d3e9dc)",
+          },
         ].map(({ y, name, price, tone }, i) => (
           <g key={name}>
             {i > 0 && <path d={`M260 ${y - 4}h172`} className={styles.rule} />}
@@ -584,8 +631,16 @@ const visuals: Record<
       <>
         <defs>
           <linearGradient id="sv-growth-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="var(--palette-brand-purple)" stopOpacity="var(--gradient-opacity-service-growth-fill)" />
-            <stop offset="1" stopColor="var(--palette-brand-purple)" stopOpacity="var(--gradient-opacity-clear)" />
+            <stop
+              offset="0"
+              stopColor="var(--palette-brand-purple)"
+              stopOpacity="var(--gradient-opacity-service-growth-fill)"
+            />
+            <stop
+              offset="1"
+              stopColor="var(--palette-brand-purple)"
+              stopOpacity="var(--gradient-opacity-clear)"
+            />
           </linearGradient>
         </defs>
         <Panel kind={kind} x={34} y={26} w={412} h={150} />
@@ -756,8 +811,16 @@ export function ServiceVisual({ kind }: { kind: Kind }) {
           <circle cx="2" cy="2" r="1" className={styles.dot} />
         </pattern>
         <radialGradient id={`sv-${kind}-glow`} cx="0.85" cy="0.1" r="0.7">
-          <stop offset="0" className={styles.glowStop} stopOpacity="var(--gradient-opacity-service-glow)" />
-          <stop offset="1" className={styles.glowStop} stopOpacity="var(--gradient-opacity-clear)" />
+          <stop
+            offset="0"
+            className={styles.glowStop}
+            stopOpacity="var(--gradient-opacity-service-glow)"
+          />
+          <stop
+            offset="1"
+            className={styles.glowStop}
+            stopOpacity="var(--gradient-opacity-clear)"
+          />
         </radialGradient>
         <filter
           id={`sv-${kind}-shadow`}

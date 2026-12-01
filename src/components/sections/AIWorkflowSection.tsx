@@ -1,4 +1,3 @@
-
 export function AIWorkflowSection() {
   return (
     <section className={"sec s-ai"} id={"ai"} aria-labelledby={"h-ai"}>

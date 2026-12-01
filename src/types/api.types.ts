@@ -1,4 +1,6 @@
-﻿export interface SeoMeta {
+import type { ServiceIconName } from "@/components/ui/ServiceIcon"
+
+export interface SeoMeta {
   meta_title: string
   meta_description: string
   canonical_url: string
@@ -167,4 +169,223 @@ export interface LeadSubmissionResponse {
   success: boolean
   lead_id: string
   message: string
+}
+
+// ───────── Page content records ─────────
+// Served from src/mocks until the content API provides these endpoints.
+
+export type ServiceLink = { label: string; href: string }
+
+/**
+ * A tool shown in the integrations section. `logo` is a file in
+ * `public/icons` (Simple Icons, CC0); `icon` is a generic glyph for
+ * non-brand items. With neither, the item shows a lettered badge, which is
+ * used for brands whose logos are not available under an open licence.
+ */
+export type IntegrationItem = {
+  name: string
+  logo?: string
+  icon?: ServiceIconName
+}
+
+export type ServiceDetail = {
+  /** URL segment under /services. */
+  slug: string
+  /** Short name used in breadcrumbs and structured data. */
+  name: string
+  /** Page metadata. */
+  title: string
+  description: string
+  hero: {
+    eyebrow: string
+    heading: string
+    intro: string
+    primary: ServiceLink
+    secondary: ServiceLink
+    highlights: readonly string[]
+  }
+  facts: readonly { value: string; label: string }[]
+  problems: {
+    eyebrow: string
+    heading: string
+    intro: string
+    items: readonly { before: string; after: string }[]
+  }
+  useCases: {
+    eyebrow: string
+    heading: string
+    intro: string
+    items: readonly {
+      icon: ServiceIconName
+      title: string
+      description: string
+      examples: readonly string[]
+    }[]
+  }
+  features: {
+    eyebrow: string
+    heading: string
+    intro: string
+    items: readonly {
+      icon: ServiceIconName
+      title: string
+      description: string
+    }[]
+  }
+  architecture: {
+    eyebrow: string
+    heading: string
+    intro: string
+    stages: readonly {
+      label: string
+      title: string
+      items: readonly string[]
+    }[]
+    note: string
+  }
+  integrations: {
+    eyebrow: string
+    heading: string
+    intro: string
+    groups: readonly {
+      title: string
+      icon: ServiceIconName
+      description: string
+      items: readonly IntegrationItem[]
+    }[]
+    note: string
+    custom: { heading: string; description: string; link: ServiceLink }
+  }
+  process: {
+    eyebrow: string
+    heading: string
+    intro: string
+    steps: readonly {
+      title: string
+      icon: ServiceIconName
+      timing: string
+      /** First and last week of the phase; omit for ongoing work. */
+      weeks?: readonly [number, number]
+      description: string
+      deliverables: readonly string[]
+    }[]
+  }
+  engagements: {
+    eyebrow: string
+    heading: string
+    intro: string
+    plans: readonly {
+      name: string
+      badge?: string
+      price: string
+      timing: string
+      description: string
+      includes: readonly string[]
+      cta: ServiceLink
+      featured?: boolean
+    }[]
+    note: string
+  }
+  trust: {
+    eyebrow: string
+    heading: string
+    intro: string
+    items: readonly {
+      icon: ServiceIconName
+      title: string
+      description: string
+    }[]
+  }
+  proof?: {
+    eyebrow: string
+    heading: string
+    description: string
+    points: readonly string[]
+    link: ServiceLink
+  }
+  faqs: readonly { question: string; answer: string }[]
+  /** Consultation link shown in the on-page navigation. */
+  cta: ServiceLink
+  /** Optional interactive chat preview shown beside the hero copy. */
+  chatScenarios?: readonly [ChatScenario, ...ChatScenario[]]
+}
+
+export type ChatMessage = {
+  from: "user" | "bot"
+  text: string
+  /** Quick replies shown under a bot message. */
+  chips?: readonly string[]
+  /** Result of an action the bot took, such as a booking or ticket. */
+  card?: { label: string; title: string; meta: string }
+}
+
+export type ChatScenario = {
+  id: string
+  label: string
+  messages: readonly [ChatMessage, ...ChatMessage[]]
+  outcome: string
+}
+
+type CaseStudyPoint = readonly [title: string, detail: string]
+
+/**
+ * Full case-study page record. `CaseStudyItem` above is the API summary
+ * used in listings and location pages.
+ */
+export type CaseStudy = {
+  /** URL segment under /case-studies. */
+  slug: string
+  client: string
+  headline: string
+  summary: string
+  /** Illustrative studies are labelled as demonstrations and not indexed. */
+  demo: boolean
+  cover: { src: string; alt: string }
+  video?: { src: string; poster: string; caption: string }
+  facts: readonly CaseStudyPoint[]
+  metrics: readonly { value: string; label: string; detail: string }[]
+  sections: readonly {
+    id: string
+    label: string
+    title: string
+    summary: string
+    points: readonly CaseStudyPoint[]
+  }[]
+}
+
+/** One service in the /services catalog and the Services mega menu. */
+export type CatalogService = {
+  /** Anchor on /services, for example "custom-ai-agents". */
+  id: string
+  name: string
+  summary: string
+  /** Three concrete things the engagement includes. */
+  includes: readonly [string, string, string]
+  /** Slug of a published detail page under /services, when one exists. */
+  slug?: string
+}
+
+/** A group of related services, shown as one capability on /services. */
+export type ServicePillar = {
+  /** Anchor on /services, for example "ai-agents". */
+  id: string
+  title: string
+  tagline: string
+  description: string
+  tone: Tone
+  icon: ServiceIconName
+  visual: NonNullable<FeaturedService["visual"]>
+  services: readonly CatalogService[]
+}
+
+/** A business goal in the service finder, pointing at catalog services. */
+export type ServiceGoal = {
+  id: string
+  label: string
+  icon: ServiceIconName
+  /** Short list of what the goal covers, shown on the goal card. */
+  hint: string
+  description: string
+  /** Catalog service ids, most relevant first. */
+  serviceIds: readonly string[]
 }
