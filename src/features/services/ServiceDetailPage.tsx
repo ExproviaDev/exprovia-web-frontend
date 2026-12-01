@@ -1,10 +1,12 @@
+import Image from "next/image"
 import Link from "next/link"
 import { Fragment, type CSSProperties, type ReactNode } from "react"
 import { anchors } from "@/config/routes"
 import { site } from "@/config/site"
 import { JsonLd, organization } from "@/lib/structured-data"
 import { ServiceIcon } from "./ServiceIcon"
-import type { ServiceDetail } from "./types"
+import { ServiceSubnav } from "./ServiceSubnav"
+import type { IntegrationItem, ServiceDetail } from "./types"
 import styles from "./service-detail.module.css"
 
 const tones = ["c-p", "c-s", "c-t"] as const
@@ -74,6 +76,33 @@ function SmartLink({
     <Link href={href} className={className}>
       {children}
     </Link>
+  )
+}
+
+/** Brand logo, generic glyph, or lettered badge for an integration. */
+function IntegrationMark({ item }: { item: IntegrationItem }) {
+  if (item.logo)
+    return (
+      <span className={styles.mark} aria-hidden="true">
+        <Image
+          src={`/icons/${item.logo}.svg`}
+          alt=""
+          width={22}
+          height={22}
+          unoptimized
+        />
+      </span>
+    )
+  if (item.icon)
+    return (
+      <span className={`${styles.mark} ${styles.markIcon}`} aria-hidden="true">
+        <ServiceIcon name={item.icon} size={18} />
+      </span>
+    )
+  return (
+    <span className={`${styles.mark} ${styles.markLetter}`} aria-hidden="true">
+      {item.name.charAt(0)}
+    </span>
   )
 }
 
@@ -227,20 +256,7 @@ export function ServiceDetailPage({
       </section>
 
       {/* On-page navigation */}
-      <nav aria-label="On this page" className={styles.subnav}>
-        <div className="wrap">
-          <ul>
-            {sections.map(({ id, label }) => (
-              <li key={id}>
-                <a href={`#${id}`}>{label}</a>
-              </li>
-            ))}
-          </ul>
-          <Link className="btn pri sm" href={cta.href}>
-            {cta.label}
-          </Link>
-        </div>
-      </nav>
+      <ServiceSubnav sections={sections} cta={cta} />
 
       {/* Problems */}
       <section
@@ -373,18 +389,51 @@ export function ServiceDetailPage({
         <div className="wrap">
           <SectionHeading id="integrations-title" {...integrations} />
           <div className={styles.integrations} data-reveal-group>
-            {integrations.groups.map(({ title, items }) => (
-              <div key={title} className="glass" data-reveal="fade">
-                <h3>{title}</h3>
-                <ul>
-                  {items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            {integrations.groups.map(
+              ({ title, icon, description, items }, index) => (
+                <article
+                  key={title}
+                  className={`card glass ${styles.integrationGroup} ${tones[index % tones.length]}`}
+                  data-reveal="fade"
+                >
+                  <div className={styles.groupHead}>
+                    <span className={styles.icon}>
+                      <ServiceIcon name={icon} />
+                    </span>
+                    <div>
+                      <h3>{title}</h3>
+                      <p>{description}</p>
+                    </div>
+                  </div>
+                  <ul className={styles.tools}>
+                    {items.map((item) => (
+                      <li key={item.name}>
+                        <IntegrationMark item={item} />
+                        {item.name}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ),
+            )}
           </div>
-          <p className={styles.note}>{integrations.note}</p>
+          <div className={styles.customTool} data-reveal="fade">
+            <span className={styles.customIcon}>
+              <ServiceIcon name="connect" />
+            </span>
+            <div>
+              <h3>{integrations.custom.heading}</h3>
+              <p>
+                {integrations.custom.description} {integrations.note}
+              </p>
+            </div>
+            <SmartLink
+              className="btn ghost"
+              href={integrations.custom.link.href}
+            >
+              {integrations.custom.link.label} <Arrow />
+            </SmartLink>
+          </div>
         </div>
       </section>
 

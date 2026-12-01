@@ -2,6 +2,18 @@ import type { ServiceIconName } from "./ServiceIcon"
 
 export type ServiceLink = { label: string; href: string }
 
+/**
+ * A tool shown in the integrations section. `logo` is a file in
+ * `public/icons` (Simple Icons, CC0); `icon` is a generic glyph for
+ * non-brand items. With neither, the item shows a lettered badge, which is
+ * used for brands whose logos are not available under an open licence.
+ */
+export type IntegrationItem = {
+  name: string
+  logo?: string
+  icon?: ServiceIconName
+}
+
 export type ServiceDetail = {
   /** Short name used in breadcrumbs and structured data. */
   name: string
@@ -61,8 +73,14 @@ export type ServiceDetail = {
     eyebrow: string
     heading: string
     intro: string
-    groups: readonly { title: string; items: readonly string[] }[]
+    groups: readonly {
+      title: string
+      icon: ServiceIconName
+      description: string
+      items: readonly IntegrationItem[]
+    }[]
     note: string
+    custom: { heading: string; description: string; link: ServiceLink }
   }
   process: {
     eyebrow: string

@@ -3,6 +3,8 @@
 .page {
   /* height of the sticky site header (.hdr) */
   --svc-header: 77px;
+  /* height of the on-page navigation bar */
+  --svc-subnav: 60px;
   background: var(--bg);
 }
 @media (max-width: 1100px) {
@@ -179,13 +181,20 @@
   white-space: nowrap;
   color: var(--mut);
   transition:
-    background 0.2s,
-    color 0.2s;
+    background 0.25s,
+    box-shadow 0.25s,
+    color 0.25s;
 }
 .subnav a:not(:global(.btn)):hover,
 .subnav a:not(:global(.btn)):focus-visible {
   background: var(--palette-brand-purple-opacity-8);
   color: var(--P);
+}
+/* the section currently in view */
+.subnav a[aria-current="true"]:not(:global(.btn)) {
+  background: var(--palette-brand-green-opacity-18);
+  box-shadow: inset 0 0 0 1px var(--palette-brand-green-opacity-40);
+  color: var(--G-text);
 }
 .subnav :global(.btn) {
   flex: none;
@@ -206,8 +215,16 @@
 .peach {
   background: var(--palette-shade-fff2e8);
 }
+/* Land each section with its heading 40px below the sticky header and
+   on-page nav, instead of leaving the full section padding above it.
+   Browsers add this margin to the root scroll-padding-top (100px in
+   globals.css), so that amount is taken back out. */
 .page :global(.sec) {
-  scroll-margin-top: calc(var(--svc-header) + 56px);
+  --root-scroll-padding: 100px;
+  scroll-margin-top: calc(
+    var(--svc-header) + var(--svc-subnav) - var(--section-padding) +
+      var(--space-40) - var(--root-scroll-padding)
+  );
 }
 
 .icon {
@@ -433,39 +450,151 @@
 }
 
 /* ───────── integrations ───────── */
+/* bento: two wide groups on top, three below */
 .integrations {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 228px), 1fr));
-  gap: var(--space-16);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-20);
 }
-.integrations > div {
-  padding: var(--space-24);
-  border-radius: var(--radius-22);
+.integrationGroup {
+  grid-column: span 2;
+  padding: clamp(var(--space-22), 2.2vw, var(--space-30));
+  gap: var(--space-20);
 }
-.integrations h3 {
-  margin-bottom: var(--space-14);
-  font-size: var(--text-size-18);
+.integrationGroup:nth-child(-n + 2) {
+  grid-column: span 3;
 }
-.integrations ul {
+.groupHead {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
+  align-items: flex-start;
+  gap: var(--space-14);
+}
+.groupHead h3 {
+  font-size: var(--text-size-20);
+}
+.groupHead p {
+  margin-top: var(--space-4);
+  color: var(--mut);
+  font-size: var(--text-size-14);
+}
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+  gap: var(--space-10);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.integrations li {
-  padding: var(--space-6) var(--space-12);
-  border-radius: var(--radius-999);
+.tools li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  min-width: 0;
+  padding: var(--space-8) var(--space-12) var(--space-8) var(--space-8);
+  border-radius: var(--radius-14);
   background: var(--palette-white);
   border: 1px solid var(--line);
   font-size: var(--text-size-14);
   font-weight: 500;
+  line-height: 1.25;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s,
+    translate 0.25s;
 }
+@media (hover: hover) and (pointer: fine) {
+  .tools li:hover {
+    translate: 0 -2px;
+    border-color: color-mix(in srgb, var(--tc) 40%, var(--palette-transparent));
+    box-shadow: 0 12px 22px -16px var(--palette-ink-opacity-45);
+  }
+}
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-10);
+  background: var(--palette-shade-f7f5fb);
+  border: 1px solid var(--line);
+}
+.markIcon {
+  background: var(--tt);
+  border-color: var(--palette-transparent);
+  color: var(--tc);
+}
+/* brands without an openly licensed logo */
+.markLetter {
+  background: var(--palette-ink);
+  border-color: var(--palette-ink);
+  color: var(--palette-white);
+  font: 700 var(--text-size-15) / 1 var(--fd);
+}
+
+.customTool {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16) var(--space-20);
+  margin-top: var(--space-20);
+  padding: var(--space-20) clamp(var(--space-20), 2.4vw, var(--space-30));
+  border-radius: var(--radius-24);
+  border: 1.5px dashed var(--palette-brand-purple-opacity-28);
+  background: var(--palette-white-opacity-58);
+}
+.customTool > div {
+  flex: 1 1 320px;
+}
+.customTool h3 {
+  font-size: var(--text-size-18);
+}
+.customTool p {
+  margin-top: var(--space-4);
+  color: var(--mut);
+  font-size: var(--text-size-14);
+}
+.customIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--G);
+  color: var(--G-ink);
+}
+
 .note {
   margin-top: var(--space-24);
   color: var(--mut);
   font-size: var(--text-size-14);
+}
+
+@media (max-width: 1100px) {
+  .integrationGroup,
+  .integrationGroup:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+  .integrationGroup:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 720px) {
+  .integrations {
+    grid-template-columns: 1fr;
+  }
+  .integrationGroup,
+  .integrationGroup:nth-child(-n + 2),
+  .integrationGroup:last-child {
+    grid-column: auto;
+  }
+  .tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .customTool :global(.btn) {
+    flex: 1 1 100%;
+  }
 }
 
 /* ───────── process ───────── */
@@ -507,10 +636,9 @@
 }
 .ganttGrid {
   display: grid;
-  grid-template-columns: minmax(170px, 1.2fr) repeat(
-      var(--weeks),
-      minmax(70px, 1fr)
-    ) minmax(110px, 1.25fr);
+  grid-template-columns:
+    minmax(170px, 1.2fr) repeat(var(--weeks), minmax(70px, 1fr))
+    minmax(110px, 1.25fr);
   grid-template-rows: 34px repeat(var(--rows), 44px);
   row-gap: var(--space-6);
   min-width: 760px;
@@ -596,12 +724,16 @@
   justify-content: space-between;
   margin-bottom: var(--space-6);
 }
+/* A soft solid fill. An outline (text-stroke) traces the overlapping
+   contours inside Outfit's variable glyphs and shows stray inner lines. */
 .stepNo {
   font: 700 var(--text-size-40) / 1 var(--fd);
-  letter-spacing: -0.04em;
-  color: transparent;
-  -webkit-text-stroke: 1.5px
-    color-mix(in srgb, var(--tc, var(--P)) 45%, var(--palette-transparent));
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--tc, var(--P)) 24%, var(--palette-transparent));
+}
+.stepOngoing .stepNo {
+  color: color-mix(in srgb, var(--G) 42%, var(--palette-transparent));
 }
 .timing {
   align-self: flex-start;
