@@ -1,7 +1,7 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(14px, 1.45vw, 24px);
+  gap: clamp(var(--space-14), 1.45vw, var(--space-24));
 }
 
 .card {
@@ -16,25 +16,25 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 24px;
+  gap: var(--space-24);
   min-width: 0;
   min-height: 205px;
-  padding: clamp(16px, 1.55vw, 26px);
-  border: 1px solid color-mix(in srgb, var(--accent) 12%, white);
+  padding: clamp(var(--space-16), 1.55vw, var(--space-26));
+  border: 1px solid color-mix(in srgb, var(--accent) var(--mix-technology-card-tint), var(--palette-white));
   border-radius: var(--r);
   background:
     linear-gradient(
       151deg,
-      color-mix(in srgb, var(--accent) 5%, transparent),
-      transparent 48%
+      color-mix(in srgb, var(--accent) var(--mix-technology-card-glow), var(--palette-transparent)),
+      var(--palette-transparent) 48%
     ),
     radial-gradient(
       ellipse at 95% 0%,
-      color-mix(in srgb, var(--accent) 16%, white),
-      transparent 57%
+      color-mix(in srgb, var(--accent) var(--mix-technology-card-overlay), var(--palette-white)),
+      var(--palette-transparent) 57%
     ),
-    linear-gradient(145deg, #fff, var(--bg));
-  box-shadow: 0 22px 35px -27px rgba(27, 21, 48, 0.34);
+    linear-gradient(145deg, var(--palette-white), var(--bg));
+  box-shadow: 0 22px 35px -27px var(--palette-ink-opacity-34);
   transition:
     border-color 180ms ease,
     box-shadow 180ms ease;
@@ -47,7 +47,7 @@
   --art-x: 50%;
 }
 .card:nth-child(3) {
-  --accent: #bc4e24;
+  --accent: var(--palette-shade-bc4e24);
   --art-x: 100%;
 }
 .card:nth-child(4) {
@@ -67,7 +67,7 @@
   z-index: 1;
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--space-12);
   min-height: clamp(72px, 6vw, 99px);
   padding-inline-end: calc(var(--art-size) * 0.78);
 }
@@ -77,9 +77,9 @@
   flex: 0 0 clamp(38px, 3.5vw, 56px);
   aspect-ratio: 1;
   place-items: center;
-  border-radius: 14px;
+  border-radius: var(--radius-14);
   color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, white);
+  background: color-mix(in srgb, var(--accent) var(--mix-technology-card-tint), var(--palette-white));
 }
 
 .icon svg {
@@ -87,13 +87,13 @@
   height: 49%;
 }
 .heading h3 {
-  font-size: clamp(20px, 1.7vw, 28px);
+  font-size: clamp(var(--text-size-20), 1.7vw, var(--text-size-28));
   letter-spacing: -0.035em;
 }
 .heading p {
-  margin-top: 6px;
+  margin-top: var(--space-6);
   color: var(--mut);
-  font-size: clamp(14px, 1.02vw, 17px);
+  font-size: clamp(var(--text-size-14), 1.02vw, var(--text-size-17));
   line-height: 1.4;
   max-width: 32ch;
 }
@@ -113,7 +113,7 @@
   z-index: 1;
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: var(--space-7);
   list-style: none;
   padding: 0;
   margin: 0;
@@ -126,14 +126,14 @@
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 7px 10px;
+  gap: var(--space-7);
+  padding: var(--space-7) var(--space-10);
   min-height: 38px;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-12);
+  background: var(--palette-white-opacity-90);
   color: var(--fg);
-  box-shadow: 0 1px 3px rgba(27, 21, 48, 0.06);
+  box-shadow: 0 1px 3px var(--palette-ink-opacity-6);
   font-size: 0.89rem;
   font-weight: 600;
   white-space: nowrap;
@@ -146,8 +146,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
-    border-color: color-mix(in srgb, var(--accent) 34%, white);
-    box-shadow: 0 24px 40px -26px rgba(27, 21, 48, 0.41);
+    border-color: color-mix(in srgb, var(--accent) var(--mix-technology-card-hover-border), var(--palette-white));
+    box-shadow: 0 24px 40px -26px var(--palette-ink-opacity-41);
   }
 }
 
@@ -173,7 +173,7 @@
   .card:nth-child(4) {
     --art-size: clamp(96px, 26vw, 138px);
     min-height: auto;
-    gap: 18px;
+    gap: var(--space-18);
   }
   .heading {
     min-height: 66px;

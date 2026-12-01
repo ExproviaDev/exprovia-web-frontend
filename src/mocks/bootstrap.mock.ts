@@ -1,38 +1,11 @@
 import { anchors, pages } from "@/config/routes"
-
-type Href =
-  (typeof anchors)[keyof typeof anchors] | (typeof pages)[keyof typeof pages]
-type Tone = "p" | "s" | "t"
-
-export type NavLink = { label: string; href: Href }
-
-export type MegaColumn = {
-  title: string
-  href?: Href
-  /** SVG path data drawn on a 24×24 stroke icon. */
-  icon: string
-  tone: Tone
-  links: readonly NavLink[]
-  viewAll?: Href
-}
-
-export type MegaFeature = {
-  href: Href
-  image: string
-  alt: string
-  eyebrow: string
-  title: string
-  text: string
-  cta: string
-}
-
-export type MegaMenu = {
-  name: "Services" | "Solutions"
-  layout: "m6" | "m3"
-  columns: readonly MegaColumn[]
-  feature: MegaFeature
-  footer: { text: string; link: NavLink }
-}
+import { featuredServices } from "./services.mock"
+import type {
+  BootstrapResponse,
+  FooterNavigation,
+  MegaMenuCategory,
+  NavigationItem,
+} from "@/types/api.types"
 
 const icons = {
   bot: "M12 8V4H8M4 12a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM9 13v1M15 13v1M2 14h2M20 14h2",
@@ -50,9 +23,7 @@ const icons = {
     "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",
 } as const
 
-const services: MegaMenu = {
-  name: "Services",
-  layout: "m6",
+const services = {
   columns: [
     {
       title: "AI Agents & Automation",
@@ -61,7 +32,7 @@ const services: MegaMenu = {
       tone: "p",
       viewAll: anchors.services,
       links: [
-        { label: "AI Chatbots", href: anchors.services },
+        { label: "AI Chatbots", href: pages.aiChatbots },
         { label: "Custom AI Agents", href: anchors.services },
         { label: "AI Voice Agents", href: anchors.services },
         { label: "Workflow Automation", href: anchors.services },
@@ -152,11 +123,9 @@ const services: MegaMenu = {
     text: "Not sure which service fits? Our AI agent can point you in the right direction.",
     link: { label: "Talk to our AI", href: anchors.ai },
   },
-}
+} as const
 
-const solutions: MegaMenu = {
-  name: "Solutions",
-  layout: "m3",
+const solutions = {
   columns: [
     {
       title: "By industry",
@@ -211,13 +180,142 @@ const solutions: MegaMenu = {
     text: "See how we've solved this for teams like yours.",
     link: { label: "Browse our work", href: anchors.work },
   },
+} as const
+
+const columns: FooterNavigation["columns"] = [
+  {
+    title: "Services",
+    links: services.columns.map(({ title }) => ({
+      label: title,
+      href: anchors.services,
+    })),
+  },
+  {
+    title: "Industries",
+    links: solutions.columns[0].links.slice(0, 6),
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About Exprovia", href: anchors.company },
+      { label: "Featured work", href: anchors.work },
+      { label: "Client reviews", href: anchors.reviews },
+      { label: "Discovery Sprint", href: anchors.sprint },
+      { label: "Insights", href: anchors.insights },
+      { label: "Contact", href: anchors.contact },
+    ],
+  },
+]
+
+const companies = [
+  "Northwind",
+  "Bluepeak",
+  "Lumora",
+  "Kestrel Labs",
+  "Verdant Health",
+  "Orbitly",
+  "Harbor & Co",
+  "Novaline",
+]
+
+const quickLinks: NavigationItem[] = [
+  { id: "work", label: "Work", href: anchors.work },
+  { id: "case-study", label: "Case Study", href: pages.caseStudies },
+  { id: "insights", label: "Insights", href: anchors.insights },
+  { id: "company", label: "Company", href: anchors.company },
+]
+
+function categories(menu: "services" | "solutions"): MegaMenuCategory[] {
+  return (menu === "services" ? services.columns : solutions.columns).map(
+    (column, index) => {
+      const id = menu + "-" + (index + 1)
+      return {
+        id,
+        menu,
+        category_title: column.title,
+        icon: column.icon,
+        tone: column.tone,
+        href: "href" in column ? column.href : undefined,
+        view_all:
+          "viewAll" in column
+            ? { label: "View all", href: column.viewAll }
+            : undefined,
+        items: column.links.map((link, item) => ({
+          ...link,
+          id: id + "-" + (item + 1),
+        })),
+      }
+    },
+  )
 }
 
-export const megaMenus = [services, solutions] as const
-
-export const primaryLinks: readonly NavLink[] = [
-  { label: "Work", href: anchors.work },
-  { label: "Case Study", href: pages.caseStudies },
-  { label: "Insights", href: anchors.insights },
-  { label: "Company", href: anchors.company },
-]
+export const bootstrapMock: BootstrapResponse = {
+  navigation: {
+    mega_menu: [...categories("services"), ...categories("solutions")],
+    quick_links: quickLinks,
+    menu_labels: { services: "Services", solutions: "Solutions" },
+    menu_features: { services: services.feature, solutions: solutions.feature },
+    menu_footers: { services: services.footer, solutions: solutions.footer },
+    header_actions: {
+      consultation: { label: "Book a call", href: anchors.contact },
+      chat: { label: "Talk to our AI", href: anchors.ai },
+    },
+    footer: {
+      columns,
+      consultation: { label: "Book a consultation", href: anchors.contact },
+      chat: { label: "Talk to our AI", href: anchors.ai },
+      contacts: [
+        {
+          label: "Book a free 30-minute call",
+          detail: "Reply within one business day",
+          href: anchors.contact,
+          kind: "calendar",
+        },
+        {
+          label: "See our AI agent at work",
+          detail: "From inquiry to booked meeting",
+          href: anchors.ai,
+          kind: "chat",
+        },
+      ],
+      rating: {
+        label: "4.9 average from 593+ client reviews",
+        href: anchors.reviews,
+      },
+    },
+  },
+  homepage: {
+    hero_title:
+      "AI agents, automation & web systems that do the work for your business.",
+    hero_subtitle:
+      "We design, build and run AI-powered websites, agents and integrations — from strategy to a live system your team trusts.",
+    hero_stats: [
+      {
+        id: "reviews",
+        label: "4.9 ★ rating",
+        value: "593+",
+        description:
+          "client reviews with a 4.9 ★ average, from projects across the UK, USA, Germany and Australia.",
+      },
+    ],
+    hero_actions: {
+      consultation: {
+        label: "Book a free consultation",
+        href: anchors.contact,
+      },
+      secondary: { label: "See our AI in action", href: anchors.ai },
+      reviews: { label: "from 593+ client reviews", href: anchors.reviews },
+    },
+    trusted_logos: companies.map((company_name, index) => ({
+      id: "company-" + index,
+      company_name,
+      logo_url: "",
+      width: 0,
+      height: 0,
+    })),
+    trust_label:
+      "Trusted by businesses in the UK, USA, Germany, Australia & Canada",
+    featured_service_ids: featuredServices.map(({ id }) => id),
+    featured_services: featuredServices,
+  },
+}

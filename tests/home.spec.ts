@@ -109,8 +109,16 @@ test("mobile navigation, FAQ, approval and dry-run contact form", async ({
   await toggle.click()
   await page.getByRole("button", { name: "Services" }).click()
   await page.getByRole("link", { name: "AI Chatbots", exact: true }).click()
-  await expect(page).toHaveURL(/#services$/)
+  await expect(page).toHaveURL(/\/services\/ai-chatbots$/)
   await expect(toggle).toHaveAttribute("aria-expanded", "false")
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "AI chatbots that know your business.",
+  )
+  await page
+    .getByRole("navigation", { name: "Breadcrumb" })
+    .getByRole("link", { name: "Services", exact: true })
+    .click()
+  await expect(page).toHaveURL(/#services$/)
   const faq = page.locator(".faq-l details").nth(1)
   await faq.locator("summary").click()
   await expect(faq).toHaveAttribute("open", "")
@@ -567,4 +575,93 @@ test("mobile reviews show one card at a time with carousel controls", async ({
   await expect(
     page.getByRole("link", { name: "View all reviews" }),
   ).toHaveAttribute("href", "#")
+})
+
+test("AI Chatbots service has working examples, FAQ and consultation links", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/")
+  await page.getByRole("button", { name: "Services", exact: true }).hover()
+  await page.getByRole("link", { name: "AI Chatbots", exact: true }).click()
+  await expect(page).toHaveURL(/\/services\/ai-chatbots$/)
+  await expect(page).toHaveTitle(/AI Chatbot Development/)
+  const examples = page.getByRole("group", {
+    name: "Choose a chatbot scenario",
+  })
+  const handoff = examples.getByRole("button", { name: "Human handoff" })
+  await handoff.focus()
+  await page.keyboard.press("Enter")
+  await expect(handoff).toHaveAttribute("aria-pressed", "true")
+  await expect(
+    page.getByText("Conversation context ready for support"),
+  ).toBeVisible()
+  await page.getByRole("link", { name: "See what's included" }).click()
+  await expect(page).toHaveURL(/#features$/)
+  const question = page.getByText("What happens when the chatbot is unsure?")
+  await question.click()
+  await expect(question.locator("..")).toHaveAttribute("open", "")
+  await expect(
+    page.getByRole("link", { name: "View the case study" }),
+  ).toHaveAttribute("href", "/case-studies")
+
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width)
+  }
+
+  await page.getByRole("link", { name: "Discuss your chatbot" }).click()
+  await expect(page).toHaveURL(/\/#contact$/)
+})
+
+test("AI chatbots service page sections, anchors and responsive layout", async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto("/services/ai-chatbots")
+    await expect(page.locator("h1")).toHaveCount(1)
+    await expect(page).toHaveTitle(/AI Chatbot Development/)
+    for (const id of [
+      "use-cases",
+      "features",
+      "how-it-works",
+      "integrations",
+      "process",
+      "pricing",
+      "faq",
+    ]) {
+      await expect(page.locator(`#${id}`)).toHaveCount(1)
+    }
+    const dead = await page
+      .locator('main a[href^="#"]')
+      .evaluateAll((links) =>
+        links
+          .map((link) => link.getAttribute("href")!.slice(1))
+          .filter((id) => !document.getElementById(id)),
+      )
+    expect(dead).toEqual([])
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      ),
+    ).toBeLessThanOrEqual(0)
+  }
+  await page.getByRole("button", { name: "Appointments", exact: true }).click()
+  await expect(
+    page.getByText("Slot checked against the live calendar"),
+  ).toBeVisible()
+  await page
+    .getByRole("navigation", { name: "On this page" })
+    .getByRole("link", { name: "Pricing" })
+    .click()
+  await expect(page).toHaveURL(/#pricing$/)
+  await expect(
+    page.getByRole("heading", { name: "Start small or go straight to launch" }),
+  ).toBeInViewport()
+  expect(errors).toEqual([])
 })

@@ -1,9 +1,9 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
-import { choices, consultationSchema } from "./schema"
+import { choices, consultationSchema } from "@/features/contact/schema"
 
-export function ContactForm({ email }: { email?: string }) {
+export function LeadCaptureForm({ email }: { email?: string }) {
   const [errors, setErrors] = useState<{ name?: string; email?: string }>({})
   const [showContact, setShowContact] = useState(false)
   function submit(event: FormEvent<HTMLFormElement>) {

@@ -2,10 +2,15 @@ import type { Metadata } from "next"
 import localFont from "next/font/local"
 import type { ReactNode } from "react"
 import { site } from "@/config/site"
-import { Header } from "@/components/layout/Header"
+import { Navbar } from "@/components/layout/Navbar"
 import { Footer } from "@/components/layout/Footer"
 import { ScrollReveal } from "@/components/ScrollReveal"
-import { ChatWidget } from "@/features/chat/ChatWidget"
+import { AiChatbotWidget } from "@/components/widgets/AiChatbotWidget"
+import {
+  getBootstrapData,
+  getFooterColumns,
+  getMegaMenus,
+} from "@/services/contentService"
 import "./globals.css"
 
 const outfit = localFont({
@@ -22,17 +27,25 @@ export const metadata: Metadata = {
   robots: { index: site.indexable, follow: site.indexable },
 }
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode
+}) {
+  const { navigation } = await getBootstrapData()
   return (
     <html lang="en" className={outfit.variable}>
       <body>
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <Header />
+        <Navbar menus={getMegaMenus(navigation)} navigation={navigation} />
         {children}
-        <Footer />
-        <ChatWidget />
+        <Footer
+          footer={navigation.footer}
+          columns={getFooterColumns(navigation)}
+        />
+        <AiChatbotWidget />
         <ScrollReveal />
       </body>
     </html>

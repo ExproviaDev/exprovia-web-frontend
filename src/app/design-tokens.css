@@ -1,0 +1,137 @@
+/* Site-wide typography, layout, spacing, and corner radii. */
+:root {
+  /* Typography and shared layout */
+  --font-site: var(--font-outfit), "Outfit", sans-serif;
+  --content-max-width: 1680px;
+  --gut: clamp(20px, 4vw, 72px);
+  --section-padding: clamp(80px, 9vw, 140px);
+
+  /* Font sizes */
+  --text-size-8-5: 8.5px;
+  --text-size-10: 10px;
+  --text-size-10-5: 10.5px;
+  --text-size-11: 11px;
+  --text-size-11-5: 11.5px;
+  --text-size-12: 12px;
+  --text-size-12-5: 12.5px;
+  --text-size-13: 13px;
+  --text-size-13-5: 13.5px;
+  --text-size-14: 14px;
+  --text-size-14-5: 14.5px;
+  --text-size-15: 15px;
+  --text-size-15-5: 15.5px;
+  --text-size-16: 16px;
+  --text-size-16-5: 16.5px;
+  --text-size-17: 17px;
+  --text-size-18: 18px;
+  --text-size-20: 20px;
+  --text-size-21: 21px;
+  --text-size-22: 22px;
+  --text-size-23: 23px;
+  --text-size-24: 24px;
+  --text-size-26: 26px;
+  --text-size-28: 28px;
+  --text-size-30: 30px;
+  --text-size-34: 34px;
+  --text-size-36: 36px;
+  --text-size-38: 38px;
+  --text-size-40: 40px;
+  --text-size-44: 44px;
+  --text-size-52: 52px;
+  --text-size-58: 58px;
+  --text-size-64: 64px;
+  --text-size-68: 68px;
+  --text-size-74: 74px;
+  --text-size-92: 92px;
+  --text-size-200: 200px;
+
+  /* Spacing */
+  --space-negative-180: -180px;
+  --space-negative-17: -17px;
+  --space-negative-10: -10px;
+  --space-negative-6: -6px;
+  --space-negative-1: -1px;
+  --space-0: 0px;
+  --space-1: 1px;
+  --space-2: 2px;
+  --space-3: 3px;
+  --space-4: 4px;
+  --space-5: 5px;
+  --space-6: 6px;
+  --space-7: 7px;
+  --space-8: 8px;
+  --space-9: 9px;
+  --space-10: 10px;
+  --space-11: 11px;
+  --space-12: 12px;
+  --space-13: 13px;
+  --space-14: 14px;
+  --space-15: 15px;
+  --space-16: 16px;
+  --space-17: 17px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --space-21: 21px;
+  --space-22: 22px;
+  --space-23: 23px;
+  --space-24: 24px;
+  --space-26: 26px;
+  --space-28: 28px;
+  --space-30: 30px;
+  --space-32: 32px;
+  --space-34: 34px;
+  --space-36: 36px;
+  --space-40: 40px;
+  --space-42: 42px;
+  --space-44: 44px;
+  --space-48: 48px;
+  --space-50: 50px;
+  --space-56: 56px;
+  --space-58: 58px;
+  --space-60: 60px;
+  --space-62: 62px;
+  --space-64: 64px;
+  --space-72: 72px;
+  --space-80: 80px;
+  --space-82: 82px;
+  --space-88: 88px;
+  --space-92: 92px;
+  --space-94: 94px;
+  --space-96: 96px;
+  --space-104: 104px;
+
+  /* Corner radii */
+  --radius-2: 2px;
+  --radius-3: 3px;
+  --radius-4: 4px;
+  --radius-5: 5px;
+  --radius-6: 6px;
+  --radius-7: 7px;
+  --radius-8: 8px;
+  --radius-9: 9px;
+  --radius-10: 10px;
+  --radius-11: 11px;
+  --radius-12: 12px;
+  --radius-13: 13px;
+  --radius-14: 14px;
+  --radius-15: 15px;
+  --radius-16: 16px;
+  --radius-17: 17px;
+  --radius-18: 18px;
+  --radius-19: 19px;
+  --radius-20: 20px;
+  --radius-22: 22px;
+  --radius-24: 24px;
+  --radius-26: 26px;
+  --radius-28: 28px;
+  --radius-32: 32px;
+  --radius-34: 34px;
+  --radius-36: 36px;
+  --radius-999: 999px;
+}
+
+body {
+  --r: var(--radius-24);
+  --fd: var(--font-site);
+  --fb: var(--font-site);
+}

@@ -4,7 +4,16 @@ import { BackgroundVideo } from "@/components/media/BackgroundVideo"
 import { media } from "@/data/media"
 import { ApprovalButton } from "@/features/home/ApprovalButton"
 
-export function HeroSection() {
+import type { BootstrapResponse } from "@/types/api.types"
+import { StatsSection } from "./StatsSection"
+
+export function HeroSection({
+  homepage,
+}: {
+  homepage: BootstrapResponse["homepage"]
+}) {
+  const actions = homepage.hero_actions
+  const mainStat = homepage.hero_stats[0]
   return (
     <section className={"hero"} id={"top"} aria-label={"Introduction"}>
       <div className={"blob b-p"} />
@@ -16,35 +25,35 @@ export function HeroSection() {
             <span className={"kick"}>
               {"AI-Powered Software Development Agency"}
             </span>
-            <h1>
-              {
-                "AI agents, automation & web systems that do the work for your business."
-              }
-            </h1>
-            <p className={"sub"}>
-              {
-                "We design, build and run AI-powered websites, agents and integrations — from strategy to a live system your team trusts."
-              }
-            </p>
-            <div className={"ctas"}>
-              <Link className={"btn pri lg"} href={anchors.contact}>
-                {"Book a free consultation"}
-              </Link>
-              <Link className={"btn ghost lg"} href={anchors.ai}>
-                {"See our AI in action"}
-              </Link>
-            </div>
-            <div className={"proof"}>
-              <div className={"avs"} aria-hidden={"true"}>
-                <span>{"M"}</span>
-                <span>{"C"}</span>
-                <span>{"A"}</span>
+            <h1>{homepage.hero_title}</h1>
+            <p className={"sub"}>{homepage.hero_subtitle}</p>
+            {actions && (
+              <div className={"ctas"}>
+                <Link className={"btn pri lg"} href={actions.consultation.href}>
+                  {actions.consultation.label}
+                </Link>
+                <Link className={"btn ghost lg"} href={actions.secondary.href}>
+                  {actions.secondary.label}
+                </Link>
               </div>
-              <div>
-                <strong>{"4.9 ★ rating"}</strong>
-                <Link href={anchors.reviews}>{"from 593+ client reviews"}</Link>
+            )}
+            {mainStat && (
+              <div className={"proof"}>
+                <div className={"avs"} aria-hidden={"true"}>
+                  <span>{"M"}</span>
+                  <span>{"C"}</span>
+                  <span>{"A"}</span>
+                </div>
+                <div>
+                  <strong>{mainStat.label}</strong>
+                  {actions && (
+                    <Link href={actions.reviews.href}>
+                      {actions.reviews.label}
+                    </Link>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </div>
           <div className={"bt bt-vid"}>
             <BackgroundVideo media={media.hero} />
@@ -92,19 +101,7 @@ export function HeroSection() {
               </div>
             </div>
           </div>
-          <div className={"bt bt-st"}>
-            <b>
-              <span className={"count"} data-to={"593"}>
-                {"593"}
-              </span>
-              {"+"}
-            </b>
-            <span>
-              {
-                "client reviews with a 4.9 ★ average, from projects across the UK, USA, Germany and Australia."
-              }
-            </span>
-          </div>
+          <StatsSection stats={homepage.hero_stats} />
           <div className={"bt bt-sp"}>
             <small>{"Start small"}</small>
             <b>{"AI Discovery Sprint in 10 days"}</b>

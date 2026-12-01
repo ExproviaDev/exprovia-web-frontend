@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { anchors } from "@/config/routes"
 
-export function DiscoverySprintSection() {
+export function CtaBanner() {
   return (
     <section className={"sec s-band"} id={"sprint"} aria-labelledby={"h-band"}>
       <div className={"wrap"}>

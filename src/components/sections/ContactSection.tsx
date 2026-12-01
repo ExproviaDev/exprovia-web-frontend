@@ -1,4 +1,4 @@
-import { ContactForm } from "@/features/contact/ContactForm"
+import { LeadCaptureForm } from "@/components/widgets/LeadCaptureForm"
 import { site } from "@/config/site"
 
 export function ContactSection() {
@@ -60,7 +60,7 @@ export function ContactSection() {
             </li>
           </ul>
         </div>
-        <ContactForm email={site.email} />
+        <LeadCaptureForm email={site.email} />
       </div>
     </section>
   )

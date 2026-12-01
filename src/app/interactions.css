@@ -28,19 +28,13 @@
 .btn:active {
   transform: translateY(0) scale(0.98);
 }
-/* primary action: the exact logo green (#0ffe8b) with the logo's dark text */
-.btn {
-  --brand-green: #0ffe8b;
-  --brand-green-deep: #05e47b;
-  --brand-ink: #1b1530;
-}
 .btn.pri {
-  color: var(--brand-ink);
-  background: var(--brand-green);
-  border-color: transparent;
+  color: var(--G-ink);
+  background: var(--G);
+  border-color: var(--palette-transparent);
   box-shadow:
-    0 1px 2px rgba(27, 21, 48, 0.14),
-    0 14px 28px -14px rgba(5, 200, 108, 0.85);
+    0 1px 2px var(--palette-ink-opacity-14),
+    0 14px 28px -14px var(--palette-shade-05c86c-alpha-0-85);
 }
 .btn.pri::before,
 .btn.inv::before {
@@ -50,9 +44,9 @@
   z-index: -1;
   background: linear-gradient(
     115deg,
-    transparent 30%,
-    rgba(255, 255, 255, 0.55) 50%,
-    transparent 70%
+    var(--palette-transparent) 30%,
+    var(--palette-white-opacity-55) 50%,
+    var(--palette-transparent) 70%
   );
   translate: -110% 0;
   transition: translate 0.75s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -61,20 +55,20 @@
 .btn.inv::before {
   background: linear-gradient(
     115deg,
-    transparent 30%,
-    rgba(91, 61, 245, 0.14) 50%,
-    transparent 70%
+    var(--palette-transparent) 30%,
+    var(--palette-brand-purple-opacity-14) 50%,
+    var(--palette-transparent) 70%
   );
 }
 .btn.ghost {
-  background-color: rgba(255, 255, 255, 0.75);
+  background-color: var(--palette-white-opacity-75);
   border-color: var(--line2);
-  box-shadow: 0 1px 2px rgba(27, 21, 48, 0.06);
+  box-shadow: 0 1px 2px var(--palette-ink-opacity-6);
   transition-duration: 0.4s;
   transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .btn.inv {
-  box-shadow: 0 14px 30px -16px rgba(27, 21, 48, 0.6);
+  box-shadow: 0 14px 30px -16px var(--palette-ink-opacity-60);
 }
 
 .btn.pri:focus-visible,
@@ -83,15 +77,15 @@
   transform: translateY(-1px);
 }
 .btn.pri:focus-visible {
-  background: var(--brand-green-deep);
+  background: var(--G-deep);
 }
 .btn.pri:focus-visible::before,
 .btn.inv:focus-visible::before {
   translate: 110% 0;
 }
 .btn.ghost:focus-visible {
-  background-color: #f3fff9;
-  border-color: rgba(5, 228, 123, 0.55);
+  background-color: var(--palette-shade-f3fff9);
+  border-color: var(--palette-brand-green-hover-opacity-55);
   color: var(--G-ink);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -102,10 +96,10 @@
     translate: 3px 0;
   }
   .btn.pri:hover {
-    background: var(--brand-green-deep);
+    background: var(--G-deep);
     box-shadow:
-      0 2px 4px rgba(27, 21, 48, 0.14),
-      0 18px 34px -14px rgba(5, 200, 108, 0.95);
+      0 2px 4px var(--palette-ink-opacity-14),
+      0 18px 34px -14px var(--palette-shade-05c86c-alpha-0-95);
   }
   .btn.pri:hover::before,
   .btn.inv:hover::before {
@@ -113,13 +107,13 @@
   }
   /* pairs with the green primary: green edge and glow, dark text */
   .btn.ghost:hover {
-    background-color: #f3fff9;
-    border-color: rgba(5, 228, 123, 0.55);
+    background-color: var(--palette-shade-f3fff9);
+    border-color: var(--palette-brand-green-hover-opacity-55);
     color: var(--G-ink);
-    box-shadow: 0 14px 30px -18px rgba(5, 200, 108, 0.6);
+    box-shadow: 0 14px 30px -18px var(--palette-shade-05c86c-alpha-0-6);
   }
   .btn.inv:hover {
-    box-shadow: 0 20px 40px -16px rgba(27, 21, 48, 0.7);
+    box-shadow: 0 20px 40px -16px var(--palette-ink-opacity-70);
   }
 }
 
@@ -164,8 +158,8 @@
   border-radius: inherit;
   background: radial-gradient(
     420px circle at var(--mx, 50%) var(--my, 0%),
-    rgba(91, 61, 245, 0.1),
-    transparent 60%
+    var(--palette-brand-purple-opacity-10),
+    var(--palette-transparent) 60%
   );
   opacity: 0;
   transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
@@ -174,13 +168,13 @@
 
 :is(.svc, .goal, .ind, .case, .post):focus-visible,
 :is(.card, .svc, .goal, .ind, .model, .rev, .case, .post):focus-within {
-  border-color: rgba(91, 61, 245, 0.4);
+  border-color: var(--palette-brand-purple-opacity-40);
 }
 :is(.svc, .goal, .ind, .case, .post):focus-visible {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 30px 48px -28px rgba(91, 61, 245, 0.5),
-    0 0 0 1px rgba(91, 61, 245, 0.14);
+    inset 0 1px 0 var(--palette-white-opacity-90),
+    0 30px 48px -28px var(--palette-brand-purple-opacity-50),
+    0 0 0 1px var(--palette-brand-purple-opacity-14);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -196,11 +190,11 @@
       .why-pts > div,
       .steps li
     ):hover {
-    border-color: rgba(91, 61, 245, 0.38);
+    border-color: var(--palette-brand-purple-opacity-38);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.9),
-      0 30px 48px -28px rgba(91, 61, 245, 0.5),
-      0 0 0 1px rgba(91, 61, 245, 0.12);
+      inset 0 1px 0 var(--palette-white-opacity-90),
+      0 30px 48px -28px var(--palette-brand-purple-opacity-50),
+      0 0 0 1px var(--palette-brand-purple-opacity-12);
   }
   :is(
       .card,
@@ -218,7 +212,7 @@
   }
   .ind.x:hover {
     border-color: var(--G-deep);
-    box-shadow: 0 30px 48px -22px rgba(5, 200, 108, 0.75);
+    box-shadow: 0 30px 48px -22px var(--palette-shade-05c86c-alpha-0-75);
   }
 }
 
@@ -237,7 +231,7 @@
   width: 200px;
   height: 200px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, var(--tt), transparent);
+  background: radial-gradient(closest-side, var(--tt), var(--palette-transparent));
   opacity: 0.9;
   transition:
     transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -248,8 +242,8 @@
 .ind.x::after {
   background: radial-gradient(
     420px circle at var(--mx, 50%) var(--my, 0%),
-    rgba(255, 255, 255, 0.45),
-    transparent 60%
+    var(--palette-white-opacity-45),
+    var(--palette-transparent) 60%
   );
 }
 .ind em {
@@ -259,15 +253,15 @@
     color 0.3s ease;
 }
 .ind:not(.x):focus-visible {
-  border-color: color-mix(in srgb, var(--tc) 45%, transparent);
+  border-color: color-mix(in srgb, var(--tc) var(--mix-card-hover-border), var(--palette-transparent));
 }
 .ind:not(.x):focus-visible em {
   background: var(--tc);
-  color: #fff;
+  color: var(--palette-white);
 }
 @media (hover: hover) and (pointer: fine) {
   .ind:not(.x):hover {
-    border-color: color-mix(in srgb, var(--tc) 45%, transparent);
+    border-color: color-mix(in srgb, var(--tc) var(--mix-card-hover-border), var(--palette-transparent));
   }
   .ind:not(.x):hover::before {
     transform: scale(1.6);
@@ -275,7 +269,7 @@
   }
   .ind:not(.x):hover em {
     background: var(--tc);
-    color: #fff;
+    color: var(--palette-white);
   }
 }
 

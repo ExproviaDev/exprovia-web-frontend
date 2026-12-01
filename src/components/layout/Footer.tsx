@@ -1,38 +1,10 @@
 ﻿import Image from "next/image"
 import Link from "next/link"
-import { anchors } from "@/config/routes"
 import { ChatLink } from "@/features/chat/ChatLink"
-import { megaMenus, type NavLink } from "@/config/navigation"
+import type { FooterNavigation } from "@/types/api.types"
 import { site } from "@/config/site"
 import { ScrollTopLink } from "@/components/ScrollTopLink"
 import styles from "./Footer.module.css"
-
-const [services, solutions] = megaMenus
-
-const columns: { title: string; links: readonly NavLink[] }[] = [
-  {
-    title: "Services",
-    links: services.columns.map(({ title }) => ({
-      label: title,
-      href: anchors.services,
-    })),
-  },
-  {
-    title: "Industries",
-    links: solutions.columns[0].links.slice(0, 6),
-  },
-  {
-    title: "Company",
-    links: [
-      { label: "About Exprovia", href: anchors.company },
-      { label: "Featured work", href: anchors.work },
-      { label: "Client reviews", href: anchors.reviews },
-      { label: "Discovery Sprint", href: anchors.sprint },
-      { label: "Insights", href: anchors.insights },
-      { label: "Contact", href: anchors.contact },
-    ],
-  },
-]
 
 function Icon({ d }: { d: string }) {
   return (
@@ -69,7 +41,13 @@ function Arrow({ up = false }: { up?: boolean }) {
   )
 }
 
-export function Footer() {
+export function Footer({
+  footer,
+  columns,
+}: {
+  footer?: FooterNavigation
+  columns: FooterNavigation["columns"]
+}) {
   return (
     <footer className={styles.footer}>
       <div className="wrap">
@@ -82,14 +60,19 @@ export function Footer() {
               day with practical next steps, whether you hire us or not.
             </p>
           </div>
-          <div className={styles.actions}>
-            <Link className="btn pri lg" href={anchors.contact}>
-              Book a consultation <Arrow />
-            </Link>
-            <ChatLink className={`btn lg ${styles.ghost}`}>
-              Talk to our AI
-            </ChatLink>
-          </div>
+          {footer && (
+            <div className={styles.actions}>
+              <Link className="btn pri lg" href={footer.consultation.href}>
+                {footer.consultation.label} <Arrow />
+              </Link>
+              <ChatLink
+                className={`btn lg ${styles.ghost}`}
+                href={footer.chat.href}
+              >
+                {footer.chat.label}
+              </ChatLink>
+            </div>
+          )}
         </div>
 
         <div className={styles.columns} data-reveal="fade">
@@ -108,28 +91,25 @@ export function Footer() {
               do real work for growing businesses.
             </p>
             <ul className={styles.contact}>
-              <li>
-                <Link href={anchors.contact}>
-                  <span className={styles.icon} aria-hidden="true">
-                    <Icon d="M8 3v3M16 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" />
-                  </span>
-                  <span>
-                    <b>Book a free 30-minute call</b>
-                    <small>Reply within one business day</small>
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <Link href={anchors.ai}>
-                  <span className={styles.icon} aria-hidden="true">
-                    <Icon d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12zM9 12h.01M12 12h.01M15 12h.01" />
-                  </span>
-                  <span>
-                    <b>See our AI agent at work</b>
-                    <small>From inquiry to booked meeting</small>
-                  </span>
-                </Link>
-              </li>
+              {footer?.contacts.map(({ href, label, detail, kind }) => (
+                <li key={kind}>
+                  <Link href={href}>
+                    <span className={styles.icon} aria-hidden="true">
+                      <Icon
+                        d={
+                          kind === "calendar"
+                            ? "M8 3v3M16 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"
+                            : "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12zM9 12h.01M12 12h.01M15 12h.01"
+                        }
+                      />
+                    </span>
+                    <span>
+                      <b>{label}</b>
+                      <small>{detail}</small>
+                    </span>
+                  </Link>
+                </li>
+              ))}
               {site.email && (
                 <li>
                   <a href={`mailto:${site.email}`}>
@@ -144,10 +124,12 @@ export function Footer() {
                 </li>
               )}
             </ul>
-            <Link className={styles.rating} href={anchors.reviews}>
-              <span aria-hidden="true">★★★★★</span>
-              4.9 average from 593+ client reviews
-            </Link>
+            {footer && (
+              <Link className={styles.rating} href={footer.rating.href}>
+                <span aria-hidden="true">★★★★★</span>
+                {footer.rating.label}
+              </Link>
+            )}
           </div>
           {columns.map(({ title, links }) => (
             <nav key={title} aria-label={`Footer ${title.toLowerCase()}`}>
@@ -174,10 +156,26 @@ export function Footer() {
         >
           <defs>
             <linearGradient id="footer-wordmark" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#fff" stopOpacity="0.92" />
-              <stop offset="0.45" stopColor="#d8cfff" stopOpacity="0.6" />
-              <stop offset="0.8" stopColor="#8f7cff" stopOpacity="0.18" />
-              <stop offset="1" stopColor="#8f7cff" stopOpacity="0" />
+              <stop
+                offset="0"
+                stopColor="var(--palette-white)"
+                stopOpacity="var(--gradient-opacity-footer-highlight)"
+              />
+              <stop
+                offset="0.45"
+                stopColor="var(--palette-shade-d8cfff)"
+                stopOpacity="var(--gradient-opacity-footer-midpoint)"
+              />
+              <stop
+                offset="0.8"
+                stopColor="var(--palette-shade-8f7cff)"
+                stopOpacity="var(--gradient-opacity-footer-edge)"
+              />
+              <stop
+                offset="1"
+                stopColor="var(--palette-shade-8f7cff)"
+                stopOpacity="var(--gradient-opacity-clear)"
+              />
             </linearGradient>
           </defs>
           {/* each glyph is pinned to an absolute x so the dot below stays on

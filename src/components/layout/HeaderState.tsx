@@ -11,14 +11,14 @@ import {
   type SetStateAction,
 } from "react"
 
-type Menu = "Services" | "Solutions"
+type Menu = "services" | "solutions"
 const HeaderContext = createContext<{
   active: Menu | null
   mobile: boolean
   setActive: Dispatch<SetStateAction<Menu | null>>
   toggleMobile: () => void
 } | null>(null)
-const MenuContext = createContext<Menu>("Services")
+const MenuContext = createContext<Menu>("services")
 
 function useHeader() {
   const state = useContext(HeaderContext)
@@ -77,9 +77,7 @@ export function HeaderState({ children }: { children: ReactNode }) {
           if (active) {
             event.preventDefault()
             root.current
-              ?.querySelector<HTMLButtonElement>(
-                `#menu-${active.toLowerCase()}`,
-              )
+              ?.querySelector<HTMLButtonElement>(`#menu-${active}`)
               ?.focus()
             setActive(null)
           } else if (mobile) {
@@ -115,8 +113,7 @@ export function Nav({ children }: { children: ReactNode }) {
     function place() {
       if (!root || !marker || !header) return
       const open = active
-        ? root.querySelector<HTMLElement>(`#menu-${active.toLowerCase()}`)
-            ?.parentElement
+        ? root.querySelector<HTMLElement>(`#menu-${active}`)?.parentElement
         : null
       const target = hovered ?? open ?? null
       root
@@ -218,8 +215,7 @@ export function Dropdown({
         }}
         onClick={(event) => {
           if (
-            (event.target as Element).closest("button")?.id ===
-            `menu-${name.toLowerCase()}`
+            (event.target as Element).closest("button")?.id === `menu-${name}`
           ) {
             clearTimeout(closeTimer.current)
             const open =
@@ -239,16 +235,16 @@ export function Dropdown({
   )
 }
 
-export function MenuTrigger({ name }: { name: Menu }) {
+export function MenuTrigger({ name, label }: { name: Menu; label: string }) {
   const { active } = useHeader()
   return (
     <button
-      id={`menu-${name.toLowerCase()}`}
+      id={`menu-${name}`}
       type="button"
       aria-expanded={active === name}
-      aria-controls={`panel-${name.toLowerCase()}`}
+      aria-controls={`panel-${name}`}
     >
-      {name}
+      {label}
     </button>
   )
 }
@@ -257,11 +253,7 @@ export function MenuPanel({ children }: { children: ReactNode }) {
   const name = useContext(MenuContext)
   const { active } = useHeader()
   return (
-    <div
-      className="drop"
-      id={`panel-${name.toLowerCase()}`}
-      inert={active !== name}
-    >
+    <div className="drop" id={`panel-${name}`} inert={active !== name}>
       {children}
     </div>
   )

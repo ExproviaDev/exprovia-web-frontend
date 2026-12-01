@@ -15,4 +15,5 @@ export const anchors = {
 
 export const pages = {
   caseStudies: "/case-studies",
+  aiChatbots: "/services/ai-chatbots",
 } as const

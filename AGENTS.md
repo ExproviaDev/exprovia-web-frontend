@@ -1,7 +1,7 @@
 # Project instructions
 
 - Preserve the homepage design, content, and responsive behavior when working on adjacent features. The live components and `src/app/site.css` define the design.
-- Add routes directly under `src/app` to inherit the shared header and footer. Reuse existing layout components, CSS tokens, and media components.
+- Add marketing pages under `src/app/(marketing)` and API route handlers under `src/app/api`. The root layout supplies the shared header and footer. Reuse existing layout components, CSS tokens, and media components.
 - Keep route components as Server Components by default. Use Client Components for React state, event handling, or browser APIs.
 - Keep content and destinations typed and centralized as they become shared. Link only to implemented routes and use homepage anchors for destinations that are currently sections.
 - Provide page-specific metadata and include only published indexable routes in the sitemap. Preserve the production indexing gate.

@@ -30,21 +30,21 @@ const requests = [
     name: "Nadia Rahman",
     detail: "Annual leave · 3 days",
     status: "Approved",
-    hue: "#7c5cff",
+    hue: "var(--palette-violet)",
   },
   {
     initials: "TB",
     name: "Tom Becker",
     detail: "Overtime · 6 hrs",
     status: "In review",
-    hue: "#ff7a45",
+    hue: "var(--palette-brand-orange)",
   },
   {
     initials: "PS",
     name: "Priya Shah",
     detail: "Sick leave · 1 day",
     status: "Approved",
-    hue: "#0b8f6e",
+    hue: "var(--palette-brand-teal)",
   },
 ]
 

@@ -14,7 +14,7 @@ import {
   openChatEvent,
   suggestedQuestions,
   type Reply,
-} from "./assistant"
+} from "@/features/chat/assistant"
 import styles from "./ChatWidget.module.css"
 
 type Turn = { question: string; reply?: Reply }
@@ -66,7 +66,7 @@ function BotRow({ children }: { children: ReactNode }) {
   )
 }
 
-export function ChatWidget() {
+export function AiChatbotWidget() {
   const [open, setOpen] = useState(false)
   const [turns, setTurns] = useState<Turn[]>([])
   const [draft, setDraft] = useState("")

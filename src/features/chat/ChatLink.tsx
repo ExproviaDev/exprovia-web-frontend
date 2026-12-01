@@ -7,14 +7,16 @@ import { openChatEvent } from "./assistant"
 
 export function ChatLink({
   className,
+  href = anchors.ai,
   children,
 }: {
   className?: string
+  href?: string
   children: ReactNode
 }) {
   return (
     <Link
-      href={anchors.ai}
+      href={href}
       className={className}
       aria-haspopup="dialog"
       onClick={(event) => {
