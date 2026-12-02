@@ -29,6 +29,10 @@ export const aiChatbots = {
   problems: {
     eyebrow: "Why businesses come to us",
     heading: "When your inbox grows faster than your team",
+    labels: {
+      before: "Without a chatbot",
+      after: "With an Exprovia chatbot",
+    },
     intro:
       "Most teams answer the same questions every day, lose leads after hours and copy details between tools by hand. A well-scoped chatbot takes that load off without making customers feel ignored.",
     items: [
@@ -462,54 +466,57 @@ export const aiChatbots = {
     points: ["Order & policy answers", "Human handoff", "Helpdesk integration"],
     link: { label: "View the case study", href: pages.veloraCaseStudy },
   },
-  faqs: [
-    {
-      question: "How is this different from a regular rule-based chatbot?",
-      answer:
-        "Rule-based bots follow fixed scripts and break when customers phrase things differently. Our AI chatbots understand natural language, answer from your own content and can take actions in your tools, while still following the rules and boundaries we agree with you.",
-    },
-    {
-      question: "Can the chatbot use our existing knowledge base?",
-      answer:
-        "Yes. We can use approved help articles, policies, PDFs and product documentation. During discovery, we agree on which sources the chatbot can use and how updates should reach it.",
-    },
-    {
-      question: "What happens when the chatbot is unsure?",
-      answer:
-        "It can ask a clarifying question or route the conversation to your team with a summary. We define those boundaries and test the handoff before launch.",
-    },
-    {
-      question: "Can it connect to our CRM, store or helpdesk?",
-      answer:
-        "We assess the tools and permissions you have today, then agree on the information it can read and the actions it can take. Common integrations include HubSpot, Salesforce, Zendesk, Shopify and WooCommerce.",
-    },
-    {
-      question: "How long does it take to launch?",
-      answer:
-        "A focused, single use-case chatbot typically takes four to six weeks from discovery to launch. If you want to validate the idea first, the 10-day Discovery Sprint delivers a working prototype.",
-    },
-    {
-      question: "How much does an AI chatbot cost?",
-      answer:
-        "It depends on the use cases, channels and integrations involved. The Discovery Sprint starts from $1,500, and builds are quoted as a fixed price after discovery. Ongoing model usage is billed at cost so you always know what you pay for.",
-    },
-    {
-      question: "Which AI models do you use?",
-      answer:
-        "We work with leading models such as OpenAI and Claude, and with open-source models when data or cost requirements call for them. We pick the model for each project based on answer quality, speed, cost and privacy needs.",
-    },
-    {
-      question: "Who owns the chatbot and the data?",
-      answer:
-        "You do. Your content, conversation data and accounts belong to you, and we document the setup so your team or another partner can maintain it.",
-    },
-    {
-      question: "What do we need to get started?",
-      answer:
-        "Bring a few representative conversations, the content your team uses to answer them and a list of the tools involved. We use those to scope a pilot.",
-    },
-  ],
+  faq: {
+    items: [
+      {
+        question: "How is this different from a regular rule-based chatbot?",
+        answer:
+          "Rule-based bots follow fixed scripts and break when customers phrase things differently. Our AI chatbots understand natural language, answer from your own content and can take actions in your tools, while still following the rules and boundaries we agree with you.",
+      },
+      {
+        question: "Can the chatbot use our existing knowledge base?",
+        answer:
+          "Yes. We can use approved help articles, policies, PDFs and product documentation. During discovery, we agree on which sources the chatbot can use and how updates should reach it.",
+      },
+      {
+        question: "What happens when the chatbot is unsure?",
+        answer:
+          "It can ask a clarifying question or route the conversation to your team with a summary. We define those boundaries and test the handoff before launch.",
+      },
+      {
+        question: "Can it connect to our CRM, store or helpdesk?",
+        answer:
+          "We assess the tools and permissions you have today, then agree on the information it can read and the actions it can take. Common integrations include HubSpot, Salesforce, Zendesk, Shopify and WooCommerce.",
+      },
+      {
+        question: "How long does it take to launch?",
+        answer:
+          "A focused, single use-case chatbot typically takes four to six weeks from discovery to launch. If you want to validate the idea first, the 10-day Discovery Sprint delivers a working prototype.",
+      },
+      {
+        question: "How much does an AI chatbot cost?",
+        answer:
+          "It depends on the use cases, channels and integrations involved. The Discovery Sprint starts from $1,500, and builds are quoted as a fixed price after discovery. Ongoing model usage is billed at cost so you always know what you pay for.",
+      },
+      {
+        question: "Which AI models do you use?",
+        answer:
+          "We work with leading models such as OpenAI and Claude, and with open-source models when data or cost requirements call for them. We pick the model for each project based on answer quality, speed, cost and privacy needs.",
+      },
+      {
+        question: "Who owns the chatbot and the data?",
+        answer:
+          "You do. Your content, conversation data and accounts belong to you, and we document the setup so your team or another partner can maintain it.",
+      },
+      {
+        question: "What do we need to get started?",
+        answer:
+          "Bring a few representative conversations, the content your team uses to answer them and a list of the tools involved. We use those to scope a pilot.",
+      },
+    ],
+  },
   cta: { label: "Book a free consultation", href: anchors.contact },
+  extraSections: [],
   chatScenarios: [
     {
       id: "support",
@@ -609,7 +616,7 @@ export const aiChatbots = {
       outcome: "Conversation context ready for support",
     },
   ],
-} as const satisfies ServiceDetail
+} satisfies ServiceDetail
 
 /** Published service detail pages, served at /services/[slug]. */
 export const serviceDetails: readonly ServiceDetail[] = [aiChatbots]

@@ -15,10 +15,15 @@ import type {
   LocationPageResponse,
   MegaMenu,
   ServiceDetail,
+  ServicePageSummary,
   ServiceGoal,
   ServicePillar,
 } from "@/types/api.types"
-import { apiClient } from "./apiClient"
+import {
+  servicePageSchema,
+  servicePageSummarySchema,
+} from "@/schemas/servicePage.schema"
+import { ApiError, apiClient } from "./apiClient"
 
 const implementedLinks = new Set<string>([
   "/",
@@ -225,18 +230,64 @@ export function getFooterColumns(navigation: BootstrapResponse["navigation"]) {
   )
 }
 
-// Service detail pages, case studies and location pages are served from the
-// typed mocks until the content API defines their endpoints. Pages call these
-// getters, so switching to live data only changes this file.
+// ───────── Service detail pages ─────────
+// Live: GET /service-pages (published index) and GET /service-pages/{slug}
+// (full page, 404 when unpublished). Mock: src/mocks/serviceDetails.mock.ts.
+// Both go through servicePageSchema, so mock and live data are normalised the
+// same way and empty sections are removed before rendering.
+// Revalidate with the "service-pages" tag, or "service-page:<slug>" for one.
 
-export const getServiceDetails = cache(
-  async (): Promise<readonly ServiceDetail[]> => serviceDetails,
+const useMock = () => process.env.NEXT_PUBLIC_USE_MOCK !== "false"
+
+function parseServicePage(data: unknown, source: string): ServiceDetail {
+  const parsed = servicePageSchema.safeParse(data)
+  if (!parsed.success)
+    throw new Error(`Invalid service page from ${source}`, {
+      cause: z.prettifyError(parsed.error),
+    })
+  return parsed.data
+}
+
+/** Published service pages, for static params and the sitemap. */
+export const getServicePageIndex = cache(
+  async (): Promise<readonly ServicePageSummary[]> => {
+    if (useMock())
+      return serviceDetails.map(({ slug, name }) => ({ slug, name }))
+    const data = await apiClient<unknown>("/service-pages", {
+      tags: ["service-pages"],
+    })
+    const parsed = z.array(servicePageSummarySchema).safeParse(data)
+    if (!parsed.success)
+      throw new Error("Invalid service page index", {
+        cause: z.prettifyError(parsed.error),
+      })
+    return parsed.data
+  },
 )
 
+/** One published service page, or undefined when it does not exist. */
 export const getServiceDetail = cache(
-  async (slug: string): Promise<ServiceDetail | undefined> =>
-    serviceDetails.find((service) => service.slug === slug),
+  async (slug: string): Promise<ServiceDetail | undefined> => {
+    if (useMock()) {
+      const record = serviceDetails.find((service) => service.slug === slug)
+      return record && parseServicePage(record, `mock "${slug}"`)
+    }
+    if (!/^[a-z][a-z0-9-]*$/.test(slug)) return undefined
+    try {
+      const data = await apiClient<unknown>(`/service-pages/${slug}`, {
+        tags: ["service-pages", `service-page:${slug}`],
+      })
+      return parseServicePage(data, `/service-pages/${slug}`)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return undefined
+      throw error
+    }
+  },
 )
+
+// Case studies and location pages are served from the typed mocks until the
+// content API defines their endpoints. Pages call these getters, so switching
+// to live data only changes this file.
 
 export const getCaseStudies = cache(
   async (): Promise<readonly CaseStudy[]> => caseStudies,

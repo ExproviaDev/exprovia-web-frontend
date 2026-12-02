@@ -1,4 +1,6 @@
+import type { z } from "zod"
 import type { ServiceIconName } from "@/components/ui/ServiceIcon"
+import type { integrationItemSchema } from "@/schemas/servicePage.schema"
 
 export interface SeoMeta {
   meta_title: string
@@ -177,138 +179,22 @@ export interface LeadSubmissionResponse {
 export type ServiceLink = { label: string; href: string }
 
 /**
+ * Service detail pages. The types are inferred from the content contract in
+ * src/schemas/servicePage.schema.ts, which also validates API responses.
+ */
+export type {
+  ExtraSection,
+  ServiceDetail,
+  ServicePageInput,
+  ServicePageSummary,
+} from "@/schemas/servicePage.schema"
+
+/**
  * A tool shown in the integrations section. `logo` is a file in
  * `public/icons` (Simple Icons, CC0); `icon` is a generic glyph for
- * non-brand items. With neither, the item shows a lettered badge, which is
- * used for brands whose logos are not available under an open licence.
+ * non-brand items. With neither, the item shows a lettered badge.
  */
-export type IntegrationItem = {
-  name: string
-  logo?: string
-  icon?: ServiceIconName
-}
-
-export type ServiceDetail = {
-  /** URL segment under /services. */
-  slug: string
-  /** Short name used in breadcrumbs and structured data. */
-  name: string
-  /** Page metadata. */
-  title: string
-  description: string
-  hero: {
-    eyebrow: string
-    heading: string
-    intro: string
-    primary: ServiceLink
-    secondary: ServiceLink
-    highlights: readonly string[]
-  }
-  facts: readonly { value: string; label: string }[]
-  problems: {
-    eyebrow: string
-    heading: string
-    intro: string
-    items: readonly { before: string; after: string }[]
-  }
-  useCases: {
-    eyebrow: string
-    heading: string
-    intro: string
-    items: readonly {
-      icon: ServiceIconName
-      title: string
-      description: string
-      examples: readonly string[]
-    }[]
-  }
-  features: {
-    eyebrow: string
-    heading: string
-    intro: string
-    items: readonly {
-      icon: ServiceIconName
-      title: string
-      description: string
-    }[]
-  }
-  architecture: {
-    eyebrow: string
-    heading: string
-    intro: string
-    stages: readonly {
-      label: string
-      title: string
-      items: readonly string[]
-    }[]
-    note: string
-  }
-  integrations: {
-    eyebrow: string
-    heading: string
-    intro: string
-    groups: readonly {
-      title: string
-      icon: ServiceIconName
-      description: string
-      items: readonly IntegrationItem[]
-    }[]
-    note: string
-    custom: { heading: string; description: string; link: ServiceLink }
-  }
-  process: {
-    eyebrow: string
-    heading: string
-    intro: string
-    steps: readonly {
-      title: string
-      icon: ServiceIconName
-      timing: string
-      /** First and last week of the phase; omit for ongoing work. */
-      weeks?: readonly [number, number]
-      description: string
-      deliverables: readonly string[]
-    }[]
-  }
-  engagements: {
-    eyebrow: string
-    heading: string
-    intro: string
-    plans: readonly {
-      name: string
-      badge?: string
-      price: string
-      timing: string
-      description: string
-      includes: readonly string[]
-      cta: ServiceLink
-      featured?: boolean
-    }[]
-    note: string
-  }
-  trust: {
-    eyebrow: string
-    heading: string
-    intro: string
-    items: readonly {
-      icon: ServiceIconName
-      title: string
-      description: string
-    }[]
-  }
-  proof?: {
-    eyebrow: string
-    heading: string
-    description: string
-    points: readonly string[]
-    link: ServiceLink
-  }
-  faqs: readonly { question: string; answer: string }[]
-  /** Consultation link shown in the on-page navigation. */
-  cta: ServiceLink
-  /** Optional interactive chat preview shown beside the hero copy. */
-  chatScenarios?: readonly [ChatScenario, ...ChatScenario[]]
-}
+export type IntegrationItem = z.output<typeof integrationItemSchema>
 
 export type ChatMessage = {
   from: "user" | "bot"

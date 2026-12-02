@@ -1,5 +1,16 @@
 ﻿import "server-only"
 
+/** A non-2xx response from the content API. */
+export class ApiError extends Error {
+  constructor(
+    readonly endpoint: string,
+    readonly status: number,
+  ) {
+    super(`API request failed for ${endpoint} (HTTP ${status})`)
+    this.name = "ApiError"
+  }
+}
+
 type ApiOptions = Omit<RequestInit, "cache" | "redirect"> & {
   tags?: string[]
   revalidate?: number | false
@@ -41,9 +52,6 @@ export async function apiClient<T>(
     next: { revalidate, tags },
     redirect: "error",
   })
-  if (!response.ok)
-    throw new Error(
-      `API request failed for ${endpoint} (HTTP ${response.status})`,
-    )
+  if (!response.ok) throw new ApiError(endpoint, response.status)
   return response.json() as Promise<T>
 }
