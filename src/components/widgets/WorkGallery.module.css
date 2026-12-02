@@ -1,0 +1,96 @@
+/* /work project filter. Matches the /services catalog toolbar and chips. */
+.gallery {
+  --gallery-header: 77px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-20);
+}
+
+.toolbar {
+  position: sticky;
+  top: var(--gallery-header);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  padding: var(--space-10);
+  border-radius: var(--radius-22);
+  background: var(--palette-white-opacity-85);
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 36px -28px var(--palette-ink-opacity-45);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+.chips {
+  display: flex;
+  flex: 1;
+  gap: var(--space-6);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar {
+  display: none;
+}
+.chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 40px;
+  padding: var(--space-6) var(--space-14);
+  border-radius: var(--radius-999);
+  border: 1px solid var(--palette-transparent);
+  background: none;
+  color: var(--mut);
+  font: 600 var(--text-size-14) / 1.2 var(--fb);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.chips button span {
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-999);
+  background: var(--palette-ink-opacity-6);
+  font-size: var(--text-size-12);
+}
+.chips button:focus-visible {
+  outline: 2px solid var(--P);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .chips button:hover {
+    background: var(--palette-brand-purple-opacity-8);
+    color: var(--P);
+  }
+}
+.chips button[aria-pressed="true"] {
+  background: var(--palette-ink);
+  color: var(--palette-white);
+}
+.chips button[aria-pressed="true"] span {
+  background: var(--palette-white-opacity-20);
+}
+
+.result {
+  color: var(--mut);
+  font-size: var(--text-size-14);
+}
+.result b {
+  color: var(--fg);
+}
+
+.grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.grid > li {
+  display: flex;
+  min-width: 0;
+}
+.grid > li[hidden] {
+  display: none;
+}
+.grid > li > * {
+  flex: 1;
+}

@@ -6,6 +6,7 @@ import { anchors, pages, paths } from "@/config/routes"
 import { bootstrapMock } from "@/mocks/bootstrap.mock"
 import { caseStudies } from "@/mocks/caseStudies.mock"
 import { locations } from "@/mocks/locations.mock"
+import { projects } from "@/mocks/projects.mock"
 import { serviceCatalog, serviceGoals } from "@/mocks/serviceCatalog.mock"
 import { serviceDetails } from "@/mocks/serviceDetails.mock"
 import type {
@@ -14,6 +15,7 @@ import type {
   FeaturedService,
   LocationPageResponse,
   MegaMenu,
+  Project,
   ServiceDetail,
   ServicePageSummary,
   ServiceGoal,
@@ -305,6 +307,10 @@ export const getLocations = cache(
 export const getLocation = cache(
   async (slug: string): Promise<LocationPageResponse | undefined> =>
     locations.find((location) => location.slug === slug),
+)
+
+export const getProjects = cache(
+  async (): Promise<readonly Project[]> => projects,
 )
 
 export const getServiceCatalog = cache(

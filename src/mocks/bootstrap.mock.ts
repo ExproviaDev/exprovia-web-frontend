@@ -117,7 +117,7 @@ const solutions = {
   },
   footer: {
     text: "See how we've solved this for teams like yours.",
-    link: { label: "Browse our work", href: anchors.work },
+    link: { label: "Browse our work", href: pages.work },
   },
 } as const
 
@@ -136,8 +136,8 @@ const columns: FooterNavigation["columns"] = [
   {
     title: "Company",
     links: [
-      { label: "About Exprovia", href: anchors.company },
-      { label: "Featured work", href: anchors.work },
+      { label: "About Exprovia", href: pages.company },
+      { label: "Our work", href: pages.work },
       { label: "Client reviews", href: anchors.reviews },
       { label: "Discovery Sprint", href: anchors.sprint },
       { label: "Insights", href: anchors.insights },
@@ -158,10 +158,10 @@ const companies = [
 ]
 
 const quickLinks: NavigationItem[] = [
-  { id: "work", label: "Work", href: anchors.work },
+  { id: "work", label: "Work", href: pages.work },
   { id: "case-study", label: "Case Study", href: pages.veloraCaseStudy },
   { id: "insights", label: "Insights", href: anchors.insights },
-  { id: "company", label: "Company", href: anchors.company },
+  { id: "company", label: "Company", href: pages.company },
 ]
 
 function categories(menu: "services" | "solutions"): MegaMenuCategory[] {

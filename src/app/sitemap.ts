@@ -23,6 +23,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...[
       "/",
       paths.services,
+      paths.work,
+      paths.company,
       ...studies
         .filter(({ demo }) => !demo)
         .map(({ slug }) => paths.caseStudy(slug)),
