@@ -16,8 +16,12 @@ test("View all reviews opens the reviews page", async ({ page }) => {
 
   await page.goto("/")
   await expect(page.locator("#reviews figure")).toHaveCount(6)
-  await page.getByRole("link", { name: "View all reviews" }).click()
-  await expect(page).toHaveURL(/\/reviews$/)
+  // Client navigation can take a few seconds when many tests share the
+  // server, so wait for it instead of clicking again (which would restart it).
+  const viewAll = page.getByRole("link", { name: "View all reviews" })
+  await expect(viewAll).toHaveAttribute("href", "/reviews")
+  await viewAll.click()
+  await expect(page).toHaveURL(/\/reviews$/, { timeout: 15_000 })
   await expect(page).toHaveTitle(/Client Reviews/)
   await expect(
     page.getByRole("heading", { level: 1, name: /our word for it/ }),

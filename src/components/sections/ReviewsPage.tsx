@@ -10,7 +10,7 @@ import { ClientMap } from "@/components/widgets/ClientMap"
 import type { Review } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import { ReviewCard } from "./ReviewCard"
-import { Arrow, Check } from "./ServicePageParts"
+import { Arrow } from "./ServicePageParts"
 import styles from "./ReviewsPage.module.css"
 import shared from "./WorkPage.module.css"
 
@@ -284,40 +284,6 @@ export function ReviewsPage({
               </li>
             ))}
           </ul>
-        </div>
-      </section>
-
-      <section className="sec s-band" aria-labelledby="reviews-cta-title">
-        <div className="wrap">
-          <div className="band" data-reveal="fade">
-            <div className="band-vid" aria-hidden="true" />
-            <div className="band-in">
-              <div>
-                <span className="kick">Your project next</span>
-                <h2 id="reviews-cta-title">
-                  Let’s build something worth a five-star review.
-                </h2>
-                <p>
-                  Tell us what you want to achieve. We reply within one business
-                  day with honest, practical next steps.
-                </p>
-                <ul className="band-l">
-                  {[
-                    "Free 30-minute call",
-                    "Fixed scope & price",
-                    "You own the code",
-                  ].map((item) => (
-                    <li key={item}>
-                      <Check /> {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <Link className="btn inv lg" href={anchors.contact}>
-                Book a free consultation <Arrow />
-              </Link>
-            </div>
-          </div>
         </div>
       </section>
     </main>

@@ -193,7 +193,10 @@ export function InsightsPage({
         aria-labelledby="ask-title"
       >
         <div className="wrap">
-          <div className={shared.measure} data-reveal="fade">
+          <div
+            className={cn(shared.measure, shared.measureLight)}
+            data-reveal="fade"
+          >
             <div className={shared.measureCopy}>
               <span className={shared.measureEyebrow}>
                 <i aria-hidden="true" /> Have a question we haven’t covered?
