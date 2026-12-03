@@ -579,7 +579,7 @@ test("mobile reviews show one card at a time with carousel controls", async ({
   await expect(controls).toContainText("1 / 6")
   await expect(
     page.getByRole("link", { name: "View all reviews" }),
-  ).toHaveAttribute("href", "#")
+  ).toHaveAttribute("href", "/reviews")
 })
 
 test("AI Chatbots service has working examples, FAQ and consultation links", async ({

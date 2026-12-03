@@ -5,17 +5,22 @@ import { z } from "zod"
 import { anchors, pages, paths } from "@/config/routes"
 import { bootstrapMock } from "@/mocks/bootstrap.mock"
 import { caseStudies } from "@/mocks/caseStudies.mock"
+import { insights } from "@/mocks/insights.mock"
 import { locations } from "@/mocks/locations.mock"
 import { projects } from "@/mocks/projects.mock"
+import { reviews } from "@/mocks/reviews.mock"
 import { serviceCatalog, serviceGoals } from "@/mocks/serviceCatalog.mock"
 import { serviceDetails } from "@/mocks/serviceDetails.mock"
+import { solutionGroups, solutions } from "@/mocks/solutions.mock"
 import type {
   BootstrapResponse,
   CaseStudy,
   FeaturedService,
+  Insight,
   LocationPageResponse,
   MegaMenu,
   Project,
+  Review,
   ServiceDetail,
   ServicePageSummary,
   ServiceGoal,
@@ -25,12 +30,21 @@ import {
   servicePageSchema,
   servicePageSummarySchema,
 } from "@/schemas/servicePage.schema"
+import {
+  solutionPageSchema,
+  solutionPageSummarySchema,
+  type SolutionPage,
+  type SolutionPageSummary,
+} from "@/schemas/solutionPage.schema"
 import { ApiError, apiClient } from "./apiClient"
 
 const implementedLinks = new Set<string>([
   "/",
   ...Object.values(anchors),
   ...Object.values(pages),
+  // Solution pages and their groups on /solutions.
+  ...solutions.map(({ slug }) => paths.solution(slug)),
+  ...solutionGroups.map(({ anchor }) => paths.solutionGroup(anchor)),
   // Capability and service cards on /services.
   ...serviceCatalog.flatMap(({ id, services }) => [
     paths.catalog(id),
@@ -320,3 +334,78 @@ export const getServiceCatalog = cache(
 export const getServiceGoals = cache(
   async (): Promise<readonly ServiceGoal[]> => serviceGoals,
 )
+
+// Insights are served from the typed mock until the content API defines an
+// endpoint. Only published articles are listed or served, newest first.
+
+const publishedInsights = () =>
+  insights
+    .filter(({ published }) => published)
+    .toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+
+export const getInsights = cache(async (): Promise<readonly Insight[]> =>
+  publishedInsights(),
+)
+
+export const getInsight = cache(
+  async (slug: string): Promise<Insight | undefined> =>
+    publishedInsights().find((insight) => insight.slug === slug),
+)
+
+// ───────── Solution pages ─────────
+// Live: GET /solution-pages (published index) and GET /solution-pages/{slug}
+// (full page, 404 when unpublished). Mock: src/mocks/solutions.mock.ts.
+// Both go through solutionPageSchema, so empty sections are removed and
+// defaults applied the same way. Revalidate with the "solution-pages" tag,
+// or "solution-page:<slug>" for one page.
+
+function parseSolutionPage(data: unknown, source: string): SolutionPage {
+  const parsed = solutionPageSchema.safeParse(data)
+  if (!parsed.success)
+    throw new Error(`Invalid solution page from ${source}`, {
+      cause: z.prettifyError(parsed.error),
+    })
+  return parsed.data
+}
+
+/** Published solution pages, for /solutions, the sitemap and static params. */
+export const getSolutionPageIndex = cache(
+  async (): Promise<readonly SolutionPageSummary[]> => {
+    const data = useMock()
+      ? solutions
+      : await apiClient<unknown>("/solution-pages", {
+          tags: ["solution-pages"],
+        })
+    const parsed = z.array(solutionPageSummarySchema).safeParse(data)
+    if (!parsed.success)
+      throw new Error("Invalid solution page index", {
+        cause: z.prettifyError(parsed.error),
+      })
+    return parsed.data
+  },
+)
+
+/** One published solution page, or undefined when it does not exist. */
+export const getSolutionPage = cache(
+  async (slug: string): Promise<SolutionPage | undefined> => {
+    if (useMock()) {
+      const record = solutions.find((solution) => solution.slug === slug)
+      return record && parseSolutionPage(record, `mock "${slug}"`)
+    }
+    if (!/^[a-z][a-z0-9-]*$/.test(slug)) return undefined
+    try {
+      const data = await apiClient<unknown>(`/solution-pages/${slug}`, {
+        tags: ["solution-pages", `solution-page:${slug}`],
+      })
+      return parseSolutionPage(data, `/solution-pages/${slug}`)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return undefined
+      throw error
+    }
+  },
+)
+
+export const getSolutionGroups = cache(async () => solutionGroups)
+
+// Reviews are served from the typed mock until a reviews API is connected.
+export const getReviews = cache(async (): Promise<readonly Review[]> => reviews)

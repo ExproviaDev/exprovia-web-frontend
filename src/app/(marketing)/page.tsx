@@ -24,6 +24,7 @@ import { organization, website } from "@/utils/jsonLd"
 import {
   getBootstrapData,
   getFeaturedServices,
+  getInsights,
 } from "@/services/contentService"
 
 export const metadata: Metadata = {
@@ -43,7 +44,10 @@ export const metadata: Metadata = {
 }
 export default async function Home() {
   const { homepage } = await getBootstrapData()
-  const featuredServices = await getFeaturedServices(homepage)
+  const [featuredServices, insights] = await Promise.all([
+    getFeaturedServices(homepage),
+    getInsights(),
+  ])
   return (
     <main id="main" tabIndex={-1}>
       <JsonLd data={[organization, website]} />
@@ -65,7 +69,7 @@ export default async function Home() {
       <TestimonialsSection />
       <TechnologyStackSection />
       <CtaBanner />
-      <InsightsSection />
+      <InsightsSection insights={insights} />
       <FAQSection />
       <ContactSection />
     </main>

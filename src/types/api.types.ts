@@ -309,3 +309,58 @@ export type ServiceGoal = {
   /** Catalog service ids, most relevant first. */
   serviceIds: readonly string[]
 }
+
+// ───────── Insights ─────────
+
+export type InsightCategory =
+  | "guides"
+  | "ecommerce"
+  | "ai-search"
+  | "automation"
+  | "security"
+  | "case-study"
+
+/** One block of an article body. Headings become table-of-contents entries. */
+export type InsightBlock =
+  | { type: "heading"; id: string; text: string }
+  | { type: "paragraph"; text: string }
+  | { type: "list"; ordered?: boolean; items: readonly string[] }
+  | { type: "callout"; title: string; text: string }
+  | { type: "quote"; text: string; cite?: string }
+
+export interface Insight {
+  slug: string
+  title: string
+  excerpt: string
+  category: InsightCategory
+  tone: Tone
+  cover: { src: string; alt: string }
+  /** ISO dates. */
+  publishedAt: string
+  updatedAt?: string
+  readMinutes: number
+  author: { name: string; role: string }
+  /** Only published articles are listed, linked and served. */
+  published: boolean
+  featured?: boolean
+  takeaways: readonly string[]
+  body: readonly InsightBlock[]
+  /** Related article slugs, most relevant first. */
+  related?: readonly string[]
+}
+
+// ───────── Reviews ─────────
+
+export interface Review {
+  id: string
+  /** Reviewer name or marketplace username, as published with permission. */
+  name: string
+  /** Project type shown under the name. */
+  project: string
+  /** The review text, without surrounding quotation marks. */
+  quote: string
+  /** 1–5. */
+  rating: number
+  tone: Tone
+  featured?: boolean
+}
