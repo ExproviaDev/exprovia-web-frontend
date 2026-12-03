@@ -119,10 +119,17 @@
 .heroDemo {
   min-width: 0;
 }
+/* no interactive preview: the copy takes the full row */
+.heroSolo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.heroSolo .heroCopy h1 {
+  max-width: 18ch;
+}
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
   margin: clamp(var(--space-36), 5vw, var(--space-64)) 0 0;
   border-radius: var(--radius-24);
   overflow: hidden;
@@ -320,7 +327,7 @@
 /* ───────── features ───────── */
 .features {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
   border-top: 1px solid var(--line);
   border-left: 1px solid var(--line);
   border-radius: var(--radius-24);
@@ -363,7 +370,7 @@
 }
 .flow {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
   gap: var(--space-20);
   margin: 0;
   padding: 0;
@@ -450,19 +457,17 @@
 }
 
 /* ───────── integrations ───────── */
-/* bento: two wide groups on top, three below */
+/* bento: rows of three, with wide rows of two absorbing the remainder
+   (--span is set per group from the group count) */
 .integrations {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--space-20);
 }
 .integrationGroup {
-  grid-column: span 2;
+  grid-column: span var(--span, 2);
   padding: clamp(var(--space-22), 2.2vw, var(--space-30));
   gap: var(--space-20);
-}
-.integrationGroup:nth-child(-n + 2) {
-  grid-column: span 3;
 }
 .groupHead {
   display: flex;
@@ -572,11 +577,10 @@
 }
 
 @media (max-width: 1100px) {
-  .integrationGroup,
-  .integrationGroup:nth-child(-n + 2) {
+  .integrationGroup {
     grid-column: span 3;
   }
-  .integrationGroup:last-child {
+  .integrationGroup:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
 }
@@ -585,8 +589,7 @@
     grid-template-columns: 1fr;
   }
   .integrationGroup,
-  .integrationGroup:nth-child(-n + 2),
-  .integrationGroup:last-child {
+  .integrationGroup:last-child:nth-child(odd) {
     grid-column: auto;
   }
   .tools {
@@ -708,7 +711,7 @@
 
 .steps {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr));
   gap: var(--space-16);
   margin: 0;
   padding: 0;
@@ -836,7 +839,7 @@
 /* ───────── engagement plans ───────── */
 .plans {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
   gap: var(--space-20);
   align-items: stretch;
 }
@@ -986,6 +989,35 @@
   font-weight: 500;
 }
 
+/* ───────── extra sections ───────── */
+/* panels that open a section directly, without the spacing used when they
+   follow other content */
+.blockFlush {
+  margin-top: 0;
+}
+.checklist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16) var(--space-32);
+  margin: 0;
+  padding: clamp(var(--space-24), 3vw, var(--space-36));
+  border-radius: var(--radius-24);
+  list-style: none;
+}
+.checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-10);
+  font-weight: 500;
+}
+.prose {
+  display: grid;
+  gap: var(--space-16);
+  max-width: 72ch;
+  color: var(--mut);
+  font-size: clamp(var(--text-size-16), 1.3vw, var(--text-size-18));
+}
+
 /* ───────── responsive ───────── */
 @media (max-width: 1280px) {
   .steps {
@@ -1045,6 +1077,7 @@
   }
 }
 @media (max-width: 640px) {
+  .checklist,
   .facts,
   .features,
   .flow,

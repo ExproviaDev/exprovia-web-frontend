@@ -94,7 +94,7 @@ The homepage, service, case-study and location routes, the revalidation webhook 
 
 ## Dynamic routes and API
 
-Pages read content through the getters in `src/services/contentService.ts`. Service details, case studies and locations come from `src/mocks` until the content API defines their endpoints, so switching to live data only changes that file.
+Pages read content through the getters in `src/services/contentService.ts`. Service detail pages use `GET /service-pages` and `GET /service-pages/{slug}` in live mode and are validated by `src/schemas/servicePage.schema.ts` (see [docs/service-page-schema.md](docs/service-page-schema.md)). Case studies and locations come from `src/mocks` until the content API defines their endpoints, so switching to live data only changes that file.
 
 | Route | Content | Notes |
 | --- | --- | --- |

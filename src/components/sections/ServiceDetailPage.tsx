@@ -8,77 +8,58 @@ import { cn } from "@/utils/cn"
 import { breadcrumbJsonLd, faqJsonLd, serviceJsonLd } from "@/utils/jsonLd"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
 import { ServiceSubnav } from "@/components/widgets/ServiceSubnav"
+import type { SectionKey } from "@/schemas/servicePage.schema"
 import type { IntegrationItem, ServiceDetail } from "@/types/api.types"
+import { ServiceExtraSection } from "./ServiceExtraSection"
+import {
+  Arrow,
+  Check,
+  columnsFor,
+  Comparison,
+  SectionHeading,
+  SmartLink,
+  tones,
+} from "./ServicePageParts"
 import styles from "./ServiceDetailPage.module.css"
 
-const tones = ["c-p", "c-s", "c-t"] as const
 const stepTones = ["c-p", "c-s", "c-t", "c-p"] as const
 
-const sections = [
-  { id: "use-cases", label: "Use cases" },
-  { id: "features", label: "Features" },
-  { id: "how-it-works", label: "How it works" },
-  { id: "integrations", label: "Integrations" },
-  { id: "process", label: "Process" },
-  { id: "pricing", label: "Pricing" },
-  { id: "faq", label: "FAQ" },
-] as const
-
-function Arrow({ diagonal = false }: { diagonal?: boolean }) {
-  return (
-    <svg
-      aria-hidden="true"
-      width="17"
-      height="17"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={diagonal ? "M7 17 17 7M9 7h8v8" : "M4 12h15m-6-6 6 6-6 6"} />
-    </svg>
-  )
+/**
+ * Anchor id and default on-page navigation label of each built-in section.
+ * Sections without a label only join the navigation when the content sets
+ * `navLabel`.
+ */
+const builtInNav: Record<
+  Exclude<SectionKey, "hero">,
+  { id: string; label?: string }
+> = {
+  problems: { id: "overview" },
+  useCases: { id: "use-cases", label: "Use cases" },
+  features: { id: "features", label: "Features" },
+  architecture: { id: "how-it-works", label: "How it works" },
+  integrations: { id: "integrations", label: "Integrations" },
+  process: { id: "process", label: "Process" },
+  engagements: { id: "pricing", label: "Pricing" },
+  trust: { id: "security" },
+  faq: { id: "faq", label: "FAQ" },
 }
 
-function Check() {
-  return (
-    <svg
-      aria-hidden="true"
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M5 12l5 5L20 7" />
-    </svg>
-  )
-}
-
-/** Renders `href` as a same-page anchor or a Next.js link. */
-function SmartLink({
-  href,
-  className,
-  children,
-}: {
-  href: string
-  className?: string
-  children: ReactNode
-}) {
-  return href.startsWith("#") ? (
-    <a href={href} className={className}>
-      {children}
-    </a>
-  ) : (
-    <Link href={href} className={className}>
-      {children}
-    </Link>
-  )
+/** On-page navigation entries for the sections this page actually renders. */
+function navigationFor(service: ServiceDetail) {
+  const entries: { id: string; label: string }[] = []
+  const extrasAfter = (key: SectionKey) => {
+    for (const block of service.extraSections)
+      if (block.after === key && block.navLabel)
+        entries.push({ id: block.id, label: block.navLabel })
+  }
+  extrasAfter("hero")
+  for (const key of Object.keys(builtInNav) as (keyof typeof builtInNav)[]) {
+    const content = service[key]
+    const label = content?.navLabel ?? builtInNav[key].label
+    if (content && label) entries.push({ id: builtInNav[key].id, label })
+    extrasAfter(key)
+  }
+  return entries
 }
 
 /** Brand logo, generic glyph, or lettered badge for an integration. */
@@ -108,26 +89,15 @@ function IntegrationMark({ item }: { item: IntegrationItem }) {
   )
 }
 
-function SectionHeading({
-  id,
-  eyebrow,
-  heading,
-  intro,
-}: {
-  id: string
-  eyebrow: string
-  heading: string
-  intro: string
-}) {
-  return (
-    <div className="sh" data-reveal="rise">
-      <div>
-        <span className="kick">{eyebrow}</span>
-        <h2 id={id}>{heading}</h2>
-      </div>
-      <p className="lede">{intro}</p>
-    </div>
-  )
+/**
+ * Grid span (out of 6 columns) for each integration group, so any number of
+ * groups fills complete rows: rows of three, with rows of two absorbing the
+ * remainder (five groups give 2 + 3, four give 2 + 2).
+ */
+function integrationSpans(count: number) {
+  if (count === 1) return [6]
+  const wide = count % 3 === 1 ? 4 : count % 3 === 2 ? 2 : 0
+  return Array.from({ length: count }, (_, index) => (index < wide ? 3 : 2))
 }
 
 export function ServiceDetailPage({
@@ -150,16 +120,18 @@ export function ServiceDetailPage({
     engagements,
     trust,
     proof,
-    faqs,
+    faq,
     cta,
   } = service
-  const weeks = process.steps.flatMap(({ weeks }) => weeks ?? [])
-  const totalWeeks = Math.max(1, ...weeks)
-  const weekNumbers = Array.from(
-    { length: totalWeeks },
-    (_, index) => index + 1,
-  )
   const path = paths.service(service.slug)
+  const navigation = navigationFor(service)
+  const primary = hero.primary ?? cta
+
+  /** Extra sections placed after the given built-in section. */
+  const extrasAfter = (key: SectionKey) =>
+    service.extraSections
+      .filter((block) => block.after === key)
+      .map((block) => <ServiceExtraSection key={block.id} block={block} />)
 
   return (
     <main id="main" tabIndex={-1} className={styles.page}>
@@ -177,7 +149,7 @@ export function ServiceDetailPage({
               { name: "Services", path: pages.services },
               { name: service.name, path },
             ]),
-            faqJsonLd(faqs),
+            ...(faq ? [faqJsonLd(faq.items)] : []),
           ]}
         />
       )}
@@ -200,98 +172,146 @@ export function ServiceDetailPage({
               <li aria-current="page">{service.name}</li>
             </ol>
           </nav>
-          <div className={styles.heroGrid}>
+          <div className={cn(styles.heroGrid, !demo && styles.heroSolo)}>
             <div className={styles.heroCopy}>
-              <span className="kick">{hero.eyebrow}</span>
+              {hero.eyebrow && <span className="kick">{hero.eyebrow}</span>}
               <h1 id="service-title">{hero.heading}</h1>
               <p className={styles.heroIntro}>{hero.intro}</p>
-              <ul className={styles.highlights}>
-                {hero.highlights.map((item) => (
-                  <li key={item}>
-                    <span className={styles.tick}>
-                      <Check />
-                    </span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
+              {hero.highlights.length > 0 && (
+                <ul className={styles.highlights}>
+                  {hero.highlights.map((item) => (
+                    <li key={item}>
+                      <span className={styles.tick}>
+                        <Check />
+                      </span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              )}
               <div className={styles.actions}>
-                <SmartLink className="btn pri lg" href={hero.primary.href}>
-                  {hero.primary.label} <Arrow diagonal />
+                <SmartLink className="btn pri lg" href={primary.href}>
+                  {primary.label} <Arrow diagonal />
                 </SmartLink>
-                <SmartLink className="btn ghost lg" href={hero.secondary.href}>
-                  {hero.secondary.label}
-                </SmartLink>
+                {hero.secondary && (
+                  <SmartLink
+                    className="btn ghost lg"
+                    href={hero.secondary.href}
+                  >
+                    {hero.secondary.label}
+                  </SmartLink>
+                )}
               </div>
             </div>
             {demo && <div className={styles.heroDemo}>{demo}</div>}
           </div>
-          <dl className={`${styles.facts} glass`}>
-            {facts.map(({ value, label }) => (
-              <div key={value}>
-                <dt>{value}</dt>
-                <dd>{label}</dd>
-              </div>
-            ))}
-          </dl>
+          {facts.length > 0 && (
+            <dl
+              className={`${styles.facts} glass`}
+              style={{ "--cols": columnsFor(facts.length, 4) } as CSSProperties}
+            >
+              {facts.map(({ value, label }) => (
+                <div key={`${value}-${label}`}>
+                  <dt>{value}</dt>
+                  <dd>{label}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
       </section>
 
       {/* On-page navigation */}
-      <ServiceSubnav sections={sections} cta={cta} />
+      {navigation.length > 0 && (
+        <ServiceSubnav sections={navigation} cta={cta} />
+      )}
+
+      {extrasAfter("hero")}
 
       {/* Problems */}
-      <section
-        id="overview"
-        className={`sec ${styles.dotted}`}
-        aria-labelledby="problems-title"
-      >
-        <div className="wrap">
-          <SectionHeading id="problems-title" {...problems} />
-          <div className={styles.compare} data-reveal="fade">
-            <div className={styles.compareHead} aria-hidden="true">
-              <span>Without a chatbot</span>
-              <span>With an Exprovia chatbot</span>
-            </div>
-            <ul>
-              {problems.items.map(({ before, after }) => (
-                <li key={before}>
-                  <p className={styles.before}>
-                    <span className="sr-only">Without a chatbot: </span>
-                    {before}
-                  </p>
-                  <span className={styles.compareArrow} aria-hidden="true">
-                    <Arrow />
-                  </span>
-                  <p className={styles.after}>
-                    <span className="sr-only">With an Exprovia chatbot: </span>
-                    <span className={styles.tick}>
-                      <Check />
-                    </span>
-                    {after}
-                  </p>
-                </li>
-              ))}
-            </ul>
+      {problems && (
+        <section
+          id="overview"
+          className={`sec ${styles.dotted}`}
+          aria-labelledby="problems-title"
+        >
+          <div className="wrap">
+            <SectionHeading id="problems-title" {...problems} />
+            <Comparison
+              styles={styles}
+              labels={
+                problems.labels ?? {
+                  before: "Today",
+                  after: `With ${site.name}`,
+                }
+              }
+              items={problems.items}
+            />
           </div>
-        </div>
-      </section>
+        </section>
+      )}
+      {extrasAfter("problems")}
 
       {/* Use cases */}
-      <section
-        id="use-cases"
-        className={`sec ${styles.lavender}`}
-        aria-labelledby="use-cases-title"
-      >
-        <div className="blob b-p" />
-        <div className="wrap">
-          <SectionHeading id="use-cases-title" {...useCases} />
-          <div className="g3" data-reveal-group>
-            {useCases.items.map(
-              ({ icon, title, description, examples }, index) => (
+      {useCases && (
+        <section
+          id="use-cases"
+          className={`sec ${styles.lavender}`}
+          aria-labelledby="use-cases-title"
+        >
+          <div className="blob b-p" />
+          <div className="wrap">
+            <SectionHeading id="use-cases-title" {...useCases} />
+            <div className="g3" data-reveal-group>
+              {useCases.items.map(
+                ({ icon, title, description, examples }, index) => (
+                  <article
+                    key={title}
+                    className={`card glass ${styles.useCase} ${tones[index % tones.length]}`}
+                    data-reveal="fade"
+                  >
+                    <span className={styles.icon}>
+                      <ServiceIcon name={icon} />
+                    </span>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                    {examples.length > 0 && (
+                      <ul
+                        className={styles.tags}
+                        aria-label={`${title} examples`}
+                      >
+                        {examples.map((example) => (
+                          <li key={example}>{example}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </article>
+                ),
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+      {extrasAfter("useCases")}
+
+      {/* Features */}
+      {features && (
+        <section id="features" className="sec" aria-labelledby="features-title">
+          <div className="wrap">
+            <SectionHeading id="features-title" {...features} />
+            <div
+              className={styles.features}
+              style={
+                {
+                  "--cols": columnsFor(features.items.length, 4),
+                } as CSSProperties
+              }
+              data-reveal-group
+            >
+              {features.items.map(({ icon, title, description }, index) => (
                 <article
                   key={title}
-                  className={`card glass ${styles.useCase} ${tones[index % tones.length]}`}
+                  className={`${styles.feature} ${tones[index % tones.length]}`}
                   data-reveal="fade"
                 >
                   <span className={styles.icon}>
@@ -299,134 +319,332 @@ export function ServiceDetailPage({
                   </span>
                   <h3>{title}</h3>
                   <p>{description}</p>
-                  <ul className={styles.tags} aria-label={`${title} examples`}>
-                    {examples.map((example) => (
-                      <li key={example}>{example}</li>
-                    ))}
-                  </ul>
                 </article>
-              ),
-            )}
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section id="features" className="sec" aria-labelledby="features-title">
-        <div className="wrap">
-          <SectionHeading id="features-title" {...features} />
-          <div className={styles.features} data-reveal-group>
-            {features.items.map(({ icon, title, description }, index) => (
-              <article
-                key={title}
-                className={`${styles.feature} ${tones[index % tones.length]}`}
-                data-reveal="fade"
-              >
-                <span className={styles.icon}>
-                  <ServiceIcon name={icon} />
-                </span>
-                <h3>{title}</h3>
-                <p>{description}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
+      {extrasAfter("features")}
 
       {/* How it works */}
-      <section
-        id="how-it-works"
-        className={`sec ${styles.dark}`}
-        aria-labelledby="architecture-title"
-      >
-        <div className="ai-bg" aria-hidden="true" />
-        <div className="wrap">
-          <SectionHeading id="architecture-title" {...architecture} />
-          <ol className={styles.flow} data-reveal-group>
-            {architecture.stages.map(({ label, title, items }) => (
-              <li key={label} data-reveal="fade">
-                <small>{label}</small>
-                <h3>{title}</h3>
-                <ul>
-                  {items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ol>
-          <p className={styles.flowNote}>
-            <span aria-hidden="true" className={styles.pulse} />
-            {architecture.note}
-          </p>
-        </div>
-      </section>
+      {architecture && (
+        <section
+          id="how-it-works"
+          className={`sec ${styles.dark}`}
+          aria-labelledby="architecture-title"
+        >
+          <div className="ai-bg" aria-hidden="true" />
+          <div className="wrap">
+            <SectionHeading id="architecture-title" {...architecture} />
+            <ol
+              className={styles.flow}
+              style={
+                {
+                  "--cols": columnsFor(architecture.stages.length, 4),
+                } as CSSProperties
+              }
+              data-reveal-group
+            >
+              {architecture.stages.map(({ label, title, items }) => (
+                <li key={label} data-reveal="fade">
+                  <small>{label}</small>
+                  <h3>{title}</h3>
+                  {items.length > 0 && (
+                    <ul>
+                      {items.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ol>
+            {architecture.note && (
+              <p className={styles.flowNote}>
+                <span aria-hidden="true" className={styles.pulse} />
+                {architecture.note}
+              </p>
+            )}
+          </div>
+        </section>
+      )}
+      {extrasAfter("architecture")}
 
       {/* Integrations */}
-      <section
-        id="integrations"
-        className={`sec ${styles.peach}`}
-        aria-labelledby="integrations-title"
-      >
-        <div className="wrap">
-          <SectionHeading id="integrations-title" {...integrations} />
-          <div className={styles.integrations} data-reveal-group>
-            {integrations.groups.map(
-              ({ title, icon, description, items }, index) => (
-                <article
-                  key={title}
-                  className={`card glass ${styles.integrationGroup} ${tones[index % tones.length]}`}
-                  data-reveal="fade"
+      {integrations && (
+        <section
+          id="integrations"
+          className={`sec ${styles.peach}`}
+          aria-labelledby="integrations-title"
+        >
+          <div className="wrap">
+            <SectionHeading id="integrations-title" {...integrations} />
+            <div className={styles.integrations} data-reveal-group>
+              {integrations.groups.map(
+                ({ title, icon, description, items }, index, groups) => (
+                  <article
+                    key={title}
+                    className={`card glass ${styles.integrationGroup} ${tones[index % tones.length]}`}
+                    style={
+                      {
+                        "--span": integrationSpans(groups.length)[index],
+                      } as CSSProperties
+                    }
+                    data-reveal="fade"
+                  >
+                    <div className={styles.groupHead}>
+                      <span className={styles.icon}>
+                        <ServiceIcon name={icon} />
+                      </span>
+                      <div>
+                        <h3>{title}</h3>
+                        {description && <p>{description}</p>}
+                      </div>
+                    </div>
+                    {items.length > 0 && (
+                      <ul className={styles.tools}>
+                        {items.map((item) => (
+                          <li key={item.name}>
+                            <IntegrationMark item={item} />
+                            {item.name}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </article>
+                ),
+              )}
+            </div>
+            {integrations.custom ? (
+              <div className={styles.customTool} data-reveal="fade">
+                <span className={styles.customIcon}>
+                  <ServiceIcon name="connect" />
+                </span>
+                <div>
+                  <h3>{integrations.custom.heading}</h3>
+                  {(integrations.custom.description || integrations.note) && (
+                    <p>
+                      {[integrations.custom.description, integrations.note]
+                        .filter(Boolean)
+                        .join(" ")}
+                    </p>
+                  )}
+                </div>
+                <SmartLink
+                  className="btn ghost"
+                  href={integrations.custom.link.href}
                 >
-                  <div className={styles.groupHead}>
-                    <span className={styles.icon}>
-                      <ServiceIcon name={icon} />
-                    </span>
-                    <div>
+                  {integrations.custom.link.label} <Arrow />
+                </SmartLink>
+              </div>
+            ) : (
+              integrations.note && (
+                <p className={styles.note}>{integrations.note}</p>
+              )
+            )}
+          </div>
+        </section>
+      )}
+      {extrasAfter("integrations")}
+
+      {/* Process */}
+      {process && <ProcessSection process={process} />}
+      {extrasAfter("process")}
+
+      {/* Engagement models */}
+      {engagements && (
+        <section
+          id="pricing"
+          className={`sec ${styles.lavender}`}
+          aria-labelledby="pricing-title"
+        >
+          <div className="blob b-t" />
+          <div className="wrap">
+            <SectionHeading id="pricing-title" {...engagements} />
+            <div
+              className={styles.plans}
+              style={
+                {
+                  "--cols": columnsFor(engagements.plans.length, 3),
+                } as CSSProperties
+              }
+              data-reveal-group
+            >
+              {engagements.plans.map((plan) => {
+                const planCta = plan.cta ?? cta
+                return (
+                  <article
+                    key={plan.name}
+                    className={cn(
+                      styles.plan,
+                      plan.featured ? styles.featured : "glass",
+                    )}
+                    data-reveal="fade"
+                  >
+                    <div className={styles.planHead}>
+                      <h3>{plan.name}</h3>
+                      {plan.badge && (
+                        <span className={styles.badge}>{plan.badge}</span>
+                      )}
+                    </div>
+                    <p className={styles.price}>{plan.price}</p>
+                    {plan.timing && (
+                      <p className={styles.planTiming}>{plan.timing}</p>
+                    )}
+                    {plan.description && (
+                      <p className={styles.planDesc}>{plan.description}</p>
+                    )}
+                    {plan.includes.length > 0 && (
+                      <ul>
+                        {plan.includes.map((item) => (
+                          <li key={item}>
+                            <span className={styles.tick}>
+                              <Check />
+                            </span>
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <SmartLink
+                      href={planCta.href}
+                      className={cn("btn", plan.featured ? "inv" : "ghost")}
+                    >
+                      {planCta.label} <Arrow />
+                    </SmartLink>
+                  </article>
+                )
+              })}
+            </div>
+            {engagements.note && (
+              <p className={styles.note}>{engagements.note}</p>
+            )}
+          </div>
+        </section>
+      )}
+      {extrasAfter("engagements")}
+
+      {/* Security and proof */}
+      {(trust || proof) && (
+        <section
+          id="security"
+          className="sec"
+          aria-labelledby={trust ? "trust-title" : "proof-title"}
+        >
+          <div className="wrap">
+            {trust && (
+              <div className={styles.trust}>
+                <div data-reveal="rise">
+                  {trust.eyebrow && (
+                    <span className="kick">{trust.eyebrow}</span>
+                  )}
+                  <h2 id="trust-title">{trust.heading}</h2>
+                  {trust.intro && <p className="lede">{trust.intro}</p>}
+                </div>
+                <div className={styles.trustGrid} data-reveal-group>
+                  {trust.items.map(({ icon, title, description }) => (
+                    <div key={title} data-reveal="fade">
+                      <span className={styles.icon}>
+                        <ServiceIcon name={icon} />
+                      </span>
                       <h3>{title}</h3>
                       <p>{description}</p>
                     </div>
-                  </div>
-                  <ul className={styles.tools}>
-                    {items.map((item) => (
-                      <li key={item.name}>
-                        <IntegrationMark item={item} />
-                        {item.name}
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              ),
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {proof && (
+              <div
+                className={cn(styles.proof, !trust && styles.blockFlush)}
+                aria-labelledby="proof-title"
+                role="region"
+                data-reveal="fade"
+              >
+                <div>
+                  {proof.eyebrow && (
+                    <span className="kick">{proof.eyebrow}</span>
+                  )}
+                  <h2 id="proof-title">{proof.heading}</h2>
+                  <p>{proof.description}</p>
+                  {proof.points.length > 0 && (
+                    <ul>
+                      {proof.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <SmartLink href={proof.link.href} className="btn pri">
+                  {proof.link.label} <Arrow />
+                </SmartLink>
+              </div>
             )}
           </div>
-          <div className={styles.customTool} data-reveal="fade">
-            <span className={styles.customIcon}>
-              <ServiceIcon name="connect" />
-            </span>
-            <div>
-              <h3>{integrations.custom.heading}</h3>
-              <p>
-                {integrations.custom.description} {integrations.note}
-              </p>
-            </div>
-            <SmartLink
-              className="btn ghost"
-              href={integrations.custom.link.href}
-            >
-              {integrations.custom.link.label} <Arrow />
-            </SmartLink>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
+      {extrasAfter("trust")}
 
-      {/* Process */}
-      <section
-        id="process"
-        className={`sec ${styles.dotted}`}
-        aria-labelledby="process-title"
-      >
-        <div className="wrap">
-          <SectionHeading id="process-title" {...process} />
+      {/* FAQ */}
+      {faq && (
+        <section
+          id="faq"
+          className={`sec ${styles.dotted}`}
+          aria-labelledby="service-faq-title"
+        >
+          <div className="wrap faq">
+            <SectionHeading
+              id="service-faq-title"
+              eyebrow={faq.eyebrow ?? "FAQ"}
+              heading={
+                faq.heading ?? `Questions about ${service.name.toLowerCase()}`
+              }
+              intro={
+                faq.intro ??
+                "Can’t find your answer? Ask our AI assistant or book a call."
+              }
+            />
+            <div className="faq-l glass" data-reveal="fade">
+              {faq.items.map(({ question, answer }, index) => (
+                <details key={question} open={index === 0}>
+                  <summary>{question}</summary>
+                  <p>{answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+      {extrasAfter("faq")}
+    </main>
+  )
+}
+
+/** Delivery plan: a week-by-week chart (when phases have weeks) and steps. */
+function ProcessSection({
+  process,
+}: {
+  process: NonNullable<ServiceDetail["process"]>
+}) {
+  const weeks = process.steps.flatMap(({ weeks }) => weeks ?? [])
+  const hasTimeline = weeks.length > 0
+  const totalWeeks = Math.max(1, ...weeks)
+  const weekNumbers = Array.from(
+    { length: totalWeeks },
+    (_, index) => index + 1,
+  )
+
+  return (
+    <section
+      id="process"
+      className={`sec ${styles.dotted}`}
+      aria-labelledby="process-title"
+    >
+      <div className="wrap">
+        <SectionHeading id="process-title" {...process} />
+        {hasTimeline && (
           <figure
             className={`${styles.gantt} glass`}
             aria-label={`Typical delivery plan: ${process.steps
@@ -494,35 +712,45 @@ export function ServiceDetailPage({
               </div>
             </div>
           </figure>
+        )}
 
-          <ol className={styles.steps} data-reveal-group>
-            {process.steps.map(
-              (
-                { title, icon, timing, weeks, description, deliverables },
-                index,
-              ) => (
-                <li
-                  key={title}
-                  className={cn(
-                    "card",
-                    weeks && "glass",
-                    weeks
-                      ? stepTones[index % stepTones.length]
-                      : styles.stepOngoing,
-                  )}
-                  data-reveal="fade"
-                >
-                  <div className={styles.stepHead}>
-                    <span className={styles.icon}>
-                      <ServiceIcon name={icon} />
-                    </span>
-                    <span className={styles.stepNo}>
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                  </div>
-                  <span className={styles.timing}>{timing}</span>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
+        <ol
+          className={styles.steps}
+          style={
+            {
+              "--cols": columnsFor(process.steps.length, 5),
+            } as CSSProperties
+          }
+          data-reveal-group
+        >
+          {process.steps.map(
+            (
+              { title, icon, timing, weeks, description, deliverables },
+              index,
+            ) => (
+              <li
+                key={title}
+                className={cn(
+                  "card",
+                  // Without a timeline, no step is "after launch".
+                  weeks || !hasTimeline
+                    ? `glass ${stepTones[index % stepTones.length]}`
+                    : styles.stepOngoing,
+                )}
+                data-reveal="fade"
+              >
+                <div className={styles.stepHead}>
+                  <span className={styles.icon}>
+                    <ServiceIcon name={icon} />
+                  </span>
+                  <span className={styles.stepNo}>
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <span className={styles.timing}>{timing}</span>
+                <h3>{title}</h3>
+                <p>{description}</p>
+                {deliverables.length > 0 && (
                   <div className={styles.youGet}>
                     <small>You get</small>
                     <ul aria-label={`${title} deliverables`}>
@@ -534,139 +762,12 @@ export function ServiceDetailPage({
                       ))}
                     </ul>
                   </div>
-                </li>
-              ),
-            )}
-          </ol>
-        </div>
-      </section>
-
-      {/* Engagement models */}
-      <section
-        id="pricing"
-        className={`sec ${styles.lavender}`}
-        aria-labelledby="pricing-title"
-      >
-        <div className="blob b-t" />
-        <div className="wrap">
-          <SectionHeading id="pricing-title" {...engagements} />
-          <div className={styles.plans} data-reveal-group>
-            {engagements.plans.map((plan) => (
-              <article
-                key={plan.name}
-                className={cn(
-                  styles.plan,
-                  plan.featured ? styles.featured : "glass",
                 )}
-                data-reveal="fade"
-              >
-                <div className={styles.planHead}>
-                  <h3>{plan.name}</h3>
-                  {plan.badge && (
-                    <span className={styles.badge}>{plan.badge}</span>
-                  )}
-                </div>
-                <p className={styles.price}>{plan.price}</p>
-                <p className={styles.planTiming}>{plan.timing}</p>
-                <p className={styles.planDesc}>{plan.description}</p>
-                <ul>
-                  {plan.includes.map((item) => (
-                    <li key={item}>
-                      <span className={styles.tick}>
-                        <Check />
-                      </span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-                <SmartLink
-                  href={plan.cta.href}
-                  className={cn("btn", plan.featured ? "inv" : "ghost")}
-                >
-                  {plan.cta.label} <Arrow />
-                </SmartLink>
-              </article>
-            ))}
-          </div>
-          <p className={styles.note}>{engagements.note}</p>
-        </div>
-      </section>
-
-      {/* Security */}
-      <section id="security" className="sec" aria-labelledby="trust-title">
-        <div className="wrap">
-          <div className={styles.trust}>
-            <div data-reveal="rise">
-              <span className="kick">{trust.eyebrow}</span>
-              <h2 id="trust-title">{trust.heading}</h2>
-              <p className="lede">{trust.intro}</p>
-            </div>
-            <div className={styles.trustGrid} data-reveal-group>
-              {trust.items.map(({ icon, title, description }) => (
-                <div key={title} data-reveal="fade">
-                  <span className={styles.icon}>
-                    <ServiceIcon name={icon} />
-                  </span>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {proof && (
-            <div
-              className={styles.proof}
-              aria-labelledby="proof-title"
-              role="region"
-              data-reveal="fade"
-            >
-              <div>
-                <span className="kick">{proof.eyebrow}</span>
-                <h2 id="proof-title">{proof.heading}</h2>
-                <p>{proof.description}</p>
-                <ul>
-                  {proof.points.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
-              </div>
-              <Link href={proof.link.href} className="btn pri">
-                {proof.link.label} <Arrow />
-              </Link>
-            </div>
+              </li>
+            ),
           )}
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section
-        id="faq"
-        className={`sec ${styles.dotted}`}
-        aria-labelledby="service-faq-title"
-      >
-        <div className="wrap faq">
-          <div className="sh" data-reveal="rise">
-            <div>
-              <span className="kick">FAQ</span>
-              <h2 id="service-faq-title">
-                Questions about {service.name.toLowerCase()}
-              </h2>
-            </div>
-            <p className="lede">
-              Can&rsquo;t find your answer? Ask our AI assistant or book a call.
-            </p>
-          </div>
-          <div className="faq-l glass" data-reveal="fade">
-            {faqs.map(({ question, answer }, index) => (
-              <details key={question} open={index === 0}>
-                <summary>{question}</summary>
-                <p>{answer}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-    </main>
+        </ol>
+      </div>
+    </section>
   )
 }

@@ -1,0 +1,100 @@
+import type { Metadata } from "next"
+import { notFound } from "next/navigation"
+import { InsightArticlePage } from "@/components/sections/InsightArticlePage"
+import { JsonLd } from "@/components/ui/JsonLd"
+import { pages, paths } from "@/config/routes"
+import { site } from "@/config/site"
+import { getInsight, getInsights } from "@/services/contentService"
+import { articleJsonLd, breadcrumbJsonLd } from "@/utils/jsonLd"
+
+type Props = { params: Promise<{ slug: string }> }
+
+/** Only published articles are built; any other slug is a 404. */
+export const dynamicParams = false
+
+export async function generateStaticParams() {
+  const insights = await getInsights()
+  return insights.map(({ slug }) => ({ slug }))
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const insight = await getInsight((await params).slug)
+  if (!insight) return {}
+  const canonical = site.url
+    ? new URL(paths.insight(insight.slug), site.url).href
+    : undefined
+  const images = site.url
+    ? [
+        {
+          url: new URL(insight.cover.src, site.url).href,
+          alt: insight.cover.alt,
+        },
+      ]
+    : undefined
+  return {
+    title: insight.title,
+    description: insight.excerpt,
+    alternates: canonical ? { canonical } : undefined,
+    openGraph: {
+      type: "article",
+      title: insight.title,
+      description: insight.excerpt,
+      url: canonical,
+      siteName: site.name,
+      publishedTime: insight.publishedAt,
+      modifiedTime: insight.updatedAt ?? insight.publishedAt,
+      authors: [insight.author.name],
+      images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: insight.title,
+      description: insight.excerpt,
+    },
+  }
+}
+
+export default async function InsightRoute({ params }: Props) {
+  const [insight, all] = await Promise.all([
+    getInsight((await params).slug),
+    getInsights(),
+  ])
+  if (!insight) notFound()
+
+  const bySlug = new Map(all.map((item) => [item.slug, item]))
+  const related = (insight.related ?? [])
+    .map((slug) => bySlug.get(slug))
+    .filter((item) => item !== undefined)
+  // Fill up to three with the newest other articles.
+  for (const item of all) {
+    if (related.length >= 3) break
+    if (item.slug !== insight.slug && !related.includes(item))
+      related.push(item)
+  }
+
+  return (
+    <>
+      {site.url && (
+        <JsonLd
+          data={[
+            articleJsonLd({
+              title: insight.title,
+              description: insight.excerpt,
+              path: paths.insight(insight.slug),
+              image: insight.cover.src,
+              publishedAt: insight.publishedAt,
+              updatedAt: insight.updatedAt,
+              author: insight.author.name,
+            }),
+            breadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Insights", path: pages.insights },
+              { name: insight.title, path: paths.insight(insight.slug) },
+            ]),
+          ]}
+        />
+      )}
+      <InsightArticlePage insight={insight} related={related.slice(0, 3)} />
+    </>
+  )
+}

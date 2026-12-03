@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { anchors } from "@/config/routes"
+import { anchors, paths } from "@/config/routes"
 
 export function IndustriesSection() {
   return (
@@ -20,7 +20,7 @@ export function IndustriesSection() {
           <Link
             className={"ind glass c-p"}
             data-reveal="fade"
-            href={anchors.industries}
+            href={paths.solution("ecommerce-retail")}
           >
             <b>{"E-commerce & Retail"}</b>
             <span>
@@ -45,7 +45,7 @@ export function IndustriesSection() {
           <Link
             className={"ind glass c-s"}
             data-reveal="fade"
-            href={anchors.industries}
+            href={paths.solution("real-estate-hospitality")}
           >
             <b>{"Real Estate & Hospitality"}</b>
             <span>
@@ -70,7 +70,7 @@ export function IndustriesSection() {
           <Link
             className={"ind glass c-t"}
             data-reveal="fade"
-            href={anchors.industries}
+            href={paths.solution("education-edtech")}
           >
             <b>{"Education & EdTech"}</b>
             <span>
@@ -95,7 +95,7 @@ export function IndustriesSection() {
           <Link
             className={"ind glass c-p"}
             data-reveal="fade"
-            href={anchors.industries}
+            href={paths.solution("professional-services")}
           >
             <b>{"Professional Services"}</b>
             <span>
@@ -120,7 +120,7 @@ export function IndustriesSection() {
           <Link
             className={"ind glass c-s"}
             data-reveal="fade"
-            href={anchors.industries}
+            href={paths.solution("home-field-services")}
           >
             <b>{"Home & Field Services"}</b>
             <span>
@@ -145,7 +145,7 @@ export function IndustriesSection() {
           <Link
             className={"ind glass c-t"}
             data-reveal="fade"
-            href={anchors.industries}
+            href={paths.solution("finance-fintech")}
           >
             <b>{"Finance & Fintech"}</b>
             <span>
@@ -170,7 +170,7 @@ export function IndustriesSection() {
           <Link
             className={"ind glass c-p"}
             data-reveal="fade"
-            href={anchors.industries}
+            href={paths.solution("saas-startups")}
           >
             <b>{"SaaS & Startups"}</b>
             <span>

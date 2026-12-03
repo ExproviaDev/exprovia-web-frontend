@@ -1,4 +1,6 @@
+import type { z } from "zod"
 import type { ServiceIconName } from "@/components/ui/ServiceIcon"
+import type { integrationItemSchema } from "@/schemas/servicePage.schema"
 
 export interface SeoMeta {
   meta_title: string
@@ -177,138 +179,22 @@ export interface LeadSubmissionResponse {
 export type ServiceLink = { label: string; href: string }
 
 /**
+ * Service detail pages. The types are inferred from the content contract in
+ * src/schemas/servicePage.schema.ts, which also validates API responses.
+ */
+export type {
+  ExtraSection,
+  ServiceDetail,
+  ServicePageInput,
+  ServicePageSummary,
+} from "@/schemas/servicePage.schema"
+
+/**
  * A tool shown in the integrations section. `logo` is a file in
  * `public/icons` (Simple Icons, CC0); `icon` is a generic glyph for
- * non-brand items. With neither, the item shows a lettered badge, which is
- * used for brands whose logos are not available under an open licence.
+ * non-brand items. With neither, the item shows a lettered badge.
  */
-export type IntegrationItem = {
-  name: string
-  logo?: string
-  icon?: ServiceIconName
-}
-
-export type ServiceDetail = {
-  /** URL segment under /services. */
-  slug: string
-  /** Short name used in breadcrumbs and structured data. */
-  name: string
-  /** Page metadata. */
-  title: string
-  description: string
-  hero: {
-    eyebrow: string
-    heading: string
-    intro: string
-    primary: ServiceLink
-    secondary: ServiceLink
-    highlights: readonly string[]
-  }
-  facts: readonly { value: string; label: string }[]
-  problems: {
-    eyebrow: string
-    heading: string
-    intro: string
-    items: readonly { before: string; after: string }[]
-  }
-  useCases: {
-    eyebrow: string
-    heading: string
-    intro: string
-    items: readonly {
-      icon: ServiceIconName
-      title: string
-      description: string
-      examples: readonly string[]
-    }[]
-  }
-  features: {
-    eyebrow: string
-    heading: string
-    intro: string
-    items: readonly {
-      icon: ServiceIconName
-      title: string
-      description: string
-    }[]
-  }
-  architecture: {
-    eyebrow: string
-    heading: string
-    intro: string
-    stages: readonly {
-      label: string
-      title: string
-      items: readonly string[]
-    }[]
-    note: string
-  }
-  integrations: {
-    eyebrow: string
-    heading: string
-    intro: string
-    groups: readonly {
-      title: string
-      icon: ServiceIconName
-      description: string
-      items: readonly IntegrationItem[]
-    }[]
-    note: string
-    custom: { heading: string; description: string; link: ServiceLink }
-  }
-  process: {
-    eyebrow: string
-    heading: string
-    intro: string
-    steps: readonly {
-      title: string
-      icon: ServiceIconName
-      timing: string
-      /** First and last week of the phase; omit for ongoing work. */
-      weeks?: readonly [number, number]
-      description: string
-      deliverables: readonly string[]
-    }[]
-  }
-  engagements: {
-    eyebrow: string
-    heading: string
-    intro: string
-    plans: readonly {
-      name: string
-      badge?: string
-      price: string
-      timing: string
-      description: string
-      includes: readonly string[]
-      cta: ServiceLink
-      featured?: boolean
-    }[]
-    note: string
-  }
-  trust: {
-    eyebrow: string
-    heading: string
-    intro: string
-    items: readonly {
-      icon: ServiceIconName
-      title: string
-      description: string
-    }[]
-  }
-  proof?: {
-    eyebrow: string
-    heading: string
-    description: string
-    points: readonly string[]
-    link: ServiceLink
-  }
-  faqs: readonly { question: string; answer: string }[]
-  /** Consultation link shown in the on-page navigation. */
-  cta: ServiceLink
-  /** Optional interactive chat preview shown beside the hero copy. */
-  chatScenarios?: readonly [ChatScenario, ...ChatScenario[]]
-}
+export type IntegrationItem = z.output<typeof integrationItemSchema>
 
 export type ChatMessage = {
   from: "user" | "bot"
@@ -353,6 +239,40 @@ export type CaseStudy = {
   }[]
 }
 
+/** Filter groups on the /work page. A project can belong to several. */
+export type ProjectCapability =
+  "ai" | "web" | "mobile" | "automation" | "commerce"
+
+/**
+ * The visual at the top of a project card: one of the built-in device
+ * mockups, a photo, or the homepage featured-work clip.
+ */
+export type ProjectVisual =
+  | { kind: "mockup"; mockup: "workwise" | "fixflow" | "examly" }
+  | { kind: "image"; src: string; alt: string }
+  | { kind: "video" }
+
+/** A delivered project, shown on the homepage and the /work page. */
+export type Project = {
+  id: string
+  client: string
+  /** Pill text, for example "HR platform · SaaS". */
+  sector: string
+  tone: Tone
+  capabilities: readonly [ProjectCapability, ...ProjectCapability[]]
+  headline: string
+  summary: string
+  visual: ProjectVisual
+  /** Glass caption laid over the visual. */
+  overlay: { title: string; text: string }
+  results: readonly { value: string; label: string }[]
+  stack: readonly string[]
+  /** Shown in the homepage "Selected work" grid. */
+  featured: boolean
+  /** A published page or homepage section with the full story. */
+  story?: { label: string; href: string }
+}
+
 /** One service in the /services catalog and the Services mega menu. */
 export type CatalogService = {
   /** Anchor on /services, for example "custom-ai-agents". */
@@ -388,4 +308,59 @@ export type ServiceGoal = {
   description: string
   /** Catalog service ids, most relevant first. */
   serviceIds: readonly string[]
+}
+
+// ───────── Insights ─────────
+
+export type InsightCategory =
+  | "guides"
+  | "ecommerce"
+  | "ai-search"
+  | "automation"
+  | "security"
+  | "case-study"
+
+/** One block of an article body. Headings become table-of-contents entries. */
+export type InsightBlock =
+  | { type: "heading"; id: string; text: string }
+  | { type: "paragraph"; text: string }
+  | { type: "list"; ordered?: boolean; items: readonly string[] }
+  | { type: "callout"; title: string; text: string }
+  | { type: "quote"; text: string; cite?: string }
+
+export interface Insight {
+  slug: string
+  title: string
+  excerpt: string
+  category: InsightCategory
+  tone: Tone
+  cover: { src: string; alt: string }
+  /** ISO dates. */
+  publishedAt: string
+  updatedAt?: string
+  readMinutes: number
+  author: { name: string; role: string }
+  /** Only published articles are listed, linked and served. */
+  published: boolean
+  featured?: boolean
+  takeaways: readonly string[]
+  body: readonly InsightBlock[]
+  /** Related article slugs, most relevant first. */
+  related?: readonly string[]
+}
+
+// ───────── Reviews ─────────
+
+export interface Review {
+  id: string
+  /** Reviewer name or marketplace username, as published with permission. */
+  name: string
+  /** Project type shown under the name. */
+  project: string
+  /** The review text, without surrounding quotation marks. */
+  quote: string
+  /** 1–5. */
+  rating: number
+  tone: Tone
+  featured?: boolean
 }

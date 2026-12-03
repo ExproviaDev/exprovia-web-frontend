@@ -66,3 +66,27 @@ export function faqJsonLd(
     })),
   }
 }
+
+export function articleJsonLd(article: {
+  title: string
+  description: string
+  path: string
+  image: string
+  publishedAt: string
+  updatedAt?: string
+  author: string
+}): JsonLdObject {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.description,
+    url: absolute(article.path),
+    mainEntityOfPage: absolute(article.path),
+    image: absolute(article.image),
+    datePublished: article.publishedAt,
+    dateModified: article.updatedAt ?? article.publishedAt,
+    author: { "@type": "Organization", name: article.author },
+    publisher: { "@id": organization["@id"] },
+  }
+}

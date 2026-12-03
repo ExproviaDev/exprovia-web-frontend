@@ -1,6 +1,7 @@
 import { anchors, pages, paths } from "@/config/routes"
 import { serviceCatalog } from "./serviceCatalog.mock"
 import { featuredServices } from "./services.mock"
+import { solutionGroups, solutions as solutionPages } from "./solutions.mock"
 import type {
   BootstrapResponse,
   FooterNavigation,
@@ -22,6 +23,13 @@ const icons = {
     "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z",
   spark:
     "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",
+} as const
+
+/** Mega-menu icon for each solution group. */
+const solutionIcons = {
+  industry: icons.building,
+  goal: icons.target,
+  popular: icons.spark,
 } as const
 
 /** Mega-menu icon for each catalog capability. */
@@ -65,47 +73,20 @@ const services = {
 } as const
 
 const solutions = {
-  columns: [
-    {
-      title: "By industry",
-      icon: icons.building,
-      tone: "p",
-      links: [
-        { label: "E-commerce & Retail", href: anchors.industries },
-        { label: "Real Estate & Hospitality", href: anchors.industries },
-        { label: "Education & EdTech", href: anchors.industries },
-        { label: "Professional Services", href: anchors.industries },
-        { label: "Home & Field Services", href: anchors.industries },
-        { label: "Finance & Fintech", href: anchors.industries },
-        { label: "SaaS & Startups", href: anchors.industries },
-      ],
-    },
-    {
-      title: "By business goal",
-      icon: icons.target,
-      tone: "s",
-      links: [
-        { label: "Generate & qualify more leads", href: anchors.goals },
-        { label: "Automate customer support", href: anchors.goals },
-        { label: "Cut manual work & admin", href: anchors.goals },
-        { label: "Grow online sales", href: anchors.goals },
-        { label: "Launch an AI product or MVP", href: anchors.goals },
-        { label: "Modernize legacy systems", href: anchors.goals },
-      ],
-    },
-    {
-      title: "Popular",
-      icon: icons.spark,
-      tone: "t",
-      links: [
-        { label: "AI lead qualification", href: anchors.ai },
-        { label: "24/7 support agent", href: anchors.services },
-        { label: "Invoice & document AI", href: anchors.services },
-        { label: "AI for WooCommerce", href: anchors.services },
-        { label: "AI search visibility", href: anchors.services },
-      ],
-    },
-  ],
+  // Built from the solution pages so the menu and /solutions always match.
+  columns: solutionGroups.map((group) => ({
+    title: group.label,
+    href: paths.solutionGroup(group.anchor),
+    icon: solutionIcons[group.id],
+    tone: group.tone,
+    viewAll: paths.solutionGroup(group.anchor),
+    links: solutionPages
+      .filter((solution) => solution.group === group.id)
+      .map((solution) => ({
+        label: solution.name,
+        href: paths.solution(solution.slug),
+      })),
+  })),
   feature: {
     href: anchors.spotlight,
     image: "/images/home/photo-1629904853893-c2c8981a1dc5.jpg",
@@ -116,8 +97,8 @@ const solutions = {
     cta: "Read the story",
   },
   footer: {
-    text: "See how we've solved this for teams like yours.",
-    link: { label: "Browse our work", href: anchors.work },
+    text: "Not sure which fits? Compare every solution in one place.",
+    link: { label: "Explore all solutions", href: pages.solutions },
   },
 } as const
 
@@ -136,11 +117,11 @@ const columns: FooterNavigation["columns"] = [
   {
     title: "Company",
     links: [
-      { label: "About Exprovia", href: anchors.company },
-      { label: "Featured work", href: anchors.work },
-      { label: "Client reviews", href: anchors.reviews },
+      { label: "About Exprovia", href: pages.company },
+      { label: "Our work", href: pages.work },
+      { label: "Client reviews", href: pages.reviews },
       { label: "Discovery Sprint", href: anchors.sprint },
-      { label: "Insights", href: anchors.insights },
+      { label: "Insights", href: pages.insights },
       { label: "Contact", href: anchors.contact },
     ],
   },
@@ -158,10 +139,10 @@ const companies = [
 ]
 
 const quickLinks: NavigationItem[] = [
-  { id: "work", label: "Work", href: anchors.work },
+  { id: "work", label: "Work", href: pages.work },
   { id: "case-study", label: "Case Study", href: pages.veloraCaseStudy },
-  { id: "insights", label: "Insights", href: anchors.insights },
-  { id: "company", label: "Company", href: anchors.company },
+  { id: "insights", label: "Insights", href: pages.insights },
+  { id: "company", label: "Company", href: pages.company },
 ]
 
 function categories(menu: "services" | "solutions"): MegaMenuCategory[] {
@@ -219,7 +200,7 @@ export const bootstrapMock: BootstrapResponse = {
       ],
       rating: {
         label: "4.9 average from 593+ client reviews",
-        href: anchors.reviews,
+        href: pages.reviews,
       },
     },
   },
@@ -243,7 +224,7 @@ export const bootstrapMock: BootstrapResponse = {
         href: anchors.contact,
       },
       secondary: { label: "See our AI in action", href: anchors.ai },
-      reviews: { label: "from 593+ client reviews", href: anchors.reviews },
+      reviews: { label: "from 593+ client reviews", href: pages.reviews },
     },
     trusted_logos: companies.map((company_name, index) => ({
       id: "company-" + index,

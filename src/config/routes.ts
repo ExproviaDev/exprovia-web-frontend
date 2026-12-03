@@ -16,16 +16,30 @@ export const anchors = {
 /** Dynamic route paths. Link only to slugs that are published. */
 export const paths = {
   services: "/services",
+  work: "/work",
+  company: "/company",
+  insights: "/insights",
+  insight: (slug: string) => `/insights/${slug}`,
+  solutions: "/solutions",
+  solution: (slug: string) => `/solutions/${slug}`,
+  /** A solution group on /solutions, for example "industries". */
+  solutionGroup: (anchor: string) => `/solutions#${anchor}`,
   service: (slug: string) => `/services/${slug}`,
   /** A capability or service card on the /services catalog. */
   catalog: (id: string) => `/services#${id}`,
   caseStudy: (slug: string) => `/case-studies/${slug}`,
   location: (slug: string) => `/locations/${slug}`,
+  reviews: "/reviews",
 }
 
 /** Published pages that the site links to directly. */
 export const pages = {
   services: paths.services,
+  work: paths.work,
+  company: paths.company,
+  insights: paths.insights,
+  solutions: paths.solutions,
+  reviews: paths.reviews,
   aiChatbots: paths.service("ai-chatbots"),
   veloraCaseStudy: paths.caseStudy("velora"),
 } as const

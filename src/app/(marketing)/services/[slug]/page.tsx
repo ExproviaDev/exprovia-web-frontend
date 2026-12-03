@@ -4,15 +4,21 @@ import { ServiceDetailPage } from "@/components/sections/ServiceDetailPage"
 import { ChatbotPreview } from "@/components/widgets/ChatbotPreview"
 import { paths } from "@/config/routes"
 import { site } from "@/config/site"
-import { getServiceDetail, getServiceDetails } from "@/services/contentService"
+import {
+  getServiceDetail,
+  getServicePageIndex,
+} from "@/services/contentService"
 
 type Props = { params: Promise<{ slug: string }> }
 
-/** Only published services are built; any other slug is a 404. */
-export const dynamicParams = false
+/**
+ * Published services are prerendered at build time. Services published later
+ * render on first request and are cached; unknown slugs return 404.
+ */
+export const dynamicParams = true
 
 export async function generateStaticParams() {
-  const services = await getServiceDetails()
+  const services = await getServicePageIndex()
   return services.map(({ slug }) => ({ slug }))
 }
 
