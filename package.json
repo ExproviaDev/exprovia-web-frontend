@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "playwright test",
-    "format": "prettier --write src"
+    "format": "prettier --write src",
+    "schema:case-study": "node --no-warnings scripts/case-study-schema.mts"
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^5.3.0",

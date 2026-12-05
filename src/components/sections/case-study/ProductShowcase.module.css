@@ -1,0 +1,278 @@
+/* Copy and the screen list on the left, the slideshow on the right. */
+.showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+  grid-template-areas:
+    "copy frame"
+    "steps frame";
+  grid-template-rows: auto 1fr;
+  gap: var(--space-20) clamp(var(--space-28), 4.5vw, var(--space-72));
+  align-items: start;
+  padding-block: clamp(var(--space-42), 6vw, var(--space-88)) 0;
+}
+
+.copy {
+  grid-area: copy;
+}
+
+.copy h2 {
+  font-size: clamp(var(--text-size-26), 3vw, var(--text-size-44));
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.intro {
+  max-width: 46ch;
+  margin-top: var(--space-14);
+  color: var(--mut);
+  font-size: clamp(1.02rem, 1.4vw, 1.14rem);
+}
+
+.steps {
+  grid-area: steps;
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 var(--space-12);
+  overflow: hidden;
+  padding: var(--space-14) var(--space-16);
+  border: 1px solid var(--palette-transparent);
+  border-radius: var(--radius-16);
+  color: var(--mut);
+  transition:
+    background-color 500ms ease,
+    border-color 500ms ease,
+    box-shadow 500ms ease,
+    color 500ms ease;
+}
+
+/* The whole row is clickable through the button's stretched hit area. */
+.steps button {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.steps button:focus-visible {
+  outline: none;
+}
+
+.steps button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.steps button:focus-visible::after {
+  outline: 2px solid var(--case-purple);
+  outline-offset: -2px;
+}
+
+.steps li:not([data-active]):hover {
+  border-color: var(--case-line);
+  background: var(--palette-white-opacity-66);
+  color: var(--fg);
+}
+
+.steps li[data-active] {
+  border-color: var(--case-line);
+  background: var(--palette-white);
+  color: var(--fg);
+  box-shadow: 0 18px 40px -32px var(--palette-shade-371d5e-alpha-0-45);
+}
+
+.stepNumber {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--case-line);
+  border-radius: 50%;
+  background: var(--palette-white);
+  font-size: 0.86rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 500ms ease,
+    color 500ms ease,
+    border-color 500ms ease;
+}
+
+.steps li[data-active] .stepNumber {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--case-active);
+}
+
+.steps strong {
+  font-size: 1.02rem;
+  line-height: 1.3;
+}
+
+/* The caption opens smoothly under the playing screen. */
+.stepCaption {
+  grid-column: 2;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 500ms ease;
+}
+
+.stepCaption p {
+  overflow: hidden;
+  min-height: 0;
+  color: var(--mut);
+  font-size: 0.95rem;
+}
+
+.steps li[data-active] .stepCaption {
+  grid-template-rows: 1fr;
+}
+
+.steps li[data-active] .stepCaption p {
+  padding-top: var(--space-6);
+}
+
+.progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--case-purple);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.steps[data-playing] .progress {
+  animation: fill var(--slide-duration, 5600ms) linear forwards;
+}
+
+.steps:not([data-playing]) .progress {
+  display: none;
+}
+
+/* A chosen screen shows in full: no zoom while it is held. */
+.frame[data-held] .slide[data-state] img {
+  animation: none;
+  transform: none;
+}
+
+.frame {
+  grid-area: frame;
+  padding: clamp(var(--space-8), 1.2vw, var(--space-14));
+  border: 1px solid var(--case-line);
+  border-radius: clamp(var(--radius-20), 2.4vw, var(--radius-36));
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      var(--palette-shade-efddff) 0%,
+      var(--palette-transparent) 60%
+    ),
+    var(--case-lilac);
+  box-shadow: 0 36px 80px -52px var(--palette-shade-371d5e-alpha-0-45);
+}
+
+/* The screens are 16:10, so the frame matches and nothing is cropped. */
+.screen {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 16 / 10;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--case-line);
+  border-radius: clamp(var(--radius-14), 1.6vw, var(--radius-24));
+  background: var(--palette-white);
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 1200ms ease;
+}
+
+.slide img {
+  object-fit: cover;
+  transform-origin: 50% 40%;
+  will-change: transform;
+}
+
+/* The incoming screen fades in above the outgoing one, which holds its zoom. */
+.slide[data-state="leaving"] {
+  z-index: 1;
+  opacity: 1;
+  transition: none;
+}
+
+.slide[data-state="leaving"] img {
+  transform: scale(1.05);
+}
+
+.slide[data-state="active"] {
+  z-index: 2;
+  opacity: 1;
+}
+
+.slide[data-state="active"] img {
+  animation: zoom var(--slide-duration, 5600ms) cubic-bezier(0.25, 0.1, 0.25, 1)
+    forwards;
+}
+
+@keyframes zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (max-width: 900px) {
+  .showcase {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "copy"
+      "frame"
+      "steps";
+    grid-template-rows: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .steps li,
+  .stepNumber,
+  .stepCaption {
+    transition: none;
+  }
+  .slide[data-state] img {
+    animation: none;
+    transform: none;
+  }
+}

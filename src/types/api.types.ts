@@ -212,32 +212,15 @@ export type ChatScenario = {
   outcome: string
 }
 
-type CaseStudyPoint = readonly [title: string, detail: string]
-
 /**
- * Full case-study page record. `CaseStudyItem` above is the API summary
- * used in listings and location pages.
+ * Full case-study page record and its listing summary. The types are inferred
+ * from the content contract in src/schemas/caseStudyPage.schema.ts, which also
+ * validates API responses. `CaseStudyItem` above is the location-page summary.
  */
-export type CaseStudy = {
-  /** URL segment under /case-studies. */
-  slug: string
-  client: string
-  headline: string
-  summary: string
-  /** Illustrative studies are labelled as demonstrations and not indexed. */
-  demo: boolean
-  cover: { src: string; alt: string }
-  video?: { src: string; poster: string; caption: string }
-  facts: readonly CaseStudyPoint[]
-  metrics: readonly { value: string; label: string; detail: string }[]
-  sections: readonly {
-    id: string
-    label: string
-    title: string
-    summary: string
-    points: readonly CaseStudyPoint[]
-  }[]
-}
+export type {
+  CaseStudy,
+  CaseStudySummary,
+} from "@/schemas/caseStudyPage.schema"
 
 /** Filter groups on the /work page. A project can belong to several. */
 export type ProjectCapability =

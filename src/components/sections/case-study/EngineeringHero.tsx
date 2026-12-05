@@ -1,0 +1,74 @@
+import Image from "next/image"
+import Link from "next/link"
+import { paths } from "@/config/routes"
+import type { CaseStudy } from "@/schemas/caseStudyPage.schema"
+import legacy from "../CaseStudyPage.module.css"
+import styles from "./EngineeringCaseStudy.module.css"
+
+export function EngineeringHero({ study }: { study: CaseStudy }) {
+  const { hero } = study
+  return (
+    <header className={`${legacy.hero} ${styles.hero}`}>
+      <div className="wrap">
+        <nav aria-label="Breadcrumb" className={legacy.breadcrumb}>
+          <Link href="/">Home</Link>
+          <span aria-hidden="true">/</span>
+          <Link href={paths.work}>Work</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{study.client}</span>
+        </nav>
+        <div className={legacy.heroGrid}>
+          <div className={legacy.intro}>
+            <p className={legacy.eyebrow}>{hero.eyebrow}</p>
+            <p className={legacy.client}>{study.client}</p>
+            <h1 id="case-title">{hero.headline}</h1>
+            <p className={legacy.summary}>{study.summary}</p>
+            <div className={legacy.actions}>
+              <a className="btn pri" href="#overview">
+                Explore the Case Study
+              </a>
+              {hero.demoSectionId && (
+                <a className="btn ghost" href={`#${hero.demoSectionId}`}>
+                  Try the Interactive Demo
+                </a>
+              )}
+            </div>
+            {study.metrics.length > 0 && (
+              <div className={styles.heroStats}>
+                <p>Modeled pilot results</p>
+                <dl>
+                  {study.metrics.slice(0, 3).map(({ value, label }) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+          </div>
+          <figure className={legacy.cover}>
+            <Image
+              src={study.cover.src}
+              alt={study.cover.alt}
+              fill
+              preload
+              sizes="(max-width: 850px) 92vw, 46vw"
+            />
+            {hero.coverCaption && <figcaption>{hero.coverCaption}</figcaption>}
+          </figure>
+        </div>
+        {hero.facts.length > 0 && (
+          <dl className={`${legacy.facts} ${styles.metadata}`}>
+            {hero.facts.map(({ label, value }) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </header>
+  )
+}
