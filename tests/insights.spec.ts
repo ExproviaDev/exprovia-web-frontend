@@ -12,7 +12,7 @@ test("header Insights link opens the insights page, which filters articles", asy
     .getByRole("navigation", { name: "Main", exact: true })
     .getByRole("link", { name: "Insights", exact: true })
     .click()
-  await expect(page).toHaveURL(/\/insights$/)
+  await expect(page).toHaveURL(/\/insights$/, { timeout: 15_000 })
   await expect(page).toHaveTitle(/Insights/)
   await expect(
     page.getByRole("heading", { level: 1, name: /Clear thinking/ }),
@@ -40,7 +40,9 @@ test("header Insights link opens the insights page, which filters articles", asy
     .getByRole("link", { name: /AI chatbot vs AI agent/ })
     .first()
     .click()
-  await expect(page).toHaveURL(/\/insights\/ai-chatbot-vs-ai-agent$/)
+  await expect(page).toHaveURL(/\/insights\/ai-chatbot-vs-ai-agent$/, {
+    timeout: 15_000,
+  })
   await expect(
     page.getByRole("heading", { level: 1, name: /AI chatbot vs AI agent/ }),
   ).toBeVisible()

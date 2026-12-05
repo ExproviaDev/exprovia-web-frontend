@@ -303,7 +303,10 @@ export function SolutionsPage({
         aria-labelledby="match-title"
       >
         <div className="wrap">
-          <div className={shared.measure} data-reveal="fade">
+          <div
+            className={cn(shared.measure, shared.measureLight)}
+            data-reveal="fade"
+          >
             <div className={shared.measureCopy}>
               <span className={shared.measureEyebrow}>
                 <i aria-hidden="true" /> Not sure where to start?
@@ -317,9 +320,7 @@ export function SolutionsPage({
                 <Link className="btn pri" href={anchors.contact}>
                   Book a free call <Arrow />
                 </Link>
-                <ChatLink className={cn("btn", styles.darkGhost)}>
-                  Ask our AI
-                </ChatLink>
+                <ChatLink className="btn ghost">Ask our AI</ChatLink>
               </div>
             </div>
             <ol className={shared.measureList}>

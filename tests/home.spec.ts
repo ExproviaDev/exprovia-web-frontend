@@ -352,6 +352,11 @@ test("Velora case study is linked, responsive, and interactive", async ({
   page,
   request,
 }) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text())
+  })
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/")
   await page
@@ -368,6 +373,9 @@ test("Velora case study is linked, responsive, and interactive", async ({
     "background-color",
     "rgb(15, 254, 139)",
   )
+  await roadmap
+    .getByText("System Design & Development", { exact: true })
+    .click()
   await roadmap.getByRole("link", { name: "Architecture", exact: true }).click()
   await expect(page).toHaveURL(/#architecture$/)
   await expect(currentSection).toContainText("Architecture")
@@ -375,20 +383,99 @@ test("Velora case study is linked, responsive, and interactive", async ({
     .locator("#experience")
     .evaluate((section) => section.scrollIntoView({ block: "start" }))
   await expect(currentSection).toContainText("Experience")
-  await expect(
-    main.getByRole("article").locator(":scope > section[id]:not(:last-child)"),
-  ).toHaveCount(12)
+  const article = main.getByRole("article")
+  await expect(article.getByRole("heading", { level: 2 })).toHaveCount(6)
+  expect(
+    await article
+      .locator("section[id]")
+      .evaluateAll((sections) => sections.map((section) => section.id)),
+  ).toEqual([
+    "overview",
+    "challenge",
+    "requirements",
+    "scope",
+    "engineering",
+    "goals",
+    "risks",
+    "strategy",
+    "architecture",
+    "stack",
+    "experience",
+    "implementation",
+    "security",
+    "testing",
+    "performance",
+    "deployment",
+    "features",
+    "results",
+    "outcome",
+    "roadmap",
+    "contact",
+  ])
   await expect(
     page.locator('meta[name="robots"][content="noindex, follow"]'),
   ).toHaveCount(1)
   await expect(
     main.getByRole("img", { name: /Lifestyle products/ }),
   ).toBeVisible()
+  // Above the roadmap, product screens cycle with a zoom on their own.
+  const showcase = main.getByRole("region", {
+    name: "Three screens, one support journey",
+  })
+  const currentScreen = showcase.locator('[aria-current="step"]')
+  await expect(showcase.getByRole("button")).toHaveCount(3)
+  await expect(showcase.getByRole("img")).toHaveCount(1)
+  await expect(currentScreen).toContainText(
+    "Storefront chat with verified order lookup",
+  )
+  for (const image of await showcase.locator("img").all()) {
+    const src = await image.getAttribute("src")
+    expect((await request.get(src!)).ok()).toBe(true)
+  }
+  // It advances only while on screen.
+  await showcase.scrollIntoViewIfNeeded()
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await expect(currentScreen).toContainText(
+    "Agent handoff with a redacted AI summary",
+    { timeout: 10000 },
+  )
+  await expect(
+    showcase.getByRole("img", { name: /Helpdesk ticket for a return/ }),
+  ).toBeVisible()
+  // Choosing a screen shows it and holds it past the usual interval.
+  const dashboard = showcase.getByRole("button", {
+    name: /Operations dashboard/,
+  })
+  await dashboard.click()
+  await expect(dashboard).toHaveAttribute("aria-pressed", "true")
+  await expect(currentScreen).toContainText("Operations dashboard")
+  await page.waitForTimeout(6500)
+  await expect(currentScreen).toContainText("Operations dashboard")
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  // The walkthrough loops silently without controls and loads only on screen.
   const video = main.locator("video")
-  await expect(video).toHaveAttribute("controls", "")
-  const source = await video.locator("source").getAttribute("src")
-  expect((await request.head(source!)).ok()).toBe(true)
-  await main.getByRole("link", { name: "Try the demo" }).click()
+  await expect(video).not.toHaveAttribute("controls")
+  await expect(video).toHaveAttribute("loop", "")
+  await expect(video).toHaveJSProperty("muted", true)
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await video.scrollIntoViewIfNeeded()
+  await expect
+    .poll(() => video.evaluate((element: HTMLVideoElement) => element.paused))
+    .toBe(false)
+  await expect
+    .poll(() =>
+      video.evaluate((element: HTMLVideoElement) => element.currentSrc),
+    )
+    .toContain(".mp4")
+  const source = await video.evaluate(
+    (element: HTMLVideoElement) => element.currentSrc,
+  )
+  expect((await request.head(source)).ok()).toBe(true)
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await expect
+    .poll(() => video.evaluate((element: HTMLVideoElement) => element.paused))
+    .toBe(true)
+  await main.getByRole("link", { name: "Try the Interactive Demo" }).click()
   await expect(page).toHaveURL(/#features$/)
   await expect(currentSection).toContainText("Features")
   for (const [name, text] of [
@@ -402,7 +489,7 @@ test("Velora case study is linked, responsive, and interactive", async ({
     await expect(button).toHaveCSS("background-color", "rgb(15, 254, 139)")
     await expect(main.getByText(text, { exact: false })).toBeVisible()
   }
-  for (const width of [360, 390, 768, 901, 1024, 1440]) {
+  for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 })
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -412,15 +499,49 @@ test("Velora case study is linked, responsive, and interactive", async ({
   await main
     .locator("#outcome")
     .evaluate((section) => section.scrollIntoView({ block: "start" }))
-  await expect(currentSection).toContainText("Outcome")
+  await expect(currentSection).toContainText("outcome")
   await expect(currentSection).toBeInViewport()
   await page.setViewportSize({ width: 390, height: 844 })
+  const mobileRoadmap = roadmap.getByRole("button", {
+    name: "Case Study Roadmap",
+  })
+  await mobileRoadmap.focus()
+  await page.keyboard.press("Enter")
+  await expect(mobileRoadmap).toHaveAttribute("aria-expanded", "true")
+  await roadmap.getByText("Strategy & Planning", { exact: true }).click()
+  const risks = roadmap.getByRole("link", { name: "Risk assessment" })
+  await risks.focus()
+  await page.keyboard.press("Enter")
+  await expect(mobileRoadmap).toHaveAttribute("aria-expanded", "false")
+  await expect(page).toHaveURL(/#risks$/)
+  await expect(
+    main.getByRole("heading", { name: /Risk Assessment/ }),
+  ).toBeFocused()
+  // The compact roadmap stays reachable and names the current section.
+  await expect(mobileRoadmap).toContainText("Risk assessment")
+  await expect(mobileRoadmap).toBeInViewport()
+  await mobileRoadmap.click()
+  await expect(mobileRoadmap).toHaveAttribute("aria-expanded", "true")
+  await page.keyboard.press("Escape")
+  await expect(mobileRoadmap).toHaveAttribute("aria-expanded", "false")
+  await expect(mobileRoadmap).toBeFocused()
+  await expect(
+    main.getByRole("link", { name: "Discuss Your Project" }),
+  ).toHaveAttribute("href", "/#contact")
+  await expect(
+    main.getByRole("link", { name: "Explore More Case Studies" }),
+  ).toHaveAttribute("href", "/work")
+  await page.goto("/case-studies/velora#solution")
+  await expect(roadmap.locator('[aria-current="location"]')).toHaveText(
+    "Solution strategy",
+  )
   await page.getByRole("button", { name: "Menu", exact: true }).click()
   await expect(
     page
       .getByRole("navigation", { name: "Main", exact: true })
       .getByRole("link", { name: "Case Study", exact: true }),
   ).toBeVisible()
+  expect(errors).toEqual([])
 })
 
 test("case study workflow tabs keep panel dimensions while switching", async ({

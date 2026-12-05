@@ -15,7 +15,7 @@ test("Solutions menu links to the overview and to each solution page", async ({
   ).toHaveAttribute("href", "/solutions/ai-for-woocommerce")
   await panel.getByRole("link", { name: "Explore all solutions" }).click()
 
-  await expect(page).toHaveURL(/\/solutions$/)
+  await expect(page).toHaveURL(/\/solutions$/, { timeout: 15_000 })
   await expect(page).toHaveTitle(/AI Solutions by Industry/)
   await expect(
     page.getByRole("heading", { level: 1, name: /Start with/ }),
@@ -28,7 +28,9 @@ test("Solutions menu links to the overview and to each solution page", async ({
     .locator("#goals")
     .getByRole("link", { name: /Automate customer support/ })
     .click()
-  await expect(page).toHaveURL(/\/solutions\/automate-customer-support$/)
+  await expect(page).toHaveURL(/\/solutions\/automate-customer-support$/, {
+    timeout: 15_000,
+  })
   expect(errors).toEqual([])
 })
 

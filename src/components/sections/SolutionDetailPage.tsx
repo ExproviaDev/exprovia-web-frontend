@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
+import { ChatLink } from "@/components/widgets/ChatLink"
 import { ServiceSubnav } from "@/components/widgets/ServiceSubnav"
 import { anchors, pages, paths } from "@/config/routes"
 import type {
@@ -356,28 +357,41 @@ export function SolutionDetailPage({
         </section>
       )}
 
-      <section className="sec s-band" aria-labelledby="solution-cta-title">
+      {/* A light card, so it never reads as a copy of the footer's dark band. */}
+      <section
+        className={cn("sec", styles.ctaSection)}
+        aria-labelledby="solution-cta-title"
+      >
         <div className="wrap">
-          <div className="band" data-reveal="fade">
-            <div className="band-vid" aria-hidden="true" />
-            <div className="band-in">
-              <div>
-                <span className="kick">{solution.name}</span>
-                <h2 id="solution-cta-title">{cta.heading}</h2>
-                <p>{cta.text}</p>
-                {cta.highlights.length > 0 && (
-                  <ul className="band-l">
-                    {cta.highlights.map((item) => (
-                      <li key={item}>
-                        <Check /> {item}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              <SmartLink className="btn inv lg" href={primary.href}>
+          <div
+            className={cn("glass", `c-${solution.tone}`, styles.cta)}
+            data-reveal="fade"
+          >
+            <div className={styles.ctaCopy}>
+              <span className={styles.ctaIcon}>
+                <ServiceIcon name={solution.icon} size={26} />
+              </span>
+              <span className={styles.ctaEyebrow}>{solution.name}</span>
+              <h2 id="solution-cta-title">{cta.heading}</h2>
+              <p>{cta.text}</p>
+              {cta.highlights.length > 0 && (
+                <ul className={styles.ctaList}>
+                  {cta.highlights.map((item) => (
+                    <li key={item}>
+                      <Check /> {item}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div className={styles.ctaActions}>
+              <SmartLink className="btn pri lg" href={primary.href}>
                 {primary.label} <Arrow />
               </SmartLink>
+              <ChatLink className="btn ghost lg">Ask our AI</ChatLink>
+              <small>
+                <i aria-hidden="true" /> We reply within one business day
+              </small>
             </div>
           </div>
         </div>

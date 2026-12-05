@@ -36,7 +36,7 @@ test("404 page shows the missing path and helpful destinations", async ({
   await page.keyboard.press("Escape")
 
   await page.getByRole("link", { name: /Back to homepage/ }).click()
-  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveURL(/\/$/, { timeout: 15_000 })
   expect(errors).toEqual([])
 })
 

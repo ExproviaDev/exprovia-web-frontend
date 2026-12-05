@@ -15,6 +15,7 @@ import { solutionGroups, solutions } from "@/mocks/solutions.mock"
 import type {
   BootstrapResponse,
   CaseStudy,
+  CaseStudySummary,
   FeaturedService,
   Insight,
   LocationPageResponse,
@@ -26,6 +27,10 @@ import type {
   ServiceGoal,
   ServicePillar,
 } from "@/types/api.types"
+import {
+  caseStudyPageSchema,
+  caseStudySummarySchema,
+} from "@/schemas/caseStudyPage.schema"
 import {
   servicePageSchema,
   servicePageSummarySchema,
@@ -305,13 +310,62 @@ export const getServiceDetail = cache(
 // content API defines their endpoints. Pages call these getters, so switching
 // to live data only changes this file.
 
+// ───────── Case studies ─────────
+// Live: GET /case-studies (published index) and GET /case-studies/{slug}
+// (full page, 404 when unpublished). Mock: src/mocks/caseStudies/*.json.
+// Both go through caseStudyPageSchema. Revalidate with the "case-studies"
+// tag, or "case-study:<slug>" for one page.
+
+function parseCaseStudy(data: unknown, source: string): CaseStudy {
+  const parsed = caseStudyPageSchema.safeParse(data)
+  if (!parsed.success)
+    throw new Error(`Invalid case study from ${source}`, {
+      cause: z.prettifyError(parsed.error),
+    })
+  return parsed.data
+}
+
+/** Published case studies, for listings, the sitemap and static params. */
 export const getCaseStudies = cache(
-  async (): Promise<readonly CaseStudy[]> => caseStudies,
+  async (): Promise<readonly CaseStudySummary[]> => {
+    const data = useMock()
+      ? caseStudies
+      : await apiClient<unknown>("/case-studies", { tags: ["case-studies"] })
+    const parsed = z.array(caseStudySummarySchema).safeParse(data)
+    if (!parsed.success)
+      throw new Error("Invalid case study index", {
+        cause: z.prettifyError(parsed.error),
+      })
+    return parsed.data
+  },
 )
 
+/** One published case study, or undefined when it does not exist. */
 export const getCaseStudy = cache(
-  async (slug: string): Promise<CaseStudy | undefined> =>
-    caseStudies.find((study) => study.slug === slug),
+  async (slug: string): Promise<CaseStudy | undefined> => {
+    if (!/^[a-z][a-z0-9-]*$/.test(slug)) return undefined
+    if (useMock()) {
+      const record: unknown = caseStudies.find(
+        (study) =>
+          typeof study === "object" &&
+          study !== null &&
+          "slug" in study &&
+          study.slug === slug,
+      )
+      return record === undefined
+        ? undefined
+        : parseCaseStudy(record, `mock "${slug}"`)
+    }
+    try {
+      const data = await apiClient<unknown>(`/case-studies/${slug}`, {
+        tags: ["case-studies", `case-study:${slug}`],
+      })
+      return parseCaseStudy(data, `/case-studies/${slug}`)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return undefined
+      throw error
+    }
+  },
 )
 
 export const getLocations = cache(

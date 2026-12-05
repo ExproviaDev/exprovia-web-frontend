@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="Outfit, 'Segoe UI', Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7f1ff"/>
+      <stop offset="1" stop-color="#fff8ed"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="24" stdDeviation="28" flood-color="#371d5e" flood-opacity="0.18"/>
+    </filter>
+    <clipPath id="win"><rect x="60" y="50" width="1480" height="900" rx="22"/></clipPath>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <g filter="url(#sh)"><rect x="60" y="50" width="1480" height="900" rx="22" fill="#fff"/></g>
+  <g clip-path="url(#win)">
+    <!-- sidebar -->
+    <rect x="60" y="50" width="88" height="900" fill="#1b1530"/>
+    <rect x="84" y="78" width="40" height="40" rx="12" fill="#0ffe8b"/><text x="104" y="105" font-size="20" font-weight="700" fill="#1b1530" text-anchor="middle">V</text>
+    <g fill="#3a2f5c"><rect x="86" y="160" width="36" height="36" rx="10" fill="#4f30d8"/><rect x="86" y="216" width="36" height="36" rx="10"/><rect x="86" y="272" width="36" height="36" rx="10"/><rect x="86" y="328" width="36" height="36" rx="10"/></g>
+    <!-- top bar -->
+    <rect x="148" y="50" width="1392" height="70" fill="#fff"/>
+    <line x1="148" y1="120" x2="1540" y2="120" stroke="#efe8f7"/>
+    <text x="180" y="94" font-size="22" font-weight="700" fill="#1b1530">Support queue</text>
+    <rect x="1180" y="68" width="250" height="34" rx="17" fill="#f7f3fb"/><text x="1200" y="90" font-size="14" fill="#8a83a0">Search tickets…</text>
+    <circle cx="1480" cy="85" r="18" fill="#efe8f7"/><text x="1480" y="91" font-size="14" font-weight="700" fill="#4f30d8" text-anchor="middle">SK</text>
+    <!-- ticket list -->
+    <rect x="148" y="120" width="380" height="830" fill="#fdfbf8"/>
+    <line x1="528" y1="120" x2="528" y2="950" stroke="#efe8f7"/>
+    <g font-size="13" font-weight="600">
+      <rect x="172" y="140" width="80" height="30" rx="15" fill="#1b1530"/><text x="212" y="160" fill="#fff" text-anchor="middle">Open · 12</text>
+      <rect x="262" y="140" width="110" height="30" rx="15" fill="#fff" stroke="#e6def4"/><text x="317" y="160" fill="#57516b" text-anchor="middle">From AI · 5</text>
+    </g>
+    <g>
+      <rect x="164" y="190" width="348" height="112" rx="14" fill="#fff" stroke="#4f30d8" stroke-width="2"/>
+      <text x="184" y="220" font-size="15" font-weight="700" fill="#1b1530">#4821 · Return outside window</text>
+      <text x="184" y="246" font-size="14" fill="#57516b">Ava R. · Lilac glass vase</text>
+      <rect x="184" y="262" width="100" height="24" rx="12" fill="#f2ebff"/><text x="234" y="279" font-size="12" font-weight="700" fill="#4f30d8" text-anchor="middle">AI handoff</text>
+      <rect x="292" y="262" width="74" height="24" rx="12" fill="#ffefe6"/><text x="329" y="279" font-size="12" font-weight="700" fill="#9a4a24" text-anchor="middle">High</text>
+      <text x="492" y="220" font-size="13" fill="#8a83a0" text-anchor="end">2m</text>
+    </g>
+    <g>
+      <rect x="164" y="314" width="348" height="104" rx="14" fill="#fff" stroke="#efe8f7"/>
+      <text x="184" y="344" font-size="15" font-weight="700" fill="#1b1530">#4819 · Damaged on arrival</text>
+      <text x="184" y="370" font-size="14" fill="#57516b">Noah P. · Sage stoneware mug</text>
+      <rect x="184" y="384" width="100" height="24" rx="12" fill="#f2ebff"/><text x="234" y="401" font-size="12" font-weight="700" fill="#4f30d8" text-anchor="middle">AI handoff</text>
+      <text x="492" y="344" font-size="13" fill="#8a83a0" text-anchor="end">14m</text>
+    </g>
+    <g>
+      <rect x="164" y="430" width="348" height="104" rx="14" fill="#fff" stroke="#efe8f7"/>
+      <text x="184" y="460" font-size="15" font-weight="700" fill="#1b1530">#4815 · Change delivery address</text>
+      <text x="184" y="486" font-size="14" fill="#57516b">Mia T. · Gift box · Calm</text>
+      <rect x="184" y="500" width="80" height="24" rx="12" fill="#f7f3fb"/><text x="224" y="517" font-size="12" font-weight="700" fill="#57516b" text-anchor="middle">Email</text>
+      <text x="492" y="460" font-size="13" fill="#8a83a0" text-anchor="end">32m</text>
+    </g>
+    <g opacity="0.6">
+      <rect x="164" y="546" width="348" height="104" rx="14" fill="#fff" stroke="#efe8f7"/>
+      <text x="184" y="576" font-size="15" font-weight="700" fill="#1b1530">#4810 · Missing tracking update</text>
+      <text x="184" y="602" font-size="14" fill="#57516b">Leo K. · Linen tea towels</text>
+      <rect x="184" y="616" width="90" height="24" rx="12" fill="#d8fde9"/><text x="229" y="633" font-size="12" font-weight="700" fill="#04864a" text-anchor="middle">Resolved</text>
+    </g>
+    <!-- ticket detail -->
+    <text x="560" y="168" font-size="26" font-weight="700" fill="#1b1530" letter-spacing="-0.5">Return outside window</text>
+    <text x="560" y="196" font-size="15" fill="#57516b">Ticket #4821 · Opened from storefront chat · 2 minutes ago</text>
+    <!-- AI summary -->
+    <rect x="560" y="222" width="640" height="236" rx="18" fill="#f2ebff" stroke="#e2d6f7"/>
+    <rect x="584" y="244" width="190" height="28" rx="14" fill="#4f30d8"/><text x="679" y="263" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">AI handoff summary</text>
+    <text x="1176" y="263" font-size="13" fill="#57516b" text-anchor="end">Redacted · 1 min read</text>
+    <g font-size="15" fill="#1b1530">
+      <text x="584" y="306" font-weight="700">Intent</text><text x="690" y="306" fill="#57516b">Return request, 41 days after delivery</text>
+      <text x="584" y="340" font-weight="700">Policy</text><text x="690" y="340" fill="#57516b">Returns policy v3 allows 30 days. Exception needs approval.</text>
+      <text x="584" y="374" font-weight="700">Verified</text><text x="690" y="374" fill="#57516b">Shopper owns order V-0988 (identity check passed)</text>
+      <text x="584" y="408" font-weight="700">Suggested</text><text x="690" y="408" fill="#57516b">Offer store credit or approve a one-time exception</text>
+    </g>
+    <text x="584" y="440" font-size="13" fill="#4f30d8">Sources · Returns policy v3 · WooCommerce order V-0988</text>
+    <!-- transcript -->
+    <text x="560" y="500" font-size="17" font-weight="700" fill="#1b1530">Conversation</text>
+    <rect x="560" y="518" width="360" height="52" rx="16" fill="#f7f3fb"/><text x="580" y="550" font-size="15" fill="#1b1530">Can I still return the vase I bought?</text>
+    <rect x="740" y="584" width="460" height="74" rx="16" fill="#fff" stroke="#e6def4"/>
+    <text x="760" y="614" font-size="15" fill="#1b1530">Your order is outside the 30-day window, so a</text>
+    <text x="760" y="638" font-size="15" fill="#1b1530">team member will review an exception for you.</text>
+    <rect x="560" y="672" width="300" height="52" rx="16" fill="#f7f3fb"/><text x="580" y="704" font-size="15" fill="#1b1530">Thanks, I was travelling.</text>
+    <rect x="740" y="738" width="460" height="52" rx="16" fill="#d8fde9"/><text x="760" y="770" font-size="15" fill="#04864a" font-weight="600">✓ Ticket #4821 created · Reply within 4 hours</text>
+    <!-- reply -->
+    <rect x="560" y="820" width="640" height="104" rx="18" fill="#fff" stroke="#e6def4"/>
+    <text x="584" y="856" font-size="15" fill="#8a83a0">Reply to Ava…</text>
+    <rect x="1060" y="870" width="120" height="38" rx="19" fill="#0ffe8b"/><text x="1120" y="895" font-size="15" font-weight="700" fill="#1b1530" text-anchor="middle">Send</text>
+    <!-- right panel -->
+    <line x1="1232" y1="120" x2="1232" y2="950" stroke="#efe8f7"/>
+    <text x="1260" y="168" font-size="17" font-weight="700" fill="#1b1530">Customer</text>
+    <circle cx="1284" cy="214" r="24" fill="#efe8f7"/><text x="1284" y="221" font-size="16" font-weight="700" fill="#4f30d8" text-anchor="middle">AR</text>
+    <text x="1320" y="208" font-size="16" font-weight="600" fill="#1b1530">Ava R.</text><text x="1320" y="230" font-size="14" fill="#57516b">Customer since 2024</text>
+    <rect x="1260" y="262" width="250" height="1" fill="#efe8f7"/>
+    <text x="1260" y="298" font-size="17" font-weight="700" fill="#1b1530">Order V-0988</text>
+    <g font-size="14">
+      <text x="1260" y="330" fill="#57516b">Delivered</text><text x="1510" y="330" fill="#1b1530" text-anchor="end">41 days ago</text>
+      <text x="1260" y="358" fill="#57516b">Item</text><text x="1510" y="358" fill="#1b1530" text-anchor="end">Lilac glass vase</text>
+      <text x="1260" y="386" fill="#57516b">Total</text><text x="1510" y="386" fill="#1b1530" text-anchor="end">$38.00</text>
+      <text x="1260" y="414" fill="#57516b">Past returns</text><text x="1510" y="414" fill="#1b1530" text-anchor="end">0</text>
+    </g>
+    <rect x="1260" y="440" width="250" height="1" fill="#efe8f7"/>
+    <text x="1260" y="476" font-size="17" font-weight="700" fill="#1b1530">Actions</text>
+    <rect x="1260" y="494" width="250" height="42" rx="12" fill="#1b1530"/><text x="1385" y="521" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">Approve exception</text>
+    <rect x="1260" y="546" width="250" height="42" rx="12" fill="#fff" stroke="#e6def4"/><text x="1385" y="573" font-size="14" font-weight="600" fill="#1b1530" text-anchor="middle">Offer store credit</text>
+    <rect x="1260" y="614" width="250" height="88" rx="14" fill="#fdfbf8" stroke="#efe8f7"/>
+    <text x="1278" y="644" font-size="13" font-weight="700" fill="#57516b">AUDIT</text>
+    <text x="1278" y="668" font-size="13" fill="#57516b">Refunds need a person.</text>
+    <text x="1278" y="688" font-size="13" fill="#57516b">AI cannot approve money.</text>
+  </g>
+</svg>

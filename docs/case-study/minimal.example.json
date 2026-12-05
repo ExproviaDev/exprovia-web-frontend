@@ -1,0 +1,81 @@
+{
+  "slug": "northwind-logistics",
+  "client": "Northwind Logistics",
+  "headline": "Same-day dispatch planning for a regional carrier",
+  "summary": "A dispatch planner that turns overnight orders into driver routes before the morning shift starts.",
+  "demo": false,
+  "cover": {
+    "src": "/images/case-studies/northwind/cover.webp",
+    "alt": "Dispatch board showing today's routes on a regional map"
+  },
+  "metrics": [
+    {
+      "value": "41 min",
+      "label": "Planning time per shift",
+      "detail": "Down from 3 hours"
+    }
+  ],
+  "hero": {
+    "headline": "Routes ready before the first truck leaves",
+    "facts": [
+      {
+        "label": "Industry",
+        "value": "Logistics"
+      },
+      {
+        "label": "Delivery",
+        "value": "8 weeks"
+      }
+    ]
+  },
+  "phases": [
+    {
+      "title": "Discovery",
+      "sections": [
+        {
+          "id": "overview",
+          "navLabel": "Overview",
+          "title": "Project Overview",
+          "intro": "Dispatchers planned 120 routes by hand every morning.",
+          "blocks": [
+            {
+              "type": "facts",
+              "items": [
+                {
+                  "label": "Who it serves",
+                  "detail": "Dispatchers and drivers."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Results",
+      "sections": [
+        {
+          "id": "results",
+          "navLabel": "Results",
+          "title": "Measurable Results",
+          "blocks": [
+            {
+              "type": "metrics"
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "navLabel": "Discuss your project",
+          "title": "Discuss Your Software Project",
+          "intro": "Tell us where your workflows break down.",
+          "blocks": [
+            {
+              "type": "cta"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
