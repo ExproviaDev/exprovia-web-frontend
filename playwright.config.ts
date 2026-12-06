@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test"
 
 const dev = process.env.PLAYWRIGHT_DEV === "1"
-const port = dev ? 3000 : 3100
+const port = Number(process.env.PLAYWRIGHT_PORT) || (dev ? 3000 : 3100)
 const hostname = dev ? "localhost" : "127.0.0.1"
 const baseURL = `http://${hostname}:${port}`
 

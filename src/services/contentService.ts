@@ -306,9 +306,8 @@ export const getServiceDetail = cache(
   },
 )
 
-// Case studies and location pages are served from the typed mocks until the
-// content API defines their endpoints. Pages call these getters, so switching
-// to live data only changes this file.
+// Case studies and location pages use contract-validated mocks in mock mode
+// and API responses when live content is enabled.
 
 // ───────── Case studies ─────────
 // Live: GET /case-studies (published index) and GET /case-studies/{slug}

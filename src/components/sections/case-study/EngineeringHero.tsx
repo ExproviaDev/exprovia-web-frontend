@@ -13,7 +13,7 @@ export function EngineeringHero({ study }: { study: CaseStudy }) {
         <nav aria-label="Breadcrumb" className={legacy.breadcrumb}>
           <Link href="/">Home</Link>
           <span aria-hidden="true">/</span>
-          <Link href={paths.work}>Work</Link>
+          <Link href={paths.caseStudies}>Case studies</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{study.client}</span>
         </nav>

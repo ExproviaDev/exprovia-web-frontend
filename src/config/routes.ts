@@ -20,6 +20,7 @@ export const paths = {
   company: "/company",
   insights: "/insights",
   insight: (slug: string) => `/insights/${slug}`,
+  caseStudies: "/case-studies",
   solutions: "/solutions",
   solution: (slug: string) => `/solutions/${slug}`,
   /** A solution group on /solutions, for example "industries". */
@@ -38,6 +39,7 @@ export const pages = {
   work: paths.work,
   company: paths.company,
   insights: paths.insights,
+  caseStudies: paths.caseStudies,
   solutions: paths.solutions,
   reviews: paths.reviews,
   aiChatbots: paths.service("ai-chatbots"),

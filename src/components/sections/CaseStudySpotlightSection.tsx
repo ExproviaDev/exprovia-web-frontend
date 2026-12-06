@@ -1,7 +1,7 @@
 import Image from "next/image"
 import { WorkwisePreview } from "./WorkwisePreview"
 import Link from "next/link"
-import { anchors } from "@/config/routes"
+import { pages } from "@/config/routes"
 
 export function CaseStudySpotlightSection() {
   return (
@@ -95,8 +95,8 @@ export function CaseStudySpotlightSection() {
                 <span>{"approvals tracked"}</span>
               </div>
             </div>
-            <Link className={"btn pri"} href={anchors.work}>
-              {"Read the case study"}
+            <Link className={"btn pri"} href={pages.caseStudies}>
+              {"Browse case studies"}
             </Link>
           </div>
         </div>

@@ -34,7 +34,7 @@ export default async function RootLayout({
   const { navigation } = await getBootstrapData()
   return (
     <html lang="en" className={outfit.variable}>
-      <body>
+      <body suppressHydrationWarning>
         <a className="skip" href="#main">
           Skip to content
         </a>

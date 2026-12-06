@@ -1,7 +1,9 @@
 # Case study content API
 
-The site draws every case study page at `/case-studies/{slug}` from one JSON
-record. This guide covers what the backend sends and what each field does.
+The site draws the case study listing at `/case-studies` and every detail page
+at `/case-studies/{slug}` from the case-study API. The listing uses the
+published index; opening a card loads the full record for that slug. This guide
+covers what the backend sends and what each field does.
 
 | File                                                                                     | What it is                                                                                                         |
 | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
