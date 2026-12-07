@@ -26,12 +26,17 @@ test("case studies are listed dynamically and link to their detail pages", async
   // Every study is a card in the same three-column grid.
   const cards = page.locator("#case-studies article")
   await expect(cards).toHaveCount(6)
-  const tops = await cards.evaluateAll((items) =>
-    items.slice(0, 4).map((item) => item.getBoundingClientRect().top),
+  // Three columns: cards 1-3 sit side by side and card 4 starts a new row.
+  const boxes = await cards.evaluateAll((items) =>
+    items.slice(0, 4).map((item) => {
+      const { left, top } = item.getBoundingClientRect()
+      return { left, top }
+    }),
   )
-  expect(tops[1]).toBe(tops[0])
-  expect(tops[2]).toBe(tops[0])
-  expect(tops[3]).toBeGreaterThan(tops[0])
+  expect(boxes[1].left).toBeGreaterThan(boxes[0].left)
+  expect(boxes[2].left).toBeGreaterThan(boxes[1].left)
+  expect(boxes[3].left).toBe(boxes[0].left)
+  expect(boxes[3].top).toBeGreaterThan(boxes[0].top)
   await expect(cards.first()).toContainText("Velora Commerce")
   await expect(cards.first()).toContainText("Demonstration project")
   await expect(cards.first().getByRole("link")).toHaveAttribute(

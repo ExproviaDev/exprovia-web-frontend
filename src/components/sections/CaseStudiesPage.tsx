@@ -158,47 +158,98 @@ function StoryVisual() {
   )
 }
 
-function DemoBadge() {
-  return <span className={styles.demo}>Demonstration project</span>
+/** An up-right arrow drawn diagonally, so it never needs rotating. */
+function DiagonalArrow() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M7 17 17 7M8 7h9v9" />
+    </svg>
+  )
 }
 
-function CaseStudyCard({ study }: { study: CaseStudySummary }) {
-  const [firstMetric] = study.metrics
+/**
+ * A project showcase: the cover (ideally a 16:10 website screenshot) sits in
+ * a browser frame on a tinted stage, above the headline and two headline
+ * results. No excerpt, so it reads as a portfolio piece, not a blog post.
+ */
+function CaseStudyCard({
+  study,
+  index,
+}: {
+  study: CaseStudySummary
+  index: number
+}) {
+  const metrics = study.metrics.slice(0, 2)
+  const tone = tones[index % tones.length]
 
   return (
-    <article className={cn("glass", styles.card)} data-reveal="fade">
+    <article className={cn(styles.card, `c-${tone}`)} data-reveal="fade">
       <Link
         className={styles.cardLink}
         href={paths.caseStudy(study.slug)}
         aria-label={`${study.client}: ${study.headline}`}
       >
-        <div className={styles.cover}>
-          <Image
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
-            src={study.cover.src}
-            alt={study.cover.alt}
-            loading="lazy"
-          />
-          {study.demo && (
-            <span className={styles.coverBadge}>
-              <DemoBadge />
+        <div className={styles.stage}>
+          <div className={styles.stageTop}>
+            <span className={styles.caseNo}>
+              Case {String(index + 1).padStart(2, "0")}
             </span>
-          )}
+            {study.demo && (
+              <span className={styles.demoTag}>Demonstration project</span>
+            )}
+          </div>
+          <div className={styles.browser} aria-hidden="true">
+            <div className={styles.browserBar}>
+              <span className={styles.browserDots}>
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className={styles.browserUrl}>{study.client}</span>
+            </div>
+            <div className={styles.shot}>
+              <Image
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
+                src={study.cover.src}
+                alt=""
+                loading="lazy"
+              />
+            </div>
+          </div>
         </div>
         <div className={styles.body}>
-          <span className={styles.client}>{study.client}</span>
-          <h3>{study.headline}</h3>
-          <p>{study.summary}</p>
-          {firstMetric && (
-            <dl className={styles.metric}>
-              <dt>{firstMetric.value}</dt>
-              <dd>{firstMetric.label}</dd>
-            </dl>
-          )}
-          <span className={styles.readLink}>
-            Read the case study <Arrow />
+          <span className={styles.client}>
+            <i aria-hidden="true" />
+            {study.client}
           </span>
+          <h3>{study.headline}</h3>
+          <div className={styles.cardFoot}>
+            {metrics.length > 0 && (
+              <dl className={styles.metrics}>
+                {metrics.map((metric) => (
+                  <div key={metric.label}>
+                    <dt>{metric.value}</dt>
+                    <dd>{metric.label}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {/* Two arrows: on hover one slides out and the other slides in. */}
+            <span className={styles.go} aria-hidden="true">
+              <DiagonalArrow />
+              <DiagonalArrow />
+            </span>
+          </div>
         </div>
       </Link>
     </article>
@@ -294,9 +345,9 @@ export function CaseStudiesPage({
           </div>
           {studies.length > 0 ? (
             <ul className={styles.grid} data-reveal-group>
-              {studies.map((study) => (
+              {studies.map((study, index) => (
                 <li key={study.slug}>
-                  <CaseStudyCard study={study} />
+                  <CaseStudyCard study={study} index={index} />
                 </li>
               ))}
             </ul>
