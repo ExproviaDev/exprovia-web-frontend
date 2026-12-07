@@ -52,7 +52,7 @@
     transform 0.2s;
 }
 @media (hover: hover) and (pointer: fine) {
-  :is(.linkCard, .popularRow):hover .go {
+  .linkCard:hover .go {
     background: var(--P);
     color: var(--palette-white);
     transform: translateX(3px);
@@ -297,71 +297,6 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-}
-
-/* goal cards */
-.goalCard {
-  height: 100%;
-}
-.goalTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-6);
-}
-.goalCard h3 {
-  font-size: var(--text-size-21);
-  line-height: 1.25;
-}
-.goalCard p {
-  color: var(--mut);
-  font-size: var(--text-size-15);
-  line-height: 1.6;
-}
-.more {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  margin-top: auto;
-  padding-top: var(--space-8);
-  color: var(--P);
-  font-size: var(--text-size-15);
-  font-weight: 600;
-}
-.more svg {
-  transition: transform 0.2s;
-}
-@media (hover: hover) and (pointer: fine) {
-  .goalCard:hover .more svg {
-    transform: translateX(3px);
-  }
-}
-
-/* popular list */
-.popular {
-  margin: 0;
-  padding: var(--space-8) clamp(var(--space-16), 2.4vw, var(--space-28));
-  border-radius: var(--radius-28);
-  list-style: none;
-}
-.popular li + li {
-  border-top: 1px solid var(--line);
-}
-.popularRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-18);
-  padding: var(--space-20) 0;
-}
-.popularRow:focus-visible {
-  outline: 2px solid var(--P);
-  outline-offset: 2px;
-  border-radius: var(--radius-12);
-}
-@media (hover: hover) and (pointer: fine) {
-  .popularRow:hover b {
-    color: var(--P);
-  }
 }
 
 .matchActions {
@@ -658,12 +593,6 @@
   .challenges,
   .capabilities {
     grid-template-columns: 1fr !important;
-  }
-  .popularRow {
-    align-items: flex-start;
-  }
-  .popularRow .go {
-    display: none;
   }
   .resultStats > div {
     flex-direction: column;

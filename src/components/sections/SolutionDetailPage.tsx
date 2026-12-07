@@ -4,6 +4,7 @@ import { ChatLink } from "@/components/widgets/ChatLink"
 import { ServiceSubnav } from "@/components/widgets/ServiceSubnav"
 import { anchors, pages, paths } from "@/config/routes"
 import type {
+  SolutionGroup,
   SolutionPage,
   SolutionPageSummary,
 } from "@/schemas/solutionPage.schema"
@@ -30,12 +31,6 @@ export type SolutionService = {
   tone: "p" | "s" | "t"
 }
 
-const groupLabels = {
-  industry: "Industry solution",
-  goal: "Business goal",
-  popular: "Popular solution",
-} as const
-
 const consultation = {
   label: "Book a free consultation",
   href: anchors.contact,
@@ -45,11 +40,18 @@ export function SolutionDetailPage({
   solution,
   services,
   related,
+  groups,
 }: {
   solution: SolutionPage
   services: readonly SolutionService[]
   related: readonly SolutionPageSummary[]
+  groups: readonly SolutionGroup[]
 }) {
+  /** Badge for a solution: its group badge, then the group label. */
+  const badgeFor = (groupId: string) => {
+    const group = groups.find(({ id }) => id === groupId)
+    return group?.badge ?? group?.label ?? "Solution"
+  }
   const { hero, challenges, capabilities, process, results, faqs, cta } =
     solution
   const primary = cta.primary ?? consultation
@@ -84,7 +86,7 @@ export function SolutionDetailPage({
           <div className={shared.heroGrid}>
             <div className={shared.heroCopy}>
               <span className="kick">
-                {hero.eyebrow ?? groupLabels[solution.group]}
+                {hero.eyebrow ?? badgeFor(solution.group)}
               </span>
               <h1 id="solution-title" className={styles.detailTitle}>
                 {hero.heading}
@@ -121,7 +123,7 @@ export function SolutionDetailPage({
                   <ServiceIcon name={solution.icon} size={26} />
                 </span>
                 <div>
-                  <span>{groupLabels[solution.group]}</span>
+                  <span>{badgeFor(solution.group)}</span>
                   <b>{solution.name}</b>
                 </div>
               </div>
@@ -421,7 +423,7 @@ export function SolutionDetailPage({
                   href={paths.solution(item.slug)}
                 >
                   <small className={styles.indGroup}>
-                    {groupLabels[item.group]}
+                    {badgeFor(item.group)}
                   </small>
                   <b>{item.name}</b>
                   <span>{item.summary}</span>

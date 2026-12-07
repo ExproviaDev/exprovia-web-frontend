@@ -1,21 +1,13 @@
 import type {
-  SolutionGroupId,
+  SolutionGroupInput,
   SolutionPageInput,
 } from "@/schemas/solutionPage.schema"
-import type { Tone } from "@/types/api.types"
-import type { ServiceIconName } from "@/components/ui/ServiceIcon"
 
-/** Solution groups, in menu and /solutions order. */
-export const solutionGroups: readonly {
-  id: SolutionGroupId
-  /** Anchor on /solutions. */
-  anchor: string
-  label: string
-  title: string
-  intro: string
-  icon: ServiceIconName
-  tone: Tone
-}[] = [
+/**
+ * Solution groups (types), in menu and /solutions order. Each one becomes a
+ * mega-menu column and a section on /solutions, all drawn with one grid.
+ */
+export const solutionGroups: readonly SolutionGroupInput[] = [
   {
     id: "industry",
     anchor: "industries",
@@ -25,6 +17,9 @@ export const solutionGroups: readonly {
       "Proven patterns for the workflows, systems and customers in your sector.",
     icon: "globe",
     tone: "p",
+    statLabel: "industries",
+    badge: "Industry solution",
+    order: 1,
   },
   {
     id: "goal",
@@ -35,6 +30,9 @@ export const solutionGroups: readonly {
       "Pick the outcome that matters most. We work back from it to the right mix of AI, automation and software.",
     icon: "target",
     tone: "s",
+    statLabel: "business goals",
+    badge: "Business goal",
+    order: 2,
   },
   {
     id: "popular",
@@ -45,6 +43,8 @@ export const solutionGroups: readonly {
       "Focused builds with a clear scope, a fast launch and results you can measure in weeks.",
     icon: "spark",
     tone: "t",
+    badge: "Popular solution",
+    order: 3,
   },
 ]
 
@@ -1491,6 +1491,7 @@ export const solutions: readonly SolutionPageInput[] = [
     slug: "ai-lead-qualification",
     name: "AI lead qualification",
     group: "popular",
+    featured: true,
     tone: "p",
     icon: "target",
     summary:

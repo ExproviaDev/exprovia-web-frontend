@@ -1,5 +1,5 @@
 /* /case-studies. The hero reuses the /work hero (WorkPage.module.css); this
-   file styles the featured story, the library grid and the phase timeline. */
+   file styles the library grid and the phase timeline. */
 
 /* ───────── hero case-file panel ───────── */
 .visual {
@@ -343,13 +343,6 @@
   z-index: 1;
 }
 
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-8);
-}
-
 .demo {
   display: inline-block;
   padding: var(--space-5) var(--space-12);
@@ -360,112 +353,26 @@
   font-weight: 600;
 }
 
-/* featured story */
-.featured {
-  border-radius: var(--radius-32);
-  transition:
-    transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
-    box-shadow 0.4s ease;
-}
-
-.featuredLink {
-  display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: clamp(var(--space-24), 4vw, var(--space-56));
-  padding: var(--space-14);
-  border-radius: inherit;
-  color: inherit;
-  text-decoration: none;
-}
-
-.featuredLink:focus-visible,
 .cardLink:focus-visible {
   outline: 2px solid var(--P);
   outline-offset: 4px;
 }
 
-.featuredMedia {
-  position: relative;
-  min-height: 480px;
-  overflow: hidden;
-  border-radius: var(--radius-24);
-  background: var(--line);
-}
-
-.featuredMedia img,
 .cover img {
   object-fit: cover;
   transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.featuredCopy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: var(--space-16);
-  padding: clamp(var(--space-8), 2.4vw, var(--space-36))
-    clamp(var(--space-8), 2.4vw, var(--space-36))
-    clamp(var(--space-8), 2.4vw, var(--space-36)) 0;
-}
-
-.featuredCopy h3 {
-  font-size: clamp(var(--text-size-28), 2.8vw, var(--text-size-40));
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-}
-
-.featuredCopy > p {
-  max-width: 54ch;
-  color: var(--mut);
-  font-size: var(--text-size-16);
-  line-height: 1.6;
-}
-
-.featuredMetrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-10);
-  width: 100%;
-  margin: var(--space-4) 0;
-}
-
-.featuredMetrics > div {
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-14) var(--space-16);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-16);
-  background: var(--palette-white);
-}
-
-.featuredMetrics dt {
-  color: var(--P);
-  font: 700 var(--text-size-28) / 1.1 var(--fd);
-  letter-spacing: -0.02em;
-}
-
-.featuredMetrics dd {
-  margin: 0;
-  color: var(--mut);
-  font-size: var(--text-size-13);
-}
-
-.featuredCta {
-  margin-top: var(--space-4);
-}
-
-.featuredCta svg,
 .readLink svg {
   transition: transform 0.3s ease;
 }
 
-/* more studies */
+/* studies */
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-24);
-  margin: var(--space-28) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -644,7 +551,6 @@
     transform: translateX(4px);
   }
 
-  .featured:hover,
   .card:hover {
     transform: translateY(-4px);
     box-shadow:
@@ -652,14 +558,11 @@
       inset 0 1px 0 var(--palette-white-opacity-90);
   }
 
-  .featured:hover .featuredMedia img,
-  .featured:focus-within .featuredMedia img,
   .card:hover .cover img,
   .card:focus-within .cover img {
     transform: scale(1.05);
   }
 
-  .featured:hover .featuredCta svg,
   .card:hover .readLink svg {
     transform: translateX(4px);
   }
@@ -670,11 +573,8 @@
     animation: none;
   }
 
-  .featured,
   .card,
-  .featuredMedia img,
   .cover img,
-  .featuredCta svg,
   .readLink svg {
     transition: none;
   }
@@ -682,18 +582,6 @@
 
 /* ───────── responsive ───────── */
 @media (max-width: 1100px) {
-  .featuredLink {
-    grid-template-columns: 1fr;
-  }
-
-  .featuredMedia {
-    min-height: 340px;
-  }
-
-  .featuredCopy {
-    padding: var(--space-8) var(--space-14) var(--space-14);
-  }
-
   .grid,
   .phases {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -732,33 +620,6 @@
 
   .trackStep {
     display: none;
-  }
-
-  .featured {
-    border-radius: var(--radius-24);
-  }
-
-  .featuredLink {
-    gap: var(--space-18);
-    padding: var(--space-10);
-  }
-
-  .featuredMedia {
-    min-height: 230px;
-    border-radius: var(--radius-18);
-  }
-
-  .featuredCopy {
-    padding: var(--space-4) var(--space-6) var(--space-8);
-  }
-
-  .featuredMetrics dt {
-    font-size: var(--text-size-22);
-  }
-
-  .featuredCta {
-    width: 100%;
-    justify-content: center;
   }
 
   .grid,

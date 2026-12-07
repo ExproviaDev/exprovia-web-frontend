@@ -1,0 +1,98 @@
+{
+  "$id": "https://exprovia.com/schemas/solution-group.json",
+  "title": "Solution group",
+  "description": "A solution type, such as \"By industry\". GET /solution-groups returns an array of these. Each group becomes a mega-menu column and a section on /solutions.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Stable id that solution pages reference in `group`, e.g. \"industry\"."
+    },
+    "anchor": {
+      "description": "URL anchor of the section on /solutions, e.g. \"industries\". The menu's \"View all\" link opens /solutions#{anchor}. Defaults to `id`.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Short name for the mega-menu column and section eyebrow, e.g. \"By industry\"."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Section heading on /solutions."
+    },
+    "intro": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One or two sentences under the section heading."
+    },
+    "icon": {
+      "default": "spark",
+      "description": "Icon name. Unknown names fall back to `spark`.",
+      "type": "string",
+      "enum": [
+        "chat",
+        "target",
+        "connect",
+        "calendar",
+        "cart",
+        "book",
+        "users",
+        "globe",
+        "handoff",
+        "shield",
+        "chart",
+        "spark",
+        "form",
+        "lock",
+        "eye",
+        "refresh",
+        "mail",
+        "search",
+        "pen",
+        "code",
+        "launch",
+        "database"
+      ]
+    },
+    "tone": {
+      "default": "p",
+      "description": "Accent colour: p (primary), s (secondary) or t (tertiary).",
+      "type": "string",
+      "enum": [
+        "p",
+        "s",
+        "t"
+      ]
+    },
+    "statLabel": {
+      "description": "Plural noun for the hero counter on /solutions, e.g. \"industries\". The first two groups with a value get a counter.",
+      "type": "string",
+      "minLength": 1
+    },
+    "badge": {
+      "description": "Label on pages in this group and on their related cards, e.g. \"Industry solution\". Defaults to `label`.",
+      "type": "string",
+      "minLength": 1
+    },
+    "order": {
+      "description": "Sort position in the menu and on /solutions, lowest first. Ties keep API order.",
+      "default": 0,
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "title",
+    "intro"
+  ]
+}

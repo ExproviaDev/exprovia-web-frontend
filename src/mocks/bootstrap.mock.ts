@@ -2,6 +2,8 @@ import { anchors, pages, paths } from "@/config/routes"
 import { serviceCatalog } from "./serviceCatalog.mock"
 import { featuredServices } from "./services.mock"
 import { solutionGroups, solutions as solutionPages } from "./solutions.mock"
+import { serviceIconPaths } from "@/components/ui/serviceIconPaths"
+import { solutionGroupSchema } from "@/schemas/solutionPage.schema"
 import type {
   BootstrapResponse,
   FooterNavigation,
@@ -25,12 +27,18 @@ const icons = {
     "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",
 } as const
 
-/** Mega-menu icon for each solution group. */
-const solutionIcons = {
+/**
+ * Mega-menu icon for the built-in solution groups. Any other group uses the
+ * path of its `icon`, so a new group needs no code here.
+ */
+const solutionIcons: Record<string, string> = {
   industry: icons.building,
   goal: icons.target,
   popular: icons.spark,
-} as const
+}
+
+/** Most solution links one menu column shows before its "View all" link. */
+const solutionMenuLimit = 7
 
 /** Mega-menu icon for each catalog capability. */
 const pillarIcons: Record<string, string> = {
@@ -74,19 +82,23 @@ const services = {
 
 const solutions = {
   // Built from the solution pages so the menu and /solutions always match.
-  columns: solutionGroups.map((group) => ({
-    title: group.label,
-    href: paths.solutionGroup(group.anchor),
-    icon: solutionIcons[group.id],
-    tone: group.tone,
-    viewAll: paths.solutionGroup(group.anchor),
-    links: solutionPages
-      .filter((solution) => solution.group === group.id)
-      .map((solution) => ({
-        label: solution.name,
-        href: paths.solution(solution.slug),
-      })),
-  })),
+  columns: solutionGroups
+    .map((input) => solutionGroupSchema.parse(input))
+    .toSorted((a, b) => a.order - b.order)
+    .map((group) => ({
+      title: group.label,
+      href: paths.solutionGroup(group.anchor),
+      icon: solutionIcons[group.id] ?? serviceIconPaths[group.icon],
+      tone: group.tone,
+      viewAll: paths.solutionGroup(group.anchor),
+      links: solutionPages
+        .filter((solution) => solution.group === group.id)
+        .slice(0, solutionMenuLimit)
+        .map((solution) => ({
+          label: solution.name,
+          href: paths.solution(solution.slug),
+        })),
+    })),
   feature: {
     href: anchors.spotlight,
     image: "/images/home/photo-1629904853893-c2c8981a1dc5.jpg",

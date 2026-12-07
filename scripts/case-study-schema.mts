@@ -3,43 +3,12 @@
  * src/schemas/caseStudyPage.schema.ts, and checks that the example records
  * still parse. Run with `npm run schema:case-study` after changing either.
  */
-import { readFileSync, writeFileSync } from "node:fs"
+import { readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { z } from "zod"
 import { caseStudyPageSchema } from "../src/schemas/caseStudyPage.schema.ts"
+import { zodToJsonSchema } from "./zodToJsonSchema.mts"
 
-type Json = { [key: string]: unknown }
-
-const schema = z.toJSONSchema(caseStudyPageSchema, {
-  io: "input",
-  unrepresentable: "any",
-  override: ({ zodSchema, jsonSchema }) => {
-    // Optional fields and lists go through a preprocess step that treats null
-    // and "" as missing. Describe the schema behind that step instead.
-    if (zodSchema._zod.def.type !== "pipe") return
-    const out = (zodSchema._zod.def as unknown as { out: z.ZodType }).out
-    const inner = z.toJSONSchema(out, {
-      io: "input",
-      unrepresentable: "any",
-    }) as Json
-    delete inner.$schema
-    Object.assign(jsonSchema, inner)
-    if (inner.type === "array") jsonSchema.default = []
-  },
-}) as Json
-
-/** A property with a default may be left out, so it is not required. */
-function relaxDefaults(node: unknown) {
-  if (!node || typeof node !== "object") return
-  if (Array.isArray(node)) return node.forEach(relaxDefaults)
-  const object = node as Json
-  const properties = object.properties as Record<string, Json> | undefined
-  if (properties && Array.isArray(object.required))
-    object.required = object.required.filter(
-      (key: string) => properties[key]?.default === undefined,
-    )
-  Object.values(object).forEach(relaxDefaults)
-}
-relaxDefaults(schema)
+const schema = zodToJsonSchema(caseStudyPageSchema)
 
 writeFileSync(
   "docs/case-study/case-study.schema.json",
@@ -58,7 +27,9 @@ writeFileSync(
 console.log("Wrote docs/case-study/case-study.schema.json")
 
 for (const example of [
-  "src/mocks/caseStudies/velora.json",
+  ...readdirSync("src/mocks/caseStudies")
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => `src/mocks/caseStudies/${file}`),
   "docs/case-study/minimal.example.json",
 ]) {
   const parsed = caseStudyPageSchema.safeParse(

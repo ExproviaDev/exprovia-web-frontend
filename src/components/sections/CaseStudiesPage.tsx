@@ -162,48 +162,6 @@ function DemoBadge() {
   return <span className={styles.demo}>Demonstration project</span>
 }
 
-function FeaturedStudy({ study }: { study: CaseStudySummary }) {
-  return (
-    <article className={cn("glass", styles.featured)} data-reveal="fade">
-      <Link
-        className={styles.featuredLink}
-        href={paths.caseStudy(study.slug)}
-        aria-label={`${study.client}: ${study.headline}`}
-      >
-        <div className={styles.featuredMedia}>
-          <Image
-            fill
-            sizes="(max-width: 1100px) 100vw, 52vw"
-            src={study.cover.src}
-            alt={study.cover.alt}
-          />
-        </div>
-        <div className={styles.featuredCopy}>
-          <div className={styles.tags}>
-            <span className="pill c-p">{study.client}</span>
-            {study.demo && <DemoBadge />}
-          </div>
-          <h3>{study.headline}</h3>
-          <p>{study.summary}</p>
-          {study.metrics.length > 0 && (
-            <dl className={styles.featuredMetrics}>
-              {study.metrics.slice(0, 4).map((metric) => (
-                <div key={metric.label}>
-                  <dt>{metric.value}</dt>
-                  <dd>{metric.label}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          <span className={cn("btn pri", styles.featuredCta)}>
-            Read the full case study <Arrow />
-          </span>
-        </div>
-      </Link>
-    </article>
-  )
-}
-
 function CaseStudyCard({ study }: { study: CaseStudySummary }) {
   const [firstMetric] = study.metrics
 
@@ -252,7 +210,6 @@ export function CaseStudiesPage({
 }: {
   studies: readonly CaseStudySummary[]
 }) {
-  const [featured, ...rest] = studies
   const resultCount = studies.reduce(
     (total, study) => total + study.metrics.length,
     0,
@@ -335,19 +292,14 @@ export function CaseStudiesPage({
               results.
             </p>
           </div>
-          {featured ? (
-            <>
-              <FeaturedStudy study={featured} />
-              {rest.length > 0 && (
-                <ul className={styles.grid}>
-                  {rest.map((study) => (
-                    <li key={study.slug}>
-                      <CaseStudyCard study={study} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </>
+          {studies.length > 0 ? (
+            <ul className={styles.grid} data-reveal-group>
+              {studies.map((study) => (
+                <li key={study.slug}>
+                  <CaseStudyCard study={study} />
+                </li>
+              ))}
+            </ul>
           ) : (
             <p className={styles.empty}>
               No case studies have been published yet. Please check back soon.

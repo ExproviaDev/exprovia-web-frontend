@@ -36,8 +36,10 @@ import {
   servicePageSummarySchema,
 } from "@/schemas/servicePage.schema"
 import {
+  solutionGroupSchema,
   solutionPageSchema,
   solutionPageSummarySchema,
+  type SolutionGroup,
   type SolutionPage,
   type SolutionPageSummary,
 } from "@/schemas/solutionPage.schema"
@@ -47,19 +49,21 @@ const implementedLinks = new Set<string>([
   "/",
   ...Object.values(anchors),
   ...Object.values(pages),
-  // Solution pages and their groups on /solutions.
-  ...solutions.map(({ slug }) => paths.solution(slug)),
-  ...solutionGroups.map(({ anchor }) => paths.solutionGroup(anchor)),
   // Capability and service cards on /services.
   ...serviceCatalog.flatMap(({ id, services }) => [
     paths.catalog(id),
     ...services.map((service) => paths.catalog(service.id)),
   ]),
 ])
+/**
+ * Solution pages and groups are backend content, so links to any well-formed
+ * /solutions/{slug} or /solutions#{anchor} are accepted.
+ */
+const solutionLink = /^\/solutions(?:\/|#)[a-z][a-z0-9-]*$/
 const href = z
   .string()
   .refine(
-    (path) => implementedLinks.has(path),
+    (path) => implementedLinks.has(path) || solutionLink.test(path),
     "Expected a published route or homepage anchor",
   )
 const image = z
@@ -458,7 +462,25 @@ export const getSolutionPage = cache(
   },
 )
 
-export const getSolutionGroups = cache(async () => solutionGroups)
+// Live: GET /solution-groups returns every published group (solution type).
+// Revalidate with the "solution-groups" tag. Groups are sorted by `order`.
+
+/** Published solution groups, in menu and /solutions order. */
+export const getSolutionGroups = cache(
+  async (): Promise<readonly SolutionGroup[]> => {
+    const data = useMock()
+      ? solutionGroups
+      : await apiClient<unknown>("/solution-groups", {
+          tags: ["solution-groups"],
+        })
+    const parsed = z.array(solutionGroupSchema).safeParse(data)
+    if (!parsed.success)
+      throw new Error("Invalid solution groups", {
+        cause: z.prettifyError(parsed.error),
+      })
+    return parsed.data.toSorted((a, b) => a.order - b.order)
+  },
+)
 
 // Reviews are served from the typed mock until a reviews API is connected.
 export const getReviews = cache(async (): Promise<readonly Review[]> => reviews)

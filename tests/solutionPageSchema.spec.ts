@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test"
 import { serviceCatalog } from "../src/mocks/serviceCatalog.mock"
 import { solutionGroups, solutions } from "../src/mocks/solutions.mock"
-import { solutionPageSchema } from "../src/schemas/solutionPage.schema"
+import {
+  solutionGroupSchema,
+  solutionPageSchema,
+} from "../src/schemas/solutionPage.schema"
 
 const minimal = {
   slug: "ai-voice-receptionist",
@@ -20,6 +23,7 @@ test.describe("solution page schema", () => {
     expect(page.hero.stats).toEqual([])
     expect(page.challenges).toBeUndefined()
     expect(page.serviceIds).toEqual([])
+    expect(page.featured).toBe(false)
   })
 
   test("removes empty sections and blank values", () => {
@@ -59,5 +63,37 @@ test.describe("solution page schema", () => {
     }
     for (const group of solutionGroups)
       expect(solutions.some((s) => s.group === group.id)).toBe(true)
+    const groupIds = new Set(solutionGroups.map(({ id }) => id))
+    for (const record of solutions)
+      expect(groupIds, record.slug).toContain(record.group)
+  })
+})
+
+test.describe("solution group schema", () => {
+  test("a new group needs only content and gets defaults", () => {
+    const group = solutionGroupSchema.parse({
+      id: "platform",
+      label: "By platform",
+      title: "AI for your tools.",
+      intro: "Integrations for the platforms you use.",
+      icon: "not-an-icon",
+      statLabel: "",
+    })
+    expect(group.anchor).toBe("platform")
+    expect(group.icon).toBe("spark")
+    expect(group.tone).toBe("p")
+    expect(group.order).toBe(0)
+    expect(group.statLabel).toBeUndefined()
+  })
+
+  test("rejects a group without an id or a malformed anchor", () => {
+    const valid = { id: "x", label: "X", title: "X", intro: "X" }
+    expect(solutionGroupSchema.safeParse(valid).success).toBe(true)
+    expect(
+      solutionGroupSchema.safeParse({ ...valid, id: undefined }).success,
+    ).toBe(false)
+    expect(
+      solutionGroupSchema.safeParse({ ...valid, anchor: "Has Spaces" }).success,
+    ).toBe(false)
   })
 })

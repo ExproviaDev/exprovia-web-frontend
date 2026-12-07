@@ -9,6 +9,7 @@ import { pages, paths } from "@/config/routes"
 import { site } from "@/config/site"
 import {
   getServiceCatalog,
+  getSolutionGroups,
   getSolutionPage,
   getSolutionPageIndex,
 } from "@/services/contentService"
@@ -49,10 +50,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SolutionRoute({ params }: Props) {
   const slug = (await params).slug
-  const [solution, index, catalog] = await Promise.all([
+  const [solution, index, catalog, groups] = await Promise.all([
     getSolutionPage(slug),
     getSolutionPageIndex(),
     getServiceCatalog(),
+    getSolutionGroups(),
   ])
   if (!solution) notFound()
 
@@ -120,6 +122,7 @@ export default async function SolutionRoute({ params }: Props) {
         solution={solution}
         services={services}
         related={related.slice(0, 3)}
+        groups={groups}
       />
     </>
   )

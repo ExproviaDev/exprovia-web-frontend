@@ -20,9 +20,11 @@ test("Solutions menu links to the overview and to each solution page", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: /Start with/ }),
   ).toBeVisible()
+  // Every group uses the same tile grid; only the first adds "Not listed?".
   await expect(page.locator("#industries .ind")).toHaveCount(8)
-  await expect(page.locator("#goals .card")).toHaveCount(6)
-  await expect(page.locator("#popular a")).toHaveCount(5)
+  await expect(page.locator("#industries .ind.x")).toHaveCount(1)
+  await expect(page.locator("#goals .ind")).toHaveCount(6)
+  await expect(page.locator("#popular .ind")).toHaveCount(5)
 
   await page
     .locator("#goals")

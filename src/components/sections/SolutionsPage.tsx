@@ -2,14 +2,14 @@ import Link from "next/link"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
 import { ChatLink } from "@/components/widgets/ChatLink"
 import { anchors, paths } from "@/config/routes"
-import type { solutionGroups as SolutionGroups } from "@/mocks/solutions.mock"
-import type { SolutionPageSummary } from "@/schemas/solutionPage.schema"
+import type {
+  SolutionGroup,
+  SolutionPageSummary,
+} from "@/schemas/solutionPage.schema"
 import { cn } from "@/utils/cn"
 import { Arrow } from "./ServicePageParts"
 import styles from "./SolutionsPage.module.css"
 import shared from "./WorkPage.module.css"
-
-type Group = (typeof SolutionGroups)[number]
 
 const matchSteps = [
   {
@@ -26,7 +26,17 @@ const matchSteps = [
   },
 ] as const
 
-function IndustryGrid({ items }: { items: readonly SolutionPageSummary[] }) {
+/**
+ * The one grid every solution group uses, whatever its type: icon tiles, four
+ * per row. The first group ends with a "Not listed?" contact tile.
+ */
+function SolutionGrid({
+  items,
+  notListed,
+}: {
+  items: readonly SolutionPageSummary[]
+  notListed: boolean
+}) {
   return (
     <div className="g4" data-reveal-group>
       {items.map((item) => (
@@ -46,72 +56,19 @@ function IndustryGrid({ items }: { items: readonly SolutionPageSummary[] }) {
           </em>
         </Link>
       ))}
-      <Link className="ind x" data-reveal="fade" href={anchors.contact}>
-        <b>Not listed?</b>
-        <span>
-          Tell us about your business. If there is repetitive work, there is
-          usually a smart way to automate it.
-        </span>
-        <em>
-          <Arrow diagonal />
-        </em>
-      </Link>
+      {notListed && (
+        <Link className="ind x" data-reveal="fade" href={anchors.contact}>
+          <b>Not listed?</b>
+          <span>
+            Tell us about your business. If there is repetitive work, there is
+            usually a smart way to automate it.
+          </span>
+          <em>
+            <Arrow diagonal />
+          </em>
+        </Link>
+      )}
     </div>
-  )
-}
-
-function GoalGrid({ items }: { items: readonly SolutionPageSummary[] }) {
-  return (
-    <ul className={cn("g3", styles.linkGrid)} data-reveal-group>
-      {items.map((item, index) => (
-        <li key={item.slug} data-reveal="fade">
-          <Link
-            className={cn("card glass", `c-${item.tone}`, styles.goalCard)}
-            href={paths.solution(item.slug)}
-          >
-            <div className={styles.goalTop}>
-              <span className={styles.capIcon}>
-                <ServiceIcon name={item.icon} />
-              </span>
-              <span className={styles.num}>
-                {String(index + 1).padStart(2, "0")}
-              </span>
-            </div>
-            <h3>{item.name}</h3>
-            <p>{item.summary}</p>
-            <span className={styles.more}>
-              Explore solution <Arrow />
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function PopularList({ items }: { items: readonly SolutionPageSummary[] }) {
-  return (
-    <ul className={cn("glass", styles.popular)} data-reveal="fade">
-      {items.map((item) => (
-        <li key={item.slug}>
-          <Link
-            href={paths.solution(item.slug)}
-            className={cn(`c-${item.tone}`, styles.popularRow)}
-          >
-            <span className={styles.capIcon}>
-              <ServiceIcon name={item.icon} />
-            </span>
-            <span className={styles.linkText}>
-              <b>{item.name}</b>
-              <span>{item.summary}</span>
-            </span>
-            <span className={styles.go}>
-              <Arrow />
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
   )
 }
 
@@ -120,11 +77,22 @@ export function SolutionsPage({
   groups,
 }: {
   solutions: readonly SolutionPageSummary[]
-  groups: readonly Group[]
+  groups: readonly SolutionGroup[]
 }) {
-  const byGroup = (id: Group["id"]) =>
+  const byGroup = (id: string) =>
     solutions.filter((solution) => solution.group === id)
-  const topPick = byGroup("popular")[0]
+  // Only groups with published solutions are shown, in menu order.
+  const shownGroups = groups.filter((group) => byGroup(group.id).length > 0)
+  const shownCount = shownGroups.reduce(
+    (count, group) => count + byGroup(group.id).length,
+    0,
+  )
+  const counters = shownGroups.filter((group) => group.statLabel).slice(0, 2)
+  const topPick = solutions.find(
+    (solution) =>
+      solution.featured &&
+      shownGroups.some((group) => group.id === solution.group),
+  )
 
   return (
     <main id="main" tabIndex={-1} className={shared.page}>
@@ -160,20 +128,21 @@ export function SolutionsPage({
               </p>
               <dl className={shared.heroStats}>
                 <div>
-                  <dt>{solutions.length}</dt>
+                  <dt>{shownCount}</dt>
                   <dd>ready-to-scope solutions</dd>
                 </div>
-                <div>
-                  <dt>{byGroup("industry").length}</dt>
-                  <dd>industries</dd>
-                </div>
-                <div>
-                  <dt>{byGroup("goal").length}</dt>
-                  <dd>business goals</dd>
-                </div>
+                {counters.map((group) => (
+                  <div key={group.id}>
+                    <dt>{byGroup(group.id).length}</dt>
+                    <dd>{group.statLabel}</dd>
+                  </div>
+                ))}
               </dl>
               <div className={shared.actions}>
-                <a className="btn pri lg" href={`#${groups[0]?.anchor}`}>
+                <a
+                  className="btn pri lg"
+                  href={`#${shownGroups[0]?.anchor ?? "match-title"}`}
+                >
                   Explore solutions <Arrow />
                 </a>
                 <Link className="btn ghost lg" href={anchors.contact}>
@@ -192,11 +161,11 @@ export function SolutionsPage({
                     <i aria-hidden="true" /> Solution map
                   </span>
                   <span>
-                    {solutions.length} solutions · {groups.length} ways in
+                    {shownCount} solutions · {shownGroups.length} ways in
                   </span>
                 </div>
                 <ul className={styles.mapGroups}>
-                  {groups.map((group) => {
+                  {shownGroups.map((group) => {
                     const items = byGroup(group.id)
                     const shown = items.slice(0, 4)
                     const rest = items.length - shown.length
@@ -267,9 +236,7 @@ export function SolutionsPage({
         </div>
       </section>
 
-      {groups.map((group, index) => {
-        const items = byGroup(group.id)
-        if (items.length === 0) return null
+      {shownGroups.map((group, index) => {
         return (
           <section
             key={group.id}
@@ -286,13 +253,7 @@ export function SolutionsPage({
                 </div>
                 <p className="lede">{group.intro}</p>
               </div>
-              {group.id === "industry" ? (
-                <IndustryGrid items={items} />
-              ) : group.id === "goal" ? (
-                <GoalGrid items={items} />
-              ) : (
-                <PopularList items={items} />
-              )}
+              <SolutionGrid items={byGroup(group.id)} notListed={index === 0} />
             </div>
           </section>
         )
