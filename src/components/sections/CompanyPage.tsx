@@ -208,7 +208,7 @@ export function CompanyPage({
           <div className={shared.measure} data-reveal="fade">
             <div className={shared.measureCopy}>
               <span className={shared.measureEyebrow}>
-                Where our clients are
+                <i aria-hidden="true" /> Where our clients are
               </span>
               <h2 id="clients-title">
                 Trusted by businesses in {clientCountries.length} countries.

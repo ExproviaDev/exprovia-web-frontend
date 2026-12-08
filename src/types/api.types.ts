@@ -222,16 +222,39 @@ export type {
   CaseStudySummary,
 } from "@/schemas/caseStudyPage.schema"
 
+/** Filter groups on the /work page. A project can belong to several. */
+export type ProjectCapability =
+  "ai" | "web" | "mobile" | "automation" | "commerce"
+
 /**
- * Projects on /work, the homepage and /work/{slug}. The types come from the
- * content contract in src/schemas/projectPage.schema.ts.
+ * The visual at the top of a project card: one of the built-in device
+ * mockups, a photo, or the homepage featured-work clip.
  */
-export type {
-  Project,
-  ProjectCapability,
-  ProjectPage,
-  ProjectVisual,
-} from "@/schemas/projectPage.schema"
+export type ProjectVisual =
+  | { kind: "mockup"; mockup: "workwise" | "fixflow" | "examly" }
+  | { kind: "image"; src: string; alt: string }
+  | { kind: "video" }
+
+/** A delivered project, shown on the homepage and the /work page. */
+export type Project = {
+  id: string
+  client: string
+  /** Pill text, for example "HR platform · SaaS". */
+  sector: string
+  tone: Tone
+  capabilities: readonly [ProjectCapability, ...ProjectCapability[]]
+  headline: string
+  summary: string
+  visual: ProjectVisual
+  /** Glass caption laid over the visual. */
+  overlay: { title: string; text: string }
+  results: readonly { value: string; label: string }[]
+  stack: readonly string[]
+  /** Shown in the homepage "Selected work" grid. */
+  featured: boolean
+  /** A published page or homepage section with the full story. */
+  story?: { label: string; href: string }
+}
 
 /** One service in the /services catalog and the Services mega menu. */
 export type CatalogService = {

@@ -508,10 +508,12 @@
   background: var(--palette-ink-opacity-4);
 }
 
-/* The screenshot never zooms, so the site in it stays crisp and true. */
 .shot img {
   object-fit: cover;
   object-position: top center;
+  transform-origin: top center;
+  transition: transform 1.1s var(--ease);
+  will-change: transform;
 }
 
 .body {
@@ -520,49 +522,6 @@
   flex-direction: column;
   gap: var(--space-10);
   padding: var(--space-22) var(--space-14) var(--space-12);
-}
-
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-6) var(--space-12);
-}
-
-.duration {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-6);
-  color: var(--mut);
-  font-size: var(--text-size-13);
-  font-weight: 500;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-6);
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tags li {
-  padding: var(--space-4) var(--space-10);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-999);
-  color: var(--mut);
-  font-size: var(--text-size-12);
-  font-weight: 500;
-}
-
-/* The industry tag carries the card's tone. */
-.tags .industry {
-  border-color: transparent;
-  background: var(--tt);
-  color: var(--tc);
-  font-weight: 600;
 }
 
 .client {
@@ -745,6 +704,10 @@
     transform: translateY(-6px);
   }
 
+  .grid > li:hover .shot img {
+    transform: scale(1.03);
+  }
+
   .grid > li:hover .go {
     background-color: var(--palette-brand-green);
     color: var(--palette-ink);
@@ -777,6 +740,7 @@
   .card::before,
   .card::after,
   .browser,
+  .shot img,
   .go,
   .go svg {
     transition: none;

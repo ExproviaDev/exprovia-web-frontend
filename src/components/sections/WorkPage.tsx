@@ -2,7 +2,6 @@ import Image from "next/image"
 import Link from "next/link"
 import { TestimonialsSection } from "@/components/sections/TestimonialsSection"
 import { WorkGallery } from "@/components/widgets/WorkGallery"
-import { WorkShowcase } from "@/components/widgets/WorkShowcase"
 import { anchors, paths } from "@/config/routes"
 import type { CaseStudy, Project, ProjectCapability } from "@/types/api.types"
 import { cn } from "@/utils/cn"
@@ -43,13 +42,10 @@ const measureSteps = [
 ] as const
 
 function ProjectCard({ project }: { project: Project }) {
-  // Cards open the project page; without one, the story or a contact link.
-  const link = project.hasPage
-    ? { label: "View project", href: paths.project(project.id) }
-    : (project.story ?? {
-        label: "Plan a similar project",
-        href: anchors.contact,
-      })
+  const link = project.story ?? {
+    label: "Plan a similar project",
+    href: anchors.contact,
+  }
   return (
     <article
       className={cn("case glass", styles.card)}
@@ -151,20 +147,30 @@ export function WorkPage({
                 </Link>
               </div>
             </div>
-            <WorkShowcase
-              projects={highlights.map(
-                ({ id, client, sector, tone, results }) => ({
-                  id,
-                  client,
-                  sector,
-                  tone,
-                  results,
-                }),
-              )}
-              stages={highlights.map((project) => (
-                <ProjectStage key={project.id} project={project} />
-              ))}
-            />
+            <ul
+              className={styles.mosaic}
+              aria-label="Highlighted results"
+              data-reveal-group
+            >
+              {highlights.map((project) => {
+                const [result] = project.results
+                if (!result) return null
+                return (
+                  <li
+                    key={project.id}
+                    className={cn("glass", `c-${project.tone}`)}
+                    data-reveal="fade"
+                  >
+                    <span className={styles.mosaicClient}>
+                      <i aria-hidden="true" />
+                      {project.client}
+                    </span>
+                    <b>{result.value}</b>
+                    <span>{result.label}</span>
+                  </li>
+                )
+              })}
+            </ul>
           </div>
         </div>
       </section>
@@ -265,7 +271,7 @@ export function WorkPage({
           <div className={styles.measure} data-reveal="fade">
             <div className={styles.measureCopy}>
               <span className={styles.measureEyebrow}>
-                How we measure results
+                <i aria-hidden="true" /> How we measure results
               </span>
               <h2 id="measure-title">Numbers you can check.</h2>
               <p>

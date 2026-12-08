@@ -10,7 +10,6 @@ import {
   getFooterColumns,
   getMegaMenus,
 } from "@/services/contentService"
-import { withServiceMenu } from "@/services/serviceCategoryService"
 import "./globals.css"
 
 const outfit = localFont({
@@ -32,10 +31,7 @@ export default async function RootLayout({
 }: {
   children: ReactNode
 }) {
-  const { navigation: bootstrapNavigation } = await getBootstrapData()
-  // The Services mega menu comes from the live API when "service-menu" is in
-  // LIVE_CONTENT; see src/services/serviceCategoryService.ts.
-  const navigation = await withServiceMenu(bootstrapNavigation)
+  const { navigation } = await getBootstrapData()
   return (
     <html lang="en" className={outfit.variable}>
       <body suppressHydrationWarning>

@@ -270,7 +270,7 @@ export function SolutionsPage({
           >
             <div className={shared.measureCopy}>
               <span className={shared.measureEyebrow}>
-                Not sure where to start?
+                <i aria-hidden="true" /> Not sure where to start?
               </span>
               <h2 id="match-title">We’ll match you to the right solution.</h2>
               <p>

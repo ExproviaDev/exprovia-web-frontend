@@ -69,14 +69,7 @@ for (const page of pages)
     console.error(`${page.slug} uses unknown group "${page.group}"`)
     process.exitCode = 1
   }
-const full = check(
-  "docs/solution/full-page.example.json",
-  solutionPageSchema,
-  JSON.parse(readFileSync("docs/solution/full-page.example.json", "utf8")),
-)
-if (full === undefined) process.exitCode = 1
-
 if (!process.exitCode)
   console.log(
-    `${groups.length} groups and ${pages.length} pages are valid, including docs/solution/new-group.example.json; full-page.example.json is valid too`,
+    `${groups.length} groups and ${pages.length} pages are valid, including docs/solution/new-group.example.json`,
   )

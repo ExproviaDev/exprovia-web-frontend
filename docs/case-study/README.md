@@ -14,10 +14,10 @@ covers what the backend sends and what each field does.
 
 ## Endpoints
 
-| Request                    | Response                                                                                                                                                                                                                     |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /case-studies`        | Array of published studies with the listing fields only: `slug`, `client`, `headline`, `summary`, `demo`, `cover`, `metrics`, `industry`, `duration`, `services`. Used for the sitemap and for building pages ahead of time. |
-| `GET /case-studies/{slug}` | One full record. Return `404` when the study does not exist or is unpublished.                                                                                                                                               |
+| Request                    | Response                                                                                                                                                                                 |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /case-studies`        | Array of published studies with the listing fields only: `slug`, `client`, `headline`, `summary`, `demo`, `cover`, `metrics`. Used for the sitemap and for building pages ahead of time. |
+| `GET /case-studies/{slug}` | One full record. Return `404` when the study does not exist or is unpublished.                                                                                                           |
 
 Requests carry the same `x-site-key` header as the other content endpoints.
 Pages refresh every hour. To publish a change sooner, revalidate the cache tag
@@ -43,8 +43,7 @@ instead of half-rendering, and the server log names the field.
 
 ```
 record
-├── listing fields   slug, client, headline, summary, demo, cover, metrics,
-│                    industry, duration, services
+├── listing fields   slug, client, headline, summary, demo, cover, metrics
 ├── hero             eyebrow, headline, coverCaption, facts[], demoSectionId
 ├── showcase         eyebrow, title, intro, slides[]   (optional)
 └── phases[]         title, summary
@@ -54,18 +53,15 @@ record
 
 ### Listing fields
 
-| Field      | Required | Meaning                                                                                                                                                                       |
-| ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `slug`     | yes      | URL segment: `/case-studies/{slug}`.                                                                                                                                          |
-| `client`   | yes      | Client or product name. Appears in the breadcrumb, the page title and listing cards.                                                                                          |
-| `headline` | yes      | Title on listing cards, such as the Work page. The page's H1 is `hero.headline`.                                                                                              |
-| `summary`  | yes      | One or two sentences. Appears under the H1 and as the meta description.                                                                                                       |
-| `demo`     | no       | `true` for illustrative studies. Defaults to `false`.                                                                                                                         |
-| `cover`    | yes      | `{ src, alt }`. The hero image. Also used on listing cards and for social sharing. Use a 16:10 website screenshot, such as 2400×1500; cards keep the top of the page in view. |
-| `metrics`  | no       | `[{ value, label, detail? }]`. The hero shows the first three, and a `metrics` block shows all of them. Listing cards show the first two.                                     |
-| `industry` | no       | Client industry, such as "Healthcare". The first tag on listing cards.                                                                                                        |
-| `duration` | no       | Delivery time, such as "8 weeks". Shown next to the client on listing cards.                                                                                                  |
-| `services` | no       | What was built, such as `["AI agent", "WhatsApp"]`. Listing cards show the first two as tags.                                                                                 |
+| Field      | Required | Meaning                                                                                                 |
+| ---------- | -------- | ------------------------------------------------------------------------------------------------------- |
+| `slug`     | yes      | URL segment: `/case-studies/{slug}`.                                                                    |
+| `client`   | yes      | Client or product name. Appears in the breadcrumb, the page title and listing cards.                    |
+| `headline` | yes      | Title on listing cards, such as the Work page. The page's H1 is `hero.headline`.                        |
+| `summary`  | yes      | One or two sentences. Appears under the H1 and as the meta description.                                 |
+| `demo`     | no       | `true` for illustrative studies. Defaults to `false`.                                                   |
+| `cover`    | yes      | `{ src, alt }`. The hero image. Also used on listing cards and for social sharing.                      |
+| `metrics`  | no       | `[{ value, label, detail? }]`. The hero shows the first three, and a `metrics` block shows all of them. |
 
 ### `hero`
 

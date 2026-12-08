@@ -22,9 +22,6 @@
       "label": "Faster time to first value"
     }
   ],
-  "industry": "SaaS",
-  "duration": "8 weeks",
-  "services": ["In-app assistant", "Onboarding"],
   "hero": {
     "headline": "New users set up in one sitting, not one week",
     "facts": [

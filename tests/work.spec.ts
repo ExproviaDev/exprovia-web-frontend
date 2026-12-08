@@ -80,29 +80,3 @@ test("work page fits mobile, tablet and desktop widths", async ({ page }) => {
     .click()
   await expect(page.locator("#projects article:visible")).toHaveCount(1)
 })
-
-test("work hero explorer switches projects by click, keyboard and autoplay", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto("/work")
-  const tabs = page.getByRole("tablist", { name: "Featured projects" })
-  const selected = tabs.getByRole("tab", { selected: true })
-  await expect(tabs.getByRole("tab")).toHaveCount(4)
-  await expect(selected).toHaveText("Workwise")
-  await expect(page.getByRole("tabpanel")).toContainText("HR platform")
-
-  await tabs.getByRole("tab", { name: "Examly" }).click()
-  await expect(selected).toHaveText("Examly")
-  await expect(page.getByRole("tabpanel")).toContainText("12,000")
-
-  await page.keyboard.press("ArrowRight")
-  await expect(selected).toHaveText("Lumora")
-  await expect(selected).toBeFocused()
-
-  // Autoplay runs only without reduced motion, and pauses on hover and focus.
-  await page.emulateMedia({ reducedMotion: "no-preference" })
-  await page.goto("/work")
-  await page.mouse.move(5, 890)
-  await expect(selected).toHaveText("FixFlow", { timeout: 9_000 })
-})

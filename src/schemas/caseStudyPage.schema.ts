@@ -356,15 +356,6 @@ const summaryShape = {
   metrics: list(metric).describe(
     "Headline results. The hero shows the first three; a metrics block shows all.",
   ),
-  industry: optional(text).describe(
-    'Client industry for listing cards, e.g. "Healthcare". Shown as the first tag.',
-  ),
-  duration: optional(text).describe(
-    'Delivery time for listing cards, e.g. "8 weeks". Shown next to the client.',
-  ),
-  services: list(text).describe(
-    'What was built, for listing cards, e.g. ["AI agent", "WhatsApp"]. The card shows the first two after the industry.',
-  ),
 }
 
 export const caseStudySummarySchema = z.object(summaryShape)

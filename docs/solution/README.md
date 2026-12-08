@@ -80,13 +80,7 @@ row.
 - A group without published pages is hidden. A page whose `group` is not
   published still has its own URL, but is left out of the menu and `/solutions`.
 - A page section without items, such as `challenges`, is hidden together with
-  its on-page navigation link. Demo scenarios without messages are dropped.
-
-### Page order
-
-hero → challenges → capabilities → demo → process → results → testimonial →
-services → faqs → cta → related.
-See `full-page.example.json` for a page that uses every section.
+  its on-page navigation link.
 
 ## Solution group
 
@@ -105,27 +99,25 @@ See `full-page.example.json` for a page that uses every section.
 
 ## Solution page
 
-| Field          | Required | Meaning                                                                                                                                                            |
-| -------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `slug`         | yes      | URL segment: `/solutions/{slug}`.                                                                                                                                  |
-| `name`         | yes      | Name in menus, cards and the breadcrumb.                                                                                                                           |
-| `group`        | yes      | The `id` of its group.                                                                                                                                             |
-| `summary`      | yes      | One or two sentences for cards, menus and the meta description.                                                                                                    |
-| `hero`         | yes      | `{ heading, intro, eyebrow?, highlights[], stats[{ value, label }] }`.                                                                                             |
-| `cta`          | yes      | `{ heading, text, primary?{ label, href }, highlights[] }`.                                                                                                        |
-| `icon`, `tone` | no       | As for groups.                                                                                                                                                     |
-| `featured`     | no       | `true` shows it as "Most requested" on `/solutions`. The first featured page wins.                                                                                 |
-| `updatedAt`    | no       | ISO date of the last change, for the sitemap.                                                                                                                      |
-| `seo`          | no       | `{ title?, description? }`. Default to the name and summary.                                                                                                       |
-| `challenges`   | no       | `{ eyebrow?, heading?, intro?, items[{ title, description }] }`.                                                                                                   |
-| `capabilities` | no       | `{ eyebrow?, heading?, intro?, items[{ icon, title, description }] }`.                                                                                             |
-| `process`      | no       | `{ eyebrow?, heading?, intro?, steps[{ title, description, duration? }] }`.                                                                                        |
-| `results`      | no       | `{ eyebrow?, heading?, intro?, items[{ value, label }], note? }`.                                                                                                  |
-| `demo`         | no       | Interactive demo: `{ eyebrow?, heading?, intro?, scenarios[{ label, channel?, messages[{ from, text }], outcome? }] }`. `from` is `customer`, `agent` or `system`. |
-| `testimonial`  | no       | `{ quote, name, role, avatar?{ src, alt }, metric?{ value, label } }`.                                                                                             |
-| `serviceIds`   | no       | Catalog service ids from `/services`, most relevant first. Unknown ids are skipped.                                                                                |
-| `faqs`         | no       | `{ eyebrow?, heading?, intro?, items[{ question, answer }] }`.                                                                                                     |
-| `related`      | no       | Related page slugs. Pages from the same group fill the remaining places, up to three.                                                                              |
+| Field          | Required | Meaning                                                                               |
+| -------------- | -------- | ------------------------------------------------------------------------------------- |
+| `slug`         | yes      | URL segment: `/solutions/{slug}`.                                                     |
+| `name`         | yes      | Name in menus, cards and the breadcrumb.                                              |
+| `group`        | yes      | The `id` of its group.                                                                |
+| `summary`      | yes      | One or two sentences for cards, menus and the meta description.                       |
+| `hero`         | yes      | `{ heading, intro, eyebrow?, highlights[], stats[{ value, label }] }`.                |
+| `cta`          | yes      | `{ heading, text, primary?{ label, href }, highlights[] }`.                           |
+| `icon`, `tone` | no       | As for groups.                                                                        |
+| `featured`     | no       | `true` shows it as "Most requested" on `/solutions`. The first featured page wins.    |
+| `updatedAt`    | no       | ISO date of the last change, for the sitemap.                                         |
+| `seo`          | no       | `{ title?, description? }`. Default to the name and summary.                          |
+| `challenges`   | no       | `{ eyebrow?, heading?, intro?, items[{ title, description }] }`.                      |
+| `capabilities` | no       | `{ eyebrow?, heading?, intro?, items[{ icon, title, description }] }`.                |
+| `process`      | no       | `{ eyebrow?, heading?, intro?, steps[{ title, description, duration? }] }`.           |
+| `results`      | no       | `{ eyebrow?, heading?, intro?, items[{ value, label }], note? }`.                     |
+| `serviceIds`   | no       | Catalog service ids from `/services`, most relevant first. Unknown ids are skipped.   |
+| `faqs`         | no       | `{ eyebrow?, heading?, intro?, items[{ question, answer }] }`.                        |
+| `related`      | no       | Related page slugs. Pages from the same group fill the remaining places, up to three. |
 
 ## Suggested database tables
 
@@ -147,8 +139,7 @@ solution_pages
   slug        text primary key
   group_id    text references solution_groups(id)
   name, summary, icon, tone, featured, updated_at, published
-  seo, hero, challenges, capabilities, demo, process, results,
-  testimonial, faqs, cta                                           jsonb
+  seo, hero, challenges, capabilities, process, results, faqs, cta   jsonb
   service_ids text[]
   related     text[]
 ```

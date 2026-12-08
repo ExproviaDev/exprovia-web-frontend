@@ -17,7 +17,7 @@ writeFileSync(
       $id: "https://exprovia.com/schemas/case-study.json",
       title: "Case study page",
       description:
-        "GET /case-studies/{slug} returns one object of this shape. GET /case-studies returns an array of the listing fields: slug, client, headline, summary, demo, cover, metrics, industry, duration and services.",
+        "GET /case-studies/{slug} returns one object of this shape. GET /case-studies returns an array of the listing fields: slug, client, headline, summary, demo, cover and metrics.",
       ...schema,
     },
     null,

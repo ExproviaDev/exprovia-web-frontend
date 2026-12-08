@@ -1,8 +1,6 @@
 import Link from "next/link"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
-import Image from "next/image"
 import { ChatLink } from "@/components/widgets/ChatLink"
-import { SolutionDemo } from "@/components/widgets/SolutionDemo"
 import { ServiceSubnav } from "@/components/widgets/ServiceSubnav"
 import { anchors, pages, paths } from "@/config/routes"
 import type {
@@ -16,6 +14,7 @@ import {
   Check,
   SectionHeading,
   SmartLink,
+  columnsFor,
   tones,
 } from "./ServicePageParts"
 import svc from "./ServiceDetailPage.module.css"
@@ -30,15 +29,6 @@ export type SolutionService = {
   href: string
   icon: Parameters<typeof ServiceIcon>[0]["name"]
   tone: "p" | "s" | "t"
-}
-
-/** Initials for a testimonial without a photo. */
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("")
 }
 
 const consultation = {
@@ -62,33 +52,20 @@ export function SolutionDetailPage({
     const group = groups.find(({ id }) => id === groupId)
     return group?.badge ?? group?.label ?? "Solution"
   }
-  const {
-    hero,
-    challenges,
-    capabilities,
-    demo,
-    process,
-    results,
-    testimonial,
-    faqs,
-    cta,
-  } = solution
+  const { hero, challenges, capabilities, process, results, faqs, cta } =
+    solution
   const primary = cta.primary ?? consultation
   const navigation = [
     challenges && { id: "challenges", label: "Challenges" },
     capabilities && { id: "capabilities", label: "What we build" },
-    demo && { id: "demo", label: "Live demo" },
     process && { id: "process", label: "How it works" },
     results && { id: "results", label: "Results" },
+    services.length > 0 && { id: "services", label: "Services" },
     faqs && { id: "faq", label: "FAQ" },
   ].filter((item) => !!item)
 
   return (
-    <main
-      id="main"
-      tabIndex={-1}
-      className={cn(svc.page, shared.page, styles.detailPage)}
-    >
+    <main id="main" tabIndex={-1} className={cn(svc.page, shared.page)}>
       <section className={shared.hero} aria-labelledby="solution-title">
         <div className="blob b-p" aria-hidden="true" />
         <div className="blob b-s" aria-hidden="true" />
@@ -187,38 +164,33 @@ export function SolutionDetailPage({
           aria-labelledby="challenges-title"
         >
           <div className="wrap">
-            <div className={styles.split}>
-              <div className={styles.splitHead} data-reveal="rise">
-                <span className="kick">
-                  {challenges.eyebrow ?? "The challenge"}
-                </span>
-                <h2 id="challenges-title">
-                  {challenges.heading ?? "What gets in the way today."}
-                </h2>
-                <p>
-                  {challenges.intro ??
-                    "Sound familiar? These are the problems we hear most often, and the ones this solution is built to remove."}
-                </p>
-                {capabilities && (
-                  <a className={styles.jump} href="#capabilities">
-                    See how we solve them <Arrow />
-                  </a>
-                )}
-              </div>
-              <ol className={cn("glass", styles.pains)} data-reveal="fade">
-                {challenges.items.map(({ title, description }, index) => (
-                  <li key={title}>
-                    <span className={styles.painNum}>
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <div>
-                      <h3>{title}</h3>
-                      <p>{description}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            <SectionHeading
+              id="challenges-title"
+              eyebrow={challenges.eyebrow ?? "The challenge"}
+              heading={challenges.heading ?? "What gets in the way today."}
+              intro={challenges.intro}
+            />
+            <ol
+              className={styles.challenges}
+              style={{
+                gridTemplateColumns: `repeat(${columnsFor(challenges.items.length, 3)}, minmax(0, 1fr))`,
+              }}
+              data-reveal-group
+            >
+              {challenges.items.map(({ title, description }, index) => (
+                <li
+                  key={title}
+                  className={cn("card glass", tones[index % tones.length])}
+                  data-reveal="fade"
+                >
+                  <span className={styles.num}>
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
       )}
@@ -240,23 +212,18 @@ export function SolutionDetailPage({
               intro={capabilities.intro}
             />
             <ul
-              className={cn(
-                styles.caps,
-                capabilities.items.length % 3 === 0
-                  ? styles.capsThree
-                  : capabilities.items.length % 2 === 0 && styles.capsBento,
-              )}
+              className={styles.capabilities}
+              style={{
+                gridTemplateColumns: `repeat(${columnsFor(capabilities.items.length, 4)}, minmax(0, 1fr))`,
+              }}
               data-reveal-group
             >
               {capabilities.items.map(({ icon, title, description }, index) => (
                 <li
                   key={title}
-                  className={cn("glass", tones[index % tones.length])}
+                  className={cn("card glass", tones[index % tones.length])}
                   data-reveal="fade"
                 >
-                  <span className={styles.capNo} aria-hidden="true">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
                   <span className={styles.capIcon}>
                     <ServiceIcon name={icon} />
                   </span>
@@ -269,35 +236,8 @@ export function SolutionDetailPage({
         </section>
       )}
 
-      {demo && (
-        <section id="demo" className="sec" aria-labelledby="demo-title">
-          <div className="wrap">
-            <div data-reveal="fade">
-              <SolutionDemo
-                name={solution.name}
-                scenarios={demo.scenarios}
-                heading={
-                  <>
-                    <span className="kick">{demo.eyebrow ?? "Live demo"}</span>
-                    <h2 id="demo-title">{demo.heading ?? "See it working."}</h2>
-                    <p>
-                      {demo.intro ??
-                        "Pick an example conversation and watch it play out."}
-                    </p>
-                  </>
-                }
-              />
-            </div>
-          </div>
-        </section>
-      )}
-
       {process && (
-        <section
-          id="process"
-          className={cn("sec", styles.tinted)}
-          aria-labelledby="process-title"
-        >
+        <section id="process" className="sec" aria-labelledby="process-title">
           <div className="wrap">
             <SectionHeading
               id="process-title"
@@ -324,21 +264,23 @@ export function SolutionDetailPage({
       {results && (
         <section id="results" className="sec" aria-labelledby="results-title">
           <div className="wrap">
-            <div className={styles.impact} data-reveal="fade">
-              <div className={styles.impactHead}>
-                <div>
-                  <span className={styles.impactEyebrow}>
-                    {results.eyebrow ?? "Results"}
-                  </span>
-                  <h2 id="results-title">
-                    {results.heading ?? "What you can expect."}
-                  </h2>
-                </div>
-                {(results.intro ?? results.note) && (
-                  <p>{results.intro ?? results.note}</p>
+            <div
+              className={cn(shared.measure, styles.results)}
+              data-reveal="fade"
+            >
+              <div className={shared.measureCopy}>
+                <span className={shared.measureEyebrow}>
+                  <i aria-hidden="true" /> {results.eyebrow ?? "Results"}
+                </span>
+                <h2 id="results-title">
+                  {results.heading ?? "What you can expect."}
+                </h2>
+                {results.intro && <p>{results.intro}</p>}
+                {results.note && (
+                  <p className={styles.resultsNote}>{results.note}</p>
                 )}
               </div>
-              <dl className={styles.impactStats}>
+              <dl className={styles.resultStats}>
                 {results.items.map(({ value, label }) => (
                   <div key={label}>
                     <dt>{value}</dt>
@@ -346,58 +288,7 @@ export function SolutionDetailPage({
                   </div>
                 ))}
               </dl>
-              {results.intro && results.note && (
-                <p className={styles.impactNote}>{results.note}</p>
-              )}
             </div>
-          </div>
-        </section>
-      )}
-
-      {testimonial && (
-        <section
-          className={cn("sec", styles.quoteSection)}
-          aria-label="Client feedback"
-        >
-          <div className="wrap">
-            <figure
-              className={cn(styles.quote, `c-${solution.tone}`)}
-              data-reveal="fade"
-            >
-              <div className={styles.quoteBody}>
-                <span className={styles.quoteMark} aria-hidden="true">
-                  “
-                </span>
-                <blockquote>
-                  <p>{testimonial.quote}</p>
-                </blockquote>
-                <figcaption>
-                  {testimonial.avatar ? (
-                    <Image
-                      className={styles.avatar}
-                      src={testimonial.avatar.src}
-                      alt={testimonial.avatar.alt}
-                      width={52}
-                      height={52}
-                    />
-                  ) : (
-                    <span className={styles.avatar} aria-hidden="true">
-                      {initials(testimonial.name)}
-                    </span>
-                  )}
-                  <span>
-                    <b>{testimonial.name}</b>
-                    <small>{testimonial.role}</small>
-                  </span>
-                </figcaption>
-              </div>
-              {testimonial.metric && (
-                <div className={styles.quoteMetric}>
-                  <b>{testimonial.metric.value}</b>
-                  <span>{testimonial.metric.label}</span>
-                </div>
-              )}
-            </figure>
           </div>
         </section>
       )}

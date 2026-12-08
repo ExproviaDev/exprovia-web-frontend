@@ -2,7 +2,6 @@ import type {
   SolutionGroupInput,
   SolutionPageInput,
 } from "@/schemas/solutionPage.schema"
-import { solutionExtras } from "./solutionExtras.mock"
 
 /**
  * Solution groups (types), in menu and /solutions order. Each one becomes a
@@ -91,7 +90,7 @@ const ctaHighlights = [
   "Costed next steps",
 ]
 
-const pages: readonly SolutionPageInput[] = [
+export const solutions: readonly SolutionPageInput[] = [
   // ───────── By industry ─────────
   {
     slug: "ecommerce-retail",
@@ -1864,9 +1863,3 @@ const pages: readonly SolutionPageInput[] = [
     },
   },
 ]
-
-/** Pages with their live demo and client quote, where they have one. */
-export const solutions: readonly SolutionPageInput[] = pages.map((page) => ({
-  ...page,
-  ...solutionExtras[page.slug],
-}))

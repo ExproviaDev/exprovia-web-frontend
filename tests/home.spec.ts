@@ -37,11 +37,7 @@ test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
     )
   expect(dead).toEqual([])
   await expect(page.locator("video")).toHaveCount(3)
-  // The cards come from the mocks or the live API, so check against the
-  // rendered count rather than a fixed number.
-  const serviceCards = await page.locator("#services .svc").count()
-  expect(serviceCards).toBeGreaterThan(0)
-  await expect(page.locator("#services .media svg")).toHaveCount(serviceCards)
+  await expect(page.locator("#services .media svg")).toHaveCount(6)
   expect(
     await page
       .locator("video")
@@ -639,10 +635,7 @@ test("service illustrations and the Workwise dashboard stay legible", async ({
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/")
   const visuals = page.locator("#services .media > svg")
-  await expect(visuals).toHaveCount(
-    await page.locator("#services .svc").count(),
-  )
-  await expect(visuals).not.toHaveCount(0)
+  await expect(visuals).toHaveCount(6)
   await page.evaluate(() => document.fonts.ready)
   expect(
     await visuals.evaluateAll((items) =>

@@ -17,8 +17,6 @@ export const anchors = {
 export const paths = {
   services: "/services",
   work: "/work",
-  /** A project page, for example "/work/workwise". */
-  project: (slug: string) => `/work/${slug}`,
   company: "/company",
   insights: "/insights",
   insight: (slug: string) => `/insights/${slug}`,

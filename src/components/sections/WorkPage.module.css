@@ -101,6 +101,55 @@
   margin-top: var(--space-4);
 }
 
+/* results mosaic */
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mosaic > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+  padding: clamp(var(--space-20), 2.4vw, var(--space-28));
+  border-radius: var(--radius-24);
+}
+.mosaic > li:nth-child(even) {
+  transform: translateY(var(--space-32));
+}
+.mosaic b {
+  margin-top: var(--space-10);
+  color: var(--tc);
+  font: 700 clamp(var(--text-size-34), 3.6vw, var(--text-size-52)) / 1 var(--fd);
+  letter-spacing: -0.03em;
+}
+.mosaic > li > span:last-child {
+  color: var(--mut);
+  font-size: var(--text-size-14);
+}
+.mosaicClient {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  align-self: flex-start;
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-999);
+  background: var(--tt);
+  color: var(--tc);
+  font-size: var(--text-size-12);
+  font-weight: 600;
+}
+.mosaicClient i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
 /* ───────── projects ───────── */
 .projects {
   background: var(--palette-white);
@@ -300,6 +349,13 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+.measureEyebrow i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--G);
+  box-shadow: 0 0 0 4px var(--palette-brand-green-opacity-16);
+}
 .measure h2 {
   font-size: clamp(var(--text-size-28), 3.2vw, var(--text-size-40));
   letter-spacing: -0.035em;
@@ -378,6 +434,12 @@
   }
   .actions :global(.btn) {
     flex: 1 1 100%;
+  }
+  .mosaic {
+    gap: var(--space-10);
+  }
+  .mosaic > li:nth-child(even) {
+    transform: none;
   }
   .studyMedia {
     min-height: 220px;
