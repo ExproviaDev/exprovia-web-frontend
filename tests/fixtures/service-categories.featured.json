@@ -1,0 +1,86 @@
+{
+  "success": true,
+  "data": [
+    {
+      "slug": "ai-agents",
+      "name": "AI Agents & Automation",
+      "tagline": "Automate the work that slows your team down.",
+      "description": "Chatbots, voice agents and multi-step workflows that answer customers, qualify leads and follow up automatically, working from your own knowledge and handing over to a person when it matters.",
+      "cardDescription": "Chatbots, voice agents and multi-step workflows that answer customers, qualify leads, book meetings and follow up automatically. Every agent works from your own knowledge and tools, and hands over to a person whenever a decision really matters.",
+      "tags": [
+        "AI Chatbots",
+        "Voice Agents",
+        "Workflows"
+      ],
+      "icon": "chat",
+      "color": "#5B3DF5",
+      "imageUrl": null,
+      "isFeatured": true,
+      "services": [
+        {
+          "slug": "ai-automation",
+          "title": "AI Automation",
+          "shortDescription": "AI Automation for growing teams.",
+          "icon": "spark",
+          "cardPoints": [],
+          "pagePublished": false,
+          "isFeatured": false
+        }
+      ]
+    },
+    {
+      "slug": "ai-web-product",
+      "name": "AI Web & Product",
+      "tagline": "Build digital products that work smarter.",
+      "description": "Fast, modern websites, web apps and SaaS products with AI features built in from day one, on WordPress, Shopify or custom Next.js.",
+      "cardDescription": "Fast, modern websites, web apps and SaaS MVPs designed with AI features from day one — smart search, personalised content and built-in assistants. We build on WordPress, Shopify or custom Next.js, depending on what fits your business.",
+      "tags": [
+        "AI Websites",
+        "WordPress",
+        "SaaS & MVP"
+      ],
+      "icon": "code",
+      "color": "#E85F2A",
+      "imageUrl": null,
+      "isFeatured": true,
+      "services": [
+        {
+          "slug": "custom-software",
+          "title": "Custom Software",
+          "shortDescription": "Custom Software for growing teams.",
+          "icon": "code",
+          "cardPoints": [],
+          "pagePublished": false,
+          "isFeatured": false
+        }
+      ]
+    },
+    {
+      "slug": "ai-integration-data",
+      "name": "AI Integration & Data",
+      "tagline": "Make your systems work as one.",
+      "description": "Connect language models to your CRM, ERP, documents and databases securely, so scattered information becomes answers your team can act on.",
+      "cardDescription": "Connect large language models to your CRM, ERP, documents and databases securely. We build MCP servers, API integrations and document AI that turn scattered information into answers your team can act on.",
+      "tags": [
+        "LLM APIs",
+        "MCP",
+        "CRM & ERP"
+      ],
+      "icon": "connect",
+      "color": "#5B3DF5",
+      "imageUrl": null,
+      "isFeatured": true,
+      "services": [
+        {
+          "slug": "cloud-architecture",
+          "title": "Cloud Architecture & DevOps",
+          "shortDescription": "Cloud Architecture & DevOps for growing teams.",
+          "icon": "database",
+          "cardPoints": [],
+          "pagePublished": false,
+          "isFeatured": false
+        }
+      ]
+    }
+  ]
+}

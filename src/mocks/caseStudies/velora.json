@@ -30,6 +30,9 @@
       "detail": "For eligible requests"
     }
   ],
+  "industry": "E-commerce",
+  "duration": "10 weeks",
+  "services": ["AI support agent", "WooCommerce"],
   "hero": {
     "eyebrow": "Software engineering case study",
     "headline": "Faster support for routine store inquiries",

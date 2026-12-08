@@ -21,11 +21,8 @@ import { site } from "@/config/site"
 import { JsonLd } from "@/components/ui/JsonLd"
 import { organization, website } from "@/utils/jsonLd"
 
-import {
-  getBootstrapData,
-  getFeaturedServices,
-  getInsights,
-} from "@/services/contentService"
+import { getBootstrapData, getInsights } from "@/services/contentService"
+import { getHomeServiceCards } from "@/services/serviceCategoryService"
 
 export const metadata: Metadata = {
   alternates: site.url ? { canonical: site.url } : undefined,
@@ -45,7 +42,7 @@ export const metadata: Metadata = {
 export default async function Home() {
   const { homepage } = await getBootstrapData()
   const [featuredServices, insights] = await Promise.all([
-    getFeaturedServices(homepage),
+    getHomeServiceCards(homepage),
     getInsights(),
   ])
   return (

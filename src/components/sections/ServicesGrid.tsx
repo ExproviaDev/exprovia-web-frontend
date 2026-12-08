@@ -2,6 +2,28 @@ import { ServiceVisual } from "./ServiceVisual"
 import Link from "next/link"
 import type { FeaturedService } from "@/types/api.types"
 
+const numberWords = [
+  "",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+  "Eight",
+  "Nine",
+  "Ten",
+]
+
+/** "Six ways…" for six cards; the heading follows however many there are. */
+function headingFor(count: number) {
+  const word = numberWords[count] ?? String(count)
+  return count === 1
+    ? "One way we put AI to work in your business"
+    : `${word} ways we put AI to work in your business`
+}
+
 export function ServicesGrid({ services }: { services: FeaturedService[] }) {
   if (!services.length) return null
   return (
@@ -12,9 +34,7 @@ export function ServicesGrid({ services }: { services: FeaturedService[] }) {
         <div className={"sh"} data-reveal="rise">
           <div>
             <span className={"kick"}>{"What we build"}</span>
-            <h2 id={"h-svc"}>
-              {"Six ways we put AI to work in your business"}
-            </h2>
+            <h2 id={"h-svc"}>{headingFor(services.length)}</h2>
           </div>
           <p className={"lede"}>
             {

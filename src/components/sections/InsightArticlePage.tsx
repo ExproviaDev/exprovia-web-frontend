@@ -201,7 +201,7 @@ export function InsightArticlePage({
           <div className={cn(shared.measure, styles.cta)} data-reveal="fade">
             <div className={shared.measureCopy}>
               <span className={shared.measureEyebrow}>
-                <i aria-hidden="true" /> Put this into practice
+                Put this into practice
               </span>
               <h2 id="article-cta-title">
                 Not sure where AI fits in your business?

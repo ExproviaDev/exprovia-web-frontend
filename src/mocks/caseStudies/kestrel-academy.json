@@ -22,6 +22,9 @@
       "label": "Tutor ticket backlog"
     }
   ],
+  "industry": "Education",
+  "duration": "9 weeks",
+  "services": ["AI tutor", "LMS integration"],
   "hero": {
     "headline": "Help for every student, even at midnight before an exam",
     "facts": [

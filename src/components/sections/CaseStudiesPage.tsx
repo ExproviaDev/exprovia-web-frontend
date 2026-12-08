@@ -158,6 +158,24 @@ function StoryVisual() {
   )
 }
 
+function ClockIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v4l3 2" />
+    </svg>
+  )
+}
+
 /** An up-right arrow drawn diagonally, so it never needs rotating. */
 function DiagonalArrow() {
   return (
@@ -178,8 +196,8 @@ function DiagonalArrow() {
 
 /**
  * A project showcase: the cover (ideally a 16:10 website screenshot) sits in
- * a browser frame on a tinted stage, above the headline and two headline
- * results. No excerpt, so it reads as a portfolio piece, not a blog post.
+ * a browser frame on a tinted stage, above the client, delivery time,
+ * headline, project tags and two headline results. No excerpt, so it reads as a portfolio piece, not a blog post.
  */
 function CaseStudyCard({
   study,
@@ -190,6 +208,7 @@ function CaseStudyCard({
 }) {
   const metrics = study.metrics.slice(0, 2)
   const tone = tones[index % tones.length]
+  const services = study.services.slice(0, 2)
 
   return (
     <article className={cn(styles.card, `c-${tone}`)} data-reveal="fade">
@@ -228,11 +247,29 @@ function CaseStudyCard({
           </div>
         </div>
         <div className={styles.body}>
-          <span className={styles.client}>
-            <i aria-hidden="true" />
-            {study.client}
-          </span>
+          <div className={styles.meta}>
+            <span className={styles.client}>
+              <i aria-hidden="true" />
+              {study.client}
+            </span>
+            {study.duration && (
+              <span className={styles.duration}>
+                <ClockIcon />
+                {study.duration}
+              </span>
+            )}
+          </div>
           <h3>{study.headline}</h3>
+          {(study.industry || services.length > 0) && (
+            <ul className={styles.tags} aria-label="Project details">
+              {study.industry && (
+                <li className={styles.industry}>{study.industry}</li>
+              )}
+              {services.map((service) => (
+                <li key={service}>{service}</li>
+              ))}
+            </ul>
+          )}
           <div className={styles.cardFoot}>
             {metrics.length > 0 && (
               <dl className={styles.metrics}>

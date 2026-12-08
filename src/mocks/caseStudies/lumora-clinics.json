@@ -23,6 +23,9 @@
       "label": "Front-desk time saved weekly"
     }
   ],
+  "industry": "Healthcare",
+  "duration": "7 weeks",
+  "services": ["AI receptionist", "Booking"],
   "hero": {
     "headline": "Every cancelled slot offered again within minutes",
     "facts": [

@@ -1,7 +1,7 @@
 {
   "$id": "https://exprovia.com/schemas/case-study.json",
   "title": "Case study page",
-  "description": "GET /case-studies/{slug} returns one object of this shape. GET /case-studies returns an array of the listing fields: slug, client, headline, summary, demo, cover and metrics.",
+  "description": "GET /case-studies/{slug} returns one object of this shape. GET /case-studies returns an array of the listing fields: slug, client, headline, summary, demo, cover, metrics, industry, duration and services.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
@@ -76,6 +76,25 @@
           "value",
           "label"
         ]
+      },
+      "default": []
+    },
+    "industry": {
+      "description": "Client industry for listing cards, e.g. \"Healthcare\". Shown as the first tag.",
+      "type": "string",
+      "minLength": 1
+    },
+    "duration": {
+      "description": "Delivery time for listing cards, e.g. \"8 weeks\". Shown next to the client.",
+      "type": "string",
+      "minLength": 1
+    },
+    "services": {
+      "description": "What was built, for listing cards, e.g. [\"AI agent\", \"WhatsApp\"]. The card shows the first two after the industry.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
       },
       "default": []
     },

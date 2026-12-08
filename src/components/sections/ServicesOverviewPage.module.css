@@ -100,12 +100,6 @@
   margin: 0 var(--space-4);
   background: var(--line2);
 }
-.sprintEyebrow i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--G);
-}
 
 .catalogSection {
   padding: clamp(var(--space-64), 8vw, var(--space-104)) 0;
@@ -152,9 +146,6 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-.sprintEyebrow i {
-  box-shadow: 0 0 0 4px var(--palette-brand-green-opacity-16);
 }
 .sprint h2 {
   font-size: clamp(var(--text-size-28), 3.2vw, var(--text-size-40));
