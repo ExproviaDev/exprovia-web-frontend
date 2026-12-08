@@ -3,7 +3,7 @@ import { InsightsPage } from "@/components/sections/InsightsPage"
 import { JsonLd } from "@/components/ui/JsonLd"
 import { pages } from "@/config/routes"
 import { site } from "@/config/site"
-import { insightCategories } from "@/mocks/insights.mock"
+import { insightFilters } from "@/config/insights"
 import { getInsights } from "@/services/contentService"
 import { breadcrumbJsonLd } from "@/utils/jsonLd"
 
@@ -44,7 +44,10 @@ export default async function InsightsRoute() {
           ]}
         />
       )}
-      <InsightsPage insights={insights} categories={insightCategories} />
+      <InsightsPage
+        insights={insights}
+        categories={insightFilters(insights.map(({ category }) => category))}
+      />
     </>
   )
 }

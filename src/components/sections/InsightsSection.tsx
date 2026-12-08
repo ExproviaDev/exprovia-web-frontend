@@ -8,6 +8,8 @@ export function InsightsSection({
 }: {
   insights: readonly Insight[]
 }) {
+  // Featured articles from the API; hidden until there is at least one.
+  if (insights.length === 0) return null
   return (
     <section className={"sec s-ins"} id={"insights"} aria-labelledby={"h-ins"}>
       <div className={"blob b-t"} />

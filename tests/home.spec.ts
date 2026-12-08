@@ -12,7 +12,9 @@ test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
   })
 
   await page.goto("/")
-  await expect(page.locator("main > section")).toHaveCount(17)
+  // 16 sections, plus Insights once the API has featured articles.
+  const sections = await page.locator("main > section").count()
+  expect([16, 17]).toContain(sections)
   await expect(page.locator("h1")).toHaveCount(1)
   await expect(page).toHaveTitle(/Exprovia/)
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
@@ -237,10 +239,13 @@ test("mobile submenu scrolls and resets across the desktop breakpoint", async ({
 test("homepage stays within the viewport at mobile, tablet and desktop widths", async ({
   page,
 }) => {
+  // The same sections at every width (Insights only when the API has some).
+  await page.goto("/")
+  const sectionCount = await page.locator("main > section").count()
   for (const width of [360, 390, 640, 768, 900, 901, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto("/")
-    await expect(page.locator("main > section")).toHaveCount(17)
+    await expect(page.locator("main > section")).toHaveCount(sectionCount)
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width)

@@ -67,15 +67,31 @@ Authorization: Bearer <REVALIDATION_SECRET>
 
 ## Connected sections
 
-| Section (homepage)                   | Resource name        | Endpoint                                          | Files                                                                                                         |
-| ------------------------------------ | -------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| What we build                        | `service-categories` | `GET /service-categories?featured=true`           | `serviceCategoryService.ts`, `serviceCategory.schema.ts`, `serviceCategoryCard.ts`                            |
-| Services mega menu (header)          | always (no mock)     | `GET /service-categories/menu`                    | `serviceCategoryService.ts` (`withServiceMenu`), `serviceCategory.schema.ts`, `serviceMenu.ts`                |
-| Service pages (`/services/{slug}`)   | `service-pages`      | `GET /service-pages`, `GET /service-pages/{slug}` | `contentService.ts` (`getServicePageIndex`, `getServiceDetail`, `getServiceCatalog`), `servicePage.schema.ts` |
-| Solutions mega menu (header)         | always (no mock)     | `GET /solutions/menu`                             | `solutionMenuService.ts` (`withSolutionMenu`), `solutionMenu.schema.ts`, `solutionMenu.ts`                    |
-| Industries + Solutions by goal       | `solutions`          | `GET /solutions?featured=true`                    | `contentService.ts` (`getFeaturedSolutionGroups`), `IndustriesSection.tsx`, `BusinessGoalsSection.tsx`        |
-| /solutions                           | `solutions`          | `GET /solutions`                                  | `contentService.ts` (`getSolutionCatalog`, `getSolutionGroups`, `getSolutionPageIndex`)                       |
-| Solution pages (`/solutions/{slug}`) | `solutions`          | `GET /solutions/{slug}`                           | `contentService.ts` (`getSolutionPage`), `solutionPage.schema.ts`                                             |
+| Section (homepage)                             | Resource name        | Endpoint                                                               | Files                                                                                                                   |
+| ---------------------------------------------- | -------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| What we build                                  | `service-categories` | `GET /service-categories?featured=true`                                | `serviceCategoryService.ts`, `serviceCategory.schema.ts`, `serviceCategoryCard.ts`                                      |
+| Services mega menu (header)                    | always (no mock)     | `GET /service-categories/menu`                                         | `serviceCategoryService.ts` (`withServiceMenu`), `serviceCategory.schema.ts`, `serviceMenu.ts`                          |
+| Service pages (`/services/{slug}`)             | `service-pages`      | `GET /service-pages`, `GET /service-pages/{slug}`                      | `contentService.ts` (`getServicePageIndex`, `getServiceDetail`, `getServiceCatalog`), `servicePage.schema.ts`           |
+| Solutions mega menu (header)                   | always (no mock)     | `GET /solutions/menu`                                                  | `solutionMenuService.ts` (`withSolutionMenu`), `solutionMenu.schema.ts`, `solutionMenu.ts`                              |
+| Industries + Solutions by goal                 | `solutions`          | `GET /solutions?featured=true`                                         | `contentService.ts` (`getFeaturedSolutionGroups`), `IndustriesSection.tsx`, `BusinessGoalsSection.tsx`                  |
+| /solutions                                     | `solutions`          | `GET /solutions`                                                       | `contentService.ts` (`getSolutionCatalog`, `getSolutionGroups`, `getSolutionPageIndex`)                                 |
+| Solution pages (`/solutions/{slug}`)           | `solutions`          | `GET /solutions/{slug}`                                                | `contentService.ts` (`getSolutionPage`), `solutionPage.schema.ts`                                                       |
+| Insights (home, /insights, `/insights/{slug}`) | always (no mock)     | `GET /insights`, `GET /insights?featured=true`, `GET /insights/{slug}` | `contentService.ts` (`getInsights`, `getFeaturedInsights`, `getInsight`), `insight.schema.ts`, `src/config/insights.ts` |
+
+### Insights: how it works
+
+- There is no mock: every article comes from the API. Until one is
+  published, /insights shows "New articles are on the way" and the homepage
+  section is hidden.
+- Required per article: `slug`, `title`, `excerpt`, `category`, `cover.src`
+  and `publishedAt`. The list may leave out `body` and `takeaways`.
+- Optional, with defaults: `tone` (p), `author` (Exprovia Team),
+  `readMinutes` (estimated from the body), `featured`, `related`.
+- `cover.src` may be a full https URL (e.g. an uploaded image); it is shown
+  without Next.js image optimization.
+- A new `category` id works without code; add it to `src/config/insights.ts`
+  for a nicer label.
+- Refresh after an edit with the `insights` tag, or `insight:<slug>`.
 
 ### Solutions: how it works
 

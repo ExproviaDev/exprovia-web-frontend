@@ -2,7 +2,8 @@ import Image from "next/image"
 import Link from "next/link"
 import { InsightsFilter } from "@/components/widgets/InsightsFilter"
 import { anchors, paths } from "@/config/routes"
-import { insightTag } from "@/mocks/insights.mock"
+import { insightTag } from "@/config/insights"
+import { isRemote } from "@/utils/image"
 import type { Insight, InsightCategory } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import { InsightCard } from "./InsightCard"
@@ -128,6 +129,7 @@ export function InsightsPage({
                     preload
                     sizes="(max-width: 1100px) 92vw, 44vw"
                     src={featured.cover.src}
+                    unoptimized={isRemote(featured.cover.src)}
                     alt=""
                   />
                   <span className={styles.featuredBadge}>
@@ -140,8 +142,12 @@ export function InsightsPage({
                       {insightTag(featured.category)}
                     </span>
                     <span>{formatDate(featured.publishedAt)}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{featured.readMinutes} min read</span>
+                    {featured.readMinutes && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{featured.readMinutes} min read</span>
+                      </>
+                    )}
                   </div>
                   <h2 id="featured-title">
                     <Link href={paths.insight(featured.slug)}>
@@ -176,14 +182,20 @@ export function InsightsPage({
               the costs, timelines and trade-offs involved.
             </p>
           </div>
-          <InsightsFilter
-            filters={categories}
-            items={insights.map((insight) => ({
-              id: insight.slug,
-              category: insight.category,
-              card: <InsightCard insight={insight} className={styles.card} />,
-            }))}
-          />
+          {insights.length > 0 ? (
+            <InsightsFilter
+              filters={categories}
+              items={insights.map((insight) => ({
+                id: insight.slug,
+                category: insight.category,
+                card: <InsightCard insight={insight} className={styles.card} />,
+              }))}
+            />
+          ) : (
+            <p className="lede" role="status">
+              New articles are on the way. Check back soon.
+            </p>
+          )}
         </div>
       </section>
 

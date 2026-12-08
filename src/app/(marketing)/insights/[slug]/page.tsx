@@ -9,8 +9,11 @@ import { articleJsonLd, breadcrumbJsonLd } from "@/utils/jsonLd"
 
 type Props = { params: Promise<{ slug: string }> }
 
-/** Only published articles are built; any other slug is a 404. */
-export const dynamicParams = false
+/**
+ * Published articles are built ahead; one published later renders on its
+ * first visit, so new articles need no rebuild. Unknown slugs are a 404.
+ */
+export const dynamicParams = true
 
 export async function generateStaticParams() {
   const insights = await getInsights()

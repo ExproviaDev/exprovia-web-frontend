@@ -1,7 +1,8 @@
 import Image from "next/image"
 import Link from "next/link"
 import { anchors, pages } from "@/config/routes"
-import { insightTag } from "@/mocks/insights.mock"
+import { insightTag } from "@/config/insights"
+import { isRemote } from "@/utils/image"
 import type { Insight, InsightBlock } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import { InsightCard } from "./InsightCard"
@@ -90,7 +91,9 @@ export function InsightArticlePage({
               <span className={`pill c-${insight.tone}`}>
                 {insightTag(insight.category)}
               </span>
-              <span>{insight.readMinutes} min read</span>
+              {insight.readMinutes && (
+                <span>{insight.readMinutes} min read</span>
+              )}
             </div>
             <h1 id="article-title">{insight.title}</h1>
             <p className={styles.dek}>{insight.excerpt}</p>
@@ -124,6 +127,7 @@ export function InsightArticlePage({
               preload
               sizes="(max-width: 1240px) 92vw, 1160px"
               src={insight.cover.src}
+              unoptimized={isRemote(insight.cover.src)}
               alt={insight.cover.alt}
             />
           </figure>

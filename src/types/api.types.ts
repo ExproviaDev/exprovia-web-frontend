@@ -271,43 +271,13 @@ export type ServiceGoal = {
 }
 
 // ───────── Insights ─────────
+// Defined by the API contract in src/schemas/insight.schema.ts.
 
-export type InsightCategory =
-  | "guides"
-  | "ecommerce"
-  | "ai-search"
-  | "automation"
-  | "security"
-  | "case-study"
-
-/** One block of an article body. Headings become table-of-contents entries. */
-export type InsightBlock =
-  | { type: "heading"; id: string; text: string }
-  | { type: "paragraph"; text: string }
-  | { type: "list"; ordered?: boolean; items: readonly string[] }
-  | { type: "callout"; title: string; text: string }
-  | { type: "quote"; text: string; cite?: string }
-
-export interface Insight {
-  slug: string
-  title: string
-  excerpt: string
-  category: InsightCategory
-  tone: Tone
-  cover: { src: string; alt: string }
-  /** ISO dates. */
-  publishedAt: string
-  updatedAt?: string
-  readMinutes: number
-  author: { name: string; role: string }
-  /** Only published articles are listed, linked and served. */
-  published: boolean
-  featured?: boolean
-  takeaways: readonly string[]
-  body: readonly InsightBlock[]
-  /** Related article slugs, most relevant first. */
-  related?: readonly string[]
-}
+export type {
+  Insight,
+  InsightBlock,
+  InsightCategory,
+} from "@/schemas/insight.schema"
 
 // ───────── Reviews ─────────
 

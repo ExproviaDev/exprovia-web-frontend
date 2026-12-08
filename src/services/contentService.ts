@@ -5,7 +5,6 @@ import { z } from "zod"
 import { anchors, pages, paths } from "@/config/routes"
 import { bootstrapMock } from "@/mocks/bootstrap.mock"
 import { caseStudies } from "@/mocks/caseStudies.mock"
-import { insights } from "@/mocks/insights.mock"
 import { locations } from "@/mocks/locations.mock"
 import { projects } from "@/mocks/projects.mock"
 import { reviews } from "@/mocks/reviews.mock"
@@ -17,7 +16,6 @@ import type {
   CaseStudy,
   CaseStudySummary,
   FeaturedService,
-  Insight,
   LocationPageResponse,
   MegaMenu,
   Project,
@@ -49,6 +47,7 @@ import {
   type ProjectPage,
 } from "@/schemas/projectPage.schema"
 import { unwrapApiData } from "@/schemas/apiEnvelope"
+import { insightSchema, type Insight } from "@/schemas/insight.schema"
 import { ApiError, apiClient } from "./apiClient"
 import { isLive } from "./contentSource"
 
@@ -480,21 +479,68 @@ export const getServiceGoals = cache(
   async (): Promise<readonly ServiceGoal[]> => serviceGoals,
 )
 
-// Insights are served from the typed mock until the content API defines an
-// endpoint. Only published articles are listed or served, newest first.
+// ───────── Insights ─────────
+// Always from the API (there is no mock): GET /insights (published
+// articles), GET /insights?featured=true (homepage) and GET /insights/{slug}
+// (full article, 404 when unpublished). Articles are listed newest first.
+// An article published later renders on its first visit, so it needs no
+// rebuild. Revalidate with the "insights" tag, or "insight:<slug>" for one.
+// If a list fails it is shown empty and the reason is logged.
 
-const publishedInsights = () =>
-  insights
-    .filter(({ published }) => published)
-    .toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+async function fetchInsights(
+  endpoint: "/insights" | "/insights?featured=true",
+): Promise<Insight[]> {
+  try {
+    const response = await apiClient<unknown>(endpoint, { tags: ["insights"] })
+    const data = unwrapApiData(response, endpoint)
+    if (!Array.isArray(data)) throw new Error(`${endpoint} is not a list`)
+    return data
+      .flatMap((record, index) => {
+        const parsed = insightSchema.safeParse(record)
+        if (parsed.success) return [parsed.data]
+        console.warn(
+          `[insights] Skipped article ${index} from ${endpoint}:\n${z.prettifyError(parsed.error)}`,
+        )
+        return []
+      })
+      .toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+  } catch (error) {
+    console.error(`[insights] Could not load ${endpoint}; none shown.`, error)
+    return []
+  }
+}
 
+/** Published articles, newest first, for /insights, the sitemap and 404. */
 export const getInsights = cache(async (): Promise<readonly Insight[]> =>
-  publishedInsights(),
+  fetchInsights("/insights"),
 )
 
+/** Featured articles for the homepage, newest first. */
+export const getFeaturedInsights = cache(
+  async (): Promise<readonly Insight[]> =>
+    fetchInsights("/insights?featured=true"),
+)
+
+/** One published article, or undefined when it does not exist. */
 export const getInsight = cache(
-  async (slug: string): Promise<Insight | undefined> =>
-    publishedInsights().find((insight) => insight.slug === slug),
+  async (slug: string): Promise<Insight | undefined> => {
+    if (!/^[a-z][a-z0-9-]*$/.test(slug)) return undefined
+    const endpoint = `/insights/${slug}` as const
+    try {
+      const response = await apiClient<unknown>(endpoint, {
+        tags: ["insights", `insight:${slug}`],
+      })
+      const parsed = insightSchema.safeParse(unwrapApiData(response, endpoint))
+      if (!parsed.success)
+        throw new Error(`Invalid article from ${endpoint}`, {
+          cause: z.prettifyError(parsed.error),
+        })
+      return parsed.data
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return undefined
+      throw error
+    }
+  },
 )
 
 // ───────── Solutions ─────────
