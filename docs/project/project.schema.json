@@ -1,0 +1,625 @@
+{
+  "$id": "https://exprovia.com/schemas/project.json",
+  "title": "Project page",
+  "description": "GET /projects/{slug} returns one object of this shape: the card fields plus the page sections for /work/{slug}.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Stable id and URL slug: the project page lives at /work/{id}."
+    },
+    "client": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Client or product name."
+    },
+    "sector": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Industry and product type, e.g. \"HR platform · SaaS\"."
+    },
+    "tone": {
+      "default": "p",
+      "description": "Accent colour: p (primary), s (secondary) or t (tertiary).",
+      "type": "string",
+      "enum": [
+        "p",
+        "s",
+        "t"
+      ]
+    },
+    "capabilities": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "ai",
+          "web",
+          "mobile",
+          "automation",
+          "commerce"
+        ]
+      },
+      "description": "Filters on /work this project appears under. At least one."
+    },
+    "headline": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Result-led title for cards and the page's h1."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One or two sentences for cards and the meta description."
+    },
+    "visual": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "image"
+            },
+            "src": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^\\/(?!\\/)|^https:\\/\\/",
+              "description": "Site path (/images/...) or HTTPS URL."
+            },
+            "alt": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "src",
+            "alt"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "mockup"
+            },
+            "mockup": {
+              "type": "string",
+              "enum": [
+                "workwise",
+                "fixflow",
+                "examly"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "mockup"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "video"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      ],
+      "description": "Card visual. \"image\": a picture, ideally a 16:10 screenshot. \"mockup\": a built-in device mockup. \"video\": the homepage featured-work clip."
+    },
+    "overlay": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "title",
+        "text"
+      ],
+      "description": "Glass caption laid over the visual."
+    },
+    "results": {
+      "description": "Headline results, most important first. Cards show all; the page hero shows the first three.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The figure as displayed, e.g. \"80%\" or \"4 hrs\"."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the figure measures."
+          },
+          "detail": {
+            "description": "Basis or context, shown on the project page only.",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ]
+      },
+      "default": []
+    },
+    "stack": {
+      "description": "Main technologies, shown as tags on cards.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": []
+    },
+    "featured": {
+      "description": "Shown in the homepage \"Selected work\" grid.",
+      "default": false,
+      "type": "boolean"
+    },
+    "hasPage": {
+      "description": "Whether GET /projects/{id} returns a page. Cards link to it when true.",
+      "default": true,
+      "type": "boolean"
+    },
+    "story": {
+      "description": "Optional longer story elsewhere, such as a case study.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "href": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(#[A-Za-z][\\w-]*|\\/(?!\\/)\\S*|https:\\/\\/\\S+)$"
+        }
+      },
+      "required": [
+        "label",
+        "href"
+      ]
+    },
+    "updatedAt": {
+      "description": "ISO date of the last content change, for the sitemap.",
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    },
+    "seo": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "Page title. Defaults to \"{client} project\".",
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "description": "Meta description. Defaults to the summary.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "hero": {
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "description": "Label above the h1. Defaults to the sector.",
+          "type": "string",
+          "minLength": 1
+        },
+        "intro": {
+          "description": "Paragraph under the h1. Defaults to the summary.",
+          "type": "string",
+          "minLength": 1
+        },
+        "cover": {
+          "description": "Screenshot in a browser frame on the right, 16:10 such as 2400×1500. Without it the card visual is shown.",
+          "type": "object",
+          "properties": {
+            "src": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^\\/(?!\\/)|^https:\\/\\/",
+              "description": "Site path (/images/...) or HTTPS URL."
+            },
+            "alt": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What the image shows, for screen readers."
+            }
+          },
+          "required": [
+            "src",
+            "alt"
+          ]
+        },
+        "liveUrl": {
+          "description": "Public HTTPS address of the live product. Adds a \"Visit live site\" button.",
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "facts": {
+      "description": "Project facts in the bar under the hero, e.g. { \"label\": \"Timeline\", \"value\": \"10 weeks\" }. Four to six read best.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ]
+      },
+      "default": []
+    },
+    "services": {
+      "description": "What we did, shown as tags in the hero.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": []
+    },
+    "overview": {
+      "description": "Challenge, solution and outcome. Hidden when all three are empty.",
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "description": "Small label above the heading.",
+          "type": "string",
+          "minLength": 1
+        },
+        "heading": {
+          "description": "Section heading. Has a default.",
+          "type": "string",
+          "minLength": 1
+        },
+        "intro": {
+          "description": "Paragraph under the heading.",
+          "type": "string",
+          "minLength": 1
+        },
+        "challenge": {
+          "description": "The problem before the project.",
+          "type": "string",
+          "minLength": 1
+        },
+        "solution": {
+          "description": "What we built and why.",
+          "type": "string",
+          "minLength": 1
+        },
+        "outcome": {
+          "description": "What changed after launch.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "highlights": {
+      "description": "Key features. Hidden when it has no items.",
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "description": "Small label above the heading.",
+          "type": "string",
+          "minLength": 1
+        },
+        "heading": {
+          "description": "Section heading. Has a default.",
+          "type": "string",
+          "minLength": 1
+        },
+        "intro": {
+          "description": "Paragraph under the heading.",
+          "type": "string",
+          "minLength": 1
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "icon": {
+                "default": "spark",
+                "description": "Icon name. Unknown names fall back to `spark`.",
+                "type": "string",
+                "enum": [
+                  "chat",
+                  "target",
+                  "connect",
+                  "calendar",
+                  "cart",
+                  "book",
+                  "users",
+                  "globe",
+                  "handoff",
+                  "shield",
+                  "chart",
+                  "spark",
+                  "form",
+                  "lock",
+                  "eye",
+                  "refresh",
+                  "mail",
+                  "search",
+                  "pen",
+                  "code",
+                  "launch",
+                  "database"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "title",
+              "description"
+            ]
+          }
+        }
+      },
+      "required": [
+        "items"
+      ]
+    },
+    "gallery": {
+      "description": "Product screenshots in browser frames, 16:10. The first is shown large. Hidden when it has no items.",
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "description": "Small label above the heading.",
+          "type": "string",
+          "minLength": 1
+        },
+        "heading": {
+          "description": "Section heading. Has a default.",
+          "type": "string",
+          "minLength": 1
+        },
+        "intro": {
+          "description": "Paragraph under the heading.",
+          "type": "string",
+          "minLength": 1
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "src": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^\\/(?!\\/)|^https:\\/\\/",
+                "description": "Site path (/images/...) or HTTPS URL."
+              },
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What the image shows, for screen readers."
+              },
+              "caption": {
+                "description": "Short caption under the screenshot.",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "src",
+              "alt"
+            ]
+          }
+        }
+      },
+      "required": [
+        "items"
+      ]
+    },
+    "process": {
+      "description": "How the project was delivered. Hidden when it has no steps.",
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "description": "Small label above the heading.",
+          "type": "string",
+          "minLength": 1
+        },
+        "heading": {
+          "description": "Section heading. Has a default.",
+          "type": "string",
+          "minLength": 1
+        },
+        "intro": {
+          "description": "Paragraph under the heading.",
+          "type": "string",
+          "minLength": 1
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "duration": {
+                "description": "e.g. \"Weeks 2–4\".",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "title",
+              "description"
+            ]
+          }
+        }
+      },
+      "required": [
+        "steps"
+      ]
+    },
+    "resultsNote": {
+      "description": "Basis for the results, shown under the results section.",
+      "type": "string",
+      "minLength": 1
+    },
+    "techStack": {
+      "description": "Technology by layer. Without it the card `stack` is shown.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "description": "e.g. \"Frontend\", \"Backend\", \"AI\", \"Infrastructure\"."
+          },
+          "items": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "group",
+          "items"
+        ]
+      },
+      "default": []
+    },
+    "testimonial": {
+      "description": "Client quote. Hidden when missing.",
+      "type": "object",
+      "properties": {
+        "quote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "description": "e.g. \"Head of Operations, Workwise\"."
+        },
+        "avatar": {
+          "type": "object",
+          "properties": {
+            "src": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^\\/(?!\\/)|^https:\\/\\/",
+              "description": "Site path (/images/...) or HTTPS URL."
+            },
+            "alt": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What the image shows, for screen readers."
+            }
+          },
+          "required": [
+            "src",
+            "alt"
+          ]
+        }
+      },
+      "required": [
+        "quote",
+        "name",
+        "role"
+      ]
+    },
+    "related": {
+      "description": "Related project ids, most relevant first. Other projects fill the remaining places, up to three.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "default": []
+    },
+    "cta": {
+      "description": "Main button in the hero and the on-page navigation. Defaults to \"Start a similar project\", linking to the contact form.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "href": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(#[A-Za-z][\\w-]*|\\/(?!\\/)\\S*|https:\\/\\/\\S+)$"
+        }
+      },
+      "required": [
+        "label",
+        "href"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "client",
+    "sector",
+    "capabilities",
+    "headline",
+    "summary",
+    "visual",
+    "overlay"
+  ]
+}

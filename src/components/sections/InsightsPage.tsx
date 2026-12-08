@@ -199,7 +199,7 @@ export function InsightsPage({
           >
             <div className={shared.measureCopy}>
               <span className={shared.measureEyebrow}>
-                <i aria-hidden="true" /> Have a question we haven’t covered?
+                Have a question we haven’t covered?
               </span>
               <h2 id="ask-title">Get a straight answer from an engineer.</h2>
               <p>

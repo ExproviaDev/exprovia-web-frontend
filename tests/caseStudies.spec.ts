@@ -39,6 +39,15 @@ test("case studies are listed dynamically and link to their detail pages", async
   expect(boxes[3].top).toBeGreaterThan(boxes[0].top)
   await expect(cards.first()).toContainText("Velora Commerce")
   await expect(cards.first()).toContainText("Demonstration project")
+  // Listing details: industry and services as tags, delivery time, results.
+  const tags = cards.first().getByRole("list", { name: "Project details" })
+  await expect(tags.getByRole("listitem")).toHaveText([
+    "E-commerce",
+    "AI support agent",
+    "WooCommerce",
+  ])
+  await expect(cards.first()).toContainText("10 weeks")
+  await expect(cards.first().locator("dt")).toHaveCount(2)
   await expect(cards.first().getByRole("link")).toHaveAttribute(
     "href",
     "/case-studies/velora",

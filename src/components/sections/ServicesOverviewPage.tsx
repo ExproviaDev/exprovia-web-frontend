@@ -281,7 +281,7 @@ export function ServicesOverviewPage({
           <aside className={styles.sprint} aria-labelledby="sprint-title">
             <div className={styles.sprintCopy}>
               <span className={styles.sprintEyebrow}>
-                <i aria-hidden="true" /> Start small · AI Discovery Sprint
+                Start small · AI Discovery Sprint
               </span>
               <h2 id="sprint-title">Not sure where to begin?</h2>
               <p>

@@ -69,6 +69,30 @@ test.describe("solution page schema", () => {
   })
 })
 
+test.describe("solution page demo", () => {
+  test("drops empty scenarios and unknown speakers fall back to the agent", () => {
+    const page = solutionPageSchema.parse({
+      ...minimal,
+      demo: {
+        scenarios: [
+          { label: "Empty", messages: [] },
+          { label: "Order", messages: [{ from: "robot", text: "Hello" }] },
+        ],
+      },
+      testimonial: null,
+    })
+    expect(page.demo?.scenarios).toHaveLength(1)
+    expect(page.demo?.scenarios[0]?.messages[0]?.from).toBe("agent")
+    expect(page.testimonial).toBeUndefined()
+    expect(
+      solutionPageSchema.parse({
+        ...minimal,
+        demo: { scenarios: [{ label: "Empty", messages: [] }] },
+      }).demo,
+    ).toBeUndefined()
+  })
+})
+
 test.describe("solution group schema", () => {
   test("a new group needs only content and gets defaults", () => {
     const group = solutionGroupSchema.parse({

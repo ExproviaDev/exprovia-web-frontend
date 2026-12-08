@@ -22,6 +22,9 @@
       "label": "Extraction error rate"
     }
   ],
+  "industry": "Finance",
+  "duration": "10 weeks",
+  "services": ["Document AI", "ERP integration"],
   "hero": {
     "headline": "From inbox to ledger without retyping a line",
     "facts": [

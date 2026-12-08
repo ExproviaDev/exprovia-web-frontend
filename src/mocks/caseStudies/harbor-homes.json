@@ -22,6 +22,9 @@
       "label": "Fewer no-shows"
     }
   ],
+  "industry": "Real estate",
+  "duration": "6 weeks",
+  "services": ["Lead agent", "WhatsApp"],
   "hero": {
     "headline": "Serious buyers booked, tyre-kickers filtered out",
     "facts": [

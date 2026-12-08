@@ -58,9 +58,9 @@ test("solution page renders its sections, navigation and links", async ({
   for (const label of [
     "Challenges",
     "What we build",
+    "Live demo",
     "How it works",
     "Results",
-    "Services",
     "FAQ",
   ])
     await expect(subnav.getByRole("link", { name: label })).toBeVisible()
@@ -91,6 +91,38 @@ test("solution page renders its sections, navigation and links", async ({
   ).toHaveCount(0)
 
   expect((await page.goto("/solutions/not-a-solution"))?.status()).toBe(404)
+})
+
+test("solution page demo plays and switches conversations", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/solutions/ecommerce-retail")
+
+  // The demo plays the first conversation when it scrolls into view.
+  const demo = page.locator("#demo")
+  await demo.scrollIntoViewIfNeeded()
+  const log = demo.getByRole("log")
+  await expect(log.locator("li").first()).toContainText("waterproof jacket")
+  await expect(demo.getByText("Added to basket")).toBeVisible({
+    timeout: 15_000,
+  })
+  const order = demo.getByRole("tab", { name: /Where is my order/ })
+  await order.click()
+  await expect(order).toHaveAttribute("aria-selected", "true")
+  await expect(log.locator("li").first()).toContainText("#48213")
+
+  await expect(
+    page.getByRole("region", { name: "Client feedback" }).getByText("68%"),
+  ).toBeVisible()
+
+  // A page without a demo or quote hides both.
+  await page.goto("/solutions/saas-startups")
+  await expect(page.locator("#demo")).toHaveCount(0)
+  await expect(
+    page.getByRole("region", { name: "Client feedback" }),
+  ).toHaveCount(0)
 })
 
 test("homepage industry and goal cards open solution pages", async ({

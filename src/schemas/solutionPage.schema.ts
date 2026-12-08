@@ -181,6 +181,49 @@ export const solutionPageSchema = z.object({
     }),
     ({ items }) => items.length > 0,
   ).describe("Outcomes. Hidden when it has no items."),
+  demo: section(
+    z.object({
+      ...heading,
+      scenarios: list(
+        z.object({
+          label: text.describe('Tab label, e.g. "Product question".'),
+          channel: optional(text).describe(
+            'Where the conversation happens, e.g. "Website chat" or "WhatsApp".',
+          ),
+          messages: list(
+            z.object({
+              from: z
+                .enum(["customer", "agent", "system"])
+                .catch("agent")
+                .describe(
+                  "Who speaks: customer, agent (the AI) or system (a status line such as “Order looked up in Shopify”).",
+                ),
+              text,
+            }),
+          ).describe("The conversation, in order. Played back one by one."),
+          outcome: optional(text).describe(
+            "What the conversation achieved, shown when playback ends.",
+          ),
+        }),
+      ).transform((scenarios) =>
+        scenarios.filter(({ messages }) => messages.length > 0),
+      ),
+    }),
+    ({ scenarios }) => scenarios.length > 0,
+  ).describe(
+    "Interactive demo: example conversations the visitor can play. Hidden when it has no scenarios with messages.",
+  ),
+  testimonial: optional(
+    z.object({
+      quote: text,
+      name: text,
+      role: text.describe('e.g. "Head of Support, Lumora Clinics".'),
+      avatar: optional(
+        z.object({ src: z.string().trim().min(1), alt: z.string() }),
+      ).describe("Photo. Initials are shown without one."),
+      metric: optional(fact).describe("A figure shown beside the quote."),
+    }),
+  ).describe("Client quote. Hidden when missing."),
   serviceIds: list(slug).describe(
     "Catalog service ids (see /services), most relevant first.",
   ),

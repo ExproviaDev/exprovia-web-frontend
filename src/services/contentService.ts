@@ -43,7 +43,14 @@ import {
   type SolutionPage,
   type SolutionPageSummary,
 } from "@/schemas/solutionPage.schema"
+import {
+  projectPageSchema,
+  projectSchema,
+  type ProjectPage,
+} from "@/schemas/projectPage.schema"
+import { unwrapApiData } from "@/schemas/apiEnvelope"
 import { ApiError, apiClient } from "./apiClient"
+import { isLive } from "./contentSource"
 
 const implementedLinks = new Set<string>([
   "/",
@@ -273,14 +280,20 @@ function parseServicePage(data: unknown, source: string): ServiceDetail {
   return parsed.data
 }
 
-/** Published service pages, for static params and the sitemap. */
+/**
+ * Published service pages, for static params, the sitemap and deciding which
+ * service links may open a page.
+ * Live (LIVE_CONTENT includes "service-pages"): GET /service-pages.
+ * Otherwise: the mock pages in src/mocks/serviceDetails.mock.ts.
+ */
 export const getServicePageIndex = cache(
   async (): Promise<readonly ServicePageSummary[]> => {
-    if (useMock())
+    if (!isLive("service-pages"))
       return serviceDetails.map(({ slug, name }) => ({ slug, name }))
-    const data = await apiClient<unknown>("/service-pages", {
-      tags: ["service-pages"],
-    })
+    const data = unwrapApiData(
+      await apiClient<unknown>("/service-pages", { tags: ["service-pages"] }),
+      "/service-pages",
+    )
     const parsed = z.array(servicePageSummarySchema).safeParse(data)
     if (!parsed.success)
       throw new Error("Invalid service page index", {
@@ -290,19 +303,26 @@ export const getServicePageIndex = cache(
   },
 )
 
-/** One published service page, or undefined when it does not exist. */
+/**
+ * One published service page, or undefined when it does not exist (404).
+ * Live: GET /service-pages/{slug}. Otherwise: the mock pages.
+ */
 export const getServiceDetail = cache(
   async (slug: string): Promise<ServiceDetail | undefined> => {
-    if (useMock()) {
+    if (!isLive("service-pages")) {
       const record = serviceDetails.find((service) => service.slug === slug)
       return record && parseServicePage(record, `mock "${slug}"`)
     }
     if (!/^[a-z][a-z0-9-]*$/.test(slug)) return undefined
     try {
-      const data = await apiClient<unknown>(`/service-pages/${slug}`, {
-        tags: ["service-pages", `service-page:${slug}`],
-      })
-      return parseServicePage(data, `/service-pages/${slug}`)
+      const endpoint = `/service-pages/${slug}` as const
+      const data = unwrapApiData(
+        await apiClient<unknown>(endpoint, {
+          tags: ["service-pages", `service-page:${slug}`],
+        }),
+        endpoint,
+      )
+      return parseServicePage(data, endpoint)
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) return undefined
       throw error
@@ -380,12 +400,72 @@ export const getLocation = cache(
     locations.find((location) => location.slug === slug),
 )
 
-export const getProjects = cache(
-  async (): Promise<readonly Project[]> => projects,
+// ───────── Projects ─────────
+// Live: GET /projects (published cards) and GET /projects/{slug} (full page,
+// 404 when unpublished). Mock: src/mocks/projects.mock.ts. Both go through
+// the project schemas. Revalidate with the "projects" tag, or
+// "project:<slug>" for one page.
+
+/** Published project cards, for /work, the homepage and the sitemap. */
+export const getProjects = cache(async (): Promise<readonly Project[]> => {
+  const data = useMock()
+    ? projects
+    : await apiClient<unknown>("/projects", { tags: ["projects"] })
+  const parsed = z.array(projectSchema).safeParse(data)
+  if (!parsed.success)
+    throw new Error("Invalid project list", {
+      cause: z.prettifyError(parsed.error),
+    })
+  return parsed.data
+})
+
+/** One published project page, or undefined when it does not exist. */
+export const getProject = cache(
+  async (slug: string): Promise<ProjectPage | undefined> => {
+    if (!/^[a-z][a-z0-9-]*$/.test(slug)) return undefined
+    let data: unknown
+    if (useMock()) {
+      data = projects.find((project) => project.id === slug)
+      if (data === undefined) return undefined
+    } else {
+      try {
+        data = await apiClient<unknown>(`/projects/${slug}`, {
+          tags: ["projects", `project:${slug}`],
+        })
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return undefined
+        throw error
+      }
+    }
+    const parsed = projectPageSchema.safeParse(data)
+    if (!parsed.success)
+      throw new Error(`Invalid project page "${slug}"`, {
+        cause: z.prettifyError(parsed.error),
+      })
+    return parsed.data.hasPage ? parsed.data : undefined
+  },
 )
 
+/**
+ * The /services catalog. A service links to its own page only when that page
+ * is published, so with live service pages a card never opens a 404: a
+ * service whose page isn't in GET /service-pages links to its catalog card.
+ */
 export const getServiceCatalog = cache(
-  async (): Promise<readonly ServicePillar[]> => serviceCatalog,
+  async (): Promise<readonly ServicePillar[]> => {
+    if (!isLive("service-pages")) return serviceCatalog
+    const published = new Set(
+      (await getServicePageIndex()).map(({ slug }) => slug),
+    )
+    return serviceCatalog.map((pillar) => ({
+      ...pillar,
+      services: pillar.services.map((service) =>
+        service.slug && !published.has(service.slug)
+          ? { ...service, slug: undefined }
+          : service,
+      ),
+    }))
+  },
 )
 
 export const getServiceGoals = cache(

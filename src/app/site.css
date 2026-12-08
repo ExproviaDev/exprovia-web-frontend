@@ -1414,23 +1414,16 @@ h3 {
 .kick {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-8);
   align-self: flex-start;
   width: max-content;
   max-width: 100%;
   color: var(--P);
   font-weight: 600;
+  letter-spacing: 0.01em;
   background: var(--palette-white-opacity-70);
   border: 1px solid var(--palette-brand-purple-opacity-18);
-  padding: var(--space-6) var(--space-14);
+  padding: var(--space-6) var(--space-16);
   border-radius: var(--radius-999);
-}
-.kick::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--P), var(--S));
 }
 .btn.pri {
   background: var(--P);
@@ -1501,8 +1494,17 @@ h3 {
 .bt-ag {
   grid-area: a;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
+  padding: var(--space-10);
+}
+/* The workflow card fills its tile, with its steps centred vertically. */
+.bt-ag .agent {
+  width: 100%;
+  max-width: none;
+  justify-content: center;
+  border-radius: var(--radius-20);
+  box-shadow: 0 20px 44px -30px var(--palette-black-opacity-45);
 }
 .bt-st {
   grid-area: s;
