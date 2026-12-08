@@ -21,7 +21,11 @@ import { site } from "@/config/site"
 import { JsonLd } from "@/components/ui/JsonLd"
 import { organization, website } from "@/utils/jsonLd"
 
-import { getBootstrapData, getInsights } from "@/services/contentService"
+import {
+  getBootstrapData,
+  getFeaturedSolutionGroups,
+  getInsights,
+} from "@/services/contentService"
 import { getHomeServiceCards } from "@/services/serviceCategoryService"
 
 export const metadata: Metadata = {
@@ -41,10 +45,14 @@ export const metadata: Metadata = {
 }
 export default async function Home() {
   const { homepage } = await getBootstrapData()
-  const [featuredServices, insights] = await Promise.all([
+  const [featuredServices, insights, solutionGroups] = await Promise.all([
     getHomeServiceCards(homepage),
     getInsights(),
+    getFeaturedSolutionGroups(),
   ])
+  // Featured solution groups fill their homepage sections by id.
+  const featuredGroup = (id: string) =>
+    solutionGroups.find((group) => group.id === id)
   return (
     <main id="main" tabIndex={-1}>
       <JsonLd data={[organization, website]} />
@@ -56,11 +64,11 @@ export default async function Home() {
       />
       <BusinessProblemsSection />
       <ServicesGrid services={featuredServices} />
-      <BusinessGoalsSection />
+      <BusinessGoalsSection group={featuredGroup("goal")} />
       <AIWorkflowSection />
       <FeaturedWorkSection />
       <CaseStudySpotlightSection />
-      <IndustriesSection />
+      <IndustriesSection group={featuredGroup("industry")} />
       <ProcessSection />
       <WhyChooseUsSection />
       <TestimonialsSection />

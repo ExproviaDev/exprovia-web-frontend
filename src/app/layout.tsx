@@ -11,6 +11,7 @@ import {
   getMegaMenus,
 } from "@/services/contentService"
 import { withServiceMenu } from "@/services/serviceCategoryService"
+import { withSolutionMenu } from "@/services/solutionMenuService"
 import "./globals.css"
 
 const outfit = localFont({
@@ -33,9 +34,11 @@ export default async function RootLayout({
   children: ReactNode
 }) {
   const { navigation: bootstrapNavigation } = await getBootstrapData()
-  // The Services mega menu comes from the live API when "service-menu" is in
-  // LIVE_CONTENT; see src/services/serviceCategoryService.ts.
-  const navigation = await withServiceMenu(bootstrapNavigation)
+  // The Services and Solutions mega menus always come from the API; see
+  // src/services/serviceCategoryService.ts and solutionMenuService.ts.
+  const navigation = await withSolutionMenu(
+    await withServiceMenu(bootstrapNavigation),
+  )
   return (
     <html lang="en" className={outfit.variable}>
       <body suppressHydrationWarning>

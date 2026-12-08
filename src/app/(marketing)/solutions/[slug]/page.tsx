@@ -17,8 +17,12 @@ import { breadcrumbJsonLd, faqJsonLd, serviceJsonLd } from "@/utils/jsonLd"
 
 type Props = { params: Promise<{ slug: string }> }
 
-/** Only published solutions are built; any other slug is a 404. */
-export const dynamicParams = false
+/**
+ * Published solutions are built ahead; a solution published later is
+ * rendered on its first visit, so new pages need no rebuild. An unknown or
+ * unpublished slug is a 404.
+ */
+export const dynamicParams = true
 
 export async function generateStaticParams() {
   const solutions = await getSolutionPageIndex()

@@ -1,0 +1,156 @@
+{
+  "success": true,
+  "data": {
+    "slug": "ecommerce-retail",
+    "name": "E-commerce & Retail",
+    "group": "industry",
+    "tone": "p",
+    "color": "#5B3DF5",
+    "iconUrl": null,
+    "summary": "Shopping assistants, smart search, order tracking and returns help for WooCommerce and Shopify stores.",
+    "featured": false,
+    "updatedAt": "2026-12-08",
+    "seo": { "title": null, "description": null },
+    "hero": {
+      "eyebrow": "AI for e-commerce & retail",
+      "heading": "Sell more and answer every shopper, around the clock.",
+      "intro": "AI shopping assistants, smart product search and automated order help for WooCommerce and Shopify stores, connected to your live catalogue, stock and orders.",
+      "highlights": [
+        "WooCommerce & Shopify",
+        "Live stock & prices",
+        "Order tracking & returns"
+      ],
+      "stats": [
+        { "value": "24/7", "label": "shopper support" },
+        { "value": "< 5 sec", "label": "typical reply time" },
+        { "value": "2–6 wks", "label": "to launch" },
+        { "value": "100%", "label": "answers from your catalogue" }
+      ]
+    },
+    "challenges": {
+      "eyebrow": null,
+      "heading": null,
+      "intro": null,
+      "items": [
+        {
+          "title": "Shoppers can’t find the right product",
+          "description": "Keyword search misses synonyms, sizes and intent, so visitors leave without buying."
+        },
+        {
+          "title": "Support is flooded with “where is my order?”",
+          "description": "Your team spends hours on tracking, returns and delivery questions instead of selling."
+        },
+        {
+          "title": "Average order value has stalled",
+          "description": "Generic recommendations ignore what each shopper actually needs, so add-ons rarely land."
+        }
+      ]
+    },
+    "capabilities": {
+      "eyebrow": null,
+      "heading": null,
+      "intro": null,
+      "items": [
+        {
+          "iconUrl": null,
+          "title": "AI shopping assistant",
+          "description": "Helps visitors compare products, check sizes and find the right fit, using only your real catalogue."
+        },
+        {
+          "iconUrl": null,
+          "title": "Smart product search",
+          "description": "Understands natural language like “waterproof jacket under £150” and returns relevant results."
+        },
+        {
+          "iconUrl": null,
+          "title": "Order & returns help",
+          "description": "Secure order lookups, tracking updates and return eligibility checks without a ticket."
+        },
+        {
+          "iconUrl": null,
+          "title": "Upsell & cross-sell",
+          "description": "Recommendations based on what is in stock and what the shopper is buying, measured against a baseline."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we deliver",
+      "heading": "From first call to a live system.",
+      "intro": "A fixed scope, weekly demos and a clear handover, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "description": "We map the workflow, agree a baseline and pick the first use case with the clearest return.",
+          "duration": "Week 1"
+        },
+        {
+          "title": "Prototype",
+          "description": "A working prototype on your real data, so you can try it before committing to the full build.",
+          "duration": "Weeks 2–3"
+        },
+        {
+          "title": "Build & integrate",
+          "description": "We connect your systems, add guardrails and test on real work with a small pilot group.",
+          "duration": "Weeks 3–8"
+        },
+        {
+          "title": "Launch & improve",
+          "description": "We roll out, measure against the baseline and keep tuning accuracy and running costs.",
+          "duration": "Ongoing"
+        }
+      ]
+    },
+    "results": {
+      "eyebrow": null,
+      "heading": "What changes for your store.",
+      "intro": null,
+      "items": [
+        { "value": "24/7", "label": "answers on every product page" },
+        {
+          "value": "Minutes",
+          "label": "not hours, to resolve order questions"
+        },
+        {
+          "value": "A/B",
+          "label": "tested impact on conversion and order value"
+        }
+      ],
+      "note": "We agree a baseline before launch and report results from your own store data."
+    },
+    "serviceIds": [],
+    "faqs": {
+      "eyebrow": null,
+      "heading": null,
+      "intro": null,
+      "items": [
+        {
+          "question": "Do we need to rebuild our store?",
+          "answer": "No. We connect to WooCommerce or Shopify through their APIs and add the assistant to your existing theme."
+        },
+        {
+          "question": "Can the assistant recommend products that are out of stock?",
+          "answer": "No. Stock and prices are fetched live, and recommendations are limited to available products in code, not just in the prompt."
+        },
+        {
+          "question": "How do we know it is working?",
+          "answer": "We launch to a share of visitors first and compare conversion, order value and support volume against those who don’t see it."
+        }
+      ]
+    },
+    "related": [
+      "ai-for-woocommerce",
+      "grow-online-sales",
+      "support-agent-24-7"
+    ],
+    "cta": {
+      "heading": "Ready to turn more visitors into buyers?",
+      "text": "Tell us about your store and we’ll show you where AI will move revenue first.",
+      "primary": { "label": "Book a free consultation", "href": "/#contact" },
+      "highlights": [
+        "Free 30-minute call",
+        "Honest fit assessment",
+        "Costed next steps"
+      ]
+    }
+  }
+}

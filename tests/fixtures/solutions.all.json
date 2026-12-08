@@ -1,0 +1,251 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "industry",
+      "anchor": "industries",
+      "label": "By industry",
+      "title": "Built for how your industry works.",
+      "intro": "Proven patterns for the workflows, systems and customers in your sector.",
+      "iconUrl": null,
+      "statLabel": "industries",
+      "badge": "Industry solution",
+      "order": 1,
+      "featured": true,
+      "tone": "p",
+      "color": "#5B3DF5",
+      "solutions": [
+        {
+          "slug": "ecommerce-retail",
+          "name": "E-commerce & Retail",
+          "iconUrl": null,
+          "imageUrl": null,
+          "summary": "Shopping assistants, smart search, order tracking and returns help for WooCommerce and Shopify stores.",
+          "featured": false,
+          "tone": "p",
+          "color": "#5B3DF5",
+          "updatedAt": "2026-12-08"
+        },
+        {
+          "slug": "real-estate-hospitality",
+          "name": "Real Estate & Hospitality",
+          "iconUrl": null,
+          "imageUrl": null,
+          "summary": "Inquiry and voice agents that answer calls, qualify buyers and book viewings or stays around the clock.",
+          "featured": false,
+          "tone": "s",
+          "color": "#E85F2A",
+          "updatedAt": "2026-12-08"
+        },
+        {
+          "slug": "education-edtech",
+          "name": "Education & EdTech",
+          "iconUrl": null,
+          "imageUrl": null,
+          "summary": "Exam platforms, learning portals and tutoring assistants that scale to thousands of students.",
+          "featured": false,
+          "tone": "t",
+          "color": "#0B8F6E",
+          "updatedAt": "2026-12-08"
+        },
+        {
+          "slug": "professional-services",
+          "name": "Professional Services",
+          "iconUrl": null,
+          "imageUrl": null,
+          "summary": "Client portals, intake automation and document AI for accounting, legal and consulting firms.",
+          "featured": false,
+          "tone": "p",
+          "color": "#5B3DF5",
+          "updatedAt": "2026-12-08"
+        },
+        {
+          "slug": "home-field-services",
+          "name": "Home & Field Services",
+          "iconUrl": null,
+          "imageUrl": null,
+          "summary": "Scheduling, dispatch, quoting and on-site invoicing apps for teams that work on the road.",
+          "featured": false,
+          "tone": "s",
+          "color": "#E85F2A",
+          "updatedAt": "2026-12-08"
+        },
+        {
+          "slug": "finance-fintech",
+          "name": "Finance & Fintech",
+          "iconUrl": null,
+          "imageUrl": null,
+          "summary": "Reporting, analysis and compliance helpers that keep sensitive data secure and auditable.",
+          "featured": false,
+          "tone": "t",
+          "color": "#0B8F6E",
+          "updatedAt": "2026-12-08"
+        },
+        {
+          "slug": "saas-startups",
+          "name": "SaaS & Startups",
+          "iconUrl": null,
+          "imageUrl": null,
+          "summary": "AI MVPs and product features built fast, on architecture that can scale with your users.",
+          "featured": false,
+          "tone": "p",
+          "color": "#5B3DF5",
+          "updatedAt": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "goal",
+      "anchor": "goals",
+      "label": "By business goal",
+      "title": "Start with what you want to change.",
+      "intro": "Pick the outcome that matters most. We work back from it to the right mix of AI, automation and software.",
+      "iconUrl": null,
+      "statLabel": "business goals",
+      "badge": "Business goal",
+      "order": 2,
+      "featured": true,
+      "tone": "s",
+      "color": "#E85F2A",
+      "solutions": [
+        {
+          "slug": "lead-generation",
+          "name": "Generate & qualify more leads",
+          "iconUrl": null,
+          "imageUrl": null,
+          "summary": "AI chat and voice agents reply in seconds, score each lead and book qualified buyers into your calendar.",
+          "featured": false,
+          "tone": "p",
+          "color": "#5B3DF5",
+          "updatedAt": "2026-12-08"
+        },
+        {
+          "slug": "automate-customer-support",
+          "name": "Automate customer support",
+          "iconUrl": null,
+          "imageUrl": null,
+          "summary": "An assistant trained on your policies, products and past tickets answers routine questions across chat, email and WhatsApp.",
+          "featured": false,
+          "tone": "s",
+          "color": "#E85F2A",
+          "updatedAt": "2026-12-08"
+        },
+        {
+          "slug": "cut-manual-work",
+          "name": "Cut manual work & admin",
+          "iconUrl": null,
+          "imageUrl": null,
+          "summary": "Invoices, forms, contracts and approvals are read, checked and entered automatically, with a clear audit trail.",
+          "featured": false,
+          "tone": "t",
+          "color": "#0B8F6E",
+          "updatedAt": "2026-12-08"
+        },
+        {
+          "slug": "grow-online-sales",
+          "name": "Grow online sales",
+          "iconUrl": null,
+          "imageUrl": null,
+          "summary": "Smarter search, personalised recommendations and timely follow-ups that turn more visitors into buyers.",
+          "featured": false,
+          "tone": "p",
+          "color": "#5B3DF5",
+          "updatedAt": "2026-12-08"
+        },
+        {
+          "slug": "launch-ai-product",
+          "name": "Launch an AI product or MVP",
+          "iconUrl": null,
+          "imageUrl": null,
+          "summary": "From workshop to a working MVP real users can try, with clean architecture that can grow into a full platform.",
+          "featured": false,
+          "tone": "s",
+          "color": "#E85F2A",
+          "updatedAt": "2026-12-08"
+        },
+        {
+          "slug": "modernize-legacy-systems",
+          "name": "Modernize legacy systems",
+          "iconUrl": null,
+          "imageUrl": null,
+          "summary": "Move slow, hard-to-change software onto a modern, AI-ready stack without stopping the business.",
+          "featured": false,
+          "tone": "t",
+          "color": "#0B8F6E",
+          "updatedAt": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "popular",
+      "anchor": "popular",
+      "label": "Popular",
+      "title": "Our most requested solutions.",
+      "intro": "Focused builds with a clear scope, a fast launch and results you can measure in weeks.",
+      "iconUrl": null,
+      "statLabel": null,
+      "badge": "Popular solution",
+      "order": 3,
+      "featured": false,
+      "tone": "t",
+      "color": "#0B8F6E",
+      "solutions": [
+        {
+          "slug": "ai-lead-qualification",
+          "name": "AI lead qualification",
+          "iconUrl": null,
+          "imageUrl": null,
+          "summary": "An agent that asks your qualifying questions, scores every lead and books the best ones into your calendar.",
+          "featured": true,
+          "tone": "p",
+          "color": "#5B3DF5",
+          "updatedAt": "2026-12-08"
+        },
+        {
+          "slug": "support-agent-24-7",
+          "name": "24/7 support agent",
+          "iconUrl": null,
+          "imageUrl": null,
+          "summary": "A support agent that answers from your own content around the clock and hands off to people with full context.",
+          "featured": false,
+          "tone": "s",
+          "color": "#E85F2A",
+          "updatedAt": "2026-12-08"
+        },
+        {
+          "slug": "invoice-document-ai",
+          "name": "Invoice & document AI",
+          "iconUrl": null,
+          "imageUrl": null,
+          "summary": "Reads invoices, receipts and forms, extracts the data and posts it to your systems for a quick review.",
+          "featured": false,
+          "tone": "t",
+          "color": "#0B8F6E",
+          "updatedAt": "2026-12-08"
+        },
+        {
+          "slug": "ai-for-woocommerce",
+          "name": "AI for WooCommerce",
+          "iconUrl": null,
+          "imageUrl": null,
+          "summary": "Shopping assistant, smart search and order help added to your WooCommerce store without a rebuild.",
+          "featured": false,
+          "tone": "p",
+          "color": "#5B3DF5",
+          "updatedAt": "2026-12-08"
+        },
+        {
+          "slug": "ai-search-visibility",
+          "name": "AI search visibility",
+          "iconUrl": null,
+          "imageUrl": null,
+          "summary": "Get your business cited in Google’s AI Overviews, ChatGPT and Perplexity with content and technical fixes.",
+          "featured": false,
+          "tone": "s",
+          "color": "#E85F2A",
+          "updatedAt": "2026-12-08"
+        }
+      ]
+    }
+  ]
+}

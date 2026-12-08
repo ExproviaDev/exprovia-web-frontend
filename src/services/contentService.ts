@@ -489,15 +489,163 @@ export const getInsight = cache(
     publishedInsights().find((insight) => insight.slug === slug),
 )
 
-// ───────── Solution pages ─────────
-// Live: GET /solution-pages (published index) and GET /solution-pages/{slug}
-// (full page, 404 when unpublished). Mock: src/mocks/solutions.mock.ts.
-// Both go through solutionPageSchema, so empty sections are removed and
-// defaults applied the same way. Revalidate with the "solution-pages" tag,
-// or "solution-page:<slug>" for one page.
+// ───────── Solutions ─────────
+// Live (LIVE_CONTENT includes "solutions"):
+// - GET /solutions: every published group with its solution cards. Feeds
+//   /solutions, the Solutions menu links, the sitemap and static params.
+// - GET /solutions?featured=true: the featured groups for the homepage.
+// - GET /solutions/{slug}: one full page (404 when unpublished).
+// Mock: src/mocks/solutions.mock.ts, read through the same schemas.
+// Revalidate with the "solutions" tag, or "solution:<slug>" for one page.
+
+/** A solution group with its published solutions, in API order. */
+export type SolutionGroupWithSolutions = SolutionGroup & {
+  solutions: SolutionPageSummary[]
+}
+
+// The API sends no icon names yet (only `iconUrl`), so the groups, pages and
+// capabilities the site already knows keep their icons. Anything new gets
+// the default icon until the API sends an `icon` name.
+const knownGroupIcons = new Map(solutionGroups.map((g) => [g.id, g.icon]))
+const knownPages = new Map(solutions.map((page) => [page.slug, page]))
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+
+function withKnownIcon(
+  record: Record<string, unknown>,
+  icon: unknown,
+): Record<string, unknown> {
+  return record.icon == null && icon != null ? { ...record, icon } : record
+}
+
+function parseSolutionGroups(
+  data: unknown,
+  source: string,
+): SolutionGroupWithSolutions[] {
+  if (!Array.isArray(data))
+    throw new Error(`Invalid solutions from ${source}: expected a list`)
+
+  const groups = data.flatMap((record, index) => {
+    if (!isRecord(record)) return []
+    const group = solutionGroupSchema.safeParse(
+      withKnownIcon(record, knownGroupIcons.get(String(record.id))),
+    )
+    if (!group.success) {
+      console.warn(
+        `[solutions] Skipped group ${index} from ${source}:\n${z.prettifyError(group.error)}`,
+      )
+      return []
+    }
+    const items = Array.isArray(record.solutions) ? record.solutions : []
+    const pages = items.flatMap((item, position) => {
+      if (!isRecord(item)) return []
+      const page = solutionPageSummarySchema.safeParse({
+        ...withKnownIcon(item, knownPages.get(String(item.slug))?.icon),
+        group: group.data.id,
+      })
+      if (page.success) return [page.data]
+      console.warn(
+        `[solutions] Skipped solution ${position} of "${group.data.id}" from ${source}:\n${z.prettifyError(page.error)}`,
+      )
+      return []
+    })
+    return [{ ...group.data, solutions: pages }]
+  })
+  return groups.toSorted((a, b) => a.order - b.order)
+}
+
+/** The mock groups with their pages, shaped like GET /solutions. */
+function mockSolutionGroups(): SolutionGroupWithSolutions[] {
+  return parseSolutionGroups(
+    solutionGroups.map((group) => ({
+      ...group,
+      solutions: solutions.filter((page) => page.group === group.id),
+    })),
+    "mock",
+  )
+}
+
+async function fetchSolutionGroups(
+  endpoint: "/solutions" | "/solutions?featured=true",
+): Promise<SolutionGroupWithSolutions[]> {
+  const response = await apiClient<unknown>(endpoint, { tags: ["solutions"] })
+  return parseSolutionGroups(unwrapApiData(response, endpoint), endpoint)
+}
+
+/** Every published solution group with its solutions. */
+export const getSolutionCatalog = cache(
+  async (): Promise<readonly SolutionGroupWithSolutions[]> =>
+    isLive("solutions")
+      ? fetchSolutionGroups("/solutions")
+      : mockSolutionGroups(),
+)
+
+/** Published solution pages, for /solutions, the sitemap and static params. */
+export const getSolutionPageIndex = cache(
+  async (): Promise<readonly SolutionPageSummary[]> =>
+    (await getSolutionCatalog()).flatMap((group) => group.solutions),
+)
+
+/** Published solution groups, in menu and /solutions order. */
+export const getSolutionGroups = cache(
+  async (): Promise<readonly SolutionGroup[]> =>
+    (await getSolutionCatalog()).map((group) =>
+      solutionGroupSchema.parse(group),
+    ),
+)
+
+/**
+ * Featured solution groups for the homepage sections. If the API fails the
+ * sections are hidden and the reason is logged, rather than showing mock
+ * content that may not match the backend.
+ */
+export const getFeaturedSolutionGroups = cache(
+  async (): Promise<readonly SolutionGroupWithSolutions[]> => {
+    if (!isLive("solutions"))
+      return mockSolutionGroups().filter((group) => group.featured)
+    try {
+      return await fetchSolutionGroups("/solutions?featured=true")
+    } catch (error) {
+      console.error(
+        "[solutions] Could not load the featured solutions; the homepage sections are hidden.",
+        error,
+      )
+      return []
+    }
+  },
+)
 
 function parseSolutionPage(data: unknown, source: string): SolutionPage {
-  const parsed = solutionPageSchema.safeParse(data)
+  const known = isRecord(data) ? knownPages.get(String(data.slug)) : undefined
+  let input = data
+  if (isRecord(data) && known) {
+    // Keep the icons of a page the site already knows (see above).
+    const knownItems =
+      isRecord(known.capabilities) && Array.isArray(known.capabilities.items)
+        ? known.capabilities.items.filter(isRecord)
+        : []
+    const knownCapabilities = new Map(
+      knownItems.map((item) => [String(item.title), item.icon]),
+    )
+    const capabilities = isRecord(data.capabilities)
+      ? {
+          ...data.capabilities,
+          items: Array.isArray(data.capabilities.items)
+            ? data.capabilities.items.map((item) =>
+                isRecord(item)
+                  ? withKnownIcon(
+                      item,
+                      knownCapabilities.get(String(item.title)),
+                    )
+                  : item,
+              )
+            : data.capabilities.items,
+        }
+      : data.capabilities
+    input = { ...withKnownIcon(data, known.icon), capabilities }
+  }
+  const parsed = solutionPageSchema.safeParse(input)
   if (!parsed.success)
     throw new Error(`Invalid solution page from ${source}`, {
       cause: z.prettifyError(parsed.error),
@@ -505,60 +653,24 @@ function parseSolutionPage(data: unknown, source: string): SolutionPage {
   return parsed.data
 }
 
-/** Published solution pages, for /solutions, the sitemap and static params. */
-export const getSolutionPageIndex = cache(
-  async (): Promise<readonly SolutionPageSummary[]> => {
-    const data = useMock()
-      ? solutions
-      : await apiClient<unknown>("/solution-pages", {
-          tags: ["solution-pages"],
-        })
-    const parsed = z.array(solutionPageSummarySchema).safeParse(data)
-    if (!parsed.success)
-      throw new Error("Invalid solution page index", {
-        cause: z.prettifyError(parsed.error),
-      })
-    return parsed.data
-  },
-)
-
 /** One published solution page, or undefined when it does not exist. */
 export const getSolutionPage = cache(
   async (slug: string): Promise<SolutionPage | undefined> => {
-    if (useMock()) {
-      const record = solutions.find((solution) => solution.slug === slug)
+    if (!/^[a-z][a-z0-9-]*$/.test(slug)) return undefined
+    if (!isLive("solutions")) {
+      const record = knownPages.get(slug)
       return record && parseSolutionPage(record, `mock "${slug}"`)
     }
-    if (!/^[a-z][a-z0-9-]*$/.test(slug)) return undefined
+    const endpoint = `/solutions/${slug}` as const
     try {
-      const data = await apiClient<unknown>(`/solution-pages/${slug}`, {
-        tags: ["solution-pages", `solution-page:${slug}`],
+      const response = await apiClient<unknown>(endpoint, {
+        tags: ["solutions", `solution:${slug}`],
       })
-      return parseSolutionPage(data, `/solution-pages/${slug}`)
+      return parseSolutionPage(unwrapApiData(response, endpoint), endpoint)
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) return undefined
       throw error
     }
-  },
-)
-
-// Live: GET /solution-groups returns every published group (solution type).
-// Revalidate with the "solution-groups" tag. Groups are sorted by `order`.
-
-/** Published solution groups, in menu and /solutions order. */
-export const getSolutionGroups = cache(
-  async (): Promise<readonly SolutionGroup[]> => {
-    const data = useMock()
-      ? solutionGroups
-      : await apiClient<unknown>("/solution-groups", {
-          tags: ["solution-groups"],
-        })
-    const parsed = z.array(solutionGroupSchema).safeParse(data)
-    if (!parsed.success)
-      throw new Error("Invalid solution groups", {
-        cause: z.prettifyError(parsed.error),
-      })
-    return parsed.data.toSorted((a, b) => a.order - b.order)
   },
 )
 
