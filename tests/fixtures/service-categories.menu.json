@@ -1,0 +1,71 @@
+{
+  "success": true,
+  "data": [
+    {
+      "name": "AI Agents & Automation",
+      "slug": "ai-agents",
+      "services": [
+        {
+          "name": "AI Automation",
+          "slug": "ai-automation",
+          "hasPage": true
+        }
+      ]
+    },
+    {
+      "name": "AI Web & Product",
+      "slug": "ai-web-product",
+      "services": [
+        {
+          "name": "Custom Software",
+          "slug": "custom-software",
+          "hasPage": true
+        }
+      ]
+    },
+    {
+      "name": "AI Commerce",
+      "slug": "ai-commerce",
+      "services": [
+        {
+          "name": "AI Shopping Assistant",
+          "slug": "ai-shopping-assistant",
+          "hasPage": true
+        }
+      ]
+    },
+    {
+      "name": "AI Integration & Data",
+      "slug": "ai-integration-data",
+      "services": [
+        {
+          "name": "Cloud Architecture & DevOps",
+          "slug": "cloud-architecture",
+          "hasPage": true
+        }
+      ]
+    },
+    {
+      "name": "AI Growth & Search",
+      "slug": "ai-growth-search",
+      "services": [
+        {
+          "name": "AI SEO & Content",
+          "slug": "ai-seo-content",
+          "hasPage": true
+        }
+      ]
+    },
+    {
+      "name": "AI Strategy & Ops",
+      "slug": "ai-strategy-ops",
+      "services": [
+        {
+          "name": "AI Strategy & Roadmap",
+          "slug": "ai-strategy-roadmap",
+          "hasPage": true
+        }
+      ]
+    }
+  ]
+}

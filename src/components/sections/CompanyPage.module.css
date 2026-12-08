@@ -1,0 +1,278 @@
+/* /company page. The hero and the dark panel reuse WorkPage.module.css; this
+   file holds the sections only this page has. */
+
+/* ───────── hero media ───────── */
+.heroMedia {
+  position: relative;
+  min-height: 480px;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius-28);
+  background: var(--palette-ink);
+  box-shadow: 0 30px 60px -34px var(--palette-ink-opacity-45);
+}
+.heroMedia img {
+  object-fit: cover;
+}
+.heroCaption {
+  left: 18px;
+  right: 18px;
+  bottom: 18px;
+}
+.heroBadge {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-14);
+  border-radius: var(--radius-999);
+  background: var(--palette-white-opacity-80);
+  color: var(--P);
+  font-size: var(--text-size-13);
+  font-weight: 600;
+}
+
+/* ───────── mission ───────── */
+.mission {
+  background: var(--palette-white);
+}
+.missionGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(var(--space-32), 5vw, var(--space-80));
+}
+.missionCopy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-18);
+}
+.missionCopy h2 {
+  font-size: clamp(var(--text-size-30), 3.6vw, var(--text-size-52));
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+.missionCopy p {
+  max-width: 58ch;
+  color: var(--mut);
+  font-size: var(--text-size-17);
+}
+.capabilities {
+  padding: clamp(var(--space-20), 2.6vw, var(--space-28));
+  border-radius: var(--radius-28);
+  border: 1px solid var(--line);
+  background: var(--palette-shade-faf9fd);
+}
+.capabilities h3 {
+  margin-bottom: var(--space-12);
+  color: var(--mut);
+  font-size: var(--text-size-13);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.capabilities ul {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.capabilities a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-16);
+  border: 1px solid var(--palette-transparent);
+  background: var(--palette-white);
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+.capabilities a > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: var(--space-2);
+}
+.capabilities b {
+  font-size: var(--text-size-16);
+}
+.capabilities small {
+  color: var(--mut);
+  font-size: var(--text-size-13);
+}
+.capabilities a > svg {
+  flex: none;
+  color: var(--tc);
+}
+.capabilities a:focus-visible {
+  border-color: var(--tc);
+}
+@media (hover: hover) and (pointer: fine) {
+  .capabilities a:hover {
+    border-color: var(--tc);
+    transform: translateX(3px);
+  }
+}
+.capIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-12);
+  background: var(--tt);
+  color: var(--tc);
+}
+
+/* ───────── principles ───────── */
+.principles {
+  background: var(--palette-shade-f8f4ff);
+}
+.principleList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.principleList > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  padding: clamp(var(--space-22), 2.4vw, var(--space-30));
+  border-radius: var(--r);
+}
+.principleList h3 {
+  margin-top: var(--space-8);
+  font-size: var(--text-size-21);
+}
+.principleList p {
+  color: var(--mut);
+  font-size: var(--text-size-15);
+}
+.principleIcon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-14);
+  background: var(--tt);
+  color: var(--tc);
+}
+
+/* ───────── clients ───────── */
+.clientsSection {
+  background: var(--palette-white);
+}
+.countries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.countries li {
+  padding: var(--space-6) var(--space-14);
+  border-radius: var(--radius-999);
+  border: 1px solid var(--palette-white-opacity-16);
+  background: var(--palette-white-opacity-6);
+  font-size: var(--text-size-13);
+  font-weight: 500;
+}
+.clientPanel {
+  display: grid;
+  gap: var(--space-16);
+}
+.clientStats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-10);
+  margin: 0;
+}
+.clientStats > div {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-18);
+  border: 1px solid var(--palette-white-opacity-10);
+  border-radius: var(--radius-16);
+  background: var(--palette-white-opacity-6);
+}
+.clientStats dt {
+  color: var(--palette-shade-9cf0c8);
+  font: 700 clamp(var(--text-size-30), 3vw, var(--text-size-40)) / 1 var(--fd);
+  letter-spacing: -0.02em;
+}
+.clientStats dd {
+  margin: 0;
+  color: var(--palette-shade-c9c3e3);
+  font-size: var(--text-size-14);
+}
+.clientLabel {
+  color: var(--palette-shade-c9c3e3);
+  font-size: var(--text-size-11);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.clientNames {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-20);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.clientNames li {
+  font: 600 var(--text-size-17) / 1.3 var(--fd);
+  opacity: 0.85;
+}
+
+/* ───────── engagement ───────── */
+.engagement {
+  background: var(--bg);
+}
+.engagementNote {
+  margin-top: clamp(var(--space-24), 3vw, var(--space-36));
+  color: var(--mut);
+  text-align: center;
+}
+.engagementNote a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--P);
+  font-weight: 600;
+}
+.engagementNote a:focus-visible,
+.engagementNote a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ───────── responsive ───────── */
+@media (max-width: 1100px) {
+  .missionGrid {
+    grid-template-columns: 1fr;
+  }
+  .heroMedia {
+    min-height: 380px;
+  }
+}
+@media (max-width: 560px) {
+  .heroMedia {
+    min-height: 300px;
+  }
+  .heroCaption {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+  .heroBadge {
+    top: 12px;
+    left: 12px;
+  }
+}

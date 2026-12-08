@@ -1,0 +1,1128 @@
+{
+  "$id": "https://exprovia.com/schemas/case-study.json",
+  "title": "Case study page",
+  "description": "GET /case-studies/{slug} returns one object of this shape. GET /case-studies returns an array of the listing fields: slug, client, headline, summary, demo, cover, metrics, industry, duration and services.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "slug": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "URL segment: /case-studies/{slug}."
+    },
+    "client": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Client or product name."
+    },
+    "headline": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Title used on listing cards."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One or two sentences. Also the meta description."
+    },
+    "demo": {
+      "description": "Illustrative studies are labelled as demonstrations and kept out of search results and the sitemap.",
+      "type": "boolean"
+    },
+    "cover": {
+      "type": "object",
+      "properties": {
+        "src": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Site path or HTTPS URL of the image."
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the image shows, for screen readers."
+        }
+      },
+      "required": [
+        "src",
+        "alt"
+      ],
+      "description": "The hero image. Also used on listing cards and for social sharing."
+    },
+    "metrics": {
+      "description": "Headline results. The hero shows the first three; a metrics block shows all.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The figure as displayed, e.g. \"30%\" or \"25 sec\"."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the figure measures."
+          },
+          "detail": {
+            "description": "Basis or context for the figure.",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ]
+      },
+      "default": []
+    },
+    "industry": {
+      "description": "Client industry for listing cards, e.g. \"Healthcare\". Shown as the first tag.",
+      "type": "string",
+      "minLength": 1
+    },
+    "duration": {
+      "description": "Delivery time for listing cards, e.g. \"8 weeks\". Shown next to the client.",
+      "type": "string",
+      "minLength": 1
+    },
+    "services": {
+      "description": "What was built, for listing cards, e.g. [\"AI agent\", \"WhatsApp\"]. The card shows the first two after the industry.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": []
+    },
+    "hero": {
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string",
+          "minLength": 1
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The page's H1."
+        },
+        "coverCaption": {
+          "description": "Caption on the hero image.",
+          "type": "string",
+          "minLength": 1
+        },
+        "facts": {
+          "description": "Project facts in the grid below the hero.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ]
+          },
+          "default": []
+        },
+        "demoSectionId": {
+          "description": "Section that the \"Try the Interactive Demo\" button opens. The button is hidden without it.",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9-]*$"
+        }
+      },
+      "required": [
+        "headline"
+      ]
+    },
+    "showcase": {
+      "description": "A slideshow of product screens between the hero and the roadmap. Leave it out to hide the band.",
+      "type": "object",
+      "properties": {
+        "eyebrow": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "intro": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slides": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "src": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Site path or HTTPS URL of the image."
+              },
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What the image shows, for screen readers."
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Short name of the screen."
+              },
+              "caption": {
+                "description": "What the screen shows.",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "src",
+              "alt",
+              "title"
+            ]
+          },
+          "description": "Screens that crossfade with a slow zoom, with no controls. Use 16:10 images cropped to the screen."
+        }
+      },
+      "required": [
+        "title",
+        "slides"
+      ]
+    },
+    "phases": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "description": "One line under the phase heading.",
+            "type": "string",
+            "minLength": 1
+          },
+          "sections": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "description": "Anchor id, unique on the page. Used in the URL hash."
+                },
+                "navLabel": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Short label in the roadmap navigation."
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Section heading."
+                },
+                "intro": {
+                  "description": "Lead paragraph under the heading.",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "aliases": {
+                  "description": "Extra anchor ids that lead to this section.",
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "default": []
+                },
+                "blocks": {
+                  "description": "Content, drawn in order.",
+                  "type": "array",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "facts"
+                          },
+                          "layout": {
+                            "description": "list: label and detail rows. cards: a numbered card grid.",
+                            "type": "string",
+                            "enum": [
+                              "list",
+                              "cards"
+                            ]
+                          },
+                          "items": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "detail": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "detail"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "items"
+                        ],
+                        "description": "Labelled statements, as rows or as cards."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "table"
+                          },
+                          "caption": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Title shown above the table."
+                          },
+                          "columns": {
+                            "minItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "Column headings. The first column labels each row."
+                          },
+                          "rows": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "minItems": 2,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "description": "One array of cells per row, in column order."
+                          },
+                          "badgeColumns": {
+                            "description": "Column headings whose cells render as coloured badges: P0, P1, Low, Medium, High, Critical and the test statuses get their own colours.",
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "caption",
+                          "columns",
+                          "rows",
+                          "badgeColumns"
+                        ],
+                        "description": "A table that turns into stacked cards on phones."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "workflow"
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "steps": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "Ordered steps, first to last."
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "label",
+                          "steps"
+                        ],
+                        "description": "A numbered sequence of steps."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "comparison"
+                          },
+                          "before": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "steps": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "description": "Ordered steps, first to last."
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "steps"
+                            ],
+                            "description": "The current process, tagged \"Today\"."
+                          },
+                          "after": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "steps": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "description": "Ordered steps, first to last."
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "steps"
+                            ],
+                            "description": "The proposed process, tagged \"Pilot\"."
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "before",
+                          "after"
+                        ],
+                        "description": "Two workflows side by side: today and proposed."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "timeline"
+                          },
+                          "items": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "when": {
+                                  "description": "Period badge, e.g. \"Weeks 1–2\".",
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "detail": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "required": [
+                                "title",
+                                "detail"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "items"
+                        ],
+                        "description": "Milestones on a vertical timeline."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "paragraph"
+                          },
+                          "text": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "text"
+                        ],
+                        "description": "A paragraph of body text."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "riskMatrix"
+                          },
+                          "matrixCaption": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "registerCaption": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "risks": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "likelihood": {
+                                  "type": "string",
+                                  "enum": [
+                                    "Low",
+                                    "Medium",
+                                    "High"
+                                  ]
+                                },
+                                "impact": {
+                                  "type": "string",
+                                  "enum": [
+                                    "Low",
+                                    "Medium",
+                                    "High",
+                                    "Critical"
+                                  ]
+                                },
+                                "severity": {
+                                  "type": "string",
+                                  "enum": [
+                                    "Low",
+                                    "Medium",
+                                    "High",
+                                    "Critical"
+                                  ],
+                                  "description": "Overall rating shown as a badge."
+                                },
+                                "mitigation": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "recovery": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "likelihood",
+                                "impact",
+                                "severity",
+                                "mitigation",
+                                "recovery"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "risks"
+                        ],
+                        "description": "A likelihood by impact heat map plus a register table. Impact columns span the lowest to highest impact used."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "decisions"
+                          },
+                          "items": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "problem": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "options": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "The alternatives considered."
+                                },
+                                "approach": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "The selected approach."
+                                },
+                                "rationale": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "tradeoffs": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "required": [
+                                "title",
+                                "problem",
+                                "options",
+                                "approach",
+                                "rationale",
+                                "tradeoffs"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "items"
+                        ],
+                        "description": "Engineering decisions as expandable records. The first is open."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "architecture"
+                          },
+                          "caption": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "flow": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "const": "node"
+                                    },
+                                    "title": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "detail": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "tags": {
+                                      "description": "Technologies shown as chips.",
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "title",
+                                    "tags"
+                                  ],
+                                  "description": "One layer of the system."
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "const": "branches"
+                                    },
+                                    "items": {
+                                      "minItems": 1,
+                                      "maxItems": 4,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "title": {
+                                            "type": "string",
+                                            "minLength": 1
+                                          },
+                                          "detail": {
+                                            "type": "string",
+                                            "minLength": 1
+                                          },
+                                          "steps": {
+                                            "description": "The path through this branch.",
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "title",
+                                          "steps"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "items"
+                                  ],
+                                  "description": "Parallel paths drawn as columns."
+                                }
+                              ]
+                            },
+                            "description": "Layers from top to bottom, connected in order."
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "flow"
+                        ],
+                        "description": "A layered architecture diagram."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "disclosure"
+                          },
+                          "summary": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The clickable heading."
+                          },
+                          "workflows": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "steps": {
+                                  "minItems": 1,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "description": "Ordered steps, first to last."
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "steps"
+                              ]
+                            }
+                          },
+                          "text": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "summary",
+                          "workflows"
+                        ],
+                        "description": "Supporting detail that stays collapsed until opened."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "chatWireframe"
+                          },
+                          "caption": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "assistantName": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "assistantStatus": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "greeting": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "shortcuts": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "placeholder": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "notes": {
+                            "description": "Design notes shown beside the wireframe.",
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "detail": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "required": [
+                                "title",
+                                "detail"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "assistantName",
+                          "greeting",
+                          "shortcuts",
+                          "notes"
+                        ],
+                        "description": "A static mockup of a chat widget with design notes."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "chatDemo"
+                          },
+                          "title": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "badge": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "assistantName": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "scenarios": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Button label."
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Heading of the trace panel."
+                                },
+                                "question": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "answer": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "source": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "steps": {
+                                  "minItems": 1,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "description": "Ordered steps, first to last."
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "title",
+                                "question",
+                                "answer",
+                                "source",
+                                "steps"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "title",
+                          "assistantName",
+                          "scenarios"
+                        ],
+                        "description": "An interactive demo that switches between sample conversations."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "adminPreview"
+                          },
+                          "caption": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "panels": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "items": {
+                                  "minItems": 1,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "label": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "status": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "label",
+                                      "status"
+                                    ]
+                                  }
+                                }
+                              },
+                              "required": [
+                                "title",
+                                "items"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "caption",
+                          "panels"
+                        ],
+                        "description": "Panels from an admin screen, each with labelled statuses."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "video"
+                          },
+                          "src": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "MP4 file. Plays muted on loop while on screen."
+                          },
+                          "poster": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Still image shown before the video plays."
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "What the video shows, for screen readers."
+                          },
+                          "caption": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "description": {
+                            "description": "A text description of the video, shown in a disclosure.",
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "src",
+                          "poster",
+                          "label"
+                        ],
+                        "description": "A silent looping video."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "metrics"
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ],
+                        "description": "Shows the page's top-level metrics as large figures."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "distribution"
+                          },
+                          "caption": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "segments": {
+                            "minItems": 1,
+                            "maxItems": 4,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "description": "Share, in any unit."
+                                },
+                                "label": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "required": [
+                                "value",
+                                "label"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "caption",
+                          "segments"
+                        ],
+                        "description": "A proportional bar, such as how volume splits by outcome."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "cta"
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ],
+                        "description": "The contact buttons. The section that holds it gets the dark call-to-action style."
+                      }
+                    ]
+                  },
+                  "default": []
+                }
+              },
+              "required": [
+                "id",
+                "navLabel",
+                "title"
+              ]
+            }
+          }
+        },
+        "required": [
+          "title",
+          "sections"
+        ]
+      }
+    }
+  },
+  "required": [
+    "slug",
+    "client",
+    "headline",
+    "summary",
+    "cover",
+    "hero",
+    "phases"
+  ]
+}

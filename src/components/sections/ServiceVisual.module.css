@@ -1,0 +1,282 @@
+.visual {
+  display: block;
+  width: 100%;
+  height: 100%;
+  --ink: var(--palette-ink);
+  --muted: var(--palette-shade-6e6787);
+  --hot: var(--palette-brand-green);
+  --ok: var(--palette-shade-0b7858);
+  --ok-tint: var(--palette-shade-d9f8e8);
+  font-family: var(--fb);
+  text-rendering: geometricPrecision;
+}
+
+.violet {
+  --surface: var(--palette-shade-f1ecff);
+  --shade: var(--palette-shade-e9e1ff);
+  --accent: var(--palette-brand-purple);
+  --glow: var(--palette-shade-b9a6ff);
+}
+.peach {
+  --surface: var(--palette-shade-fff3ea);
+  --shade: var(--palette-shade-ffe6d4);
+  --accent: var(--palette-shade-c0592b);
+  --glow: var(--palette-shade-ffc6a3);
+}
+.green {
+  --surface: var(--palette-shade-e9fbf2);
+  --shade: var(--palette-shade-d5f5e5);
+  --accent: var(--palette-shade-0b7858);
+  --glow: var(--palette-shade-9cf0c8);
+}
+
+/* surfaces */
+.backdrop {
+  fill: var(--surface);
+}
+.glowStop {
+  stop-color: var(--glow);
+}
+.dot {
+  fill: color-mix(
+    in srgb,
+    var(--accent) var(--mix-service-illustration-fill),
+    var(--palette-transparent)
+  );
+}
+.card {
+  fill: var(--palette-white);
+  stroke: var(--palette-ink-opacity-7);
+  stroke-width: 1;
+}
+.soft {
+  fill: var(--palette-shade-f4f2f9);
+}
+.well {
+  fill: var(--palette-shade-faf9fd);
+  stroke: var(--palette-ink-opacity-7);
+  stroke-width: 1;
+}
+.tint {
+  fill: var(--shade);
+}
+.accentFill {
+  fill: var(--accent);
+}
+.inkFill {
+  fill: var(--ink);
+}
+.okFill {
+  fill: var(--ok-tint);
+}
+.rule,
+.ruleSoft {
+  fill: none;
+  stroke: var(--palette-ink-opacity-8);
+  stroke-width: 1;
+}
+.ruleSoft {
+  stroke: var(--palette-ink-opacity-5);
+}
+.line,
+.lineThin {
+  fill: none;
+  stroke: var(--palette-shade-e4e0ee);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.lineThin {
+  stroke-width: 5;
+}
+
+/* glyphs */
+.okMark {
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon,
+.iconMuted {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.iconMuted {
+  stroke: var(--muted);
+  stroke-width: 1.6;
+}
+.onAccent {
+  fill: var(--palette-white);
+}
+.accentGlyph {
+  fill: var(--accent);
+}
+.hotGlyph {
+  fill: var(--hot);
+}
+.star {
+  fill: var(--palette-shade-f5a524);
+}
+.live {
+  fill: var(--hot);
+  stroke: var(--palette-white);
+  stroke-width: 2;
+}
+.gaugeTrack,
+.gauge {
+  fill: none;
+  stroke-width: 3;
+}
+.gaugeTrack {
+  stroke: var(--ok-tint);
+}
+.gauge {
+  stroke: var(--palette-shade-12b76a);
+  stroke-linecap: round;
+}
+
+/* type */
+.visual text {
+  fill: var(--ink);
+  font-size: var(--text-size-13);
+  font-weight: 500;
+}
+.visual .display {
+  font-size: var(--text-size-21);
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.visual .stat {
+  font-size: var(--text-size-23);
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+.visual .h {
+  font-size: var(--text-size-15);
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+.visual .h2 {
+  font-size: var(--text-size-13-5);
+  font-weight: 600;
+}
+.visual .b {
+  font-size: var(--text-size-13);
+  font-weight: 500;
+}
+.visual .btn {
+  font-size: var(--text-size-12);
+  font-weight: 600;
+}
+.visual .chip {
+  font-size: var(--text-size-11-5);
+  font-weight: 600;
+}
+.visual .s {
+  font-size: var(--text-size-12);
+  fill: var(--muted);
+}
+.visual .xs {
+  font-size: var(--text-size-11);
+  fill: var(--muted);
+}
+.visual .xsInk {
+  font-size: var(--text-size-11);
+  font-weight: 600;
+}
+.visual .micro {
+  font-size: var(--text-size-8-5);
+  font-weight: 700;
+}
+.visual .inverse {
+  fill: var(--palette-white);
+}
+.visual .inverseMuted {
+  fill: var(--palette-shade-bdb6d6);
+}
+.visual .accentText {
+  fill: var(--accent);
+}
+.visual .okText {
+  fill: var(--ok);
+}
+.visual .link {
+  fill: var(--palette-shade-3d2bd6);
+}
+
+/* motion */
+.route,
+.travel,
+.chart {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.route {
+  stroke: color-mix(
+    in srgb,
+    var(--accent) var(--mix-service-illustration-stroke),
+    var(--palette-white)
+  );
+}
+.travel {
+  stroke: var(--accent);
+  stroke-dasharray: 4 10;
+}
+.chart {
+  stroke: var(--accent);
+  stroke-dasharray: 100;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .signal {
+    animation: breathe 2.8s ease-in-out infinite;
+  }
+  .reply {
+    animation: float 5s ease-in-out infinite;
+  }
+  .travel {
+    animation: flow 1.4s linear infinite;
+  }
+  .chart {
+    animation: draw 5s ease-in-out infinite;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+@keyframes draw {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  55%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}

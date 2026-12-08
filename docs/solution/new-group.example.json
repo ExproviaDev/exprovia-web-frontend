@@ -1,0 +1,95 @@
+{
+  "group": {
+    "id": "platform",
+    "anchor": "platforms",
+    "label": "By platform",
+    "title": "AI for the tools you already run on.",
+    "intro": "Ready-made integrations for the platforms your team uses every day, so AI works inside them rather than beside them.",
+    "icon": "connect",
+    "tone": "s",
+    "statLabel": "platforms",
+    "badge": "Platform solution",
+    "order": 4
+  },
+  "pages": [
+    {
+      "slug": "ai-for-shopify",
+      "name": "AI for Shopify",
+      "group": "platform",
+      "tone": "s",
+      "icon": "cart",
+      "summary": "Product search, support and merchandising agents that run inside your Shopify store.",
+      "updatedAt": "2026-12-01",
+      "seo": {
+        "title": "AI for Shopify Stores",
+        "description": "AI shopping assistants, support agents and catalog automation built for Shopify."
+      },
+      "hero": {
+        "eyebrow": "Platform solution",
+        "heading": "Make your Shopify store sell while you sleep.",
+        "intro": "We add AI to the parts of Shopify that cost you sales: search, product questions and slow support.",
+        "highlights": [
+          "Works with your theme",
+          "Live in 4–6 weeks",
+          "No app lock-in"
+        ],
+        "stats": [{ "value": "24/7", "label": "shopper support" }]
+      },
+      "challenges": {
+        "items": [
+          {
+            "title": "Shoppers cannot find products",
+            "description": "Keyword search misses what people actually type, so they leave."
+          }
+        ]
+      },
+      "capabilities": {
+        "items": [
+          {
+            "icon": "search",
+            "title": "Smart product search",
+            "description": "Understands intent, typos and plain-language questions."
+          }
+        ]
+      },
+      "results": {
+        "items": [{ "value": "18%", "label": "more search conversions" }],
+        "note": "Typical result after 90 days."
+      },
+      "serviceIds": [],
+      "faqs": {
+        "items": [
+          {
+            "question": "Do we need Shopify Plus?",
+            "answer": "No. It works on every Shopify plan."
+          }
+        ]
+      },
+      "related": ["ai-for-woocommerce"],
+      "cta": {
+        "heading": "Ready to sell more on Shopify?",
+        "text": "Let’s look at where shoppers drop off and what AI could fix first.",
+        "primary": {
+          "label": "Book a free consultation",
+          "href": "/#contact"
+        },
+        "highlights": ["Free 30-minute call"]
+      }
+    },
+    {
+      "slug": "ai-for-hubspot",
+      "name": "AI for HubSpot",
+      "group": "platform",
+      "icon": "connect",
+      "summary": "Lead scoring, enrichment and follow-up agents that write straight into HubSpot.",
+      "hero": {
+        "heading": "Let HubSpot do the follow-up for you.",
+        "intro": "Agents that qualify, enrich and follow up on every lead in your CRM."
+      },
+      "cta": {
+        "heading": "Want a cleaner pipeline?",
+        "text": "Tell us how leads move through HubSpot today."
+      }
+    }
+  ]
+}

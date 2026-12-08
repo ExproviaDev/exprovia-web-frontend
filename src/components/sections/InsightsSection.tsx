@@ -1,0 +1,37 @@
+import Link from "next/link"
+import { pages } from "@/config/routes"
+import type { Insight } from "@/types/api.types"
+import { InsightCard } from "./InsightCard"
+
+export function InsightsSection({
+  insights,
+}: {
+  insights: readonly Insight[]
+}) {
+  return (
+    <section className={"sec s-ins"} id={"insights"} aria-labelledby={"h-ins"}>
+      <div className={"blob b-t"} />
+      <div className={"wrap"}>
+        <div className={"sh"} data-reveal="rise">
+          <div>
+            <span className={"kick"}>{"Insights"}</span>
+            <h2 id={"h-ins"}>{"Insights & AI guides"}</h2>
+          </div>
+          <p className={"lede"}>
+            {"Practical guides for business owners — no jargon."}
+          </p>
+        </div>
+        <div className={"g3"} data-reveal-group>
+          {insights.slice(0, 6).map((insight) => (
+            <InsightCard key={insight.slug} insight={insight} />
+          ))}
+        </div>
+        <div className={"more"}>
+          <Link className={"btn pri"} href={pages.insights}>
+            {"Read all insights"}
+          </Link>
+        </div>
+      </div>
+    </section>
+  )
+}

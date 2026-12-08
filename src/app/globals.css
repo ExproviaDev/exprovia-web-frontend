@@ -1,0 +1,391 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./design-tokens.css";
+@import "./site.css";
+@import "./header.css";
+@import "./interactions.css";
+
+/* Edit site colors here. RGB channels also drive the translucent variants. */
+:root {
+  /* Main palette */
+  --rgb-brand-purple: 91, 61, 245;
+  --palette-brand-purple: rgb(var(--rgb-brand-purple));
+  --rgb-brand-orange: 255, 122, 69;
+  --palette-brand-orange: rgb(var(--rgb-brand-orange));
+  --palette-brand-teal: #0b8f6e;
+  --rgb-brand-green: 15, 254, 139;
+  --palette-brand-green: rgb(var(--rgb-brand-green));
+  --rgb-brand-green-hover: 5, 228, 123;
+  --palette-brand-green-hover: rgb(var(--rgb-brand-green-hover));
+  --rgb-brand-green-text: 4, 134, 74;
+  --palette-brand-green-text: rgb(var(--rgb-brand-green-text));
+  --rgb-page-background: 255, 248, 238;
+  --palette-page-background: rgb(var(--rgb-page-background));
+  --rgb-ink: 27, 21, 48;
+  --palette-ink: rgb(var(--rgb-ink));
+  --palette-muted-text: #57516b;
+  --rgb-white: 255, 255, 255;
+  --palette-white: rgb(var(--rgb-white));
+  --rgb-black: 0, 0, 0;
+  --palette-black: rgb(var(--rgb-black));
+  --rgb-footer-background: 18, 12, 43;
+  --palette-footer-background: rgb(var(--rgb-footer-background));
+  --palette-case-study-purple: #4f30d8;
+  --palette-form-error: #9c2239;
+  --rgb-violet: 124, 92, 255;
+  --palette-violet: rgb(var(--rgb-violet));
+
+  /* Additional palette shades and translucent colors */
+  --palette-shade-047857: #047857;
+  --palette-shade-0b7858: #0b7858;
+  --palette-shade-0b8f5e: #0b8f5e;
+  --rgb-shade-10b981: 16, 185, 129;
+  --palette-shade-10b981: rgb(var(--rgb-shade-10b981));
+  --palette-shade-111111: #111111;
+  --rgb-shade-12b76a: 18, 183, 106;
+  --palette-shade-12b76a: rgb(var(--rgb-shade-12b76a));
+  --palette-shade-14131f: #14131f;
+  --palette-shade-150f30: #150f30;
+  --palette-shade-15102b: #15102b;
+  --palette-shade-161329: #161329;
+  --palette-shade-17112e: #17112e;
+  --palette-shade-1e1b2e: #1e1b2e;
+  --palette-shade-1f1838: #1f1838;
+  --palette-shade-21153a: #21153a;
+  --palette-shade-222222: #222222;
+  --palette-shade-2a1f4a: #2a1f4a;
+  --palette-shade-2b2148: #2b2148;
+  --palette-shade-333333: #333333;
+  --palette-shade-35215a: #35215a;
+  --palette-shade-3a3650: #3a3650;
+  --palette-shade-3cffa6: #3cffa6;
+  --palette-shade-3d2bd6: #3d2bd6;
+  --palette-shade-3dd6ae: #3dd6ae;
+  --palette-shade-473b67: #473b67;
+  --palette-shade-4a2ee0: #4a2ee0;
+  --palette-shade-555555: #555555;
+  --palette-shade-5fdca0: #5fdca0;
+  --palette-shade-6b6482: #6b6482;
+  --palette-shade-6e6787: #6e6787;
+  --palette-shade-7b61ff: #7b61ff;
+  --palette-shade-7b62ff: #7b62ff;
+  --palette-shade-8a4526: #8a4526;
+  --palette-shade-8a5410: #8a5410;
+  --palette-shade-8d86a3: #8d86a3;
+  --palette-shade-8f7cff: #8f7cff;
+  --palette-shade-8f86ad: #8f86ad;
+  --palette-shade-9a93b0: #9a93b0;
+  --palette-shade-9cf0c8: #9cf0c8;
+  --palette-shade-a65a32: #a65a32;
+  --palette-shade-a9e6cf: #a9e6cf;
+  --palette-shade-b9a6ff: #b9a6ff;
+  --palette-shade-bc4e24: #bc4e24;
+  --palette-shade-bdb6d6: #bdb6d6;
+  --palette-shade-c0592b: #c0592b;
+  --palette-shade-c8794b: #c8794b;
+  --palette-shade-c9bbff: #c9bbff;
+  --palette-shade-c9c3e3: #c9c3e3;
+  --palette-shade-d3e9dc: #d3e9dc;
+  --palette-shade-d5f5e5: #d5f5e5;
+  --palette-shade-d6dde9: #d6dde9;
+  --palette-shade-d6f3e8: #d6f3e8;
+  --palette-shade-d8cfff: #d8cfff;
+  --palette-shade-d9f8e8: #d9f8e8;
+  --palette-shade-dad9e6: #dad9e6;
+  --palette-shade-dcd5ec: #dcd5ec;
+  --palette-shade-dde6ef: #dde6ef;
+  --palette-shade-e0561f: #e0561f;
+  --palette-shade-e2d6f7: #e2d6f7;
+  --palette-shade-e3d6f7: #e3d6f7;
+  --palette-shade-e3f9ee: #e3f9ee;
+  --palette-shade-e4dbff: #e4dbff;
+  --palette-shade-e4dcff: #e4dcff;
+  --palette-shade-e4e0ee: #e4e0ee;
+  --palette-shade-e4e3ee: #e4e3ee;
+  --palette-shade-e6def4: #e6def4;
+  --palette-shade-e6dfff: #e6dfff;
+  --palette-shade-e6e0f0: #e6e0f0;
+  --palette-shade-e6e0f2: #e6e0f2;
+  --palette-shade-e85f2a: #e85f2a;
+  --palette-shade-e9d6c6: #e9d6c6;
+  --palette-shade-e9e0ff: #e9e0ff;
+  --palette-shade-e9e1ff: #e9e1ff;
+  --palette-shade-e9e4f5: #e9e4f5;
+  --palette-shade-e9e5f2: #e9e5f2;
+  --palette-shade-e9fbf2: #e9fbf2;
+  --palette-shade-eae4f7: #eae4f7;
+  --palette-shade-ece8f3: #ece8f3;
+  --palette-shade-ecece9: #ecece9;
+  --palette-shade-eee0f4: #eee0f4;
+  --palette-shade-eeeeff: #eeeeff;
+  --palette-shade-eef3f8: #eef3f8;
+  --palette-shade-eef3ff: #eef3ff;
+  --palette-shade-efddff: #efddff;
+  --palette-shade-f0ecff: #f0ecff;
+  --palette-shade-f0edf6: #f0edf6;
+  --palette-shade-f1ebff: #f1ebff;
+  --palette-shade-f1ecff: #f1ecff;
+  --palette-shade-f2c27b: #f2c27b;
+  --palette-shade-f2ebff: #f2ebff;
+  --palette-shade-f3efff: #f3efff;
+  --palette-shade-f3f0f8: #f3f0f8;
+  --palette-shade-f3f1ff: #f3f1ff;
+  --palette-shade-f3fff9: #f3fff9;
+  --palette-shade-f4f2f9: #f4f2f9;
+  --palette-shade-f4f4f8: #f4f4f8;
+  --palette-shade-f5a524: #f5a524;
+  --palette-shade-f5f1ff: #f5f1ff;
+  --palette-shade-f6f1ff: #f6f1ff;
+  --palette-shade-f6f2ff: #f6f2ff;
+  --palette-shade-f6f6f3: #f6f6f3;
+  --palette-shade-f6f6fa: #f6f6fa;
+  --palette-shade-f7f1ff: #f7f1ff;
+  --palette-shade-f7f3ff: #f7f3ff;
+  --palette-shade-f7f5fb: #f7f5fb;
+  --palette-shade-f8f4ff: #f8f4ff;
+  --palette-shade-faf7ff: #faf7ff;
+  --palette-shade-faf9fd: #faf9fd;
+  --palette-shade-fbfaff: #fbfaff;
+  --palette-shade-fbfffd: #fbfffd;
+  --palette-shade-fdfbf8: #fdfbf8;
+  --palette-shade-fdfcff: #fdfcff;
+  --palette-shade-ff8f8f: #ff8f8f;
+  --rgb-shade-ff9a6b: 255, 154, 107;
+  --palette-shade-ff9a6b: rgb(var(--rgb-shade-ff9a6b));
+  --palette-shade-ffb08a: #ffb08a;
+  --palette-shade-ffc0a0: #ffc0a0;
+  --palette-shade-ffc2a6: #ffc2a6;
+  --palette-shade-ffc6a3: #ffc6a3;
+  --palette-shade-ffd27a: #ffd27a;
+  --palette-shade-ffe2cc: #ffe2cc;
+  --palette-shade-ffe3d4: #ffe3d4;
+  --palette-shade-ffe6d4: #ffe6d4;
+  --palette-shade-ffe6d9: #ffe6d9;
+  --palette-shade-fff1dc: #fff1dc;
+  --palette-shade-fff1e6: #fff1e6;
+  --palette-shade-fff2e8: #fff2e8;
+  --palette-shade-fff3ea: #fff3ea;
+  --palette-shade-fff3ec: #fff3ec;
+  --palette-shade-fff4ea: #fff4ea;
+  --palette-shade-fff4ec: #fff4ec;
+  --palette-shade-fff8ed: #fff8ed;
+  --rgb-shade-fffaf4: 255, 250, 244;
+  --palette-shade-fffaf4: rgb(var(--rgb-shade-fffaf4));
+  --palette-shade-fffdf9: #fffdf9;
+  --palette-shade-05c86c-alpha-0-6: rgba(5, 200, 108, 0.6);
+  --palette-shade-05c86c-alpha-0-7: rgba(5, 200, 108, 0.7);
+  --palette-shade-05c86c-alpha-0-75: rgba(5, 200, 108, 0.75);
+  --palette-shade-05c86c-alpha-0-85: rgba(5, 200, 108, 0.85);
+  --palette-shade-05c86c-alpha-0-95: rgba(5, 200, 108, 0.95);
+  --palette-shade-0fa37f-alpha-0-12: rgba(15, 163, 127, 0.12);
+  --palette-shade-19112a-alpha-0-88: rgba(25, 17, 42, 0.88);
+  --palette-shade-281678-alpha-0-38: rgba(40, 22, 120, 0.38);
+  --palette-shade-2b194a-alpha-0-45: rgba(43, 25, 74, 0.45);
+  --palette-shade-371d5e-alpha-0-45: rgba(55, 29, 94, 0.45);
+  --palette-shade-3822a0-alpha-0-35: rgba(56, 34, 160, 0.35);
+  --palette-shade-7f7f8c-alpha-0-12: rgba(127, 127, 140, 0.12);
+  --palette-shade-7f7f8c-alpha-0-45: rgba(127, 127, 140, 0.45);
+  --palette-shade-ece6fc-alpha-0-82: rgba(236, 230, 252, 0.82);
+  --palette-transparent: transparent;
+
+  /* Translucent variants of shared colors. Labels indicate approximate opacity. */
+  --palette-black-opacity-6: rgba(var(--rgb-black), 0.05882353);
+  --palette-black-opacity-45: rgba(var(--rgb-black), 0.45098039);
+  --palette-black-opacity-80: rgba(var(--rgb-black), 0.8);
+  --palette-brand-green-hover-opacity-55: rgba(
+    var(--rgb-brand-green-hover),
+    0.54901961
+  );
+  --palette-brand-green-hover-opacity-60: rgba(
+    var(--rgb-brand-green-hover),
+    0.6
+  );
+  --palette-brand-green-opacity-12: rgba(var(--rgb-brand-green), 0.12156863);
+  --palette-brand-green-opacity-15: rgba(var(--rgb-brand-green), 0.14901961);
+  --palette-brand-green-opacity-16: rgba(var(--rgb-brand-green), 0.16078431);
+  --palette-brand-green-opacity-18: rgba(var(--rgb-brand-green), 0.18039216);
+  --palette-brand-green-opacity-40: rgba(var(--rgb-brand-green), 0.4);
+  --palette-brand-green-opacity-45: rgba(var(--rgb-brand-green), 0.45098039);
+  --palette-brand-green-opacity-55: rgba(var(--rgb-brand-green), 0.54901961);
+  --palette-brand-green-opacity-70: rgba(var(--rgb-brand-green), 0.70196078);
+  --palette-brand-green-text-opacity-40: rgba(var(--rgb-brand-green-text), 0.4);
+  --palette-brand-orange-opacity-12: rgba(var(--rgb-brand-orange), 0.12156863);
+  --palette-brand-orange-opacity-13: rgba(var(--rgb-brand-orange), 0.12941176);
+  --palette-brand-orange-opacity-18: rgba(var(--rgb-brand-orange), 0.18039216);
+  --palette-brand-orange-opacity-22: rgba(var(--rgb-brand-orange), 0.21960784);
+  --palette-brand-orange-opacity-45: rgba(var(--rgb-brand-orange), 0.45098039);
+  --palette-brand-purple-opacity-0: rgba(var(--rgb-brand-purple), 0);
+  --palette-brand-purple-opacity-7: rgba(var(--rgb-brand-purple), 0.07058824);
+  --palette-brand-purple-opacity-8: rgba(var(--rgb-brand-purple), 0.07843137);
+  --palette-brand-purple-opacity-10: rgba(var(--rgb-brand-purple), 0.10196078);
+  --palette-brand-purple-opacity-12: rgba(var(--rgb-brand-purple), 0.12156863);
+  --palette-brand-purple-opacity-14: rgba(var(--rgb-brand-purple), 0.14117647);
+  --palette-brand-purple-opacity-16: rgba(var(--rgb-brand-purple), 0.16078431);
+  --palette-brand-purple-opacity-18: rgba(var(--rgb-brand-purple), 0.18039216);
+  --palette-brand-purple-opacity-28: rgba(var(--rgb-brand-purple), 0.27843137);
+  --palette-brand-purple-opacity-32: rgba(var(--rgb-brand-purple), 0.32156863);
+  --palette-brand-purple-opacity-35: rgba(var(--rgb-brand-purple), 0.34901961);
+  --palette-brand-purple-opacity-38: rgba(var(--rgb-brand-purple), 0.38039216);
+  --palette-brand-purple-opacity-40: rgba(var(--rgb-brand-purple), 0.4);
+  --palette-brand-purple-opacity-42: rgba(var(--rgb-brand-purple), 0.41960784);
+  --palette-brand-purple-opacity-45: rgba(var(--rgb-brand-purple), 0.45098039);
+  --palette-brand-purple-opacity-50: rgba(var(--rgb-brand-purple), 0.50196078);
+  --palette-brand-purple-opacity-55: rgba(var(--rgb-brand-purple), 0.54901961);
+  --palette-brand-purple-opacity-70: rgba(var(--rgb-brand-purple), 0.70196078);
+  --palette-brand-purple-opacity-75: rgba(var(--rgb-brand-purple), 0.74901961);
+  --palette-brand-purple-opacity-90: rgba(var(--rgb-brand-purple), 0.90196078);
+  --palette-footer-background-opacity-4: rgba(
+    var(--rgb-footer-background),
+    0.03921569
+  );
+  --palette-footer-background-opacity-6: rgba(
+    var(--rgb-footer-background),
+    0.05882353
+  );
+  --palette-footer-background-opacity-8: rgba(
+    var(--rgb-footer-background),
+    0.07843137
+  );
+  --palette-footer-background-opacity-18: rgba(
+    var(--rgb-footer-background),
+    0.18039216
+  );
+  --palette-footer-background-opacity-22: rgba(
+    var(--rgb-footer-background),
+    0.21960784
+  );
+  --palette-footer-background-opacity-35: rgba(
+    var(--rgb-footer-background),
+    0.34901961
+  );
+  --palette-ink-opacity-0: rgba(var(--rgb-ink), 0);
+  --palette-ink-opacity-3: rgba(var(--rgb-ink), 0.03137255);
+  --palette-ink-opacity-4: rgba(var(--rgb-ink), 0.03921569);
+  --palette-ink-opacity-5: rgba(var(--rgb-ink), 0.05098039);
+  --palette-ink-opacity-6: rgba(var(--rgb-ink), 0.05882353);
+  --palette-ink-opacity-7: rgba(var(--rgb-ink), 0.07058824);
+  --palette-ink-opacity-8: rgba(var(--rgb-ink), 0.07843137);
+  --palette-ink-opacity-10: rgba(var(--rgb-ink), 0.10196078);
+  --palette-ink-opacity-14: rgba(var(--rgb-ink), 0.14117647);
+  --palette-ink-opacity-18: rgba(var(--rgb-ink), 0.18039216);
+  --palette-ink-opacity-25: rgba(var(--rgb-ink), 0.25098039);
+  --palette-ink-opacity-34: rgba(var(--rgb-ink), 0.34117647);
+  --palette-ink-opacity-35: rgba(var(--rgb-ink), 0.34901961);
+  --palette-ink-opacity-38: rgba(var(--rgb-ink), 0.38039216);
+  --palette-ink-opacity-40: rgba(var(--rgb-ink), 0.4);
+  --palette-ink-opacity-41: rgba(var(--rgb-ink), 0.41176471);
+  --palette-ink-opacity-45: rgba(var(--rgb-ink), 0.45098039);
+  --palette-ink-opacity-55: rgba(var(--rgb-ink), 0.54901961);
+  --palette-ink-opacity-60: rgba(var(--rgb-ink), 0.6);
+  --palette-ink-opacity-70: rgba(var(--rgb-ink), 0.70196078);
+  --palette-ink-opacity-78: rgba(var(--rgb-ink), 0.78039216);
+  --palette-ink-opacity-90: rgba(var(--rgb-ink), 0.90196078);
+  --palette-page-background-opacity-66: rgba(
+    var(--rgb-page-background),
+    0.65882353
+  );
+  --palette-shade-10b981-opacity-0: rgba(var(--rgb-shade-10b981), 0);
+  --palette-shade-10b981-opacity-14: rgba(var(--rgb-shade-10b981), 0.14117647);
+  --palette-shade-10b981-opacity-50: rgba(var(--rgb-shade-10b981), 0.50196078);
+  --palette-shade-12b76a-opacity-18: rgba(var(--rgb-shade-12b76a), 0.18039216);
+  --palette-shade-ff9a6b-opacity-14: rgba(var(--rgb-shade-ff9a6b), 0.14117647);
+  --palette-shade-fffaf4-opacity-74: rgba(var(--rgb-shade-fffaf4), 0.74117647);
+  --palette-violet-opacity-14: rgba(var(--rgb-violet), 0.14117647);
+  --palette-violet-opacity-28: rgba(var(--rgb-violet), 0.27843137);
+  --palette-violet-opacity-35: rgba(var(--rgb-violet), 0.34901961);
+  --palette-white-opacity-4: rgba(var(--rgb-white), 0.03921569);
+  --palette-white-opacity-6: rgba(var(--rgb-white), 0.05882353);
+  --palette-white-opacity-7: rgba(var(--rgb-white), 0.07058824);
+  --palette-white-opacity-8: rgba(var(--rgb-white), 0.07843137);
+  --palette-white-opacity-10: rgba(var(--rgb-white), 0.10196078);
+  --palette-white-opacity-12: rgba(var(--rgb-white), 0.12156863);
+  --palette-white-opacity-14: rgba(var(--rgb-white), 0.14117647);
+  --palette-white-opacity-15: rgba(var(--rgb-white), 0.14901961);
+  --palette-white-opacity-16: rgba(var(--rgb-white), 0.16078431);
+  --palette-white-opacity-18: rgba(var(--rgb-white), 0.18039216);
+  --palette-white-opacity-20: rgba(var(--rgb-white), 0.2);
+  --palette-white-opacity-22: rgba(var(--rgb-white), 0.21960784);
+  --palette-white-opacity-24: rgba(var(--rgb-white), 0.23921569);
+  --palette-white-opacity-25: rgba(var(--rgb-white), 0.25098039);
+  --palette-white-opacity-30: rgba(var(--rgb-white), 0.30196078);
+  --palette-white-opacity-35: rgba(var(--rgb-white), 0.34901961);
+  --palette-white-opacity-45: rgba(var(--rgb-white), 0.45098039);
+  --palette-white-opacity-55: rgba(var(--rgb-white), 0.54901961);
+  --palette-white-opacity-58: rgba(var(--rgb-white), 0.58039216);
+  --palette-white-opacity-66: rgba(var(--rgb-white), 0.65882353);
+  --palette-white-opacity-70: rgba(var(--rgb-white), 0.70196078);
+  --palette-white-opacity-72: rgba(var(--rgb-white), 0.72156863);
+  --palette-white-opacity-75: rgba(var(--rgb-white), 0.74901961);
+  --palette-white-opacity-78: rgba(var(--rgb-white), 0.78039216);
+  --palette-white-opacity-80: rgba(var(--rgb-white), 0.8);
+  --palette-white-opacity-85: rgba(var(--rgb-white), 0.85098039);
+  --palette-white-opacity-90: rgba(var(--rgb-white), 0.90196078);
+  --palette-white-opacity-92: rgba(var(--rgb-white), 0.92156863);
+  --palette-white-opacity-95: rgba(var(--rgb-white), 0.94901961);
+
+  /* Tint strengths for components that supply their own accent. */
+  --mix-card-hover-border: 45%;
+  --mix-blob-core: 50%;
+  --mix-blob-edge: 12%;
+  --mix-case-study-hover: 17%;
+  --mix-service-illustration-fill: 16%;
+  --mix-service-illustration-stroke: 22%;
+  --mix-technology-card-tint: 12%;
+  --mix-technology-card-glow: 5%;
+  --mix-technology-card-overlay: 16%;
+  --mix-technology-card-hover-border: 34%;
+
+  /* Inline SVG gradient opacity */
+  --gradient-opacity-footer-highlight: 0.92;
+  --gradient-opacity-footer-midpoint: 0.6;
+  --gradient-opacity-footer-edge: 0.18;
+  --gradient-opacity-clear: 0;
+  --gradient-opacity-service-growth-fill: 0.22;
+  --gradient-opacity-service-glow: 0.6;
+}
+
+/* Shared color roles. Sections can choose a different role using the palette above. */
+body {
+  --P: var(--palette-brand-purple);
+  --S: var(--palette-brand-orange);
+  --T: var(--palette-brand-teal);
+  --bg: var(--palette-page-background);
+  --fg: var(--palette-ink);
+  --mut: var(--palette-muted-text);
+  --card: var(--palette-white);
+  --line: var(--palette-ink-opacity-10);
+  --line2: var(--palette-ink-opacity-18);
+  --acc: var(--P);
+  --acc2: var(--S);
+  --accfg: var(--palette-white);
+  --hover: var(--palette-brand-purple-opacity-8);
+  --G: var(--palette-brand-green);
+  --G-deep: var(--palette-brand-green-hover);
+  --G-ink: var(--palette-ink);
+  --G-text: var(--palette-brand-green-text);
+}
+
+@theme inline {
+  --color-brand: var(--P);
+  --color-accent: var(--S);
+  --color-background: var(--bg);
+  --color-foreground: var(--palette-ink);
+  --color-muted: var(--palette-muted-text);
+  --color-action: var(--palette-brand-green);
+  --color-surface: var(--palette-white);
+  --font-sans: var(--font-site);
+}
+
+html {
+  scroll-padding-top: 100px;
+}
+.form .field-error {
+  color: var(--palette-form-error);
+}
+.form [aria-invalid="true"] {
+  border-color: var(--palette-form-error);
+}
+.form [role="status"] a {
+  text-decoration: underline;
+}

@@ -1,0 +1,172 @@
+{
+  "id": "velora-support",
+  "client": "Velora Commerce",
+  "sector": "E-commerce · AI support",
+  "tone": "p",
+  "capabilities": ["ai", "commerce"],
+  "headline": "Routine store questions answered in seconds",
+  "summary": "An AI support assistant for a WooCommerce store that answers order and policy questions and hands complex cases to people.",
+  "visual": {
+    "kind": "image",
+    "src": "/images/case-studies/velora/storefront-chat-screen.webp",
+    "alt": "Storefront with the AI support chat open"
+  },
+  "overlay": {
+    "title": "Order status answered",
+    "text": "Verified order found · delivery Thursday"
+  },
+  "results": [
+    {
+      "value": "30%",
+      "label": "inquiries resolved by AI",
+      "detail": "Of routine order and policy questions in the pilot"
+    },
+    {
+      "value": "25 sec",
+      "label": "average first reply"
+    },
+    {
+      "value": "84 hrs",
+      "label": "handling time saved a month"
+    }
+  ],
+  "stack": ["WooCommerce", "Next.js", "OpenAI", "Helpdesk API"],
+  "featured": false,
+  "hasPage": true,
+  "updatedAt": "2026-12-01",
+  "seo": {
+    "title": "Velora Commerce AI Support Project",
+    "description": "How an AI support assistant answers routine WooCommerce questions in seconds."
+  },
+  "hero": {
+    "eyebrow": "E-commerce · AI support",
+    "intro": "Shoppers get instant answers about orders, returns and products, while complex cases reach the team with full context.",
+    "cover": {
+      "src": "/images/case-studies/velora/storefront-chat-screen.webp",
+      "alt": "Storefront with the AI support chat open"
+    },
+    "liveUrl": "https://example.com"
+  },
+  "facts": [
+    {
+      "label": "Client",
+      "value": "Velora Commerce"
+    },
+    {
+      "label": "Industry",
+      "value": "E-commerce"
+    },
+    {
+      "label": "Timeline",
+      "value": "10 weeks"
+    },
+    {
+      "label": "Team",
+      "value": "4 specialists"
+    },
+    {
+      "label": "Platform",
+      "value": "WooCommerce"
+    }
+  ],
+  "services": ["AI assistant", "Helpdesk integration", "Analytics dashboard"],
+  "overview": {
+    "eyebrow": "Overview",
+    "heading": "From a busy inbox to instant answers.",
+    "challenge": "Most support tickets were the same order-status and returns questions, and replies took hours at busy times.",
+    "solution": "An assistant that looks up verified orders, explains policies from the store's own content and hands off to a person with the conversation attached.",
+    "outcome": "Routine questions are answered in seconds, and the team spends its time on the cases that need a person."
+  },
+  "highlights": {
+    "items": [
+      {
+        "icon": "chat",
+        "title": "Storefront chat",
+        "description": "Answers product, order and policy questions on every page."
+      },
+      {
+        "icon": "lock",
+        "title": "Verified order lookup",
+        "description": "Checks identity before sharing any order details."
+      },
+      {
+        "icon": "handoff",
+        "title": "Human handoff",
+        "description": "Passes complex cases to the helpdesk with full context."
+      }
+    ]
+  },
+  "gallery": {
+    "intro": "The storefront assistant, the agent handoff and the operations dashboard.",
+    "items": [
+      {
+        "src": "/images/case-studies/velora/storefront-chat-screen.webp",
+        "alt": "Storefront with the AI support chat open",
+        "caption": "The assistant on the storefront"
+      },
+      {
+        "src": "/images/case-studies/velora/agent-handoff-screen.webp",
+        "alt": "Helpdesk view of a conversation handed to an agent",
+        "caption": "Handoff with the full conversation"
+      },
+      {
+        "src": "/images/case-studies/velora/operations-dashboard-screen.webp",
+        "alt": "Dashboard of resolution rate and reply times",
+        "caption": "Quality and volume at a glance"
+      }
+    ]
+  },
+  "process": {
+    "steps": [
+      {
+        "title": "Discovery",
+        "description": "Ticket analysis and a baseline of volume and reply times.",
+        "duration": "Week 1"
+      },
+      {
+        "title": "Prototype",
+        "description": "A working assistant on real store data.",
+        "duration": "Weeks 2–3"
+      },
+      {
+        "title": "Build & integrate",
+        "description": "Order lookup, helpdesk handoff and guardrails.",
+        "duration": "Weeks 4–8"
+      },
+      {
+        "title": "Launch",
+        "description": "Pilot, measurement against the baseline and rollout.",
+        "duration": "Weeks 9–10"
+      }
+    ]
+  },
+  "resultsNote": "Pilot results over four weeks, against the month before launch.",
+  "techStack": [
+    {
+      "group": "Frontend",
+      "items": ["Next.js", "TypeScript"]
+    },
+    {
+      "group": "Commerce",
+      "items": ["WooCommerce", "WordPress"]
+    },
+    {
+      "group": "AI",
+      "items": ["OpenAI", "Retrieval over store content"]
+    },
+    {
+      "group": "Integrations",
+      "items": ["Helpdesk API", "Analytics"]
+    }
+  ],
+  "testimonial": {
+    "quote": "Our team finally spends its time on the conversations that need a person.",
+    "name": "Jordan Lee",
+    "role": "Head of Customer Experience, Velora Commerce"
+  },
+  "related": ["lumora", "bluepeak"],
+  "cta": {
+    "label": "Book a free consultation",
+    "href": "/#contact"
+  }
+}

@@ -1,0 +1,840 @@
+import { expect, test } from "@playwright/test"
+
+test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  page.on("console", (message) => {
+    if (message.type() === "error")
+      errors.push(`${message.text()} ${message.location().url}`)
+  })
+  page.on("response", (response) => {
+    if (response.status() >= 400) errors.push(response.url())
+  })
+
+  await page.goto("/")
+  await expect(page.locator("main > section")).toHaveCount(17)
+  await expect(page.locator("h1")).toHaveCount(1)
+  await expect(page).toHaveTitle(/Exprovia/)
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    "content",
+    /Exprovia/,
+  )
+  await expect(
+    page.getByRole("banner").getByRole("img", { name: "Exprovia" }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole("contentinfo").getByRole("img", { name: "Exprovia" }),
+  ).toBeVisible()
+  const dead = await page
+    .locator('a[href*="#"]:not([href="#"])')
+    .evaluateAll((links) =>
+      links
+        .map((link) => new URL((link as HTMLAnchorElement).href))
+        // Links such as /services#custom-ai-agents target another page.
+        .filter((url) => url.pathname === location.pathname)
+        .map((url) => url.hash.slice(1))
+        .filter((id) => !document.getElementById(id)),
+    )
+  expect(dead).toEqual([])
+  await expect(page.locator("video")).toHaveCount(3)
+  // The cards come from the mocks or the live API, so check against the
+  // rendered count rather than a fixed number.
+  const serviceCards = await page.locator("#services .svc").count()
+  expect(serviceCards).toBeGreaterThan(0)
+  await expect(page.locator("#services .media svg")).toHaveCount(serviceCards)
+  expect(
+    await page
+      .locator("video")
+      .evaluateAll((videos) =>
+        videos.every((video) => !(video as HTMLVideoElement).currentSrc),
+      ),
+  ).toBe(true)
+  for (const video of await page.locator("video").all()) {
+    expect(
+      (await request.get((await video.getAttribute("poster"))!)).ok(),
+    ).toBe(true)
+  }
+  await page.evaluate(async () => {
+    await Promise.all(
+      Array.from(document.images, (image) => {
+        image.loading = "eager"
+        return image.decode().catch(() => {})
+      }),
+    )
+  })
+  expect(
+    await page
+      .locator("img")
+      .evaluateAll((images) =>
+        images
+          .filter((image) => !(image as HTMLImageElement).naturalWidth)
+          .map((image) => (image as HTMLImageElement).currentSrc),
+      ),
+  ).toEqual([])
+  expect(errors).toEqual([])
+  expect((await request.get("/robots.txt")).ok()).toBe(true)
+  expect((await request.get("/sitemap.xml")).ok()).toBe(true)
+  const missing = await request.get("/missing-page")
+  expect(missing.status()).toBe(404)
+  expect(await missing.text()).toContain("Page not found")
+})
+
+test("desktop menu hover, keyboard, Escape and outside click", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/")
+  const services = page.getByRole("button", { name: "Services" })
+  const solutions = page.getByRole("button", { name: "Solutions" })
+  await services.hover()
+  await expect(services).toHaveAttribute("aria-expanded", "true")
+  await expect(
+    page.getByRole("link", { name: "AI Chatbots", exact: true }),
+  ).toBeVisible()
+  await page.getByRole("link", { name: "AI Chatbots", exact: true }).hover()
+  await expect(services).toHaveAttribute("aria-expanded", "true")
+  await services.focus()
+  await page.keyboard.press("Escape")
+  await expect(services).toHaveAttribute("aria-expanded", "false")
+  await solutions.focus()
+  await page.keyboard.press("Enter")
+  await expect(solutions).toHaveAttribute("aria-expanded", "true")
+  await page.keyboard.press("Tab")
+  await expect(page.locator("#panel-solutions a").first()).toBeFocused()
+  // Click the page just below the full-width panel.
+  const panel = await page.locator("#panel-solutions").boundingBox()
+  await page.mouse.click(panel!.x + 40, panel!.y + panel!.height + 40)
+  await expect(solutions).toHaveAttribute("aria-expanded", "false")
+})
+
+test("mobile navigation, FAQ, approval and dry-run contact form", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/")
+  const toggle = page.getByRole("button", { name: "Menu" })
+  await toggle.click()
+  await page.getByRole("button", { name: "Services" }).click()
+  await page.getByRole("link", { name: "AI Chatbots", exact: true }).click()
+  await expect(page).toHaveURL(/\/services\/ai-chatbots$/)
+  await expect(toggle).toHaveAttribute("aria-expanded", "false")
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "AI chatbots that know your business.",
+  )
+  await page
+    .getByRole("navigation", { name: "Breadcrumb" })
+    .getByRole("link", { name: "Services", exact: true })
+    .click()
+  await expect(page).toHaveURL(/\/services$/)
+  const faq = page.locator(".faq-l details").nth(1)
+  await faq.locator("summary").click()
+  await expect(faq).toHaveAttribute("open", "")
+  await page.goto("/#ai")
+  await page.getByRole("button", { name: "Approve", exact: true }).click()
+  await expect(
+    page.getByRole("button", { name: "Approved", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true")
+  await page.goto("/#contact")
+  const submit = page.getByRole("button", { name: "Book my free consultation" })
+  await submit.click()
+  await expect(page.getByText("Enter your name.")).toBeVisible()
+  await expect(page.getByText("Enter a valid business email.")).toBeVisible()
+  await page.getByLabel("Name", { exact: true }).fill("Jane Cooper")
+  await page.getByLabel("Business email").fill("jane@example.com")
+  await submit.click()
+  await expect(page.getByRole("status")).toContainText(
+    "Online booking is unavailable",
+  )
+})
+
+test("decorative video plays on screen and pauses for reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/")
+  const hero = page.locator(".bt-vid video")
+  await expect
+    .poll(() =>
+      hero.evaluate((video) => (video as HTMLVideoElement).currentTime),
+    )
+    .toBeGreaterThan(0)
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await expect
+    .poll(() => hero.evaluate((video) => (video as HTMLVideoElement).paused))
+    .toBe(true)
+})
+
+test("desktop hover survives the header gap and clears when leaving", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/")
+  const services = page.getByRole("button", { name: "Services" })
+  await expect(async () => {
+    await page.mouse.move(5, 5)
+    await services.hover()
+    await expect(services).toHaveAttribute("aria-expanded", "true", {
+      timeout: 300,
+    })
+  }).toPass()
+  const menuLink = page.getByRole("link", { name: "AI Chatbots", exact: true })
+  const target = await menuLink.boundingBox()
+  expect(target).not.toBeNull()
+  await page.mouse.move(target!.x + 10, target!.y + 5, { steps: 6 })
+  await expect(services).toHaveAttribute("aria-expanded", "true")
+  // Leave the full-width panel downward, onto the page.
+  const panel = await page.locator("#panel-services").boundingBox()
+  await page.mouse.move(30, panel!.y + panel!.height + 30)
+  await expect(services).toHaveAttribute("aria-expanded", "false")
+
+  const card = page.locator(".svc").first()
+  await card.scrollIntoViewIfNeeded()
+  const bounds = await card.boundingBox()
+  const restingShadow = await card.evaluate(
+    (element) => getComputedStyle(element).boxShadow,
+  )
+  await card.hover({ position: { x: 24, y: bounds!.height - 2 } })
+  await expect
+    .poll(() => card.evaluate((element) => getComputedStyle(element).boxShadow))
+    .toContain("48px")
+  expect(await card.boundingBox()).toEqual(bounds)
+  await page.mouse.move(5, 500)
+  await expect
+    .poll(() => card.evaluate((element) => getComputedStyle(element).boxShadow))
+    .toBe(restingShadow)
+})
+
+test("mobile submenu scrolls and resets across the desktop breakpoint", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 650 })
+  await page.goto("/")
+  await page.getByRole("button", { name: "Menu" }).click()
+  await page.getByRole("button", { name: "Services" }).click()
+  const nav = page.getByRole("navigation", { name: "Main", exact: true })
+  expect(
+    await nav.evaluate(
+      (element) => element.scrollHeight > element.clientHeight,
+    ),
+  ).toBe(true)
+  const featured = nav.getByRole("link", { name: /AI Discovery Sprint/ })
+  await featured.scrollIntoViewIfNeeded()
+  await expect(featured).toBeInViewport()
+  await page.setViewportSize({ width: 1024, height: 650 })
+  await expect(page.getByRole("button", { name: "Services" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  )
+  await page.setViewportSize({ width: 390, height: 650 })
+  await expect(page.getByRole("button", { name: "Menu" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  )
+})
+
+test("homepage stays within the viewport at mobile, tablet and desktop widths", async ({
+  page,
+}) => {
+  for (const width of [360, 390, 640, 768, 900, 901, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto("/")
+    await expect(page.locator("main > section")).toHaveCount(17)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width)
+  }
+})
+
+test("solution photos stay clipped to their cards during reveal and hover", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.addInitScript(() => {
+    const nativeAnimate = Element.prototype.animate
+    Element.prototype.animate = function (frames, options) {
+      if (this.matches("#goals .goal")) {
+        const runs = Number(this.getAttribute("data-test-reveal-runs") ?? 0)
+        this.setAttribute("data-test-reveal-runs", String(runs + 1))
+      }
+      return nativeAnimate.call(this, frames, options)
+    }
+  })
+  await page.goto("/")
+  const services = page.getByRole("button", { name: "Services" })
+  await expect(async () => {
+    await page.mouse.move(5, 5)
+    await services.hover()
+    await expect(services).toHaveAttribute("aria-expanded", "true", {
+      timeout: 300,
+    })
+  }).toPass()
+  await page.mouse.move(5, 5)
+  const card = page.locator("#goals .goal").first()
+  const frame = card.locator(".gimg")
+  const image = frame.locator("img")
+  await card.scrollIntoViewIfNeeded()
+  await expect(card).toHaveAttribute("data-test-reveal-runs", "1")
+  await expect
+    .poll(() =>
+      image.evaluate((element) => (element as HTMLImageElement).naturalWidth),
+    )
+    .toBeGreaterThan(0)
+  const bounds = await frame.boundingBox()
+  expect(bounds!.width).toBeLessThan(500)
+  expect(bounds!.height).toBeCloseTo(bounds!.width / 2, 0)
+  expect(await image.boundingBox()).toEqual(bounds)
+  await card.hover()
+  expect(await image.boundingBox()).toEqual(bounds)
+  await expect
+    .poll(() => card.evaluate((element) => element.getAnimations().length))
+    .toBe(0)
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }))
+  await card.scrollIntoViewIfNeeded()
+  expect(
+    await card.evaluate(
+      (element) =>
+        element
+          .getAnimations()
+          .filter((animation) => !(animation instanceof CSSTransition)).length,
+    ),
+  ).toBe(0)
+})
+
+test("header remains visible while scrolling and footer is reachable", async ({
+  page,
+}) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto("/")
+    const header = page.getByRole("banner")
+    const footer = page.getByRole("contentinfo")
+    await expect(header).toBeInViewport()
+    await page.evaluate(() =>
+      window.scrollTo(0, document.documentElement.scrollHeight),
+    )
+    await expect(footer).toBeInViewport()
+    await expect(header).toBeInViewport()
+    expect((await header.boundingBox())?.y).toBe(0)
+  }
+})
+
+test("FAQ expands and collapses through intermediate heights", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/")
+  const faq = page.locator(".faq-l details").nth(1)
+  await faq.scrollIntoViewIfNeeded()
+  const sizes = await faq.evaluate(async (item) => {
+    const trigger = item.querySelector("summary")!
+    async function sampleTransition() {
+      trigger.click()
+      const heights = []
+      const start = performance.now()
+      do {
+        heights.push(item.getBoundingClientRect().height)
+        await new Promise(requestAnimationFrame)
+      } while (performance.now() - start < 430)
+      heights.push(item.getBoundingClientRect().height)
+      return heights
+    }
+    return { open: await sampleTransition(), close: await sampleTransition() }
+  })
+  for (const heights of [sizes.open, sizes.close]) {
+    const [low, high] = [Math.min(...heights), Math.max(...heights)]
+    expect(high - low).toBeGreaterThan(10)
+    expect(
+      heights.some((height) => height > low + 2 && height < high - 2),
+    ).toBe(true)
+  }
+  await expect(faq).not.toHaveAttribute("open", "")
+})
+
+test("Velora case study is linked, responsive, and interactive", async ({
+  page,
+  request,
+}) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text())
+  })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/")
+  await page
+    .getByRole("navigation", { name: "Main", exact: true })
+    .getByRole("link", { name: "Case Study", exact: true })
+    .click()
+  await expect(page).toHaveURL(/\/case-studies\/velora$/)
+  await expect(page).toHaveTitle(/Velora Commerce Case Study/)
+  const main = page.getByRole("main")
+  const roadmap = main.getByRole("navigation", { name: "Case Study Roadmap" })
+  const currentSection = roadmap.locator('[aria-current="location"]')
+  await expect(currentSection).toContainText("Overview")
+  await expect(currentSection).toHaveCSS(
+    "background-color",
+    "rgb(15, 254, 139)",
+  )
+  await roadmap
+    .getByText("System Design & Development", { exact: true })
+    .click()
+  await roadmap.getByRole("link", { name: "Architecture", exact: true }).click()
+  await expect(page).toHaveURL(/#architecture$/)
+  await expect(currentSection).toContainText("Architecture")
+  await main
+    .locator("#experience")
+    .evaluate((section) => section.scrollIntoView({ block: "start" }))
+  await expect(currentSection).toContainText("Experience")
+  const article = main.getByRole("article")
+  await expect(article.getByRole("heading", { level: 2 })).toHaveCount(6)
+  expect(
+    await article
+      .locator("section[id]")
+      .evaluateAll((sections) => sections.map((section) => section.id)),
+  ).toEqual([
+    "overview",
+    "challenge",
+    "requirements",
+    "scope",
+    "engineering",
+    "goals",
+    "risks",
+    "strategy",
+    "architecture",
+    "stack",
+    "experience",
+    "implementation",
+    "security",
+    "testing",
+    "performance",
+    "deployment",
+    "features",
+    "results",
+    "outcome",
+    "roadmap",
+    "contact",
+  ])
+  await expect(
+    page.locator('meta[name="robots"][content="noindex, follow"]'),
+  ).toHaveCount(1)
+  await expect(
+    main.getByRole("img", { name: /Lifestyle products/ }),
+  ).toBeVisible()
+  // Above the roadmap, product screens cycle with a zoom on their own.
+  const showcase = main.getByRole("region", {
+    name: "Three screens, one support journey",
+  })
+  const currentScreen = showcase.locator('[aria-current="step"]')
+  await expect(showcase.getByRole("button")).toHaveCount(3)
+  await expect(showcase.getByRole("img")).toHaveCount(1)
+  await expect(currentScreen).toContainText(
+    "Storefront chat with verified order lookup",
+  )
+  for (const image of await showcase.locator("img").all()) {
+    const src = await image.getAttribute("src")
+    expect((await request.get(src!)).ok()).toBe(true)
+  }
+  // It advances only while on screen.
+  await showcase.scrollIntoViewIfNeeded()
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await expect(currentScreen).toContainText(
+    "Agent handoff with a redacted AI summary",
+    { timeout: 10000 },
+  )
+  await expect(
+    showcase.getByRole("img", { name: /Helpdesk ticket for a return/ }),
+  ).toBeVisible()
+  // Choosing a screen shows it and holds it past the usual interval.
+  const dashboard = showcase.getByRole("button", {
+    name: /Operations dashboard/,
+  })
+  await dashboard.click()
+  await expect(dashboard).toHaveAttribute("aria-pressed", "true")
+  await expect(currentScreen).toContainText("Operations dashboard")
+  await page.waitForTimeout(6500)
+  await expect(currentScreen).toContainText("Operations dashboard")
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  // The walkthrough loops silently without controls and loads only on screen.
+  const video = main.locator("video")
+  await expect(video).not.toHaveAttribute("controls")
+  await expect(video).toHaveAttribute("loop", "")
+  await expect(video).toHaveJSProperty("muted", true)
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await video.scrollIntoViewIfNeeded()
+  await expect
+    .poll(() => video.evaluate((element: HTMLVideoElement) => element.paused))
+    .toBe(false)
+  await expect
+    .poll(() =>
+      video.evaluate((element: HTMLVideoElement) => element.currentSrc),
+    )
+    .toContain(".mp4")
+  const source = await video.evaluate(
+    (element: HTMLVideoElement) => element.currentSrc,
+  )
+  expect((await request.head(source)).ok()).toBe(true)
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await expect
+    .poll(() => video.evaluate((element: HTMLVideoElement) => element.paused))
+    .toBe(true)
+  await main.getByRole("link", { name: "Try the Interactive Demo" }).click()
+  await expect(page).toHaveURL(/#features$/)
+  await expect(currentSection).toContainText("Features")
+  for (const [name, text] of [
+    ["Ask about returns", "30 days"],
+    ["Talk to support", "VC-312"],
+    ["Track an order", "V-1042"],
+  ]) {
+    const button = main.getByRole("button", { name, exact: true })
+    await button.click()
+    await expect(button).toHaveAttribute("aria-pressed", "true")
+    await expect(button).toHaveCSS("background-color", "rgb(15, 254, 139)")
+    await expect(main.getByText(text, { exact: false })).toBeVisible()
+  }
+  for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width)
+  }
+  await page.setViewportSize({ width: 1024, height: 560 })
+  await main
+    .locator("#outcome")
+    .evaluate((section) => section.scrollIntoView({ block: "start" }))
+  await expect(currentSection).toContainText("outcome")
+  await expect(currentSection).toBeInViewport()
+  await page.setViewportSize({ width: 390, height: 844 })
+  const mobileRoadmap = roadmap.getByRole("button", {
+    name: "Case Study Roadmap",
+  })
+  await mobileRoadmap.focus()
+  await page.keyboard.press("Enter")
+  await expect(mobileRoadmap).toHaveAttribute("aria-expanded", "true")
+  await roadmap.getByText("Strategy & Planning", { exact: true }).click()
+  const risks = roadmap.getByRole("link", { name: "Risk assessment" })
+  await risks.focus()
+  await page.keyboard.press("Enter")
+  await expect(mobileRoadmap).toHaveAttribute("aria-expanded", "false")
+  await expect(page).toHaveURL(/#risks$/)
+  await expect(
+    main.getByRole("heading", { name: /Risk Assessment/ }),
+  ).toBeFocused()
+  // The compact roadmap stays reachable and names the current section.
+  await expect(mobileRoadmap).toContainText("Risk assessment")
+  await expect(mobileRoadmap).toBeInViewport()
+  await mobileRoadmap.click()
+  await expect(mobileRoadmap).toHaveAttribute("aria-expanded", "true")
+  await page.keyboard.press("Escape")
+  await expect(mobileRoadmap).toHaveAttribute("aria-expanded", "false")
+  await expect(mobileRoadmap).toBeFocused()
+  await expect(
+    main.getByRole("link", { name: "Discuss Your Project" }),
+  ).toHaveAttribute("href", "/#contact")
+  await expect(
+    main.getByRole("link", { name: "Explore More Case Studies" }),
+  ).toHaveAttribute("href", "/work")
+  await page.goto("/case-studies/velora#solution")
+  await expect(roadmap.locator('[aria-current="location"]')).toHaveText(
+    "Solution strategy",
+  )
+  await page.getByRole("button", { name: "Menu", exact: true }).click()
+  await expect(
+    page
+      .getByRole("navigation", { name: "Main", exact: true })
+      .getByRole("link", { name: "Case Study", exact: true }),
+  ).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test("case study workflow tabs keep panel dimensions while switching", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.goto("/case-studies/velora#features")
+  const demo = page
+    .getByRole("group", { name: "Preview a support workflow" })
+    .locator("..")
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.evaluate(() => document.fonts.ready)
+    const size = await demo.evaluate((node) => [
+      node.getBoundingClientRect().width,
+      node.getBoundingClientRect().height,
+    ])
+    for (const name of [
+      "Ask about returns",
+      "Talk to support",
+      "Track an order",
+    ]) {
+      await demo.getByRole("button", { name, exact: true }).click()
+      await expect(
+        demo.getByRole("button", { name, exact: true }),
+      ).toHaveAttribute("aria-pressed", "true")
+      expect(
+        await demo.evaluate((node) => [
+          node.getBoundingClientRect().width,
+          node.getBoundingClientRect().height,
+        ]),
+      ).toEqual(size)
+    }
+  }
+})
+
+test("site chat answers suggested and typed questions and restores focus", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 740 })
+  await page.goto("/")
+  const launcher = page.getByRole("button", {
+    name: "Open Exprovia chat",
+    exact: true,
+  })
+  await launcher.click()
+  const chat = page.getByRole("dialog", { name: "Exprovia Assistant" })
+  await expect(chat).toBeVisible()
+  await expect(
+    chat
+      .getByRole("group", { name: "Suggested questions" })
+      .getByRole("button"),
+  ).toHaveCount(4)
+  await chat
+    .getByRole("button", {
+      name: "Can you automate customer support?",
+      exact: true,
+    })
+    .click()
+  await expect(chat.getByRole("status", { name: /is typing/ })).toBeVisible()
+  await expect(
+    chat.getByRole("link", { name: "Try the Velora demo" }),
+  ).toBeVisible()
+  await chat
+    .getByRole("textbox", { name: "Your message" })
+    .fill("What is the project budget?")
+  await chat.getByRole("button", { name: "Send message" }).click()
+  await expect(
+    chat.getByRole("link", { name: "Discuss your budget" }),
+  ).toBeVisible()
+  expect(
+    await chat.evaluate((node) => node.getBoundingClientRect().right),
+  ).toBeLessThanOrEqual(390)
+  await page.keyboard.press("Escape")
+  await expect(chat).toHaveCount(0)
+  await expect(launcher).toBeFocused()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Talk to our AI", exact: true })
+    .click()
+  await expect(chat).toBeVisible()
+  await expect(
+    chat.getByRole("link", { name: "Discuss your budget" }),
+  ).toBeVisible()
+})
+
+test("service illustrations and the Workwise dashboard stay legible", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/")
+  const visuals = page.locator("#services .media > svg")
+  await expect(visuals).toHaveCount(
+    await page.locator("#services .svc").count(),
+  )
+  await expect(visuals).not.toHaveCount(0)
+  await page.evaluate(() => document.fonts.ready)
+  expect(
+    await visuals.evaluateAll((items) =>
+      items.every((svg) =>
+        [...svg.querySelectorAll("text")].every((node) => {
+          const box = node.getBBox()
+          return (
+            box.x >= 0 &&
+            box.x + box.width <= 480 &&
+            box.y >= 0 &&
+            box.y + box.height <= 300
+          )
+        }),
+      ),
+    ),
+  ).toBe(true)
+  await expect(visuals.first()).toHaveCSS("transform", "none")
+  expect(
+    await visuals.evaluateAll((items) =>
+      items.every((svg) => svg.getAnimations({ subtree: true }).length === 0),
+    ),
+  ).toBe(true)
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await expect
+    .poll(() =>
+      visuals.evaluateAll((items) =>
+        items.every((svg) => svg.getAnimations({ subtree: true }).length > 0),
+      ),
+    )
+    .toBe(true)
+  const spotlight = page.locator("#spotlight")
+  await expect(
+    spotlight.getByRole("heading", { name: "Workforce overview" }),
+  ).toBeVisible()
+  await expect(
+    spotlight.getByText(/Workwise dashboard preview.*sample data/),
+  ).toBeVisible()
+  await expect(spotlight.locator("video")).toHaveCount(0)
+  const overflows = await spotlight
+    .locator("figure")
+    .evaluate((element) => element.scrollWidth > element.clientWidth)
+  expect(overflows).toBe(false)
+})
+
+test("mobile reviews show one card at a time with carousel controls", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/#reviews")
+  const track = page.locator("#review-slides")
+  const review = track.locator("figure")
+  const width = await track.evaluate((node) => node.clientWidth)
+  expect(
+    Math.abs((await review.first().boundingBox())!.width - width),
+  ).toBeLessThan(2)
+  const controls = page.getByRole("group", { name: "Review slides" })
+  await expect(controls).toContainText("1 / 6")
+  await controls.getByRole("button", { name: "Next review" }).click()
+  await expect(controls).toContainText("2 / 6")
+  await expect(review.nth(1)).toBeInViewport({ ratio: 0.95 })
+  await controls.getByRole("button", { name: "Previous review" }).click()
+  await expect(controls).toContainText("1 / 6")
+  await expect(
+    page.getByRole("link", { name: "View all reviews" }),
+  ).toHaveAttribute("href", "/reviews")
+})
+
+test("AI Chatbots service has working examples, FAQ and consultation links", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/")
+  await page.getByRole("button", { name: "Services", exact: true }).hover()
+  await page.getByRole("link", { name: "AI Chatbots", exact: true }).click()
+  await expect(page).toHaveURL(/\/services\/ai-chatbots$/)
+  await expect(page).toHaveTitle(/AI Chatbot Development/)
+  const examples = page.getByRole("group", {
+    name: "Choose a chatbot scenario",
+  })
+  const handoff = examples.getByRole("button", { name: "Human handoff" })
+  await handoff.focus()
+  await page.keyboard.press("Enter")
+  await expect(handoff).toHaveAttribute("aria-pressed", "true")
+  await expect(
+    page.getByText("Conversation context ready for support"),
+  ).toBeVisible()
+  await page.getByRole("link", { name: "See what's included" }).click()
+  await expect(page).toHaveURL(/#features$/)
+  const question = page.getByText("What happens when the chatbot is unsure?")
+  await question.click()
+  await expect(question.locator("..")).toHaveAttribute("open", "")
+  await expect(
+    page.getByRole("link", { name: "View the case study" }),
+  ).toHaveAttribute("href", "/case-studies/velora")
+
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width)
+  }
+
+  await page.getByRole("link", { name: "Discuss your chatbot" }).click()
+  await expect(page).toHaveURL(/\/#contact$/)
+})
+
+test("AI chatbots service page sections, anchors and responsive layout", async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto("/services/ai-chatbots")
+    await expect(page.locator("h1")).toHaveCount(1)
+    await expect(page).toHaveTitle(/AI Chatbot Development/)
+    for (const id of [
+      "use-cases",
+      "features",
+      "how-it-works",
+      "integrations",
+      "process",
+      "pricing",
+      "faq",
+    ]) {
+      await expect(page.locator(`#${id}`)).toHaveCount(1)
+    }
+    const dead = await page
+      .locator('main a[href^="#"]')
+      .evaluateAll((links) =>
+        links
+          .map((link) => link.getAttribute("href")!.slice(1))
+          .filter((id) => !document.getElementById(id)),
+      )
+    expect(dead).toEqual([])
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      ),
+    ).toBeLessThanOrEqual(0)
+  }
+  await page.getByRole("button", { name: "Appointments", exact: true }).click()
+  await expect(
+    page.getByText("Slot checked against the live calendar"),
+  ).toBeVisible()
+  await page
+    .getByRole("navigation", { name: "On this page" })
+    .getByRole("link", { name: "Pricing" })
+    .click()
+  await expect(page).toHaveURL(/#pricing$/)
+  await expect(
+    page.getByRole("heading", { name: "Start small or go straight to launch" }),
+  ).toBeInViewport()
+  expect(errors).toEqual([])
+})
+
+test("dynamic routes, redirects and API route handlers", async ({
+  page,
+  request,
+}) => {
+  // The old case-study URL redirects permanently to the slug route.
+  const moved = await request.get("/case-studies", { maxRedirects: 0 })
+  expect(moved.status()).toBe(308)
+  expect(moved.headers()["location"]).toBe("/case-studies/velora")
+  await page.goto("/case-studies")
+  await expect(page).toHaveURL(/\/case-studies\/velora$/)
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+
+  // Only published slugs are built.
+  for (const path of [
+    "/services/not-a-service",
+    "/case-studies/not-a-study",
+    "/locations/london",
+  ]) {
+    expect((await request.get(path)).status()).toBe(404)
+  }
+
+  // Chat answers from the site assistant and validates input.
+  const chat = await request.post("/api/chat", {
+    data: { message: "How much does a project cost?" },
+  })
+  expect(chat.ok()).toBe(true)
+  expect((await chat.json()).reply.text).toContain("Pricing")
+  expect(
+    (await request.post("/api/chat", { data: { message: "" } })).status(),
+  ).toBe(400)
+
+  // The revalidation webhook never runs without the configured secret.
+  const revalidate = await request.post("/api/revalidate", {
+    headers: { authorization: "Bearer wrong-secret" },
+    data: { tags: ["bootstrap"] },
+  })
+  expect([401, 503]).toContain(revalidate.status())
+  expect((await revalidate.json()).revalidated).toBe(false)
+})
