@@ -11,9 +11,15 @@ import "server-only"
  *
  * Everything else keeps using the mocks in src/mocks. Add a name to
  * LiveResource when another section is connected.
+ *
+ * The Services and Solutions mega menus are not listed: they always come
+ * from the API (see withServiceMenu and withSolutionMenu).
  */
 export type LiveResource =
-  "service-categories" | "service-menu" | "service-pages"
+  | "service-categories"
+  | "service-pages"
+  | "solutions"
+  | "case-studies"
 
 export function isLive(resource: LiveResource): boolean {
   if (process.env.NEXT_PUBLIC_USE_MOCK === "false") return true

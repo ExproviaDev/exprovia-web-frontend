@@ -99,18 +99,15 @@ export async function getServiceMenu(): Promise<ServiceMenuCategory[]> {
 /**
  * The header navigation with the Services mega menu from the API.
  *
- * - Live (LIVE_CONTENT includes "service-menu"): the Services columns come
- *   from the API; the Solutions menu, the menu's feature card and footer
- *   stay as they are.
- * - Otherwise: the navigation is returned unchanged (mock menu).
+ * The Services columns always come from the API (there is no mock menu);
+ * the Solutions menu, the menu's feature card and footer stay as they are.
  *
- * If the API fails, the Services columns are removed (so the header shows no
- * Services menu) and the reason is logged on the server.
+ * If the API fails, the header shows no Services menu and the reason is
+ * logged on the server.
  */
 export async function withServiceMenu(
   navigation: BootstrapResponse["navigation"],
 ): Promise<BootstrapResponse["navigation"]> {
-  if (!isLive("service-menu")) return navigation
   const isServices = (column: { menu?: string }) =>
     (column.menu ?? "services") === "services"
   const others = navigation.mega_menu.filter((column) => !isServices(column))
@@ -121,7 +118,6 @@ export async function withServiceMenu(
       getServicePageIndex(),
     ])
     const services = toServiceMenuCategories(menu, {
-      current: navigation.mega_menu.filter(isServices),
       servicePages: new Set(servicePages.map(({ slug }) => slug)),
     })
     return { ...navigation, mega_menu: [...services, ...others] }

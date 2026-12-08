@@ -1,9 +1,11 @@
+import { readFileSync } from "node:fs"
 import { expect, test } from "@playwright/test"
 import { serviceCatalog } from "../src/mocks/serviceCatalog.mock"
 import { solutionGroups, solutions } from "../src/mocks/solutions.mock"
 import {
   solutionGroupSchema,
   solutionPageSchema,
+  solutionPageSummarySchema,
 } from "../src/schemas/solutionPage.schema"
 
 const minimal = {
@@ -119,5 +121,39 @@ test.describe("solution group schema", () => {
     expect(
       solutionGroupSchema.safeParse({ ...valid, anchor: "Has Spaces" }).success,
     ).toBe(false)
+  })
+})
+
+/**
+ * Saved copies of real API responses (GET /solutions and
+ * GET /solutions/ecommerce-retail), so these tests never call the live API.
+ */
+test.describe("solutions API contract", () => {
+  const read = (name: string) =>
+    (
+      JSON.parse(readFileSync(`tests/fixtures/${name}`, "utf8")) as {
+        data: unknown
+      }
+    ).data
+
+  test("every group and solution in GET /solutions parses", () => {
+    const groups = read("solutions.all.json") as Record<string, unknown>[]
+    expect(groups.length).toBeGreaterThan(0)
+    for (const group of groups) {
+      expect(solutionGroupSchema.safeParse(group).success).toBe(true)
+      for (const solution of group.solutions as object[])
+        expect(
+          solutionPageSummarySchema.safeParse({ ...solution, group: group.id })
+            .success,
+        ).toBe(true)
+    }
+  })
+
+  test("a solution page from GET /solutions/{slug} parses", () => {
+    const page = solutionPageSchema.parse(
+      read("solutions.ecommerce-retail.json"),
+    )
+    expect(page.slug).toBe("ecommerce-retail")
+    expect(page.hero.heading.length).toBeGreaterThan(0)
   })
 })

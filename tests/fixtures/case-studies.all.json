@@ -1,0 +1,123 @@
+{
+  "success": true,
+  "data": [
+    {
+      "slug": "velora",
+      "client": "Velora Commerce",
+      "headline": "AI-powered support for a growing online store",
+      "summary": "A fictional WooCommerce retailer explores how an AI assistant could answer routine questions, look up verified orders and hand complex cases to a human support team.",
+      "demo": true,
+      "cover": {
+        "src": "/images/case-studies/velora-commerce-cover.jpg",
+        "alt": "Lifestyle products, shipping boxes and a tablet with an illustrative support conversation"
+      },
+      "metrics": [
+        {
+          "value": "30%",
+          "label": "AI resolution rate",
+          "detail": "840 of 2,800 total inquiries"
+        },
+        {
+          "value": "84 hrs",
+          "label": "Gross handling time avoided",
+          "detail": "Per modeled month"
+        },
+        {
+          "value": "95%",
+          "label": "Sample QA pass rate",
+          "detail": "190 of 200 reviewed answers"
+        },
+        {
+          "value": "25 sec",
+          "label": "Median first useful reply",
+          "detail": "For eligible requests"
+        }
+      ],
+      "featured": true
+    },
+    {
+      "slug": "bluepeak-finance",
+      "client": "Bluepeak Finance",
+      "headline": "Invoice processing that reads, checks and posts on its own",
+      "summary": "Document AI that extracts invoice data, matches it to purchase orders and flags only the exceptions for review.",
+      "demo": true,
+      "cover": {
+        "src": "/images/home/photo-1629904869392-ae2a682d4d01.jpg",
+        "alt": "Developers reviewing a dashboard together"
+      },
+      "metrics": [
+        {
+          "value": "85%",
+          "label": "Invoices posted untouched",
+          "detail": null
+        },
+        { "value": "4×", "label": "Faster month-end close", "detail": null },
+        { "value": "0.4%", "label": "Extraction error rate", "detail": null }
+      ],
+      "featured": false
+    },
+    {
+      "slug": "harbor-homes",
+      "client": "Harbor & Co Homes",
+      "headline": "Lead qualification for a busy property agency",
+      "summary": "A website and WhatsApp agent that qualifies buyers, answers listing questions and books viewings into agents’ calendars.",
+      "demo": true,
+      "cover": {
+        "src": "/images/home/photo-1556761175-b413da4baf72.jpg",
+        "alt": "Three colleagues in a meeting room"
+      },
+      "metrics": [
+        { "value": "2.4×", "label": "More viewings booked", "detail": null },
+        { "value": "< 1 min", "label": "First reply time", "detail": null },
+        { "value": "31%", "label": "Fewer no-shows", "detail": null }
+      ],
+      "featured": false
+    },
+    {
+      "slug": "kestrel-academy",
+      "client": "Kestrel Academy",
+      "headline": "A tutoring assistant for thousands of online students",
+      "summary": "A course-aware assistant that answers student questions, suggests practice and hands hard cases to tutors.",
+      "demo": true,
+      "cover": {
+        "src": "/images/home/photo-1521737852567-6949f3f9f2b5.jpg",
+        "alt": "Team members reviewing work together in an office"
+      },
+      "metrics": [
+        {
+          "value": "70%",
+          "label": "Questions answered instantly",
+          "detail": null
+        },
+        { "value": "3.1×", "label": "More practice sessions", "detail": null },
+        { "value": "−38%", "label": "Tutor ticket backlog", "detail": null }
+      ],
+      "featured": false
+    },
+    {
+      "slug": "lumora-clinics",
+      "client": "Lumora Clinics",
+      "headline": "A booking agent that fills cancelled appointments",
+      "summary": "An AI receptionist that answers patient messages, books visits and offers freed-up slots to the waiting list.",
+      "demo": true,
+      "cover": {
+        "src": "/images/home/photo-1551434678-e076c223a692.jpg",
+        "alt": "A small team working together at a shared desk"
+      },
+      "metrics": [
+        {
+          "value": "62%",
+          "label": "Cancelled slots refilled",
+          "detail": "Within 24 hours"
+        },
+        { "value": "24/7", "label": "Patient replies", "detail": null },
+        {
+          "value": "9 hrs",
+          "label": "Front-desk time saved weekly",
+          "detail": null
+        }
+      ],
+      "featured": false
+    }
+  ]
+}

@@ -67,11 +67,35 @@ Authorization: Bearer <REVALIDATION_SECRET>
 
 ## Connected sections
 
-| Section (homepage)                 | Resource name        | Endpoint                                          | Files                                                                                                         |
-| ---------------------------------- | -------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| What we build                      | `service-categories` | `GET /service-categories?featured=true`           | `serviceCategoryService.ts`, `serviceCategory.schema.ts`, `serviceCategoryCard.ts`                            |
-| Services mega menu (header)        | `service-menu`       | `GET /service-categories/menu`                    | `serviceCategoryService.ts` (`withServiceMenu`), `serviceCategory.schema.ts`, `serviceMenu.ts`                |
-| Service pages (`/services/{slug}`) | `service-pages`      | `GET /service-pages`, `GET /service-pages/{slug}` | `contentService.ts` (`getServicePageIndex`, `getServiceDetail`, `getServiceCatalog`), `servicePage.schema.ts` |
+| Section (homepage)                   | Resource name        | Endpoint                                          | Files                                                                                                         |
+| ------------------------------------ | -------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| What we build                        | `service-categories` | `GET /service-categories?featured=true`           | `serviceCategoryService.ts`, `serviceCategory.schema.ts`, `serviceCategoryCard.ts`                            |
+| Services mega menu (header)          | always (no mock)     | `GET /service-categories/menu`                    | `serviceCategoryService.ts` (`withServiceMenu`), `serviceCategory.schema.ts`, `serviceMenu.ts`                |
+| Service pages (`/services/{slug}`)   | `service-pages`      | `GET /service-pages`, `GET /service-pages/{slug}` | `contentService.ts` (`getServicePageIndex`, `getServiceDetail`, `getServiceCatalog`), `servicePage.schema.ts` |
+| Solutions mega menu (header)         | always (no mock)     | `GET /solutions/menu`                             | `solutionMenuService.ts` (`withSolutionMenu`), `solutionMenu.schema.ts`, `solutionMenu.ts`                    |
+| Industries + Solutions by goal       | `solutions`          | `GET /solutions?featured=true`                    | `contentService.ts` (`getFeaturedSolutionGroups`), `IndustriesSection.tsx`, `BusinessGoalsSection.tsx`        |
+| /solutions                           | `solutions`          | `GET /solutions`                                  | `contentService.ts` (`getSolutionCatalog`, `getSolutionGroups`, `getSolutionPageIndex`)                       |
+| Solution pages (`/solutions/{slug}`) | `solutions`          | `GET /solutions/{slug}`                           | `contentService.ts` (`getSolutionPage`), `solutionPage.schema.ts`                                             |
+
+### Solutions: how it works
+
+- `GET /solutions` returns groups, each with its solution cards. The site
+  reads the groups (sections on /solutions) and the cards (tiles, sitemap,
+  menu links, static pages) from this one call.
+- The homepage takes the featured groups by id: `industry` fills the
+  Industries section, `goal` the "Solutions by goal" section. A section is
+  hidden when its group is missing or the API fails.
+- Solution pages are built ahead for every published slug, and a solution
+  published later renders on its first visit (`dynamicParams = true`), so
+  a new solution needs no code or rebuild. Unknown slugs are a 404.
+- Refresh after an edit with the `solutions` tag, or `solution:<slug>` for
+  one page.
+- The API sends no `icon` names yet (only `iconUrl: null`): known groups,
+  pages and capabilities keep their current icon, anything new gets `spark`.
+  Goal cards use a built-in photo while `imageUrl` is empty.
+- Sections the API doesn't send are hidden: today that is the Live demo,
+  the testimonial and "Services we use" (`demo`, `testimonial`,
+  `serviceIds`).
 
 ### What we build: field mapping
 
@@ -90,20 +114,34 @@ The section heading counts the cards: "Three ways we put AI to work…".
 
 ### Services mega menu: field mapping
 
-| API field                    | In the menu                                                                                                                                         |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`                       | Column title                                                                                                                                        |
-| `slug`                       | Column link and "View all": `/services#{slug}` when /services lists that category, otherwise `/services`. Known categories keep their icon and tone |
-| `services[].name`            | Link text                                                                                                                                           |
-| `services[].slug`, `hasPage` | Opens `/services/{slug}` only when `hasPage` is true **and** the site has that page; otherwise the category section                                 |
+| API field                    | In the menu                                                                                                                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                       | Column title                                                                                                                                                                  |
+| `slug`                       | Column link and "View all": `/services#{slug}` when /services lists that category, otherwise `/services`. Icon from `src/utils/menuIcons.ts`, tone from its /services section |
+| `services[].name`            | Link text                                                                                                                                                                     |
+| `services[].slug`, `hasPage` | Opens `/services/{slug}` only when `hasPage` is true **and** the site has that page; otherwise the category section                                                           |
 
-The Solutions menu, the feature card ("AI Discovery Sprint") and the line
-under the menu still come from the bootstrap mock. If the API fails, the
-Services menu is hidden and the error is logged.
+The feature card ("AI Discovery Sprint") and the line under the menu still
+come from the bootstrap mock. If the API fails, the Services menu is hidden
+and the error is logged.
 
-The end-to-end tests in `tests/home.spec.ts` and `tests/services.spec.ts`
-click mock menu items such as "AI Chatbots". Run them against a mock build:
-`LIVE_CONTENT= npm run build`, then `npx playwright test`.
+### Solutions mega menu: field mapping
+
+| API field                                                 | In the menu                                                                                                                             |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`                                                   | Column title                                                                                                                            |
+| `id`                                                      | Column link and "View all": `/solutions#{anchor}` of the group with that id, otherwise `/solutions`. Icon from `src/utils/menuIcons.ts` |
+| `tone`                                                    | Column colour (`p`, `s` or `t`); otherwise rotates through the three                                                                    |
+| `solutions[].name`                                        | Link text                                                                                                                               |
+| `solutions[].slug`                                        | Opens `/solutions/{slug}` only when the site has that page; otherwise the group section                                                 |
+| `href`, `iconUrl`, `color`, `hasMore`, `solutions[].href` | Not used: the site builds its own links so they only open pages it can render                                                           |
+
+The feature card and the line under the menu still come from the bootstrap
+mock. If the API fails, the Solutions menu is hidden and the error is logged.
+
+Both mega menus have no mock: the header always reads them from the API, so
+a build needs `BACKEND_API_URL` and `SITE_API_KEY`. A new column gets the
+`spark` icon until it is added to `src/utils/menuIcons.ts`.
 
 ## Connecting the next section
 

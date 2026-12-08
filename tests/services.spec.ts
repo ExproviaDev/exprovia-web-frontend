@@ -62,10 +62,11 @@ test("services catalog lists every service and filters, searches and deep-links"
   await page.goto("/")
   await page.getByRole("button", { name: "Services", exact: true }).hover()
   await page
-    .getByRole("link", { name: "Custom AI Agents", exact: true })
+    .locator("#panel-services")
+    .getByRole("link", { name: "AI Commerce", exact: true })
     .click()
-  await expect(page).toHaveURL(/\/services#custom-ai-agents$/)
-  await expect(page.locator("#custom-ai-agents")).toBeInViewport()
+  await expect(page).toHaveURL(/\/services#ai-commerce$/)
+  await expect(page.locator("#ai-commerce")).toBeInViewport()
 
   const catalog = page.locator("#capabilities")
   const cards = catalog.locator("li[id]:visible")

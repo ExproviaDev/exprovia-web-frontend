@@ -25,7 +25,8 @@ test("case studies are listed dynamically and link to their detail pages", async
 
   // Every study is a card in the same three-column grid.
   const cards = page.locator("#case-studies article")
-  await expect(cards).toHaveCount(6)
+  // The count comes from the API (or mock); the layout check needs four.
+  await expect(cards.nth(3)).toBeVisible()
   // Three columns: cards 1-3 sit side by side and card 4 starts a new row.
   const boxes = await cards.evaluateAll((items) =>
     items.slice(0, 4).map((item) => {

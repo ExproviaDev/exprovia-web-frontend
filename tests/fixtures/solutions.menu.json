@@ -1,0 +1,128 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "industry",
+      "label": "By industry",
+      "href": "/solutions#industries",
+      "iconUrl": null,
+      "tone": "p",
+      "color": "#5B3DF5",
+      "hasMore": false,
+      "solutions": [
+        {
+          "name": "E-commerce & Retail",
+          "slug": "ecommerce-retail",
+          "href": "/solutions/ecommerce-retail"
+        },
+        {
+          "name": "Real Estate & Hospitality",
+          "slug": "real-estate-hospitality",
+          "href": "/solutions/real-estate-hospitality"
+        },
+        {
+          "name": "Education & EdTech",
+          "slug": "education-edtech",
+          "href": "/solutions/education-edtech"
+        },
+        {
+          "name": "Professional Services",
+          "slug": "professional-services",
+          "href": "/solutions/professional-services"
+        },
+        {
+          "name": "Home & Field Services",
+          "slug": "home-field-services",
+          "href": "/solutions/home-field-services"
+        },
+        {
+          "name": "Finance & Fintech",
+          "slug": "finance-fintech",
+          "href": "/solutions/finance-fintech"
+        },
+        {
+          "name": "SaaS & Startups",
+          "slug": "saas-startups",
+          "href": "/solutions/saas-startups"
+        }
+      ]
+    },
+    {
+      "id": "goal",
+      "label": "By business goal",
+      "href": "/solutions#goals",
+      "iconUrl": null,
+      "tone": "s",
+      "color": "#E85F2A",
+      "hasMore": false,
+      "solutions": [
+        {
+          "name": "Generate & qualify more leads",
+          "slug": "lead-generation",
+          "href": "/solutions/lead-generation"
+        },
+        {
+          "name": "Automate customer support",
+          "slug": "automate-customer-support",
+          "href": "/solutions/automate-customer-support"
+        },
+        {
+          "name": "Cut manual work & admin",
+          "slug": "cut-manual-work",
+          "href": "/solutions/cut-manual-work"
+        },
+        {
+          "name": "Grow online sales",
+          "slug": "grow-online-sales",
+          "href": "/solutions/grow-online-sales"
+        },
+        {
+          "name": "Launch an AI product or MVP",
+          "slug": "launch-ai-product",
+          "href": "/solutions/launch-ai-product"
+        },
+        {
+          "name": "Modernize legacy systems",
+          "slug": "modernize-legacy-systems",
+          "href": "/solutions/modernize-legacy-systems"
+        }
+      ]
+    },
+    {
+      "id": "popular",
+      "label": "Popular",
+      "href": "/solutions#popular",
+      "iconUrl": null,
+      "tone": "t",
+      "color": "#0B8F6E",
+      "hasMore": false,
+      "solutions": [
+        {
+          "name": "AI lead qualification",
+          "slug": "ai-lead-qualification",
+          "href": "/solutions/ai-lead-qualification"
+        },
+        {
+          "name": "24/7 support agent",
+          "slug": "support-agent-24-7",
+          "href": "/solutions/support-agent-24-7"
+        },
+        {
+          "name": "Invoice & document AI",
+          "slug": "invoice-document-ai",
+          "href": "/solutions/invoice-document-ai"
+        },
+        {
+          "name": "AI for WooCommerce",
+          "slug": "ai-for-woocommerce",
+          "href": "/solutions/ai-for-woocommerce"
+        },
+        {
+          "name": "AI search visibility",
+          "slug": "ai-search-visibility",
+          "href": "/solutions/ai-search-visibility"
+        }
+      ]
+    }
+  ]
+}

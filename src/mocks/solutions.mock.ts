@@ -21,6 +21,7 @@ export const solutionGroups: readonly SolutionGroupInput[] = [
     statLabel: "industries",
     badge: "Industry solution",
     order: 1,
+    featured: true,
   },
   {
     id: "goal",
@@ -34,6 +35,7 @@ export const solutionGroups: readonly SolutionGroupInput[] = [
     statLabel: "business goals",
     badge: "Business goal",
     order: 2,
+    featured: true,
   },
   {
     id: "popular",

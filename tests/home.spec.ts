@@ -89,9 +89,9 @@ test("desktop menu hover, keyboard, Escape and outside click", async ({
   await services.hover()
   await expect(services).toHaveAttribute("aria-expanded", "true")
   await expect(
-    page.getByRole("link", { name: "AI Chatbots", exact: true }),
+    page.getByRole("link", { name: "Custom Software", exact: true }),
   ).toBeVisible()
-  await page.getByRole("link", { name: "AI Chatbots", exact: true }).hover()
+  await page.getByRole("link", { name: "Custom Software", exact: true }).hover()
   await expect(services).toHaveAttribute("aria-expanded", "true")
   await services.focus()
   await page.keyboard.press("Escape")
@@ -115,12 +115,10 @@ test("mobile navigation, FAQ, approval and dry-run contact form", async ({
   const toggle = page.getByRole("button", { name: "Menu" })
   await toggle.click()
   await page.getByRole("button", { name: "Services" }).click()
-  await page.getByRole("link", { name: "AI Chatbots", exact: true }).click()
-  await expect(page).toHaveURL(/\/services\/ai-chatbots$/)
+  await page.getByRole("link", { name: "Custom Software", exact: true }).click()
+  await expect(page).toHaveURL(/\/services\/custom-software$/)
   await expect(toggle).toHaveAttribute("aria-expanded", "false")
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "AI chatbots that know your business.",
-  )
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   await page
     .getByRole("navigation", { name: "Breadcrumb" })
     .getByRole("link", { name: "Services", exact: true })
@@ -178,7 +176,10 @@ test("desktop hover survives the header gap and clears when leaving", async ({
       timeout: 300,
     })
   }).toPass()
-  const menuLink = page.getByRole("link", { name: "AI Chatbots", exact: true })
+  const menuLink = page.getByRole("link", {
+    name: "Custom Software",
+    exact: true,
+  })
   const target = await menuLink.boundingBox()
   expect(target).not.toBeNull()
   await page.mouse.move(target!.x + 10, target!.y + 5, { steps: 6 })
@@ -719,10 +720,8 @@ test("AI Chatbots service has working examples, FAQ and consultation links", asy
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto("/")
-  await page.getByRole("button", { name: "Services", exact: true }).hover()
-  await page.getByRole("link", { name: "AI Chatbots", exact: true }).click()
-  await expect(page).toHaveURL(/\/services\/ai-chatbots$/)
+  // AI Chatbots is not in the API menu, so open its page directly.
+  await page.goto("/services/ai-chatbots")
   await expect(page).toHaveTitle(/AI Chatbot Development/)
   const examples = page.getByRole("group", {
     name: "Choose a chatbot scenario",

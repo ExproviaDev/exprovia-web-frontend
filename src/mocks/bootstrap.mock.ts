@@ -1,70 +1,14 @@
 import { anchors, pages, paths } from "@/config/routes"
 import { serviceCatalog } from "./serviceCatalog.mock"
 import { featuredServices } from "./services.mock"
-import { solutionGroups, solutions as solutionPages } from "./solutions.mock"
-import { serviceIconPaths } from "@/components/ui/serviceIconPaths"
-import { solutionGroupSchema } from "@/schemas/solutionPage.schema"
+import { solutions as solutionPages } from "./solutions.mock"
 import type {
   BootstrapResponse,
   FooterNavigation,
-  MegaMenuCategory,
   NavigationItem,
 } from "@/types/api.types"
 
-const icons = {
-  bot: "M12 8V4H8M4 12a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM9 13v1M15 13v1M2 14h2M20 14h2",
-  globe:
-    "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",
-  cart: "M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2M10 21h.01M17 21h.01",
-  plug: "M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5",
-  chart: "M3 3v18h18M7 15l4-4 3 3 6-6M15 8h5v5",
-  compass: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z",
-  building:
-    "M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4",
-  target:
-    "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z",
-  spark:
-    "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",
-} as const
-
-/**
- * Mega-menu icon for the built-in solution groups. Any other group uses the
- * path of its `icon`, so a new group needs no code here.
- */
-const solutionIcons: Record<string, string> = {
-  industry: icons.building,
-  goal: icons.target,
-  popular: icons.spark,
-}
-
-/** Most solution links one menu column shows before its "View all" link. */
-const solutionMenuLimit = 7
-
-/** Mega-menu icon for each catalog capability. */
-const pillarIcons: Record<string, string> = {
-  "ai-agents": icons.bot,
-  "ai-web-product": icons.globe,
-  "ai-commerce": icons.cart,
-  "ai-integration-data": icons.plug,
-  "ai-growth-search": icons.chart,
-  "ai-strategy-ops": icons.compass,
-}
-
 const services = {
-  // Built from the service catalog so the menu and /services always match.
-  columns: serviceCatalog.map((pillar) => ({
-    title: pillar.title,
-    href: paths.catalog(pillar.id),
-    icon: pillarIcons[pillar.id] ?? icons.spark,
-    tone: pillar.tone,
-    viewAll: paths.catalog(pillar.id),
-    links: pillar.services.map((service) => ({
-      label: service.name,
-      href: service.slug
-        ? paths.service(service.slug)
-        : paths.catalog(service.id),
-    })),
-  })),
   feature: {
     href: anchors.sprint,
     image: "/images/home/photo-1522071901873-411886a10004.jpg",
@@ -81,24 +25,6 @@ const services = {
 } as const
 
 const solutions = {
-  // Built from the solution pages so the menu and /solutions always match.
-  columns: solutionGroups
-    .map((input) => solutionGroupSchema.parse(input))
-    .toSorted((a, b) => a.order - b.order)
-    .map((group) => ({
-      title: group.label,
-      href: paths.solutionGroup(group.anchor),
-      icon: solutionIcons[group.id] ?? serviceIconPaths[group.icon],
-      tone: group.tone,
-      viewAll: paths.solutionGroup(group.anchor),
-      links: solutionPages
-        .filter((solution) => solution.group === group.id)
-        .slice(0, solutionMenuLimit)
-        .map((solution) => ({
-          label: solution.name,
-          href: paths.solution(solution.slug),
-        })),
-    })),
   feature: {
     href: anchors.spotlight,
     image: "/images/home/photo-1629904853893-c2c8981a1dc5.jpg",
@@ -124,7 +50,10 @@ const columns: FooterNavigation["columns"] = [
   },
   {
     title: "Industries",
-    links: solutions.columns[0].links.slice(0, 6),
+    links: solutionPages
+      .filter((solution) => solution.group === "industry")
+      .slice(0, 6)
+      .map(({ name, slug }) => ({ label: name, href: paths.solution(slug) })),
   },
   {
     title: "Company",
@@ -158,33 +87,11 @@ const quickLinks: NavigationItem[] = [
   { id: "company", label: "Company", href: pages.company },
 ]
 
-function categories(menu: "services" | "solutions"): MegaMenuCategory[] {
-  return (menu === "services" ? services.columns : solutions.columns).map(
-    (column, index) => {
-      const id = menu + "-" + (index + 1)
-      return {
-        id,
-        menu,
-        category_title: column.title,
-        icon: column.icon,
-        tone: column.tone,
-        href: "href" in column ? column.href : undefined,
-        view_all:
-          "viewAll" in column
-            ? { label: "View all", href: column.viewAll }
-            : undefined,
-        items: column.links.map((link, item) => ({
-          ...link,
-          id: id + "-" + (item + 1),
-        })),
-      }
-    },
-  )
-}
-
 export const bootstrapMock: BootstrapResponse = {
   navigation: {
-    mega_menu: [...categories("services"), ...categories("solutions")],
+    // The Services and Solutions menu columns come from the API; see
+    // withServiceMenu and withSolutionMenu.
+    mega_menu: [],
     quick_links: quickLinks,
     menu_labels: { services: "Services", solutions: "Solutions" },
     menu_features: { services: services.feature, solutions: solutions.feature },
@@ -197,20 +104,7 @@ export const bootstrapMock: BootstrapResponse = {
       columns,
       consultation: { label: "Book a consultation", href: anchors.contact },
       chat: { label: "Talk to our AI", href: anchors.ai },
-      contacts: [
-        {
-          label: "Book a free 30-minute call",
-          detail: "Reply within one business day",
-          href: anchors.contact,
-          kind: "calendar",
-        },
-        {
-          label: "See our AI agent at work",
-          detail: "From inquiry to booked meeting",
-          href: anchors.ai,
-          kind: "chat",
-        },
-      ],
+      contacts: [],
       rating: {
         label: "4.9 average from 593+ client reviews",
         href: pages.reviews,

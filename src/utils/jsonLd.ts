@@ -11,6 +11,15 @@ export const organization = {
   "@id": absolute("#organization"),
   name: site.name,
   url: site.url?.href,
+  email: site.email,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: site.address.street,
+    addressLocality: site.address.city,
+    addressRegion: site.address.region,
+    postalCode: site.address.postalCode,
+    addressCountry: site.address.country,
+  },
 }
 
 export const website = {

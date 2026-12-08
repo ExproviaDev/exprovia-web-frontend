@@ -80,6 +80,11 @@ export const solutionGroupSchema = z
       .describe(
         "Sort position in the menu and on /solutions, lowest first. Ties keep API order.",
       ),
+    featured: z
+      .preprocess(blankToUndefined, z.boolean().default(false))
+      .describe(
+        'Show on the homepage. "industry" fills the Industries section and "goal" the Solutions by goal section.',
+      ),
   })
   .transform((group) => ({ ...group, anchor: group.anchor ?? group.id }))
 

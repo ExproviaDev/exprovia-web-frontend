@@ -8,6 +8,9 @@ import {
 } from "../src/schemas/serviceCategory.schema"
 import { toServiceCard } from "../src/utils/serviceCategoryCard"
 import { toServiceMenuCategories } from "../src/utils/serviceMenu"
+import { solutionMenuGroupSchema } from "../src/schemas/solutionMenu.schema"
+import { menuIcons, serviceMenuIcons } from "../src/utils/menuIcons"
+import { toSolutionMenuCategories } from "../src/utils/solutionMenu"
 
 /**
  * The homepage "What we build" section from GET /service-categories.
@@ -103,18 +106,6 @@ test.describe("services mega menu", () => {
   const menuFixture: unknown = JSON.parse(
     readFileSync("tests/fixtures/service-categories.menu.json", "utf8"),
   )
-  const current = [
-    {
-      id: "services-1",
-      menu: "services" as const,
-      category_title: "AI Agents & Automation",
-      href: "/services#ai-agents",
-      icon: "M0 0",
-      tone: "s" as const,
-      items: [],
-    },
-  ]
-
   test("the saved menu response parses", () => {
     const menu = apiEnvelope(z.array(serviceMenuCategorySchema)).parse(
       menuFixture,
@@ -136,15 +127,15 @@ test.describe("services mega menu", () => {
         }),
         serviceMenuCategorySchema.parse({ slug: "ai-voice", name: "AI Voice" }),
       ],
-      { current, servicePages: new Set(["ai-chatbots"]) },
+      { servicePages: new Set(["ai-chatbots"]) },
     )
-    // A known category keeps its icon and tone.
+    // A known category gets its icon and its /services section tone.
     expect(column).toMatchObject({
       category_title: "AI Agents & Automation",
       href: "/services#ai-agents",
       view_all: { label: "View all", href: "/services#ai-agents" },
-      icon: "M0 0",
-      tone: "s",
+      icon: serviceMenuIcons["ai-agents"],
+      tone: "p",
     })
     // Only a service with a page the site can render links to it.
     expect(column?.items.map(({ label, href }) => [label, href])).toEqual([
@@ -152,11 +143,62 @@ test.describe("services mega menu", () => {
       ["AI Automation", "/services#ai-agents"],
       ["Voice Agents", "/services#ai-agents"],
     ])
-    // A new category links to /services and gets a fallback tone.
+    // A new category links to /services and gets a fallback icon and tone.
     expect(unknown).toMatchObject({
       href: "/services",
+      icon: menuIcons.spark,
       tone: "s",
       items: [],
     })
+  })
+})
+
+test.describe("solutions mega menu", () => {
+  const solutionMenuFixture: unknown = JSON.parse(
+    readFileSync("tests/fixtures/solutions.menu.json", "utf8"),
+  )
+
+  test("the saved menu response parses", () => {
+    const menu = apiEnvelope(z.array(solutionMenuGroupSchema)).parse(
+      solutionMenuFixture,
+    )
+    expect(menu.data.length).toBeGreaterThan(0)
+    for (const group of menu.data)
+      expect(group.solutions.length).toBeGreaterThan(0)
+  })
+
+  test("links only to solution pages and groups the site has", () => {
+    const [known, unknown] = toSolutionMenuCategories(
+      [
+        solutionMenuGroupSchema.parse({
+          id: "industry",
+          label: "By industry",
+          tone: "p",
+          solutions: [
+            { name: "E-commerce & Retail", slug: "ecommerce-retail" },
+            { name: "Coming soon", slug: "not-built-yet" },
+          ],
+        }),
+        solutionMenuGroupSchema.parse({
+          id: "new-group",
+          label: "New group",
+          tone: "purple",
+          solutions: null,
+        }),
+      ],
+      {
+        groupAnchors: new Map([["industry", "industries"]]),
+        solutionPages: new Set(["ecommerce-retail"]),
+      },
+    )
+    expect(known.href).toBe("/solutions#industries")
+    expect(known.tone).toBe("p")
+    expect(known.items.map(({ href }) => href)).toEqual([
+      "/solutions/ecommerce-retail",
+      "/solutions#industries",
+    ])
+    expect(unknown.menu).toBe("solutions")
+    expect(unknown.href).toBe("/solutions")
+    expect(unknown.items).toEqual([])
   })
 })

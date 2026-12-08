@@ -110,19 +110,35 @@ export function Footer({
                   </Link>
                 </li>
               ))}
-              {site.email && (
-                <li>
-                  <a href={`mailto:${site.email}`}>
-                    <span className={styles.icon} aria-hidden="true">
-                      <Icon d="M4 6h16v12H4zM4 7l8 6 8-6" />
-                    </span>
-                    <span>
-                      <b>{site.email}</b>
-                      <small>Email us directly</small>
-                    </span>
-                  </a>
-                </li>
-              )}
+              <li>
+                <a href={`mailto:${site.email}`}>
+                  <span className={styles.icon} aria-hidden="true">
+                    <Icon d="M4 6h16v12H4zM4 7l8 6 8-6" />
+                  </span>
+                  <span>
+                    <b>{site.email}</b>
+                    <small>Email us directly</small>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address.full)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className={styles.icon} aria-hidden="true">
+                    <Icon d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
+                  </span>
+                  <span>
+                    <b>{site.address.street}</b>
+                    <small>
+                      {site.address.city}, {site.address.region}{" "}
+                      {site.address.postalCode}
+                    </small>
+                  </span>
+                </a>
+              </li>
             </ul>
             {footer && (
               <Link className={styles.rating} href={footer.rating.href}>

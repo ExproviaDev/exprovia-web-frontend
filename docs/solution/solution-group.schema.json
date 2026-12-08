@@ -87,6 +87,11 @@
       "type": "integer",
       "minimum": -9007199254740991,
       "maximum": 9007199254740991
+    },
+    "featured": {
+      "description": "Show on the homepage. \"industry\" fills the Industries section and \"goal\" the Solutions by goal section.",
+      "default": false,
+      "type": "boolean"
     }
   },
   "required": [
