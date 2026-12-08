@@ -82,6 +82,19 @@ Deploy to a Next.js-capable Node or managed hosting platform that supports the I
 
 The form validates locally and displays the configured consultation email, if available. It does not submit data or create bookings. The demo approval button changes the illustration state locally. See [adding new pages](docs/adding-new-pages.md) for routing and form integration, and [media assets](docs/media-assets.md) for the video mapping.
 
+### GitHub Actions CI/CD
+
+The `CI/CD` workflow runs lint, strict type checking, a production build, and the Playwright suite on pull requests targeting `main` and on pushes to `main`. A successful push to `main` deploys the production build to Vercel.
+
+Add these repository secrets under **Settings → Secrets and variables → Actions**:
+
+| Secret              | Source                                                              |
+| ------------------- | ------------------------------------------------------------------- |
+| `VERCEL_TOKEN`      | Create a token in Vercel account settings                           |
+| `VERCEL_ORG_ID`     | `orgId` from the linked Vercel project's `.vercel/project.json`     |
+| `VERCEL_PROJECT_ID` | `projectId` from the linked Vercel project's `.vercel/project.json` |
+
+Keep these values in GitHub Secrets, not in the repository. The deploy job fails with an explicit error until all three are configured.
 
 ## Milestone 1 data flow
 
@@ -101,7 +114,7 @@ Pages read content through the getters in `src/services/contentService.ts`. Serv
 | Route | Content | Notes |
 | --- | --- | --- |
 | `/services/[slug]` | `src/mocks/serviceDetails.mock.ts` | `/services/ai-chatbots` is published. Add a `ServiceDetail` record to publish another service. |
-| `/case-studies/[slug]` | `src/mocks/caseStudies.mock.ts` | Velora lives at `/case-studies/velora`. `/case-studies` redirects there permanently (see `next.config.ts`). Demonstration studies are `noindex` and left out of the sitemap. |
+| `/case-studies/[slug]` | `src/mocks/caseStudies.mock.ts` | Velora lives at `/case-studies/velora`; `/case-studies` lists published studies. Demonstration studies are `noindex` and left out of the sitemap. |
 | `/locations/[slug]` | `src/mocks/locations.mock.ts` | Uses the `LocationPageResponse` contract. Empty for now, so every location returns 404. |
 | `POST /api/revalidate` | — | Requires `Authorization: Bearer $REVALIDATION_SECRET`. Body: `{ "tags": [...], "paths": [...] }`. Returns 503 until the secret is set. |
 | `POST /api/chat` | `src/services/chatService.ts` | Body: `{ "message": "..." }`. Answers from the same local topic matching as the chat widget. No AI provider is connected yet. |
