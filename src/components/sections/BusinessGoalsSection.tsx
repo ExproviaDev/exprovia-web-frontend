@@ -65,6 +65,11 @@ export function BusinessGoalsSection({
             </Link>
           ))}
         </div>
+        <div className="more">
+          <Link className="btn pri" href={paths.solutionGroup(group.anchor)}>
+            Explore all solutions by goal
+          </Link>
+        </div>
       </div>
     </section>
   )

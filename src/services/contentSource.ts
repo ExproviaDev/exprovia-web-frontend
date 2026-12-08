@@ -15,7 +15,11 @@ import "server-only"
  * The Services and Solutions mega menus are not listed: they always come
  * from the API (see withServiceMenu and withSolutionMenu).
  */
-export type LiveResource = "service-categories" | "service-pages" | "solutions"
+export type LiveResource =
+  | "service-categories"
+  | "service-pages"
+  | "solutions"
+  | "case-studies"
 
 export function isLive(resource: LiveResource): boolean {
   if (process.env.NEXT_PUBLIC_USE_MOCK === "false") return true

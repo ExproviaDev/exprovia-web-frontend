@@ -7,7 +7,18 @@ export const site = {
   description:
     "Exprovia designs, builds and runs AI agents, automation, AI-powered websites and integrations.",
   url: origin ? new URL(origin) : undefined,
-  email: process.env.SITE_EMAIL?.trim(),
+  /** Contact email. SITE_EMAIL overrides it, e.g. for a staging site. */
+  email: process.env.SITE_EMAIL?.trim() || "info@exprovia.com",
+  /** Office address: shown in the footer and sent to search engines. */
+  address: {
+    street: "5900 Balcones Drive, Ste 100",
+    city: "Austin",
+    region: "TX",
+    postalCode: "78731",
+    country: "US",
+    /** The address on one line, as shown on the site. */
+    full: "5900 Balcones Drive, Ste 100, Austin, TX 78731",
+  },
   indexable:
     Boolean(origin) &&
     process.env.NODE_ENV === "production" &&

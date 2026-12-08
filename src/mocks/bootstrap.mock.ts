@@ -104,20 +104,7 @@ export const bootstrapMock: BootstrapResponse = {
       columns,
       consultation: { label: "Book a consultation", href: anchors.contact },
       chat: { label: "Talk to our AI", href: anchors.ai },
-      contacts: [
-        {
-          label: "Book a free 30-minute call",
-          detail: "Reply within one business day",
-          href: anchors.contact,
-          kind: "calendar",
-        },
-        {
-          label: "See our AI agent at work",
-          detail: "From inquiry to booked meeting",
-          href: anchors.ai,
-          kind: "chat",
-        },
-      ],
+      contacts: [],
       rating: {
         label: "4.9 average from 593+ client reviews",
         href: pages.reviews,

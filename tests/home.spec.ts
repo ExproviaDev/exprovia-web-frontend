@@ -89,9 +89,9 @@ test("desktop menu hover, keyboard, Escape and outside click", async ({
   await services.hover()
   await expect(services).toHaveAttribute("aria-expanded", "true")
   await expect(
-    page.getByRole("link", { name: "AI Automation", exact: true }),
+    page.getByRole("link", { name: "Custom Software", exact: true }),
   ).toBeVisible()
-  await page.getByRole("link", { name: "AI Automation", exact: true }).hover()
+  await page.getByRole("link", { name: "Custom Software", exact: true }).hover()
   await expect(services).toHaveAttribute("aria-expanded", "true")
   await services.focus()
   await page.keyboard.press("Escape")
@@ -115,8 +115,8 @@ test("mobile navigation, FAQ, approval and dry-run contact form", async ({
   const toggle = page.getByRole("button", { name: "Menu" })
   await toggle.click()
   await page.getByRole("button", { name: "Services" }).click()
-  await page.getByRole("link", { name: "AI Automation", exact: true }).click()
-  await expect(page).toHaveURL(/\/services\/ai-automation$/)
+  await page.getByRole("link", { name: "Custom Software", exact: true }).click()
+  await expect(page).toHaveURL(/\/services\/custom-software$/)
   await expect(toggle).toHaveAttribute("aria-expanded", "false")
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   await page
@@ -177,7 +177,7 @@ test("desktop hover survives the header gap and clears when leaving", async ({
     })
   }).toPass()
   const menuLink = page.getByRole("link", {
-    name: "AI Automation",
+    name: "Custom Software",
     exact: true,
   })
   const target = await menuLink.boundingBox()

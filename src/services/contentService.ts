@@ -334,8 +334,10 @@ export const getServiceDetail = cache(
 // and API responses when live content is enabled.
 
 // ───────── Case studies ─────────
-// Live: GET /case-studies (published index) and GET /case-studies/{slug}
-// (full page, 404 when unpublished). Mock: src/mocks/caseStudies/*.json.
+// Live (LIVE_CONTENT includes "case-studies"): GET /case-studies (published
+// index) and GET /case-studies/{slug} (full page, 404 when unpublished). A
+// case study published later renders on its first visit (dynamicParams), so
+// it needs no rebuild. Mock: src/mocks/caseStudies/*.json.
 // Both go through caseStudyPageSchema. Revalidate with the "case-studies"
 // tag, or "case-study:<slug>" for one page.
 
@@ -351,9 +353,14 @@ function parseCaseStudy(data: unknown, source: string): CaseStudy {
 /** Published case studies, for listings, the sitemap and static params. */
 export const getCaseStudies = cache(
   async (): Promise<readonly CaseStudySummary[]> => {
-    const data = useMock()
-      ? caseStudies
-      : await apiClient<unknown>("/case-studies", { tags: ["case-studies"] })
+    const data = isLive("case-studies")
+      ? unwrapApiData(
+          await apiClient<unknown>("/case-studies", {
+            tags: ["case-studies"],
+          }),
+          "/case-studies",
+        )
+      : caseStudies
     const parsed = z.array(caseStudySummarySchema).safeParse(data)
     if (!parsed.success)
       throw new Error("Invalid case study index", {
@@ -367,7 +374,7 @@ export const getCaseStudies = cache(
 export const getCaseStudy = cache(
   async (slug: string): Promise<CaseStudy | undefined> => {
     if (!/^[a-z][a-z0-9-]*$/.test(slug)) return undefined
-    if (useMock()) {
+    if (!isLive("case-studies")) {
       const record: unknown = caseStudies.find(
         (study) =>
           typeof study === "object" &&
@@ -379,11 +386,12 @@ export const getCaseStudy = cache(
         ? undefined
         : parseCaseStudy(record, `mock "${slug}"`)
     }
+    const endpoint = `/case-studies/${slug}` as const
     try {
-      const data = await apiClient<unknown>(`/case-studies/${slug}`, {
+      const response = await apiClient<unknown>(endpoint, {
         tags: ["case-studies", `case-study:${slug}`],
       })
-      return parseCaseStudy(data, `/case-studies/${slug}`)
+      return parseCaseStudy(unwrapApiData(response, endpoint), endpoint)
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) return undefined
       throw error

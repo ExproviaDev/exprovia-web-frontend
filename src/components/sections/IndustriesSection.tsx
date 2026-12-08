@@ -66,6 +66,11 @@ export function IndustriesSection({
             <ArrowIcon />
           </Link>
         </div>
+        <div className="more">
+          <Link className="btn pri" href={paths.solutionGroup(group.anchor)}>
+            Explore all industries
+          </Link>
+        </div>
       </div>
     </section>
   )

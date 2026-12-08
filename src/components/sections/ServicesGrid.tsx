@@ -1,5 +1,6 @@
 import { ServiceVisual } from "./ServiceVisual"
 import Link from "next/link"
+import { pages } from "@/config/routes"
 import type { FeaturedService } from "@/types/api.types"
 
 const numberWords = [
@@ -78,6 +79,11 @@ export function ServicesGrid({ services }: { services: FeaturedService[] }) {
               </div>
             </Link>
           ))}
+        </div>
+        <div className="more">
+          <Link className="btn pri" href={pages.services}>
+            Explore all services
+          </Link>
         </div>
       </div>
     </section>
