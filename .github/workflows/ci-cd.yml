@@ -77,6 +77,10 @@ jobs:
       # NEXT_PUBLIC_* are baked into the client bundle at build time
       NEXT_PUBLIC_USE_MOCK: ${{ vars.NEXT_PUBLIC_USE_MOCK }}
       NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+      # live content while pages are prerendered (build stage only)
+      LIVE_CONTENT: ${{ vars.LIVE_CONTENT }}
+      BACKEND_API_URL: ${{ vars.BACKEND_API_URL }}
+      HAS_SITE_API_KEY: ${{ secrets.SITE_API_KEY != '' }}
     steps:
       - name: Check build variables
         run: |
@@ -86,6 +90,10 @@ jobs:
               exit 1
             fi
           done
+          if [ -n "$LIVE_CONTENT" ] && { [ -z "$BACKEND_API_URL" ] || [ "$HAS_SITE_API_KEY" != true ]; }; then
+            echo "::error::LIVE_CONTENT is set: BACKEND_API_URL (variable) and SITE_API_KEY (secret) are needed too"
+            exit 1
+          fi
           echo "IMAGE_LC=${IMAGE,,}" >> "$GITHUB_ENV"
 
       - name: Check out source
@@ -113,6 +121,11 @@ jobs:
           build-args: |
             NEXT_PUBLIC_USE_MOCK=${{ env.NEXT_PUBLIC_USE_MOCK }}
             NEXT_PUBLIC_SITE_URL=${{ env.NEXT_PUBLIC_SITE_URL }}
+            LIVE_CONTENT=${{ env.LIVE_CONTENT }}
+            BACKEND_API_URL=${{ env.BACKEND_API_URL }}
+          # a BuildKit secret: used by "npm run build", never stored in the image
+          secrets: |
+            site_api_key=${{ secrets.SITE_API_KEY }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
