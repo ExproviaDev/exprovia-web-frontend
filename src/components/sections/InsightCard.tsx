@@ -1,7 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
 import { paths } from "@/config/routes"
-import { insightTag } from "@/config/insights"
 import { isRemote } from "@/utils/image"
 import type { Insight } from "@/types/api.types"
 
@@ -20,17 +19,17 @@ export function InsightCard({
       href={paths.insight(insight.slug)}
     >
       <div className={"pimg"}>
-        <Image
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
-          src={insight.cover.src}
-          unoptimized={isRemote(insight.cover.src)}
-          alt={""}
-          loading={"lazy"}
-        />
-        <span className={`pill c-${insight.tone}`}>
-          {insightTag(insight.category)}
-        </span>
+        {insight.cover && (
+          <Image
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
+            src={insight.cover.src}
+            unoptimized={isRemote(insight.cover.src)}
+            alt=""
+            loading="lazy"
+          />
+        )}
+        <span className={`pill c-${insight.tone}`}>{insight.tag}</span>
       </div>
       <div className={"pt"}>
         <b>{insight.title}</b>

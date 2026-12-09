@@ -1,0 +1,41 @@
+{
+  "success": true,
+  "data": [
+    {
+      "slug": "ai-agent-development-process",
+      "title": "AI Agent Development: A Practical Process",
+      "excerpt": "A practical overview of designing, testing and operating useful AI agents.",
+      "category": "ai-agents",
+      "tone": "p",
+      "color": "#5B3DF5",
+      "cover": {
+        "src": "https://res.cloudinary.com/vbmlry8m/image/upload/v1796734054/Gemini_Generated_Image_nmzqe6nmzqe6nmzq.jpg",
+        "alt": "cover photo"
+      },
+      "publishedAt": "2026-12-09",
+      "updatedAt": null,
+      "readMinutes": 1,
+      "author": { "name": "TEST", "role": "Editorial team", "avatarUrl": null },
+      "featured": false,
+      "published": true
+    },
+    {
+      "slug": "openai-api-tutorial",
+      "title": "OpenAI API Tutorial: A Practical Starting Point",
+      "excerpt": "A concise starting point for connecting an application to a model API.",
+      "category": "ai-agents",
+      "tone": "p",
+      "color": "#5B3DF5",
+      "cover": {
+        "src": "https://res.cloudinary.com/vbmlry8m/image/upload/v1796734054/Gemini_Generated_Image_nmzqe6nmzqe6nmzq.jpg",
+        "alt": "cover photo"
+      },
+      "publishedAt": "2026-12-09",
+      "updatedAt": null,
+      "readMinutes": 1,
+      "author": { "name": "TEST", "role": "Editorial team", "avatarUrl": null },
+      "featured": false,
+      "published": true
+    }
+  ]
+}

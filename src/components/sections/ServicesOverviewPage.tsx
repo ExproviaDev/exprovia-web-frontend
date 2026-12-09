@@ -158,8 +158,9 @@ export function ServicesOverviewPage({
   goals,
 }: {
   pillars: readonly ServicePillar[]
-  goals: readonly [ServiceGoal, ...ServiceGoal[]]
+  goals: readonly ServiceGoal[]
 }) {
+  const [firstGoal, ...otherGoals] = goals
   const serviceCount = pillars.reduce(
     (sum, { services }) => sum + services.length,
     0,
@@ -235,25 +236,30 @@ export function ServicesOverviewPage({
         </div>
       </section>
 
-      <section
-        className={`sec ${styles.finderSection}`}
-        id="service-finder"
-        aria-labelledby="finder-title"
-      >
-        <div className="wrap">
-          <div className="sh">
-            <div>
-              <span className="kick">Service finder</span>
-              <h2 id="finder-title">What do you want to improve?</h2>
+      {firstGoal && (
+        <section
+          className={`sec ${styles.finderSection}`}
+          id="service-finder"
+          aria-labelledby="finder-title"
+        >
+          <div className="wrap">
+            <div className="sh">
+              <div>
+                <span className="kick">Service finder</span>
+                <h2 id="finder-title">What do you want to improve?</h2>
+              </div>
+              <p className="lede">
+                Pick a goal and we&rsquo;ll show the services that usually help
+                most. Each one links to its details below.
+              </p>
             </div>
-            <p className="lede">
-              Pick a goal and we&rsquo;ll show the services that usually help
-              most. Each one links to its details below.
-            </p>
+            <ServiceFinder
+              goals={[firstGoal, ...otherGoals]}
+              pillars={pillars}
+            />
           </div>
-          <ServiceFinder goals={goals} pillars={pillars} />
-        </div>
-      </section>
+        </section>
+      )}
 
       <section
         className={styles.catalogSection}

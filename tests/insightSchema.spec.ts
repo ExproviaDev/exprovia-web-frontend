@@ -1,72 +1,118 @@
+import { readFileSync } from "node:fs"
 import { expect, test } from "@playwright/test"
-import { insightFilters, insightTag } from "../src/config/insights"
-import { insightSchema } from "../src/schemas/insight.schema"
+import { z } from "zod"
+import { plainText } from "../src/components/ui/InlineText"
+import { topicLabel } from "../src/config/insights"
+import { apiEnvelope } from "../src/schemas/apiEnvelope"
+import {
+  insightCategorySchema,
+  insightSchema,
+} from "../src/schemas/insight.schema"
 
-/** The smallest article the API may send (e.g. a list record). */
-const minimal = {
-  slug: "ai-chatbot-vs-ai-agent",
-  title: "AI chatbot vs AI agent",
-  excerpt: "Which one your business needs.",
-  category: "guides",
-  cover: { src: "https://cdn.example.com/cover.jpg", alt: null },
-  publishedAt: "2026-11-24",
-}
+/**
+ * Saved copies of real API responses (GET /insights, GET /insights/{slug}
+ * and GET /insight-categories), so these tests never call the live API.
+ */
+const read = (name: string) =>
+  apiEnvelope(z.unknown()).parse(
+    JSON.parse(readFileSync(`tests/fixtures/${name}`, "utf8")),
+  ).data
+
+test.describe("insights API contract", () => {
+  test("every article in GET /insights parses", () => {
+    const list = read("insights.all.json") as unknown[]
+    expect(list.length).toBeGreaterThan(0)
+    for (const record of list) {
+      const parsed = insightSchema.safeParse(record)
+      expect(parsed.error ? z.prettifyError(parsed.error) : "").toBe("")
+    }
+  })
+
+  test("a full article keeps every block type, its FAQ and SEO", () => {
+    const article = insightSchema.parse(
+      read("insights.ai-agent-development-process.json"),
+    )
+    expect(article.body.map(({ type }) => type)).toEqual([
+      "paragraph",
+      "heading",
+      "callout",
+      "list",
+      "image",
+      "table",
+      "code",
+      "quote",
+    ])
+    expect(article.body[1]).toMatchObject({
+      level: 2,
+      id: "define-the-task",
+    })
+    expect(article.seo?.title).toBeTruthy()
+  })
+
+  test("every topic in GET /insight-categories parses", () => {
+    const topics = read("insight-categories.json") as unknown[]
+    expect(topics.length).toBeGreaterThan(0)
+    for (const topic of topics)
+      expect(insightCategorySchema.safeParse(topic).success).toBe(true)
+  })
+})
 
 test.describe("insight schema", () => {
-  test("accepts a list record with defaults for everything optional", () => {
+  const minimal = {
+    slug: "ai-chatbot-vs-ai-agent",
+    title: "AI chatbot vs AI agent",
+    excerpt: "Which one your business needs.",
+    category: "ai-agents",
+    cover: { src: "", alt: "" },
+    publishedAt: "2026-11-24",
+  }
+
+  test("accepts a card without a cover, with defaults for the rest", () => {
     const insight = insightSchema.parse(minimal)
+    expect(insight.cover).toBeUndefined()
     expect(insight).toMatchObject({
       tone: "p",
       featured: false,
       takeaways: [],
       body: [],
+      faqs: [],
       related: [],
-      author: { name: "Exprovia Team", role: "Exprovia" },
+      author: { name: "Exprovia", role: "Editorial team" },
     })
-    expect(insight.cover.alt).toBe("")
-    expect(insight.readMinutes).toBeUndefined()
   })
 
-  test("reads a full article, skips unknown blocks and fills heading ids", () => {
+  test("skips unknown blocks and fills missing heading ids", () => {
     const insight = insightSchema.parse({
       ...minimal,
-      tone: "purple",
-      publishedAt: "2026-11-24T09:30:00Z",
-      author: { name: "Exprovia Engineering", role: "Engineers" },
-      takeaways: ["Agents act; chatbots answer."],
       body: [
-        { type: "heading", text: "The short answer" },
-        { type: "paragraph", text: "word ".repeat(450) },
+        { type: "heading", level: 3, text: "The short answer" },
         { type: "video", url: "https://example.com" },
-        { type: "list", items: ["One", "Two"] },
+        { type: "list", items: ["One"] },
       ],
     })
-    expect(insight.tone).toBe("p")
-    expect(insight.body.map(({ type }) => type)).toEqual([
-      "heading",
-      "paragraph",
-      "list",
+    expect(insight.body).toEqual([
+      {
+        type: "heading",
+        level: 3,
+        text: "The short answer",
+        id: "the-short-answer",
+      },
+      { type: "list", ordered: false, items: ["One"] },
     ])
-    expect(insight.body[0]).toMatchObject({ id: "the-short-answer" })
-    // Estimated from about 450 words at 200 a minute.
-    expect(insight.readMinutes).toBe(2)
   })
 
-  test("rejects an article without a slug, title or cover", () => {
-    for (const field of ["slug", "title", "cover"] as const) {
+  test("rejects an article without a slug or title", () => {
+    for (const field of ["slug", "title"] as const) {
       const record: Record<string, unknown> = { ...minimal }
       delete record[field]
       expect(insightSchema.safeParse(record).success).toBe(false)
     }
   })
 
-  test("labels known and new topics", () => {
-    expect(insightTag("guides")).toBe("Guide")
-    expect(insightTag("data-privacy")).toBe("Data privacy")
-    const filters = insightFilters(["guides", "data-privacy"])
-    expect(filters.at(-1)).toEqual({
-      id: "data-privacy",
-      label: "Data privacy",
-    })
+  test("labels an unknown topic and strips inline marks", () => {
+    expect(topicLabel("data-privacy")).toBe("Data privacy")
+    expect(plainText("Read **this** [guide](/insights)")).toBe(
+      "Read this guide",
+    )
   })
 })

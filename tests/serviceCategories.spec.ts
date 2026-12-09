@@ -6,8 +6,10 @@ import {
   serviceCategorySchema,
   serviceMenuCategorySchema,
 } from "../src/schemas/serviceCategory.schema"
+import { serviceCatalog } from "../src/mocks/serviceCatalog.mock"
 import { toServiceCard } from "../src/utils/serviceCategoryCard"
 import { toServiceMenuCategories } from "../src/utils/serviceMenu"
+import { toServiceGoals, toServicePillars } from "../src/utils/servicePillar"
 import { solutionMenuGroupSchema } from "../src/schemas/solutionMenu.schema"
 import { menuIcons, serviceMenuIcons } from "../src/utils/menuIcons"
 import { toSolutionMenuCategories } from "../src/utils/solutionMenu"
@@ -127,7 +129,7 @@ test.describe("services mega menu", () => {
         }),
         serviceMenuCategorySchema.parse({ slug: "ai-voice", name: "AI Voice" }),
       ],
-      { servicePages: new Set(["ai-chatbots"]) },
+      { servicePages: new Set(["ai-chatbots"]), catalog: serviceCatalog },
     )
     // A known category gets its icon and its /services section tone.
     expect(column).toMatchObject({
@@ -200,5 +202,44 @@ test.describe("solutions mega menu", () => {
     expect(unknown.menu).toBe("solutions")
     expect(unknown.href).toBe("/solutions")
     expect(unknown.items).toEqual([])
+  })
+})
+
+test.describe("/services catalog from GET /service-categories", () => {
+  const categories = apiEnvelope(z.array(serviceCategorySchema)).parse(
+    JSON.parse(
+      readFileSync("tests/fixtures/service-categories.all.json", "utf8"),
+    ),
+  ).data
+
+  test("every category becomes a capability with its services", () => {
+    const published = categories[0]!.services[0]!.slug
+    const pillars = toServicePillars(categories, {
+      servicePages: new Set([published]),
+    })
+    expect(pillars.map(({ id }) => id)).toEqual(
+      categories.map(({ slug }) => slug),
+    )
+    const [first] = pillars
+    expect(first?.title).toBe(categories[0]!.name)
+    expect(first?.services[0]).toMatchObject({
+      id: published,
+      name: categories[0]!.services[0]!.title,
+      slug: published,
+    })
+    // A service whose page the site cannot render stays on /services.
+    for (const pillar of pillars.slice(1))
+      for (const service of pillar.services)
+        expect(service.slug).toBeUndefined()
+  })
+
+  test("every category with services becomes a finder goal", () => {
+    const goals = toServiceGoals(categories)
+    expect(goals.length).toBe(
+      categories.filter(({ services }) => services.length > 0).length,
+    )
+    expect(goals[0]?.serviceIds).toEqual(
+      categories[0]!.services.map(({ slug }) => slug),
+    )
   })
 })

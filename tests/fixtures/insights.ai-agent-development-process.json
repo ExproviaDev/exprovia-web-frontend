@@ -1,0 +1,88 @@
+{
+  "success": true,
+  "data": {
+    "slug": "ai-agent-development-process",
+    "title": "AI Agent Development: A Practical Process",
+    "excerpt": "A practical overview of designing, testing and operating useful AI agents.",
+    "category": "ai-agents",
+    "tone": "p",
+    "color": "#5B3DF5",
+    "cover": {
+      "src": "https://res.cloudinary.com/vbmlry8m/image/upload/v1796734054/Gemini_Generated_Image_nmzqe6nmzqe6nmzq.jpg",
+      "alt": "cover photo"
+    },
+    "publishedAt": "2026-12-09",
+    "updatedAt": null,
+    "readMinutes": 1,
+    "author": { "name": "TEST", "role": "Editorial team", "avatarUrl": null },
+    "featured": false,
+    "published": true,
+    "seo": {
+      "title": "AI Agent Development: A Practical Process",
+      "description": "A practical overview of designing, testing and operating useful AI agents.",
+      "focusKeyword": null,
+      "keywords": []
+    },
+    "takeaways": [
+      "Start with a measurable task.",
+      "Keep tools narrow and observable.",
+      "Test failure paths before launch."
+    ],
+    "body": [
+      {
+        "type": "paragraph",
+        "text": "AI agents combine a model with tools, context and an execution loop. The engineering process starts with a clear goal."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "define-the-task",
+        "text": "Define the task"
+      },
+      {
+        "type": "callout",
+        "title": "Start small",
+        "text": "Choose a task with clear inputs, outputs and a safe fallback."
+      },
+      {
+        "type": "list",
+        "ordered": true,
+        "items": [
+          "Set the **goal** and success measure.",
+          "Select the smallest useful tool set."
+        ]
+      },
+      {
+        "type": "image",
+        "src": "https://res.cloudinary.com/demo/image/upload/agent-loop.webp",
+        "alt": "Diagram of an agent reasoning and using tools",
+        "caption": "A short loop makes agent behaviour easier to inspect."
+      },
+      {
+        "type": "table",
+        "header": ["Component", "Purpose"],
+        "rows": [
+          ["Model", "Interprets the task"],
+          ["Tools", "Performs bounded actions"]
+        ]
+      },
+      {
+        "type": "code",
+        "language": "javascript",
+        "code": "const result = await agent.run({ goal: \"Summarize this report\" });"
+      },
+      {
+        "type": "quote",
+        "text": "A reliable agent has a clear boundary and a useful fallback.",
+        "cite": "Exprovia Team"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is AI agent development?",
+        "answer": "It is the design and implementation of software that uses a model and bounded tools to complete a task."
+      }
+    ],
+    "related": []
+  }
+}

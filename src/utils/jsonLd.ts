@@ -80,7 +80,7 @@ export function articleJsonLd(article: {
   title: string
   description: string
   path: string
-  image: string
+  image?: string
   publishedAt: string
   updatedAt?: string
   author: string
@@ -92,7 +92,7 @@ export function articleJsonLd(article: {
     description: article.description,
     url: absolute(article.path),
     mainEntityOfPage: absolute(article.path),
-    image: absolute(article.image),
+    image: article.image ? absolute(article.image) : undefined,
     datePublished: article.publishedAt,
     dateModified: article.updatedAt ?? article.publishedAt,
     author: { "@type": "Organization", name: article.author },

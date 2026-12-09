@@ -47,7 +47,18 @@ import {
   type ProjectPage,
 } from "@/schemas/projectPage.schema"
 import { unwrapApiData } from "@/schemas/apiEnvelope"
-import { insightSchema, type Insight } from "@/schemas/insight.schema"
+import {
+  serviceCategorySchema,
+  type ServiceCategory,
+} from "@/schemas/serviceCategory.schema"
+import { toServiceGoals, toServicePillars } from "@/utils/servicePillar"
+import { topicLabel } from "@/config/insights"
+import {
+  insightCategorySchema,
+  insightSchema,
+  type Insight,
+  type InsightCategoryItem,
+} from "@/schemas/insight.schema"
 import { ApiError, apiClient } from "./apiClient"
 import { isLive } from "./contentSource"
 
@@ -454,12 +465,51 @@ export const getProject = cache(
 )
 
 /**
- * The /services catalog. A service links to its own page only when that page
- * is published, so with live service pages a card never opens a 404: a
- * service whose page isn't in GET /service-pages links to its catalog card.
+ * Every service category with its services: GET /service-categories.
+ * Feeds the /services page when "service-categories" is live. Malformed
+ * categories are skipped with a warning; a failed request throws.
+ */
+export const getAllServiceCategories = cache(
+  async (): Promise<readonly ServiceCategory[]> => {
+    const endpoint = "/service-categories"
+    const response = await apiClient<unknown>(endpoint, {
+      tags: ["service-categories"],
+    })
+    const data = unwrapApiData(response, endpoint)
+    if (!Array.isArray(data)) throw new Error(`${endpoint} is not a list`)
+    return data.flatMap((record, index) => {
+      const parsed = serviceCategorySchema.safeParse(record)
+      if (parsed.success) return [parsed.data]
+      console.warn(
+        `[service-categories] Skipped category ${index}:
+${z.prettifyError(parsed.error)}`,
+      )
+      return []
+    })
+  },
+)
+
+/**
+ * The /services catalog.
+ *
+ * - Live ("service-categories"): one capability per API category, one card
+ *   per service (see src/utils/servicePillar.ts).
+ * - Otherwise: the mock catalog.
+ *
+ * A service links to its own page only when that page is published, so a
+ * card never opens a 404.
  */
 export const getServiceCatalog = cache(
   async (): Promise<readonly ServicePillar[]> => {
+    if (isLive("service-categories")) {
+      const [categories, servicePages] = await Promise.all([
+        getAllServiceCategories(),
+        getServicePageIndex(),
+      ])
+      return toServicePillars(categories, {
+        servicePages: new Set(servicePages.map(({ slug }) => slug)),
+      })
+    }
     if (!isLive("service-pages")) return serviceCatalog
     const published = new Set(
       (await getServicePageIndex()).map(({ slug }) => slug),
@@ -475,26 +525,78 @@ export const getServiceCatalog = cache(
   },
 )
 
+/**
+ * Service finder goals: live, one per API category (pointing at its
+ * services); otherwise the mock goals.
+ */
 export const getServiceGoals = cache(
-  async (): Promise<readonly ServiceGoal[]> => serviceGoals,
+  async (): Promise<readonly ServiceGoal[]> =>
+    isLive("service-categories")
+      ? toServiceGoals(await getAllServiceCategories())
+      : serviceGoals,
 )
 
 // ───────── Insights ─────────
-// Always from the API (there is no mock): GET /insights (published
-// articles), GET /insights?featured=true (homepage) and GET /insights/{slug}
-// (full article, 404 when unpublished). Articles are listed newest first.
-// An article published later renders on its first visit, so it needs no
-// rebuild. Revalidate with the "insights" tag, or "insight:<slug>" for one.
+// Always from the API (there is no mock), as the backend serves them:
+// - GET /insights: published articles, newest first (cards only).
+// - GET /insights/{slug}: one full article, 404 when not published.
+// - GET /insight-categories: topic labels and card tags, in admin order.
+// The backend caches these for 5 minutes, so the site checks every 5 minutes
+// too. An article published later renders on its first visit, with no
+// rebuild. Revalidate sooner with the "insights" tag, or "insight:<slug>".
 // If a list fails it is shown empty and the reason is logged.
 
-async function fetchInsights(
-  endpoint: "/insights" | "/insights?featured=true",
+const INSIGHTS_REVALIDATE = 300
+
+/** Topics from GET /insight-categories, in admin order; [] if it fails. */
+export const getInsightCategories = cache(
+  async (): Promise<readonly InsightCategoryItem[]> => {
+    const endpoint = "/insight-categories"
+    try {
+      const response = await apiClient<unknown>(endpoint, {
+        tags: ["insights"],
+        revalidate: INSIGHTS_REVALIDATE,
+      })
+      const data = unwrapApiData(response, endpoint)
+      if (!Array.isArray(data)) throw new Error(`${endpoint} is not a list`)
+      return data
+        .flatMap((record) => {
+          const parsed = insightCategorySchema.safeParse(record)
+          return parsed.success ? [parsed.data] : []
+        })
+        .toSorted((a, b) => a.order - b.order)
+    } catch (error) {
+      console.error(`[insights] Could not load ${endpoint}.`, error)
+      return []
+    }
+  },
+)
+
+/** Adds each article's card tag from its topic. */
+async function withTags(
+  articles: readonly z.output<typeof insightSchema>[],
 ): Promise<Insight[]> {
+  const categories = await getInsightCategories()
+  const tags = new Map(
+    categories.map(({ id, tag, label }) => [id, tag ?? label]),
+  )
+  return articles.map((article) => ({
+    ...article,
+    tag: tags.get(article.category) ?? topicLabel(article.category),
+  }))
+}
+
+/** Published articles, newest first, for /insights, the sitemap and 404. */
+export const getInsights = cache(async (): Promise<readonly Insight[]> => {
+  const endpoint = "/insights"
   try {
-    const response = await apiClient<unknown>(endpoint, { tags: ["insights"] })
+    const response = await apiClient<unknown>(endpoint, {
+      tags: ["insights"],
+      revalidate: INSIGHTS_REVALIDATE,
+    })
     const data = unwrapApiData(response, endpoint)
     if (!Array.isArray(data)) throw new Error(`${endpoint} is not a list`)
-    return data
+    const articles = data
       .flatMap((record, index) => {
         const parsed = insightSchema.safeParse(record)
         if (parsed.success) return [parsed.data]
@@ -504,22 +606,22 @@ async function fetchInsights(
         return []
       })
       .toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    return withTags(articles)
   } catch (error) {
     console.error(`[insights] Could not load ${endpoint}; none shown.`, error)
     return []
   }
-}
+})
 
-/** Published articles, newest first, for /insights, the sitemap and 404. */
-export const getInsights = cache(async (): Promise<readonly Insight[]> =>
-  fetchInsights("/insights"),
-)
-
-/** Featured articles for the homepage, newest first. */
-export const getFeaturedInsights = cache(
-  async (): Promise<readonly Insight[]> =>
-    fetchInsights("/insights?featured=true"),
-)
+/**
+ * Up to six articles for the homepage: the ones marked featured for this
+ * site, or the newest when none is featured.
+ */
+export const getHomeInsights = cache(async (): Promise<readonly Insight[]> => {
+  const articles = await getInsights()
+  const featured = articles.filter((article) => article.featured)
+  return (featured.length > 0 ? featured : articles).slice(0, 6)
+})
 
 /** One published article, or undefined when it does not exist. */
 export const getInsight = cache(
@@ -529,13 +631,15 @@ export const getInsight = cache(
     try {
       const response = await apiClient<unknown>(endpoint, {
         tags: ["insights", `insight:${slug}`],
+        revalidate: INSIGHTS_REVALIDATE,
       })
       const parsed = insightSchema.safeParse(unwrapApiData(response, endpoint))
       if (!parsed.success)
         throw new Error(`Invalid article from ${endpoint}`, {
           cause: z.prettifyError(parsed.error),
         })
-      return parsed.data
+      const [article] = await withTags([parsed.data])
+      return article
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) return undefined
       throw error

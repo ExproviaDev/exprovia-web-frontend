@@ -2,7 +2,6 @@ import Image from "next/image"
 import Link from "next/link"
 import { InsightsFilter } from "@/components/widgets/InsightsFilter"
 import { anchors, paths } from "@/config/routes"
-import { insightTag } from "@/config/insights"
 import { isRemote } from "@/utils/image"
 import type { Insight, InsightCategory } from "@/types/api.types"
 import { cn } from "@/utils/cn"
@@ -124,14 +123,16 @@ export function InsightsPage({
                 data-reveal="fade"
               >
                 <div className={styles.featuredMedia}>
-                  <Image
-                    fill
-                    preload
-                    sizes="(max-width: 1100px) 92vw, 44vw"
-                    src={featured.cover.src}
-                    unoptimized={isRemote(featured.cover.src)}
-                    alt=""
-                  />
+                  {featured.cover && (
+                    <Image
+                      fill
+                      preload
+                      sizes="(max-width: 1100px) 92vw, 44vw"
+                      src={featured.cover.src}
+                      unoptimized={isRemote(featured.cover.src)}
+                      alt=""
+                    />
+                  )}
                   <span className={styles.featuredBadge}>
                     <i aria-hidden="true" /> Editor’s pick
                   </span>
@@ -139,7 +140,7 @@ export function InsightsPage({
                 <div className={styles.featuredBody}>
                   <div className={styles.metaRow}>
                     <span className={`pill c-${featured.tone}`}>
-                      {insightTag(featured.category)}
+                      {featured.tag}
                     </span>
                     <span>{formatDate(featured.publishedAt)}</span>
                     {featured.readMinutes && (

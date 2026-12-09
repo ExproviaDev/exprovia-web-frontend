@@ -24,7 +24,7 @@ import { organization, website } from "@/utils/jsonLd"
 import {
   getBootstrapData,
   getFeaturedSolutionGroups,
-  getFeaturedInsights,
+  getHomeInsights,
 } from "@/services/contentService"
 import { getHomeServiceCards } from "@/services/serviceCategoryService"
 
@@ -47,7 +47,7 @@ export default async function Home() {
   const { homepage } = await getBootstrapData()
   const [featuredServices, insights, solutionGroups] = await Promise.all([
     getHomeServiceCards(homepage),
-    getFeaturedInsights(),
+    getHomeInsights(),
     getFeaturedSolutionGroups(),
   ])
   // Featured solution groups fill their homepage sections by id.

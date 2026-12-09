@@ -12,7 +12,11 @@ import type { BootstrapResponse, FeaturedService } from "@/types/api.types"
 import { toServiceCard } from "@/utils/serviceCategoryCard"
 import { toServiceMenuCategories } from "@/utils/serviceMenu"
 import { apiClient } from "./apiClient"
-import { getFeaturedServices, getServicePageIndex } from "./contentService"
+import {
+  getFeaturedServices,
+  getServiceCatalog,
+  getServicePageIndex,
+} from "./contentService"
 import { isLive } from "./contentSource"
 
 /** Cache tag: POST { "tags": ["service-categories"] } to /api/revalidate. */
@@ -61,8 +65,15 @@ export async function getHomeServiceCards(
 ): Promise<FeaturedService[]> {
   if (!isLive("service-categories")) return getFeaturedServices(homepage)
   try {
-    const categories = await getFeaturedServiceCategories()
-    return categories.map(toServiceCard)
+    const [categories, catalog] = await Promise.all([
+      getFeaturedServiceCategories(),
+      getServiceCatalog(),
+    ])
+    // Cards link to their capability on /services when it is listed there.
+    const catalogIds = new Set(catalog.map(({ id }) => id))
+    return categories.map((category, index) =>
+      toServiceCard(category, index, catalogIds),
+    )
   } catch (error) {
     console.error(
       "[service-categories] Could not load the homepage services; the section is hidden.",
@@ -113,12 +124,14 @@ export async function withServiceMenu(
   const others = navigation.mega_menu.filter((column) => !isServices(column))
 
   try {
-    const [menu, servicePages] = await Promise.all([
+    const [menu, servicePages, catalog] = await Promise.all([
       getServiceMenu(),
       getServicePageIndex(),
+      getServiceCatalog(),
     ])
     const services = toServiceMenuCategories(menu, {
       servicePages: new Set(servicePages.map(({ slug }) => slug)),
+      catalog,
     })
     return { ...navigation, mega_menu: [...services, ...others] }
   } catch (error) {

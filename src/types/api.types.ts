@@ -240,7 +240,7 @@ export type CatalogService = {
   name: string
   summary: string
   /** Three concrete things the engagement includes. */
-  includes: readonly [string, string, string]
+  includes: readonly string[]
   /** Slug of a published detail page under /services, when one exists. */
   slug?: string
 }

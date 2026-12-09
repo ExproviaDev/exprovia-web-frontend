@@ -3,8 +3,8 @@ import { InsightsPage } from "@/components/sections/InsightsPage"
 import { JsonLd } from "@/components/ui/JsonLd"
 import { pages } from "@/config/routes"
 import { site } from "@/config/site"
-import { insightFilters } from "@/config/insights"
-import { getInsights } from "@/services/contentService"
+import { topicLabel } from "@/config/insights"
+import { getInsightCategories, getInsights } from "@/services/contentService"
 import { breadcrumbJsonLd } from "@/utils/jsonLd"
 
 const description =
@@ -30,7 +30,19 @@ export const metadata: Metadata = {
 }
 
 export default async function InsightsRoute() {
-  const insights = await getInsights()
+  const [insights, topics] = await Promise.all([
+    getInsights(),
+    getInsightCategories(),
+  ])
+  // Filters: the API topics in admin order, then any topic it does not list.
+  // Topics without articles are hidden by the filter itself.
+  const known = new Set(topics.map(({ id }) => id))
+  const categories = [
+    ...topics.map(({ id, label }) => ({ id, label })),
+    ...[...new Set(insights.map(({ category }) => category))]
+      .filter((id) => !known.has(id))
+      .map((id) => ({ id, label: topicLabel(id) })),
+  ]
 
   return (
     <>
@@ -44,10 +56,7 @@ export default async function InsightsRoute() {
           ]}
         />
       )}
-      <InsightsPage
-        insights={insights}
-        categories={insightFilters(insights.map(({ category }) => category))}
-      />
+      <InsightsPage insights={insights} categories={categories} />
     </>
   )
 }
