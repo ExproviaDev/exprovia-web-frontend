@@ -359,7 +359,12 @@ test("Velora case study is linked, responsive, and interactive", async ({
   await page.goto("/")
   await page
     .getByRole("navigation", { name: "Main", exact: true })
-    .getByRole("link", { name: "Case Study", exact: true })
+    .getByRole("link", { name: "Case Studies", exact: true })
+    .click()
+  await expect(page).toHaveURL(/\/case-studies$/)
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /^Velora Commerce:/ })
     .click()
   await expect(page).toHaveURL(/\/case-studies\/velora$/)
   await expect(page).toHaveTitle(/Velora Commerce Case Study/)
@@ -537,7 +542,7 @@ test("Velora case study is linked, responsive, and interactive", async ({
   await expect(
     page
       .getByRole("navigation", { name: "Main", exact: true })
-      .getByRole("link", { name: "Case Study", exact: true }),
+      .getByRole("link", { name: "Case Studies", exact: true }),
   ).toBeVisible()
   expect(errors).toEqual([])
 })
@@ -791,17 +796,16 @@ test("AI chatbots service page sections, anchors and responsive layout", async (
   expect(errors).toEqual([])
 })
 
-test("dynamic routes, redirects and API route handlers", async ({
-  page,
-  request,
-}) => {
-  // The old case-study URL redirects permanently to the slug route.
-  const moved = await request.get("/case-studies", { maxRedirects: 0 })
-  expect(moved.status()).toBe(308)
-  expect(moved.headers()["location"]).toBe("/case-studies/velora")
+test("dynamic routes and API route handlers", async ({ page, request }) => {
+  const caseStudies = await request.get("/case-studies")
+  expect(caseStudies.status()).toBe(200)
   await page.goto("/case-studies")
-  await expect(page).toHaveURL(/\/case-studies\/velora$/)
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /^Velora Commerce:/ })
+    .click()
+  await expect(page).toHaveURL(/\/case-studies\/velora$/)
 
   // Only published slugs are built.
   for (const path of [
