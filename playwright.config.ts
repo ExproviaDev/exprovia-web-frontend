@@ -1,11 +1,26 @@
 import { cpSync, mkdirSync } from "node:fs"
 import { defineConfig } from "@playwright/test"
-import { fixtureApiOrigin, fixtureEnv } from "./tests/support/fixture-env.mjs"
 
 const dev = process.env.PLAYWRIGHT_DEV === "1"
 const port = Number(process.env.PLAYWRIGHT_PORT) || (dev ? 3000 : 3100)
 const hostname = dev ? "localhost" : "127.0.0.1"
 const baseURL = `http://${hostname}:${port}`
+
+// The fixture API (tests/support/fixture-api.mjs). Not imported from
+// tests/support: the Docker build leaves tests/ out but still type-checks this
+// file. Keep the port and the key in step with tests/support/fixture-env.mjs.
+const fixtureApiOrigin = `http://127.0.0.1:${Number(process.env.FIXTURE_API_PORT) || 4010}`
+
+// The site's settings in tests. Content comes from the mocks, as in CI; the
+// parts that only exist in the API (the header menus, Insights and the lead
+// form) come from the fixture API. Values set here, empty ones included,
+// override .env.local.
+const fixtureEnv = {
+  BACKEND_API_URL: `${fixtureApiOrigin}/api/v1/public`,
+  SITE_API_KEY: "test-site-key",
+  LIVE_CONTENT: "",
+  NEXT_PUBLIC_USE_MOCK: "true",
+}
 
 // The standalone server needs public/ and the static files next to it. Copy
 // them once, in the main process before the servers start: every test worker
