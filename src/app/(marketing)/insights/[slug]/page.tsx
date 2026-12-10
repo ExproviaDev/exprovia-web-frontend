@@ -5,12 +5,16 @@ import { JsonLd } from "@/components/ui/JsonLd"
 import { pages, paths } from "@/config/routes"
 import { site } from "@/config/site"
 import { getInsight, getInsights } from "@/services/contentService"
-import { articleJsonLd, breadcrumbJsonLd } from "@/utils/jsonLd"
+import { plainText } from "@/components/ui/InlineText"
+import { articleJsonLd, breadcrumbJsonLd, faqJsonLd } from "@/utils/jsonLd"
 
 type Props = { params: Promise<{ slug: string }> }
 
-/** Only published articles are built; any other slug is a 404. */
-export const dynamicParams = false
+/**
+ * Published articles are built ahead; one published later renders on its
+ * first visit, so new articles need no rebuild. Unknown slugs are a 404.
+ */
+export const dynamicParams = true
 
 export async function generateStaticParams() {
   const insights = await getInsights()
@@ -23,22 +27,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonical = site.url
     ? new URL(paths.insight(insight.slug), site.url).href
     : undefined
-  const images = site.url
-    ? [
-        {
-          url: new URL(insight.cover.src, site.url).href,
-          alt: insight.cover.alt,
-        },
-      ]
-    : undefined
+  const images =
+    site.url && insight.cover
+      ? [
+          {
+            url: new URL(insight.cover.src, site.url).href,
+            alt: insight.cover.alt,
+          },
+        ]
+      : undefined
+  // SEO fields from the dashboard, else the title and excerpt.
+  const title = insight.seo?.title ?? insight.title
+  const description = insight.seo?.description ?? insight.excerpt
   return {
-    title: insight.title,
-    description: insight.excerpt,
+    title,
+    description,
+    keywords: insight.seo?.keywords.length ? insight.seo.keywords : undefined,
     alternates: canonical ? { canonical } : undefined,
     openGraph: {
       type: "article",
-      title: insight.title,
-      description: insight.excerpt,
+      title,
+      description,
       url: canonical,
       siteName: site.name,
       publishedTime: insight.publishedAt,
@@ -48,8 +57,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: insight.title,
-      description: insight.excerpt,
+      title,
+      description,
     },
   }
 }
@@ -81,11 +90,21 @@ export default async function InsightRoute({ params }: Props) {
               title: insight.title,
               description: insight.excerpt,
               path: paths.insight(insight.slug),
-              image: insight.cover.src,
+              image: insight.cover?.src,
               publishedAt: insight.publishedAt,
               updatedAt: insight.updatedAt,
               author: insight.author.name,
             }),
+            ...(insight.faqs.length > 0
+              ? [
+                  faqJsonLd(
+                    insight.faqs.map(({ question, answer }) => ({
+                      question,
+                      answer: plainText(answer),
+                    })),
+                  ),
+                ]
+              : []),
             breadcrumbJsonLd([
               { name: "Home", path: "/" },
               { name: "Insights", path: pages.insights },

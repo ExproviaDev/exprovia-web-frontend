@@ -1,0 +1,53 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "ai-agents",
+      "label": "AI & Agents",
+      "tag": "AI & Agents",
+      "tone": "p",
+      "color": "#5B3DF5",
+      "order": 0
+    },
+    {
+      "id": "automation-integrations",
+      "label": "Automation & Integrations",
+      "tag": "Automation",
+      "tone": "s",
+      "color": "#E85F2A",
+      "order": 1
+    },
+    {
+      "id": "web-development",
+      "label": "Web Development",
+      "tag": "Web Development",
+      "tone": "t",
+      "color": "#0B8F6E",
+      "order": 2
+    },
+    {
+      "id": "mobile-desktop",
+      "label": "Mobile & Desktop",
+      "tag": "Mobile & Desktop",
+      "tone": "p",
+      "color": "#5B3DF5",
+      "order": 3
+    },
+    {
+      "id": "saas-product",
+      "label": "SaaS & Product",
+      "tag": "SaaS",
+      "tone": "s",
+      "color": "#E85F2A",
+      "order": 4
+    },
+    {
+      "id": "engineering-delivery",
+      "label": "Engineering & Delivery",
+      "tag": "Engineering",
+      "tone": "t",
+      "color": "#0B8F6E",
+      "order": 5
+    }
+  ]
+}

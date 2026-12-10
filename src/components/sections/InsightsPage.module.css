@@ -365,6 +365,84 @@
   font-size: var(--text-size-14);
 }
 
+/* Blocks and inline marks from the dashboard editor. */
+.prose > h3 {
+  margin-top: var(--space-30);
+  font-size: clamp(var(--text-size-20), 1.8vw, var(--text-size-22));
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  scroll-margin-top: 104px;
+}
+.prose strong {
+  color: var(--palette-ink);
+  font-weight: 650;
+}
+.prose a:not([class]) {
+  color: var(--P);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bodyImage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-18);
+}
+.bodyImage figcaption {
+  margin-top: var(--space-10);
+  color: var(--mut);
+  font-size: var(--text-size-14);
+  text-align: center;
+}
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--palette-ink-opacity-10);
+  border-radius: var(--radius-16);
+}
+.tableWrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-size-15);
+  line-height: 1.5;
+}
+.tableWrap th,
+.tableWrap td {
+  padding: var(--space-12) var(--space-16);
+  border-bottom: 1px solid var(--palette-ink-opacity-10);
+  text-align: left;
+  vertical-align: top;
+}
+.tableWrap th {
+  background: var(--palette-brand-purple-opacity-7);
+  font-weight: 650;
+}
+.tableWrap tr:last-child td {
+  border-bottom: 0;
+}
+.code {
+  overflow-x: auto;
+  padding: var(--space-18) var(--space-20);
+  border-radius: var(--radius-16);
+  background: var(--palette-ink);
+  color: var(--palette-white-opacity-70);
+  font-size: var(--text-size-14);
+  line-height: 1.6;
+}
+.code code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+}
+.faqs {
+  margin-top: var(--space-44);
+}
+.faqs h2 {
+  margin-bottom: var(--space-20);
+  font-size: clamp(var(--text-size-24), 2.4vw, var(--text-size-30));
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  scroll-margin-top: 104px;
+}
+
 .articleFoot {
   margin-top: var(--space-44);
   padding-top: var(--space-24);

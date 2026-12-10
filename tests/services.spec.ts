@@ -1,41 +1,64 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
 
-test("service overview shows every capability and links to chatbot details", async ({
+/**
+ * /services is built from GET /service-categories (or the mock catalog), so
+ * these tests read the capabilities and services from the page instead of
+ * expecting fixed names and counts. The mapping itself is tested in
+ * tests/serviceCategories.spec.ts.
+ */
+
+const countText = (services: number, capabilities: number) =>
+  `Showing ${services} service${services === 1 ? "" : "s"} in ${capabilities} capabilit${capabilities === 1 ? "y" : "ies"}`
+
+/** The capability sections and service cards on /services. */
+function catalog(page: Page) {
+  const root = page.locator("#capabilities")
+  return {
+    root,
+    sections: root.locator("section[id]:visible"),
+    cards: root.locator("li[id]:visible"),
+    filters: page.getByRole("group", { name: "Filter by capability" }),
+  }
+}
+
+test("service overview lists every capability and filters by one", async ({
   page,
 }) => {
   await page.goto("/services")
   await expect(
     page.getByRole("heading", { level: 1, name: /Build smarter/ }),
   ).toBeVisible()
-  await expect(page.locator("#capabilities section[id]")).toHaveCount(6)
+  const { root, sections, cards, filters } = catalog(page)
+  const capabilities = await sections.count()
+  const services = await cards.count()
+  expect(capabilities).toBeGreaterThan(0)
+  await expect(page.getByText(countText(services, capabilities))).toBeVisible()
+  // The hero counts match the catalog.
+  await expect(page.locator("dl").first()).toContainText(`${capabilities}`)
 
-  await page
-    .getByRole("group", { name: "Filter by capability" })
-    .getByRole("button", { name: /AI Web & Product/ })
-    .click()
-  await expect(page.locator("#capabilities section[id]:visible")).toHaveCount(1)
-  await expect(
-    page.getByText("Showing 5 services in 1 capability"),
-  ).toBeVisible()
+  // Filter to the first capability, then back to all.
+  const first = sections.first()
+  const title = (await first.locator("h3").first().innerText()).trim()
+  const inFirst = await first.locator("li[id]").count()
+  await filters.getByRole("button", { name: new RegExp(title) }).click()
+  await expect(sections).toHaveCount(1)
+  await expect(page.getByText(countText(inFirst, 1))).toBeVisible()
+  await filters.getByRole("button", { name: /All services/ }).click()
+  await expect(cards).toHaveCount(services)
 
-  await page
-    .getByRole("group", { name: "Filter by capability" })
-    .getByRole("button", { name: /All services/ })
-    .click()
-  await page.getByRole("link", { name: /Explore AI Chatbots/ }).click()
-  await expect(page).toHaveURL(/\/services\/ai-chatbots$/)
-  await expect(
-    page.getByRole("heading", {
-      level: 1,
-      name: /AI chatbots that know your business/,
-    }),
-  ).toBeVisible()
+  // A service with a published page links to it.
+  const link = root.locator("a[href^='/services/']").first()
+  if ((await link.count()) > 0) {
+    const href = await link.getAttribute("href")
+    await link.click()
+    await expect(page).toHaveURL(new RegExp(`${href}$`))
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+  }
 })
 
 test("service overview fits a narrow mobile viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/services")
-
   await expect(
     page.getByRole("heading", { level: 1, name: /Build smarter/ }),
   ).toBeVisible()
@@ -44,69 +67,60 @@ test("service overview fits a narrow mobile viewport", async ({ page }) => {
     viewport: document.documentElement.clientWidth,
   }))
   expect(widths.document).toBeLessThanOrEqual(widths.viewport)
-  await page
-    .getByRole("group", { name: "Filter by capability" })
-    .getByRole("button", { name: /AI Growth & Search/ })
-    .click()
-  await expect(page.locator("#capabilities section[id]:visible")).toHaveCount(1)
+  const { sections, filters } = catalog(page)
+  await filters.getByRole("button").nth(1).click()
+  await expect(sections).toHaveCount(1)
 })
 
-test("services catalog lists every service and filters, searches and deep-links", async ({
+test("services catalog searches, deep-links and works with the finder", async ({
   page,
 }) => {
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   await page.setViewportSize({ width: 1440, height: 900 })
 
-  // Mega menu links open the matching card on /services.
+  // A mega menu column opens its capability on /services.
   await page.goto("/")
   await page.getByRole("button", { name: "Services", exact: true }).hover()
-  await page
-    .locator("#panel-services")
-    .getByRole("link", { name: "AI Commerce", exact: true })
-    .click()
-  await expect(page).toHaveURL(/\/services#ai-commerce$/)
-  await expect(page.locator("#ai-commerce")).toBeInViewport()
+  const column = page
+    .locator("#panel-services h3 a, #panel-services .va")
+    .first()
+  const columnHref = await column.getAttribute("href")
+  await column.click()
+  await expect(page).toHaveURL(new RegExp(`${columnHref}$`))
+  if (columnHref?.includes("#"))
+    await expect(
+      page.locator(columnHref.slice(columnHref.indexOf("#"))),
+    ).toBeInViewport()
 
-  const catalog = page.locator("#capabilities")
-  const cards = catalog.locator("li[id]:visible")
-  await expect(cards).toHaveCount(30)
-  await expect(
-    page.getByText("Showing 30 services in 6 capabilities"),
-  ).toBeVisible()
+  const { root, cards, filters } = catalog(page)
+  const total = await cards.count()
 
-  // Filter by capability.
-  const filters = page.getByRole("group", { name: "Filter by capability" })
-  await filters.getByRole("button", { name: /AI Commerce/ }).click()
-  await expect(cards).toHaveCount(5)
-  await expect(
-    page.getByText("Showing 5 services in 1 capability"),
-  ).toBeVisible()
-
-  // Search across all capabilities.
-  await filters.getByRole("button", { name: /All services/ }).click()
-  await page.getByRole("searchbox", { name: "Search services" }).fill("ocr")
-  await expect(cards).toHaveCount(1)
-  await expect(catalog.locator("#document-processing")).toBeVisible()
-  await page
-    .getByRole("searchbox", { name: "Search services" })
-    .fill("zzzz nothing")
+  // Search by a service name, then a term that matches nothing.
+  const firstCard = cards.first()
+  const firstId = await firstCard.getAttribute("id")
+  const name = (await firstCard.locator("h4, h3").first().innerText()).trim()
+  const search = page.getByRole("searchbox", { name: "Search services" })
+  await search.fill(name)
+  await expect(root.locator(`#${firstId}`)).toBeVisible()
+  await search.fill("zzzz nothing")
   await expect(page.getByText(/No services match/)).toBeVisible()
   await page.getByRole("button", { name: "Clear search" }).click()
-  await expect(cards).toHaveCount(30)
+  await expect(cards).toHaveCount(total)
 
   // The finder recommends services and links to their cards, clearing filters.
-  await filters.getByRole("button", { name: /AI Commerce/ }).click()
-  await page.getByRole("button", { name: "Save team time" }).click()
-  await page.getByRole("link", { name: /Workflow Automation/ }).click()
-  await expect(page).toHaveURL(/#workflow-automation$/)
-  await expect(page.locator("#workflow-automation")).toBeInViewport()
-  await expect(cards).toHaveCount(30)
-
-  // The published service links to its own page.
-  await expect(
-    catalog.getByRole("link", { name: /Explore AI Chatbots/ }),
-  ).toHaveAttribute("href", "/services/ai-chatbots")
+  await filters.getByRole("button").nth(1).click()
+  const finder = page.locator("#service-finder")
+  if ((await finder.count()) > 0) {
+    const goal = finder.getByRole("button", { pressed: false }).last()
+    await goal.click()
+    const pick = finder.locator("[data-active] ol a").first()
+    const target = await pick.getAttribute("href")
+    await pick.click()
+    await expect(page).toHaveURL(new RegExp(`${target}$`))
+    await expect(page.locator(target!)).toBeInViewport()
+    await expect(cards).toHaveCount(total)
+  }
 
   for (const width of [360, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 })
@@ -125,18 +139,14 @@ test("services hero map and delivery process are interactive", async ({
 
   // Choosing a capability on the hero map shows its services.
   const map = page.getByRole("group", { name: "Choose a capability" })
-  const integrations = map.getByRole("button", { name: "Integrations" })
-  await integrations.click()
-  await expect(integrations).toHaveAttribute("aria-pressed", "true")
+  const option = map.getByRole("button").last()
+  await option.click()
+  await expect(option).toHaveAttribute("aria-pressed", "true")
   const hero = page.getByRole("main").locator("section").first()
-  await expect(hero.getByText("AI Integration & Data")).toBeVisible()
-  await hero.getByRole("link", { name: "MCP Servers & Tools" }).click()
-  await expect(page).toHaveURL(/#mcp-servers-tools$/)
-
-  // The finder shows a hint on each goal card.
-  await expect(
-    page.getByRole("button", { name: /Save team time/ }),
-  ).toContainText("Workflows, documents and CRM sync")
+  const serviceLink = hero.locator("a[href^='#']").last()
+  const anchor = await serviceLink.getAttribute("href")
+  await serviceLink.click()
+  await expect(page).toHaveURL(new RegExp(`${anchor}$`))
 
   // Process steps work as tabs, with arrow-key support.
   const steps = page.getByRole("tablist", { name: "Delivery steps" })

@@ -67,15 +67,43 @@ Authorization: Bearer <REVALIDATION_SECRET>
 
 ## Connected sections
 
-| Section (homepage)                   | Resource name        | Endpoint                                          | Files                                                                                                         |
-| ------------------------------------ | -------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| What we build                        | `service-categories` | `GET /service-categories?featured=true`           | `serviceCategoryService.ts`, `serviceCategory.schema.ts`, `serviceCategoryCard.ts`                            |
-| Services mega menu (header)          | always (no mock)     | `GET /service-categories/menu`                    | `serviceCategoryService.ts` (`withServiceMenu`), `serviceCategory.schema.ts`, `serviceMenu.ts`                |
-| Service pages (`/services/{slug}`)   | `service-pages`      | `GET /service-pages`, `GET /service-pages/{slug}` | `contentService.ts` (`getServicePageIndex`, `getServiceDetail`, `getServiceCatalog`), `servicePage.schema.ts` |
-| Solutions mega menu (header)         | always (no mock)     | `GET /solutions/menu`                             | `solutionMenuService.ts` (`withSolutionMenu`), `solutionMenu.schema.ts`, `solutionMenu.ts`                    |
-| Industries + Solutions by goal       | `solutions`          | `GET /solutions?featured=true`                    | `contentService.ts` (`getFeaturedSolutionGroups`), `IndustriesSection.tsx`, `BusinessGoalsSection.tsx`        |
-| /solutions                           | `solutions`          | `GET /solutions`                                  | `contentService.ts` (`getSolutionCatalog`, `getSolutionGroups`, `getSolutionPageIndex`)                       |
-| Solution pages (`/solutions/{slug}`) | `solutions`          | `GET /solutions/{slug}`                           | `contentService.ts` (`getSolutionPage`), `solutionPage.schema.ts`                                             |
+| Section (homepage)                             | Resource name        | Endpoint                                                           | Files                                                                                                                               |
+| ---------------------------------------------- | -------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| What we build                                  | `service-categories` | `GET /service-categories?featured=true`                            | `serviceCategoryService.ts`, `serviceCategory.schema.ts`, `serviceCategoryCard.ts`                                                  |
+| /services page (catalog + service finder)      | `service-categories` | `GET /service-categories`                                          | `contentService.ts` (`getAllServiceCategories`, `getServiceCatalog`, `getServiceGoals`), `servicePillar.ts`                         |
+| Services mega menu (header)                    | always (no mock)     | `GET /service-categories/menu`                                     | `serviceCategoryService.ts` (`withServiceMenu`), `serviceCategory.schema.ts`, `serviceMenu.ts`                                      |
+| Service pages (`/services/{slug}`)             | `service-pages`      | `GET /service-pages`, `GET /service-pages/{slug}`                  | `contentService.ts` (`getServicePageIndex`, `getServiceDetail`, `getServiceCatalog`), `servicePage.schema.ts`                       |
+| Solutions mega menu (header)                   | always (no mock)     | `GET /solutions/menu`                                              | `solutionMenuService.ts` (`withSolutionMenu`), `solutionMenu.schema.ts`, `solutionMenu.ts`                                          |
+| Industries + Solutions by goal                 | `solutions`          | `GET /solutions?featured=true`                                     | `contentService.ts` (`getFeaturedSolutionGroups`), `IndustriesSection.tsx`, `BusinessGoalsSection.tsx`                              |
+| /solutions                                     | `solutions`          | `GET /solutions`                                                   | `contentService.ts` (`getSolutionCatalog`, `getSolutionGroups`, `getSolutionPageIndex`)                                             |
+| Solution pages (`/solutions/{slug}`)           | `solutions`          | `GET /solutions/{slug}`                                            | `contentService.ts` (`getSolutionPage`), `solutionPage.schema.ts`                                                                   |
+| Insights (home, /insights, `/insights/{slug}`) | always (no mock)     | `GET /insights`, `GET /insights/{slug}`, `GET /insight-categories` | `contentService.ts` (`getInsights`, `getHomeInsights`, `getInsight`, `getInsightCategories`), `insight.schema.ts`, `InlineText.tsx` |
+
+### Insights: how it works
+
+Matches the backend's public insight service
+(`src/services/insightPage.service.ts` in exprovia-core-backend).
+
+- There is no mock: every article comes from the API. Until one is
+  published, /insights shows "New articles are on the way" and the homepage
+  section is hidden.
+- `GET /insights` sends cards; `GET /insights/{slug}` adds `seo`,
+  `takeaways`, `body`, `faqs` and `related`. Topic labels and card tags come
+  from `GET /insight-categories`.
+- The homepage shows up to six articles marked featured for this site, or
+  the newest six when none is featured. The API has no `?featured=true`
+  filter; the site reads `featured` from each card.
+- Body blocks: `heading` (level 2 or 3; level 2 feeds the table of
+  contents), `paragraph`, `list`, `callout`, `quote`, `image`, `table` and
+  `code`. Unknown types are skipped. Running text may hold `**bold**` and
+  `[text](link)`; `InlineText` renders it without HTML.
+- `seo.title`, `seo.description` and `seo.keywords` feed the page metadata;
+  FAQs also become FAQ structured data.
+- An article without a cover picture still shows, without an image.
+  Cloudinary pictures are shown without Next.js image optimization.
+- The backend caches answers for 5 minutes, and so does the site: a
+  dashboard change shows within about 5 minutes. To show it at once, POST
+  `{ "tags": ["insights"] }` (or `insight:<slug>`) to `/api/revalidate`.
 
 ### Solutions: how it works
 
@@ -96,6 +124,21 @@ Authorization: Bearer <REVALIDATION_SECRET>
 - Sections the API doesn't send are hidden: today that is the Live demo,
   the testimonial and "Services we use" (`demo`, `testimonial`,
   `serviceIds`).
+
+### /services page: field mapping
+
+| API field                                                    | On /services                                                                               |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `slug`, `name`                                               | Capability anchor (`/services#{slug}`) and title                                           |
+| `tagline`, `description`                                     | Capability tagline and text; the tagline is also the service finder goal                   |
+| `color`, `icon`                                              | Accent tone, icon and illustration (same rules as the homepage cards)                      |
+| `tags`                                                       | Hint on the service finder goal                                                            |
+| `services[].slug`, `title`, `shortDescription`, `cardPoints` | Service card anchor, name, text and tick list                                              |
+| `services[].pagePublished`                                   | The card links to `/services/{slug}` only when this is true **and** the site has that page |
+
+Counts (capabilities, services) are worked out from the API. The Services
+mega menu and the homepage cards link to these anchors. A category without
+services still shows as a capability but gets no finder goal.
 
 ### What we build: field mapping
 

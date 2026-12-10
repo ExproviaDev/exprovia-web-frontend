@@ -12,7 +12,7 @@ import type { FeaturedService, Tone } from "@/types/api.types"
 type Visual = NonNullable<FeaturedService["visual"]>
 
 /** The site's three accent tones, matched from the API's hex colours. */
-const toneByColor: Record<string, Tone> = {
+export const toneByColor: Record<string, Tone> = {
   "#5b3df5": "p", // brand purple
   "#e85f2a": "s", // brand orange
   "#0b8f6e": "t", // brand teal
@@ -44,12 +44,23 @@ const visualByIcon: Record<string, Visual> = {
 
 const tones: readonly Tone[] = ["p", "s", "t"]
 
-/** Categories with a section on /services, so their cards can link to it. */
-const catalogIds = new Set(serviceCatalog.map(({ id }) => id))
+/** A category's accent tone: from its colour, else rotating by position. */
+export const categoryTone = (category: ServiceCategory, index: number): Tone =>
+  toneByColor[category.color?.toLowerCase() ?? ""] ??
+  tones[index % tones.length] ??
+  "p"
+
+/** A category's illustration: drawn for its slug, else closest to its icon. */
+export const categoryVisual = (category: ServiceCategory): Visual =>
+  visualBySlug[category.slug] ??
+  visualByIcon[category.icon ?? ""] ??
+  "operations"
 
 export function toServiceCard(
   category: ServiceCategory,
   index: number,
+  /** Categories with a section on /services, so a card can link to it. */
+  catalogIds: ReadonlySet<string> = new Set(serviceCatalog.map(({ id }) => id)),
 ): FeaturedService {
   return {
     id: category.slug,
@@ -66,13 +77,7 @@ export function toServiceCard(
       ? paths.catalog(category.slug)
       : pages.services,
     // An unknown colour falls back to rotating tones, so cards still vary.
-    tone:
-      toneByColor[category.color?.toLowerCase() ?? ""] ??
-      tones[index % tones.length] ??
-      "p",
-    visual:
-      visualBySlug[category.slug] ??
-      visualByIcon[category.icon ?? ""] ??
-      "operations",
+    tone: categoryTone(category, index),
+    visual: categoryVisual(category),
   }
 }

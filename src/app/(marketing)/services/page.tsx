@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     type: "website",
     title: `AI Services & Software Development | ${site.name}`,
     description:
-      "Six connected capabilities to help your business build smarter, move faster and grow with AI.",
+      "Connected AI capabilities to help your business build smarter, move faster and grow with AI.",
     url: site.url ? new URL(pages.services, site.url).href : undefined,
     siteName: site.name,
   },
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: `AI Services & Software Development | ${site.name}`,
     description:
-      "Six connected capabilities to help your business build smarter, move faster and grow with AI.",
+      "Connected AI capabilities to help your business build smarter, move faster and grow with AI.",
   },
 }
 
@@ -37,8 +37,6 @@ export default async function ServicesPage() {
     getServiceCatalog(),
     getServiceGoals(),
   ])
-  const [firstGoal, ...otherGoals] = goals
-  if (!firstGoal) throw new Error("The service finder needs at least one goal")
 
   return (
     <>
@@ -53,10 +51,7 @@ export default async function ServicesPage() {
           ]}
         />
       )}
-      <ServicesOverviewPage
-        pillars={pillars}
-        goals={[firstGoal, ...otherGoals]}
-      />
+      <ServicesOverviewPage pillars={pillars} goals={goals} />
     </>
   )
 }

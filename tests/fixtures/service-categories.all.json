@@ -1,0 +1,136 @@
+{
+  "success": true,
+  "data": [
+    {
+      "slug": "ai-web-product",
+      "name": "AI Web & Product",
+      "tagline": "Build digital products that work smarter.",
+      "description": "Fast, modern websites, web apps and SaaS products with AI features built in from day one, on WordPress, Shopify or custom Next.js.",
+      "cardDescription": "Fast, modern websites, web apps and SaaS MVPs designed with AI features from day one — smart search, personalised content and built-in assistants. We build on WordPress, Shopify or custom Next.js, depending on what fits your business.",
+      "tags": ["AI Websites", "WordPress", "SaaS & MVP"],
+      "icon": "code",
+      "color": "#E85F2A",
+      "imageUrl": null,
+      "isFeatured": true,
+      "services": [
+        {
+          "slug": "custom-software",
+          "title": "Custom Software",
+          "shortDescription": "Web apps, portals and internal tools built around how your business works, with weekly demos and code you own.",
+          "icon": "code",
+          "cardPoints": ["Fixed scope", "Weekly demos", "You own the code"],
+          "pagePublished": true,
+          "isFeatured": false
+        }
+      ]
+    },
+    {
+      "slug": "ai-commerce",
+      "name": "AI Commerce",
+      "tagline": "Turn more visits into customers.",
+      "description": "Intelligent shopping experiences on Shopify and WooCommerce, from product discovery to order questions and store operations.",
+      "cardDescription": "WooCommerce and Shopify stores that help shoppers find the right product, recommend what to buy next and answer questions about orders and returns. The result is higher basket value and far fewer support tickets.",
+      "tags": ["Shopping Assistant", "Smart Search", "Upsell"],
+      "icon": "cart",
+      "color": "#0B8F6E",
+      "imageUrl": null,
+      "isFeatured": true,
+      "services": [
+        {
+          "slug": "ai-shopping-assistant",
+          "title": "AI Shopping Assistant",
+          "shortDescription": "An AI assistant for your online shop that answers product questions, suggests the right items and helps visitors check out.",
+          "icon": "cart",
+          "cardPoints": [
+            "Answers 24/7",
+            "Knows your products",
+            "Works with your shop"
+          ],
+          "pagePublished": true,
+          "isFeatured": false
+        }
+      ]
+    },
+    {
+      "slug": "ai-integration-data",
+      "name": "AI Integration & Data",
+      "tagline": "Make your systems work as one.",
+      "description": "Connect language models to your CRM, ERP, documents and databases securely, so scattered information becomes answers your team can act on.",
+      "cardDescription": "Connect large language models to your CRM, ERP, documents and databases securely. We build MCP servers, API integrations and document AI that turn scattered information into answers your team can act on.",
+      "tags": ["LLM APIs", "MCP", "CRM & ERP"],
+      "icon": "connect",
+      "color": "#5B3DF5",
+      "imageUrl": null,
+      "isFeatured": true,
+      "services": [
+        {
+          "slug": "cloud-architecture",
+          "title": "Cloud Architecture & DevOps",
+          "shortDescription": "Cloud setups that stay fast, safe and affordable as you grow, with automated deploys your team can trust.",
+          "icon": "database",
+          "cardPoints": [
+            "AWS, Azure or GCP",
+            "Automated deploys",
+            "Lower cloud bills"
+          ],
+          "pagePublished": true,
+          "isFeatured": false
+        }
+      ]
+    },
+    {
+      "slug": "ai-growth-search",
+      "name": "AI Growth & Search",
+      "tagline": "Be found. Be chosen. Grow.",
+      "description": "Get found in Google and in AI answers, then convert more of your visitors with conversion design, content and AI lead scoring.",
+      "cardDescription": "Get found in Google and in AI answers, then convert more of the visitors you get. We combine technical SEO, answer-engine optimisation, conversion design and AI lead scoring into one growth system.",
+      "tags": ["SEO & AEO", "CRO", "Lead Scoring"],
+      "icon": "chart",
+      "color": "#E85F2A",
+      "imageUrl": null,
+      "isFeatured": true,
+      "services": [
+        {
+          "slug": "ai-seo-content",
+          "title": "AI SEO & Content",
+          "shortDescription": "SEO and content built for how people search today, on Google and in AI answers, so the right customers find you.",
+          "icon": "search",
+          "cardPoints": [
+            "Google and AI search",
+            "Content that converts",
+            "Monthly reports"
+          ],
+          "pagePublished": true,
+          "isFeatured": false
+        }
+      ]
+    },
+    {
+      "slug": "ai-strategy-ops",
+      "name": "AI Strategy & Ops",
+      "tagline": "Make AI a lasting advantage.",
+      "description": "Start with a clear plan and keep improving after launch, with the security, monitoring and cost controls that keep AI accurate, safe and affordable.",
+      "cardDescription": "Start with a clear plan and keep improving after launch. Discovery workshops, security guardrails, monitoring and token-cost tuning make sure your AI systems stay accurate, safe and affordable over time.",
+      "tags": ["Strategy", "Guardrails", "LLMOps"],
+      "icon": "shield",
+      "color": "#0B8F6E",
+      "imageUrl": null,
+      "isFeatured": true,
+      "services": [
+        {
+          "slug": "ai-strategy-roadmap",
+          "title": "AI Strategy & Roadmap",
+          "shortDescription": "A clear plan for where AI helps your business most, what it costs and how to roll it out safely, step by step.",
+          "icon": "target",
+          "cardPoints": [
+            "Clear priorities",
+            "Costs and returns",
+            "Safe rollout"
+          ],
+          "pagePublished": true,
+          "isFeatured": false
+        }
+      ]
+    }
+  ]
+}

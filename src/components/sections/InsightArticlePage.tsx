@@ -1,7 +1,8 @@
 import Image from "next/image"
 import Link from "next/link"
 import { anchors, pages } from "@/config/routes"
-import { insightTag } from "@/mocks/insights.mock"
+import { InlineText } from "@/components/ui/InlineText"
+import { isRemote } from "@/utils/image"
 import type { Insight, InsightBlock } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import { InsightCard } from "./InsightCard"
@@ -12,15 +13,25 @@ import shared from "./WorkPage.module.css"
 function Block({ block }: { block: InsightBlock }) {
   switch (block.type) {
     case "heading":
-      return <h2 id={block.id}>{block.text}</h2>
+      return block.level === 3 ? (
+        <h3 id={block.id}>{block.text}</h3>
+      ) : (
+        <h2 id={block.id}>{block.text}</h2>
+      )
     case "paragraph":
-      return <p>{block.text}</p>
+      return (
+        <p>
+          <InlineText text={block.text} />
+        </p>
+      )
     case "list": {
       const List = block.ordered ? "ol" : "ul"
       return (
         <List>
-          {block.items.map((item) => (
-            <li key={item}>{item}</li>
+          {block.items.map((item, index) => (
+            <li key={index}>
+              <InlineText text={item} />
+            </li>
           ))}
         </List>
       )
@@ -28,9 +39,54 @@ function Block({ block }: { block: InsightBlock }) {
     case "callout":
       return (
         <aside className={styles.callout}>
-          <b>{block.title}</b>
-          <p>{block.text}</p>
+          {block.title && <b>{block.title}</b>}
+          <p>
+            <InlineText text={block.text} />
+          </p>
         </aside>
+      )
+    case "image":
+      return (
+        <figure className={styles.bodyImage}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- dashboard pictures come from Cloudinary at any size */}
+          <img src={block.src} alt={block.alt} loading="lazy" />
+          {block.caption && <figcaption>{block.caption}</figcaption>}
+        </figure>
+      )
+    case "table":
+      return (
+        <div className={styles.tableWrap}>
+          <table>
+            {block.header.length > 0 && (
+              <thead>
+                <tr>
+                  {block.header.map((cell, index) => (
+                    <th key={index} scope="col">
+                      <InlineText text={cell} />
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+            )}
+            <tbody>
+              {block.rows.map((row, rowIndex) => (
+                <tr key={rowIndex}>
+                  {row.map((cell, index) => (
+                    <td key={index}>
+                      <InlineText text={cell} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
+    case "code":
+      return (
+        <pre className={styles.code} data-language={block.language}>
+          <code>{block.code}</code>
+        </pre>
       )
     case "quote":
       return (
@@ -51,10 +107,16 @@ export function InsightArticlePage({
   insight: Insight
   related: readonly Insight[]
 }) {
-  const toc = insight.body.filter(
-    (block): block is Extract<InsightBlock, { type: "heading" }> =>
-      block.type === "heading",
-  )
+  // Table of contents: the main (level 2) headings, then the FAQ.
+  const toc = [
+    ...insight.body.filter(
+      (block): block is Extract<InsightBlock, { type: "heading" }> =>
+        block.type === "heading" && block.level === 2,
+    ),
+    ...(insight.faqs.length > 0
+      ? [{ id: "faq", text: "Frequently asked questions" }]
+      : []),
+  ]
   const initials = insight.author.name
     .split(" ")
     .slice(0, 2)
@@ -87,10 +149,10 @@ export function InsightArticlePage({
           </nav>
           <header className={styles.articleHead}>
             <div className={styles.metaRow}>
-              <span className={`pill c-${insight.tone}`}>
-                {insightTag(insight.category)}
-              </span>
-              <span>{insight.readMinutes} min read</span>
+              <span className={`pill c-${insight.tone}`}>{insight.tag}</span>
+              {insight.readMinutes && (
+                <span>{insight.readMinutes} min read</span>
+              )}
             </div>
             <h1 id="article-title">{insight.title}</h1>
             <p className={styles.dek}>{insight.excerpt}</p>
@@ -118,15 +180,18 @@ export function InsightArticlePage({
               </div>
             </div>
           </header>
-          <figure className={styles.cover}>
-            <Image
-              fill
-              preload
-              sizes="(max-width: 1240px) 92vw, 1160px"
-              src={insight.cover.src}
-              alt={insight.cover.alt}
-            />
-          </figure>
+          {insight.cover && (
+            <figure className={styles.cover}>
+              <Image
+                fill
+                preload
+                sizes="(max-width: 1240px) 92vw, 1160px"
+                src={insight.cover.src}
+                unoptimized={isRemote(insight.cover.src)}
+                alt={insight.cover.alt}
+              />
+            </figure>
+          )}
         </div>
       </section>
 
@@ -174,7 +239,9 @@ export function InsightArticlePage({
                         >
                           <path d="M5 12l5 5L20 7" />
                         </svg>
-                        {item}
+                        <span>
+                          <InlineText text={item} />
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -183,6 +250,21 @@ export function InsightArticlePage({
               {insight.body.map((block, index) => (
                 <Block key={index} block={block} />
               ))}
+              {insight.faqs.length > 0 && (
+                <section className={styles.faqs} aria-labelledby="faq">
+                  <h2 id="faq">Frequently asked questions</h2>
+                  <div className="faq-l glass">
+                    {insight.faqs.map(({ question, answer }) => (
+                      <details key={question}>
+                        <summary>{question}</summary>
+                        <p>
+                          <InlineText text={answer} />
+                        </p>
+                      </details>
+                    ))}
+                  </div>
+                </section>
+              )}
               <footer className={styles.articleFoot}>
                 <Link href={pages.insights} className={styles.backLink}>
                   <span aria-hidden="true">←</span> All insights

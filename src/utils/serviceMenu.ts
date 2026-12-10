@@ -1,7 +1,6 @@
 import { pages, paths } from "@/config/routes"
-import { serviceCatalog } from "@/mocks/serviceCatalog.mock"
 import type { ServiceMenuCategory } from "@/schemas/serviceCategory.schema"
-import type { MegaMenuCategory, Tone } from "@/types/api.types"
+import type { MegaMenuCategory, ServicePillar, Tone } from "@/types/api.types"
 import { menuIcons, serviceMenuIcons } from "./menuIcons"
 
 /**
@@ -12,18 +11,19 @@ import { menuIcons, serviceMenuIcons } from "./menuIcons"
 
 const tones: readonly Tone[] = ["p", "s", "t"]
 
-/** Categories with a section on /services, with that section's tone. */
-const catalogTones = new Map(serviceCatalog.map(({ id, tone }) => [id, tone]))
-
 export function toServiceMenuCategories(
   menu: readonly ServiceMenuCategory[],
   {
     servicePages,
+    catalog,
   }: {
     /** Slugs of service pages the site can render at /services/{slug}. */
     servicePages: ReadonlySet<string>
+    /** The capabilities on /services, for each column's link and tone. */
+    catalog: readonly ServicePillar[]
   },
 ): MegaMenuCategory[] {
+  const catalogTones = new Map(catalog.map(({ id, tone }) => [id, tone]))
   return menu.map((category, index) => {
     const id = `services-${index + 1}`
     // Link only to routes that exist: the category's section on /services,

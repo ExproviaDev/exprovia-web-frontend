@@ -1,8 +1,20 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
 
-test("header Insights link opens the insights page, which filters articles", async ({
-  page,
-}) => {
+/**
+ * Insights come only from the API (GET /insights), so these tests work with
+ * whatever is published: articles, or none yet. The article contract is
+ * tested in tests/insightSchema.spec.ts.
+ */
+
+/** The slug of the first listed article, or undefined when none exist. */
+async function firstArticle(page: Page): Promise<string | undefined> {
+  await page.goto("/insights")
+  const card = page.locator("#articles .post").first()
+  if ((await card.count()) === 0) return undefined
+  return (await card.getAttribute("href"))?.replace("/insights/", "")
+}
+
+test("header Insights link opens the insights page", async ({ page }) => {
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -23,83 +35,56 @@ test("header Insights link opens the insights page, which filters articles", asy
       .locator("[aria-current]"),
   ).toHaveText("Insights")
 
-  const cards = page.locator("#articles .post:visible")
-  await expect(cards).toHaveCount(6)
-  await expect(page.getByText("Showing 6 articles")).toBeVisible()
-
-  const filters = page.getByRole("group", { name: "Filter articles by topic" })
-  await filters.getByRole("button", { name: /Security/ }).click()
-  await expect(cards).toHaveCount(1)
-  await expect(cards.first()).toContainText("Keeping your data safe")
-  await expect(page.getByText("Showing 1 article in Security")).toBeVisible()
-  await filters.getByRole("button", { name: /All articles/ }).click()
-  await expect(cards).toHaveCount(6)
-
-  // The featured article opens its page.
-  await page
-    .getByRole("link", { name: /AI chatbot vs AI agent/ })
-    .first()
-    .click()
-  await expect(page).toHaveURL(/\/insights\/ai-chatbot-vs-ai-agent$/, {
-    timeout: 15_000,
-  })
-  await expect(
-    page.getByRole("heading", { level: 1, name: /AI chatbot vs AI agent/ }),
-  ).toBeVisible()
+  // Either the published articles or a "coming soon" note.
+  const cards = page.locator("#articles .post")
+  if ((await cards.count()) === 0)
+    await expect(page.locator("#articles [role=status]")).toContainText(
+      "New articles are on the way",
+    )
+  else await expect(cards.first()).toBeVisible()
   expect(errors).toEqual([])
 })
 
-test("article page has a table of contents, takeaways and related reading", async ({
+test("an article opens from its card, and unknown slugs are a 404", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto("/insights/workwise-hr-platform")
-  await expect(page).toHaveTitle(/From spreadsheets to an AI-ready HR platform/)
-  const crumbs = page.getByRole("navigation", { name: "Breadcrumb" })
-  await expect(crumbs.getByRole("link", { name: "Insights" })).toHaveAttribute(
-    "href",
-    "/insights",
-  )
-
-  const toc = page.getByRole("navigation", { name: "On this page" })
-  await expect(toc.getByRole("link")).toHaveCount(4)
-  await toc.getByRole("link", { name: "The results" }).click()
-  await expect(page).toHaveURL(/#the-results$/)
-  await expect(
-    page.getByRole("heading", { level: 2, name: "The results" }),
-  ).toBeInViewport()
-
-  await expect(
-    page.getByRole("heading", { name: "Key takeaways" }),
-  ).toBeVisible()
-  const related = page.locator("section[aria-labelledby='related-title'] .post")
-  await expect(related).toHaveCount(3)
-  await expect(related.first()).toHaveAttribute(
-    "href",
-    "/insights/admin-tasks-to-automate",
-  )
-
+  const slug = await firstArticle(page)
+  if (slug) {
+    await page.locator("#articles .post").first().click()
+    await expect(page).toHaveURL(new RegExp(`/insights/${slug}$`), {
+      timeout: 15_000,
+    })
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+    await expect(
+      page
+        .getByRole("navigation", { name: "Breadcrumb" })
+        .getByRole("link", { name: "Insights" }),
+    ).toHaveAttribute("href", "/insights")
+  }
   const missing = await page.goto("/insights/not-a-real-article")
   expect(missing?.status()).toBe(404)
 })
 
-test("homepage insight cards link to their articles", async ({ page }) => {
+test("homepage shows featured insights only when there are some", async ({
+  page,
+}) => {
   await page.goto("/")
-  const cards = page.locator("#insights .post")
-  await expect(cards).toHaveCount(6)
-  await expect(cards.first()).toHaveAttribute(
+  const section = page.locator("#insights")
+  if ((await section.count()) === 0) return
+  await expect(section.locator(".post").first()).toHaveAttribute(
     "href",
-    "/insights/ai-chatbot-vs-ai-agent",
+    /^\/insights\/[a-z0-9-]+$/,
   )
   await expect(
-    page.locator("#insights").getByRole("link", { name: "Read all insights" }),
+    section.getByRole("link", { name: "Read all insights" }),
   ).toHaveAttribute("href", "/insights")
 })
 
 test("insights pages fit mobile, tablet and desktop widths", async ({
   page,
 }) => {
-  for (const path of ["/insights", "/insights/ai-chatbot-vs-ai-agent"]) {
+  const slug = await firstArticle(page)
+  for (const path of ["/insights", ...(slug ? [`/insights/${slug}`] : [])]) {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(path)
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
