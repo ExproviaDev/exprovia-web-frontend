@@ -1,13 +1,6 @@
 import { z } from "zod"
 
 export const choices = {
-  goal: [
-    "Automate work with AI",
-    "Build a website or app",
-    "Add AI to my store",
-    "Something else",
-  ],
-  budget: ["$1k – $5k", "$5k – $15k", "$15k+", "Not sure yet"],
   referral: [
     "Google search",
     "AI tool (ChatGPT, Perplexity…)",
@@ -19,7 +12,11 @@ export const choices = {
 export const consultationSchema = z.object({
   name: z.string().trim().min(1, "Enter your name.").max(100),
   email: z.email("Enter a valid business email.").max(254),
-  goal: z.enum(choices.goal),
-  budget: z.enum(choices.budget),
+  serviceInterest: z
+    .string()
+    .min(1, "Choose a service or select Not sure yet."),
+  goal: z.string().trim().min(2, "Tell us what you want to achieve.").max(5000),
+  budget: z.string().min(1, "Choose a budget or select Not sure yet."),
+  message: z.string().trim().min(5, "Add a short message.").max(5000),
   referral: z.enum(choices.referral),
 })

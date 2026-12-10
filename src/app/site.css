@@ -1240,7 +1240,8 @@ details p {
   font-weight: 500;
 }
 .form input,
-.form select {
+.form select,
+.form textarea {
   font: inherit;
   color: var(--fg);
   background: var(--inbg, var(--palette-transparent));
@@ -1248,6 +1249,17 @@ details p {
   border-radius: calc(var(--r) / 2);
   padding: var(--space-12) var(--space-14);
   min-height: 48px;
+}
+.form textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.lead-honeypot {
+  position: absolute !important;
+  left: -10000px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
 }
 .form .full {
   grid-column: 1/-1;
@@ -2477,7 +2489,8 @@ summary::after {
   --line2: var(--palette-shade-dcd5ec);
 }
 .form input,
-.form select {
+.form select,
+.form textarea {
   background: var(--palette-white);
   color: var(--palette-ink);
 }

@@ -1,7 +1,9 @@
 import { LeadCaptureForm } from "@/components/widgets/LeadCaptureForm"
 import { site } from "@/config/site"
+import { getLeadFormOptions } from "@/services/leadForm"
 
-export function ContactSection() {
+export async function ContactSection() {
+  const leadFormOptions = await getLeadFormOptions()
   return (
     <section className={"sec s-con"} id={"contact"} aria-labelledby={"h-con"}>
       <div className={"blob b-p"} />
@@ -60,7 +62,7 @@ export function ContactSection() {
             </li>
           </ul>
         </div>
-        <LeadCaptureForm email={site.email} />
+        <LeadCaptureForm email={site.email} options={leadFormOptions} />
       </div>
     </section>
   )

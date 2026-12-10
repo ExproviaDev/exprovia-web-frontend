@@ -135,15 +135,17 @@ test("mobile navigation, FAQ, approval and dry-run contact form", async ({
     page.getByRole("button", { name: "Approved", exact: true }),
   ).toHaveAttribute("aria-pressed", "true")
   await page.goto("/#contact")
-  const submit = page.getByRole("button", { name: "Book my free consultation" })
+  const submit = page.getByRole("button", { name: "Send my enquiry" })
   await submit.click()
   await expect(page.getByText("Enter your name.")).toBeVisible()
   await expect(page.getByText("Enter a valid business email.")).toBeVisible()
   await page.getByLabel("Name", { exact: true }).fill("Jane Cooper")
   await page.getByLabel("Business email").fill("jane@example.com")
+  await page.getByLabel("Goal").fill("Automate customer support intake.")
+  await page.getByLabel("Message").fill("Please contact me about this project.")
   await submit.click()
-  await expect(page.getByRole("status")).toContainText(
-    "Online booking is unavailable",
+  await expect(page.getByRole("alert")).toContainText(
+    "We could not send your message",
   )
 })
 
