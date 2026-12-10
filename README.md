@@ -22,7 +22,7 @@ npm run build
 npm start
 ```
 
-Run `npx playwright install chromium` once. Then build with `npm run build:e2e` and run `npm test`. The tests never call the real API: `build:e2e` builds against a local fixture API (`tests/support/fixture-api.mjs`, port 4010) that serves the saved responses in `tests/fixtures/`, and `npm test` starts it again next to a production server on port 3100. Run `npm run build` again before `npm start`. On Windows, set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` to use installed Microsoft Edge. The suite checks navigation, responsive access, motion preferences, and the contact form.
+Run `npx playwright install chromium` once. The tests run against a production build without the site key, as in CI: `npm run build` when `.env.local` has no `SITE_API_KEY`, otherwise `npm run build:e2e` (the same build without the key). Then run `npm test`. The tests never call the real API: `npm test` starts a production server on port 3100 together with a local fixture API (`tests/support/fixture-api.mjs`, port 4010) that serves the saved responses in `tests/fixtures/`. Run `npm run build` again before `npm start`. On Windows, set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` to use installed Microsoft Edge. The suite checks navigation, responsive access, motion preferences, and the contact form.
 
 ## Project structure
 

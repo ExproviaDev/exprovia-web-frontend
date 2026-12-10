@@ -31,8 +31,9 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   // The site runs against the fixture API (tests/support), never the real
-  // backend. Build it with `npm run build:e2e` first, so the prerendered
-  // pages use the same fixtures.
+  // backend. Build it without SITE_API_KEY first, as CI does: `npm run build`
+  // in CI, or `npm run build:e2e` when .env.local has the key. Pages then
+  // render on request with these settings.
   webServer: [
     {
       command: "node tests/support/fixture-api.mjs",

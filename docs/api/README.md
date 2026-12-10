@@ -21,7 +21,8 @@ Without `SITE_API_KEY` the API answers `401 Unauthorized`. The site then logs
 the error on the server and hides the section; it does not fall back to mock
 content that may not match the backend.
 
-Settings are read when a page is built. After changing them, restart
+Settings are read when a page is built (a build without `SITE_API_KEY`
+renders pages on request and reads them then). After changing them, restart
 `npm run dev`, or rebuild for production.
 
 ## How a request flows
@@ -215,9 +216,10 @@ and the error is logged.
 The feature card and the line under the menu still come from the bootstrap
 mock. If the API fails, the Solutions menu is hidden and the error is logged.
 
-Both mega menus have no mock: the header always reads them from the API, so
-a build needs `BACKEND_API_URL` and `SITE_API_KEY`. A new column gets the
-`spark` icon until it is added to `src/utils/menuIcons.ts`.
+Both mega menus have no mock: the header always reads them from the API. A
+build with `SITE_API_KEY` prerenders pages with the menus; a build without
+it renders pages on request, with the running server's settings. A new
+column gets the `spark` icon until it is added to `src/utils/menuIcons.ts`.
 
 ## Connecting the next section
 
@@ -236,8 +238,11 @@ a build needs `BACKEND_API_URL` and `SITE_API_KEY`. A new column gets the
 
 ## Tests
 
-The browser tests never call the real API. `npm run build:e2e` builds the
-site against a local fixture API (`tests/support/fixture-api.mjs`, port 4010) that serves the saved responses in `tests/fixtures/` and records the
-leads the contact form sends; `npm test` starts it again next to the
-production server. It accepts only the key `test-site-key`, so CI needs no
-secret.
+The browser tests never call the real API. CI builds with a plain
+`npm run build` and no site key, so the pages render on request (see
+`src/app/layout.tsx`). `npm test` then starts the production server with a
+local fixture API (`tests/support/fixture-api.mjs`, port 4010) that serves
+the saved responses in `tests/fixtures/` and records the leads the contact
+form sends. It accepts only the key `test-site-key`, so CI needs no secret.
+On a machine whose `.env.local` has the real key, build with
+`npm run build:e2e`: the same build, without the key.

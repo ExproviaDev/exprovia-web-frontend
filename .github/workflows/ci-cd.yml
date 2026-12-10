@@ -34,10 +34,8 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
-      # CI has no site key, so the build and the tests use the local fixture API
-      # (tests/support/fixture-api.mjs) for the menus, Insights and the lead form.
       - name: Build production app
-        run: npm run build:e2e
+        run: npm run build
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium

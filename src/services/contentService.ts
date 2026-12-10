@@ -629,13 +629,16 @@ export const getServiceGoals = cache(
 // The backend caches these for 5 minutes, so the site checks every 5 minutes
 // too. An article published later renders on its first visit, with no
 // rebuild. Revalidate sooner with the "insights" tag, or "insight:<slug>".
-// If a list fails it is shown empty and the reason is logged.
+// If a list fails it is shown empty and the reason is logged. Without a site
+// key (CI, a machine without .env.local) the lists are simply empty.
 
 const INSIGHTS_REVALIDATE = 300
 
 /** Topics from GET /insight-categories, in admin order; [] if it fails. */
 export const getInsightCategories = cache(
   async (): Promise<readonly InsightCategoryItem[]> => {
+    // Without the API (no site key) there are no topics: nothing to log.
+    if (!isApiConfigured()) return []
     const endpoint = "/insight-categories"
     try {
       const response = await apiClient<unknown>(endpoint, {
@@ -673,6 +676,8 @@ async function withTags(
 
 /** Published articles, newest first, for /insights, the sitemap and 404. */
 export const getInsights = cache(async (): Promise<readonly Insight[]> => {
+  // Without the API (no site key) there are no articles: nothing to log.
+  if (!isApiConfigured()) return []
   const endpoint = "/insights"
   try {
     const response = await apiClient<unknown>(endpoint, {
