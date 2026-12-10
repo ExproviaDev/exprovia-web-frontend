@@ -82,6 +82,28 @@ Authorization: Bearer <REVALIDATION_SECRET>
 | Work (home "Selected work", /work, `/work/{slug}`) | `work`               | `GET /work?featured=true`, `GET /work`, `GET /work/categories`, `GET /work/{slug}` | `contentService.ts` (`getFeaturedProjects`, `getProjects`, `getWorkCategories`, `getProject`), `projectPage.schema.ts`, see [docs/project](../project/README.md) |
 | Insights (home, /insights, `/insights/{slug}`)     | always (no mock)     | `GET /insights`, `GET /insights/{slug}`, `GET /insight-categories`                 | `contentService.ts` (`getInsights`, `getHomeInsights`, `getInsight`, `getInsightCategories`), `insight.schema.ts`, `InlineText.tsx`                              |
 
+### Contact form (leads): how it works
+
+The contact form (`LeadCaptureForm.tsx`, homepage `#contact`) is the one
+part that calls the API **from the browser**, with `NEXT_PUBLIC_SITE_KEY`
+(the same site key, public by design). That way the backend's limit of 5
+leads per 10 minutes applies to each visitor, not to the whole site. Files:
+`src/schemas/lead.schema.ts`, `src/services/leadApi.ts`.
+
+- `GET /leads/form-options` when the form loads: `serviceOptions[{ value, label }]`
+  fill "Main service" (sends `value`, shows `label`); `budgetOptions[]` fill
+  "Budget". "Not sure yet" comes from the backend. While loading, the
+  dropdowns are disabled; if it fails, a "Try again" link reloads them.
+- `POST /leads` on submit with `fullName`, `email`, `phone`, `company`,
+  `serviceInterest`, `goal`, `budget`, `message`, `marketingConsent`,
+  `sourcePageUrl` (`window.location.href`), `utmSource/Medium/Campaign`
+  (from `utm_*` in the URL), `referrer` and the empty honeypot `website`.
+  The browser checks the same rules as the backend first.
+- 201 shows a thank-you message. 400 shows the backend's message and reloads
+  the options; 429 asks the visitor to wait; anything else shows the error
+  and the email address. Without `NEXT_PUBLIC_SITE_KEY` the form shows the
+  email address instead.
+
 ### Insights: how it works
 
 Matches the backend's public insight service

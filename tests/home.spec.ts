@@ -109,9 +109,7 @@ test("desktop menu hover, keyboard, Escape and outside click", async ({
   await expect(solutions).toHaveAttribute("aria-expanded", "false")
 })
 
-test("mobile navigation, FAQ, approval and dry-run contact form", async ({
-  page,
-}) => {
+test("mobile navigation, FAQ and approval", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/")
   const toggle = page.getByRole("button", { name: "Menu" })
@@ -134,17 +132,7 @@ test("mobile navigation, FAQ, approval and dry-run contact form", async ({
   await expect(
     page.getByRole("button", { name: "Approved", exact: true }),
   ).toHaveAttribute("aria-pressed", "true")
-  await page.goto("/#contact")
-  const submit = page.getByRole("button", { name: "Book my free consultation" })
-  await submit.click()
-  await expect(page.getByText("Enter your name.")).toBeVisible()
-  await expect(page.getByText("Enter a valid business email.")).toBeVisible()
-  await page.getByLabel("Name", { exact: true }).fill("Jane Cooper")
-  await page.getByLabel("Business email").fill("jane@example.com")
-  await submit.click()
-  await expect(page.getByRole("status")).toContainText(
-    "Online booking is unavailable",
-  )
+  // The contact form is covered in tests/leadForm.spec.ts.
 })
 
 test("decorative video plays on screen and pauses for reduced motion", async ({
