@@ -6,6 +6,11 @@
       "slug": "ai-agents",
       "services": [
         {
+          "name": "AI Chatbots",
+          "slug": "ai-chatbots",
+          "hasPage": true
+        },
+        {
           "name": "AI Automation",
           "slug": "ai-automation",
           "hasPage": true

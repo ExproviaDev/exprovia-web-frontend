@@ -90,10 +90,12 @@ test("desktop menu hover, keyboard, Escape and outside click", async ({
   const solutions = page.getByRole("button", { name: "Solutions" })
   await services.hover()
   await expect(services).toHaveAttribute("aria-expanded", "true")
-  await expect(
-    page.getByRole("link", { name: "Custom Software", exact: true }),
-  ).toBeVisible()
-  await page.getByRole("link", { name: "Custom Software", exact: true }).hover()
+  // The menu comes from the fixture API (tests/fixtures/service-categories.menu.json).
+  const chatbots = page
+    .locator("#panel-services")
+    .getByRole("link", { name: "AI Chatbots", exact: true })
+  await expect(chatbots).toBeVisible()
+  await chatbots.hover()
   await expect(services).toHaveAttribute("aria-expanded", "true")
   await services.focus()
   await page.keyboard.press("Escape")
@@ -109,16 +111,17 @@ test("desktop menu hover, keyboard, Escape and outside click", async ({
   await expect(solutions).toHaveAttribute("aria-expanded", "false")
 })
 
-test("mobile navigation, FAQ, approval and dry-run contact form", async ({
-  page,
-}) => {
+test("mobile navigation, FAQ and approval", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/")
   const toggle = page.getByRole("button", { name: "Menu" })
   await toggle.click()
   await page.getByRole("button", { name: "Services" }).click()
-  await page.getByRole("link", { name: "Custom Software", exact: true }).click()
-  await expect(page).toHaveURL(/\/services\/custom-software$/)
+  await page
+    .locator("#panel-services")
+    .getByRole("link", { name: "AI Chatbots", exact: true })
+    .click()
+  await expect(page).toHaveURL(/\/services\/ai-chatbots$/)
   await expect(toggle).toHaveAttribute("aria-expanded", "false")
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   await page
@@ -134,17 +137,7 @@ test("mobile navigation, FAQ, approval and dry-run contact form", async ({
   await expect(
     page.getByRole("button", { name: "Approved", exact: true }),
   ).toHaveAttribute("aria-pressed", "true")
-  await page.goto("/#contact")
-  const submit = page.getByRole("button", { name: "Book my free consultation" })
-  await submit.click()
-  await expect(page.getByText("Enter your name.")).toBeVisible()
-  await expect(page.getByText("Enter a valid business email.")).toBeVisible()
-  await page.getByLabel("Name", { exact: true }).fill("Jane Cooper")
-  await page.getByLabel("Business email").fill("jane@example.com")
-  await submit.click()
-  await expect(page.getByRole("status")).toContainText(
-    "Online booking is unavailable",
-  )
+  // The contact form is covered in tests/leadForm.spec.ts.
 })
 
 test("decorative video plays on screen and pauses for reduced motion", async ({
@@ -167,6 +160,10 @@ test("decorative video plays on screen and pauses for reduced motion", async ({
 test("desktop hover survives the header gap and clears when leaving", async ({
   page,
 }) => {
+  // The menu closes 180 ms after the pointer leaves it. Control the page's
+  // timers, so the result does not depend on how fast the machine moves the
+  // pointer.
+  await page.clock.install()
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.emulateMedia({ reducedMotion: "no-preference" })
   await page.goto("/")
@@ -178,18 +175,25 @@ test("desktop hover survives the header gap and clears when leaving", async ({
       timeout: 300,
     })
   }).toPass()
-  const menuLink = page.getByRole("link", {
-    name: "Custom Software",
-    exact: true,
-  })
+  // A link in the second column, below the Services button, so the pointer
+  // crosses only the gap between the header and the panel.
+  const menuLink = page
+    .locator("#panel-services")
+    .getByRole("link", { name: "Custom Software", exact: true })
   const target = await menuLink.boundingBox()
   expect(target).not.toBeNull()
+  // Stop time while the pointer crosses the gap: the close timer it starts
+  // there must be cancelled once the pointer reaches the panel.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
   await page.mouse.move(target!.x + 10, target!.y + 5, { steps: 6 })
+  await page.clock.runFor(1000)
   await expect(services).toHaveAttribute("aria-expanded", "true")
   // Leave the full-width panel downward, onto the page.
   const panel = await page.locator("#panel-services").boundingBox()
   await page.mouse.move(30, panel!.y + panel!.height + 30)
+  await page.clock.runFor(200)
   await expect(services).toHaveAttribute("aria-expanded", "false")
+  await page.clock.resume()
 
   const card = page.locator(".svc").first()
   await card.scrollIntoViewIfNeeded()

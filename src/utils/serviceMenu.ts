@@ -17,8 +17,13 @@ export function toServiceMenuCategories(
     servicePages,
     catalog,
   }: {
-    /** Slugs of service pages the site can render at /services/{slug}. */
-    servicePages: ReadonlySet<string>
+    /**
+     * Mock mode only: slugs of the mock service pages. A service then opens
+     * its page only when it is listed. Leave it out when service pages are
+     * live: the menu's `hasPage` (the page is published) decides, and the
+     * page renders on its first visit.
+     */
+    servicePages?: ReadonlySet<string>
     /** The capabilities on /services, for each column's link and tone. */
     catalog: readonly ServicePillar[]
   },
@@ -43,10 +48,11 @@ export function toServiceMenuCategories(
       items: category.services.map((service, item) => ({
         id: `${id}-${item + 1}`,
         label: service.name,
-        // A service opens its own page only when the backend says it has
-        // one and the site can render it; otherwise its category section.
+        // A service opens its own page when the backend says it has one
+        // (and, in mock mode, the site has that mock page); otherwise its
+        // category section.
         href:
-          service.hasPage && servicePages.has(service.slug)
+          service.hasPage && (servicePages?.has(service.slug) ?? true)
             ? paths.service(service.slug)
             : categoryHref,
       })),

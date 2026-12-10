@@ -1,11 +1,13 @@
 /**
- * Content contract for projects: the cards on /work and the homepage, and
- * the project page at /work/{slug}.
+ * Content contract for Work: the cards on /work and the homepage, and the
+ * project page at /work/{slug}.
  *
  * The API must return JSON that parses with these schemas; the types are
- * inferred from them.
- * - GET /projects returns an array of cards (`projectSchema`).
- * - GET /projects/{slug} returns one page (`projectPageSchema`): the card
+ * inferred from them. Each response is wrapped in { success, data }.
+ * - GET /work returns an array of cards (`projectSchema`).
+ *   ?featured=true returns the homepage cards.
+ * - GET /work/categories returns the filters (`workCategorySchema`).
+ * - GET /work/{slug} returns one page (`projectPageSchema`): the card
  *   fields plus the page sections.
  *
  * Rules:
@@ -13,7 +15,7 @@
  * - An optional section without items is removed during parsing, so the page
  *   and its on-page navigation hide it. Section headings fall back to
  *   defaults.
- * - Unknown icon names and tones fall back instead of failing.
+ * - Unknown icon names, tones and mockups fall back instead of failing.
  *
  * Run `npm run schema:project` after a change to regenerate
  * docs/project/project.schema.json.
@@ -73,13 +75,11 @@ const section = <T extends z.ZodType>(
     )
     .optional()
 
-export const projectCapabilities = [
-  "ai",
-  "web",
-  "mobile",
-  "automation",
-  "commerce",
-] as const
+/** A Work category, used as a filter on /work. */
+export const workCategorySchema = z.object({
+  slug: slug.describe('Filter id, e.g. "web-platforms".'),
+  name: text.describe('Filter label, e.g. "Web platforms".'),
+})
 
 /** The built-in device mockups a card can show instead of a picture. */
 export const projectMockups = ["workwise", "fixflow", "examly"] as const
@@ -91,11 +91,15 @@ const visual = z
       src,
       alt: text,
     }),
-    z.object({ kind: z.literal("mockup"), mockup: z.enum(projectMockups) }),
+    z.object({
+      kind: z.literal("mockup"),
+      mockup: z.enum(projectMockups).catch("workwise"),
+    }),
     z.object({ kind: z.literal("video") }),
   ])
+  .catch({ kind: "video" })
   .describe(
-    'Card visual. "image": a picture, ideally a 16:10 screenshot. "mockup": a built-in device mockup. "video": the homepage featured-work clip.',
+    'Card visual. "image": a picture, ideally a 16:10 screenshot. "mockup": a built-in device mockup. "video": the homepage featured-work clip, also used when the visual is invalid.',
   )
 
 const result = z.object({
@@ -117,10 +121,10 @@ const card = {
     'Industry and product type, e.g. "HR platform · SaaS".',
   ),
   tone,
-  capabilities: z
-    .array(z.enum(projectCapabilities))
-    .min(1)
-    .describe("Filters on /work this project appears under. At least one."),
+  categories: list(workCategorySchema).describe(
+    "Work categories this project appears under: the filters on /work.",
+  ),
+  tags: list(text).describe("Short labels for the project."),
   headline: text.describe("Result-led title for cards and the page's h1."),
   summary: text.describe(
     "One or two sentences for cards and the meta description.",
@@ -139,7 +143,7 @@ const card = {
   hasPage: z
     .preprocess(blankToUndefined, z.boolean().default(true))
     .describe(
-      "Whether GET /projects/{id} returns a page. Cards link to it when true.",
+      "Whether GET /work/{id} returns a page. Cards link to it when true.",
     ),
   story: optional(link).describe(
     "Optional longer story elsewhere, such as a case study.",
@@ -243,11 +247,20 @@ export const projectPageSchema = z.object({
       items: z.array(text).min(1),
     }),
   ).describe("Technology by layer. Without it the card `stack` is shown."),
+  sectionHeadings: optional(
+    z.object({
+      results: optional(z.object(heading)),
+      techStack: optional(z.object(heading)),
+      related: optional(z.object(heading)),
+    }),
+  ).describe(
+    "Headings for the results, tech stack and related sections. Each has a default.",
+  ),
   testimonial: optional(
     z.object({
       quote: text,
-      name: text,
-      role: text.describe('e.g. "Head of Operations, Workwise".'),
+      name: optional(text).describe("Defaults to the client name."),
+      role: optional(text).describe('e.g. "Head of Operations, Workwise".'),
       avatar: optional(image),
     }),
   ).describe("Client quote. Hidden when missing."),
@@ -259,7 +272,7 @@ export const projectPageSchema = z.object({
   ),
 })
 
-export type ProjectCapability = (typeof projectCapabilities)[number]
+export type WorkCategory = z.output<typeof workCategorySchema>
 export type ProjectInput = z.input<typeof projectSchema>
 export type Project = z.output<typeof projectSchema>
 export type ProjectVisual = Project["visual"]

@@ -10,18 +10,19 @@ Set these in `.env.local` for development and in the hosting provider's
 environment settings for production. `.env.local` is ignored by Git, so the
 key never reaches the repository. `.env.example` lists every setting.
 
-| Setting                | Example                                                | Meaning                                                                                                  |
-| ---------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `BACKEND_API_URL`      | `https://exprovia-core-api.onrender.com/api/v1/public` | Base URL of the public API, without a trailing slash.                                                    |
-| `SITE_API_KEY`         | `exp_live_…`                                           | Sent as the `x-site-key` header on every request. Server-side only: never prefix it with `NEXT_PUBLIC_`. |
-| `LIVE_CONTENT`         | `service-categories`                                   | Comma-separated resources served from the API. Everything else keeps using the mocks.                    |
-| `NEXT_PUBLIC_USE_MOCK` | `true`                                                 | `false` switches every resource to the API at once. Use it only when the API serves everything.          |
+| Setting                | Example                                  | Meaning                                                                                                  |
+| ---------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `BACKEND_API_URL`      | `https://api.exprovia.com/api/v1/public` | Base URL of the public API, without a trailing slash.                                                    |
+| `SITE_API_KEY`         | `exp_live_…`                             | Sent as the `x-site-key` header on every request. Server-side only: never prefix it with `NEXT_PUBLIC_`. |
+| `LIVE_CONTENT`         | `service-categories`                     | Comma-separated resources served from the API. Everything else keeps using the mocks.                    |
+| `NEXT_PUBLIC_USE_MOCK` | `true`                                   | `false` switches every resource to the API at once. Use it only when the API serves everything.          |
 
 Without `SITE_API_KEY` the API answers `401 Unauthorized`. The site then logs
 the error on the server and hides the section; it does not fall back to mock
 content that may not match the backend.
 
-Settings are read when a page is built. After changing them, restart
+Settings are read when a page is built (a build without `SITE_API_KEY`
+renders pages on request and reads them then). After changing them, restart
 `npm run dev`, or rebuild for production.
 
 ## How a request flows
@@ -55,8 +56,10 @@ Each layer has one job:
 
 ## Caching and updates
 
-Responses are cached for one hour (`revalidate: 3600`) under the tag
-`service-categories`. To show a backend change straight away, have the
+Service categories, the Services menu, service pages, Insights and Work
+refresh every 5 minutes (`revalidate: 300`), the same as the backend cache;
+other responses every hour. Each uses a tag such as `service-categories`,
+`service-menu`, `service-pages` or `work`. To show a backend change straight away, have the
 backend (or anyone with the secret) call:
 
 ```
@@ -67,17 +70,48 @@ Authorization: Bearer <REVALIDATION_SECRET>
 
 ## Connected sections
 
-| Section (homepage)                             | Resource name        | Endpoint                                                           | Files                                                                                                                               |
-| ---------------------------------------------- | -------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| What we build                                  | `service-categories` | `GET /service-categories?featured=true`                            | `serviceCategoryService.ts`, `serviceCategory.schema.ts`, `serviceCategoryCard.ts`                                                  |
-| /services page (catalog + service finder)      | `service-categories` | `GET /service-categories`                                          | `contentService.ts` (`getAllServiceCategories`, `getServiceCatalog`, `getServiceGoals`), `servicePillar.ts`                         |
-| Services mega menu (header)                    | always (no mock)     | `GET /service-categories/menu`                                     | `serviceCategoryService.ts` (`withServiceMenu`), `serviceCategory.schema.ts`, `serviceMenu.ts`                                      |
-| Service pages (`/services/{slug}`)             | `service-pages`      | `GET /service-pages`, `GET /service-pages/{slug}`                  | `contentService.ts` (`getServicePageIndex`, `getServiceDetail`, `getServiceCatalog`), `servicePage.schema.ts`                       |
-| Solutions mega menu (header)                   | always (no mock)     | `GET /solutions/menu`                                              | `solutionMenuService.ts` (`withSolutionMenu`), `solutionMenu.schema.ts`, `solutionMenu.ts`                                          |
-| Industries + Solutions by goal                 | `solutions`          | `GET /solutions?featured=true`                                     | `contentService.ts` (`getFeaturedSolutionGroups`), `IndustriesSection.tsx`, `BusinessGoalsSection.tsx`                              |
-| /solutions                                     | `solutions`          | `GET /solutions`                                                   | `contentService.ts` (`getSolutionCatalog`, `getSolutionGroups`, `getSolutionPageIndex`)                                             |
-| Solution pages (`/solutions/{slug}`)           | `solutions`          | `GET /solutions/{slug}`                                            | `contentService.ts` (`getSolutionPage`), `solutionPage.schema.ts`                                                                   |
-| Insights (home, /insights, `/insights/{slug}`) | always (no mock)     | `GET /insights`, `GET /insights/{slug}`, `GET /insight-categories` | `contentService.ts` (`getInsights`, `getHomeInsights`, `getInsight`, `getInsightCategories`), `insight.schema.ts`, `InlineText.tsx` |
+| Section (homepage)                                 | Resource name        | Endpoint                                                                           | Files                                                                                                                                                            |
+| -------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What we build                                      | `service-categories` | `GET /service-categories?featured=true`                                            | `serviceCategoryService.ts`, `serviceCategory.schema.ts`, `serviceCategoryCard.ts`                                                                               |
+| /services page (catalog + service finder)          | `service-categories` | `GET /service-categories`                                                          | `contentService.ts` (`getAllServiceCategories`, `getServiceCatalog`, `getServiceGoals`), `servicePillar.ts`                                                      |
+| Services mega menu (header)                        | always (no mock)     | `GET /service-categories/menu`                                                     | `serviceCategoryService.ts` (`withServiceMenu`), `serviceCategory.schema.ts`, `serviceMenu.ts`                                                                   |
+| Service pages (`/services/{slug}`)                 | `service-pages`      | `GET /service-pages`, `GET /service-pages/{slug}`                                  | `contentService.ts` (`getServicePageIndex`, `getServiceDetail`, `getServiceCatalog`), `servicePage.schema.ts`                                                    |
+| Solutions mega menu (header)                       | always (no mock)     | `GET /solutions/menu`                                                              | `solutionMenuService.ts` (`withSolutionMenu`), `solutionMenu.schema.ts`, `solutionMenu.ts`                                                                       |
+| Industries + Solutions by goal                     | `solutions`          | `GET /solutions?featured=true`                                                     | `contentService.ts` (`getFeaturedSolutionGroups`), `IndustriesSection.tsx`, `BusinessGoalsSection.tsx`                                                           |
+| /solutions                                         | `solutions`          | `GET /solutions`                                                                   | `contentService.ts` (`getSolutionCatalog`, `getSolutionGroups`, `getSolutionPageIndex`)                                                                          |
+| Solution pages (`/solutions/{slug}`)               | `solutions`          | `GET /solutions/{slug}`                                                            | `contentService.ts` (`getSolutionPage`), `solutionPage.schema.ts`                                                                                                |
+| Work (home "Selected work", /work, `/work/{slug}`) | `work`               | `GET /work?featured=true`, `GET /work`, `GET /work/categories`, `GET /work/{slug}` | `contentService.ts` (`getFeaturedProjects`, `getProjects`, `getWorkCategories`, `getProject`), `projectPage.schema.ts`, see [docs/project](../project/README.md) |
+| Insights (home, /insights, `/insights/{slug}`)     | always (no mock)     | `GET /insights`, `GET /insights/{slug}`, `GET /insight-categories`                 | `contentService.ts` (`getInsights`, `getHomeInsights`, `getInsight`, `getInsightCategories`), `insight.schema.ts`, `InlineText.tsx`                              |
+
+### Contact form (leads): how it works
+
+The contact form (`LeadCaptureForm.tsx`, homepage `#contact`) calls only this
+site's route handlers. They call the API from the server with `SITE_API_KEY`,
+so the key never reaches the browser. Files: `src/app/api/leads/`,
+`src/services/leadService.ts` (server), `src/services/leadApi.ts` (browser),
+`src/schemas/lead.schema.ts`.
+
+- `GET /api/leads/form-options` when the form loads. It returns the
+  backend's `GET /leads/form-options`, cached for 5 minutes with the tag
+  `lead-form-options`. `serviceOptions[{ value, label }]` fill "Main service"
+  (sends `value`, shows `label`); `budgetOptions[]` fill "Budget". "Not sure
+  yet" comes from the backend. While loading, the dropdowns are disabled; if
+  it fails, a "Try again" link reloads them.
+- `POST /api/leads` on submit with `fullName`, `email`, `phone`, `company`,
+  `serviceInterest`, `goal`, `budget`, `message`, `marketingConsent`,
+  `sourcePageUrl` (`window.location.href`), `utmSource/Medium/Campaign`
+  (from `utm_*` in the URL), `referrer` and the empty honeypot `website`.
+  The browser checks the backend's rules first and the route checks them
+  again. The route then calls `POST /leads` with the visitor's IP
+  (`X-Forwarded-For`) and `User-Agent`, so the backend's limit of 5 leads
+  per 10 minutes applies to each visitor, not to the whole site.
+- 201 shows a thank-you message. Errors come back as
+  `{ success: false, error: { code, message, fields? } }`: 400
+  `VALIDATION_ERROR` marks the fields; 400 `REJECTED` (for example a service
+  the backend no longer offers) shows the backend's message and reloads the
+  options; 429 `RATE_LIMITED` asks the visitor to wait; 503 `NOT_CONFIGURED`
+  (no `SITE_API_KEY`) and 502 `UPSTREAM_ERROR` show the error and the email
+  address.
 
 ### Insights: how it works
 
@@ -157,12 +191,12 @@ The section heading counts the cards: "Three ways we put AI to work…".
 
 ### Services mega menu: field mapping
 
-| API field                    | In the menu                                                                                                                                                                   |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`                       | Column title                                                                                                                                                                  |
-| `slug`                       | Column link and "View all": `/services#{slug}` when /services lists that category, otherwise `/services`. Icon from `src/utils/menuIcons.ts`, tone from its /services section |
-| `services[].name`            | Link text                                                                                                                                                                     |
-| `services[].slug`, `hasPage` | Opens `/services/{slug}` only when `hasPage` is true **and** the site has that page; otherwise the category section                                                           |
+| API field                    | In the menu                                                                                                                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                       | Column title                                                                                                                                                                                |
+| `slug`                       | Column link and "View all": `/services#{slug}` when /services lists that category, otherwise `/services`. Icon from `src/utils/menuIcons.ts`, tone from its /services section               |
+| `services[].name`            | Link text                                                                                                                                                                                   |
+| `services[].slug`, `hasPage` | Opens `/services/{slug}` when `hasPage` is true (the page is published; it renders on its first visit). In mock mode the site must also have that mock page. Otherwise the category section |
 
 The feature card ("AI Discovery Sprint") and the line under the menu still
 come from the bootstrap mock. If the API fails, the Services menu is hidden
@@ -182,9 +216,10 @@ and the error is logged.
 The feature card and the line under the menu still come from the bootstrap
 mock. If the API fails, the Solutions menu is hidden and the error is logged.
 
-Both mega menus have no mock: the header always reads them from the API, so
-a build needs `BACKEND_API_URL` and `SITE_API_KEY`. A new column gets the
-`spark` icon until it is added to `src/utils/menuIcons.ts`.
+Both mega menus have no mock: the header always reads them from the API. A
+build with `SITE_API_KEY` prerenders pages with the menus; a build without
+it renders pages on request, with the running server's settings. A new
+column gets the `spark` icon until it is added to `src/utils/menuIcons.ts`.
 
 ## Connecting the next section
 
@@ -197,5 +232,17 @@ a build needs `BACKEND_API_URL` and `SITE_API_KEY`. A new column gets the
    falls back to the existing mock when the resource is not live.
 5. Save a real response in `tests/fixtures/` and test the schema and mapper
    against it (see `tests/serviceCategories.spec.ts`). Tests must not call
-   the live API.
+   the live API. If a page always reads the endpoint, also serve it from the
+   fixture API (`tests/support/fixture-api.mjs`).
 6. Add the name to `LIVE_CONTENT` and add a row to the table above.
+
+## Tests
+
+The browser tests never call the real API. CI builds with a plain
+`npm run build` and no site key, so the pages render on request (see
+`src/app/layout.tsx`). `npm test` then starts the production server with a
+local fixture API (`tests/support/fixture-api.mjs`, port 4010) that serves
+the saved responses in `tests/fixtures/` and records the leads the contact
+form sends. It accepts only the key `test-site-key`, so CI needs no secret.
+On a machine whose `.env.local` has the real key, build with
+`npm run build:e2e`: the same build, without the key.

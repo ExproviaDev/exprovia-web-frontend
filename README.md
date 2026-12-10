@@ -22,7 +22,7 @@ npm run build
 npm start
 ```
 
-Run `npx playwright install chromium` once and then `npm test` against the completed production build. On Windows, set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` to use installed Microsoft Edge. The suite starts a local production server on port 3100 and checks navigation, responsive access, motion preferences, and the consultation form.
+Run `npx playwright install chromium` once. The tests run against a production build without the site key, as in CI: `npm run build` when `.env.local` has no `SITE_API_KEY`, otherwise `npm run build:e2e` (the same build without the key). Then run `npm test`. The tests never call the real API: `npm test` starts a production server on port 3100 together with a local fixture API (`tests/support/fixture-api.mjs`, port 4010) that serves the saved responses in `tests/fixtures/`. Run `npm run build` again before `npm start`. On Windows, set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` to use installed Microsoft Edge. The suite checks navigation, responsive access, motion preferences, and the contact form.
 
 ## Project structure
 
@@ -37,6 +37,7 @@ src/
 │   │   └── case-studies/[slug]/page.tsx
 │   ├── api/
 │   │   ├── revalidate/route.ts        # CMS revalidation webhook
+│   │   ├── leads/                     # Contact form: sends leads to the backend
 │   │   └── chat/route.ts              # Site assistant endpoint
 │   ├── globals.css
 │   └── layout.tsx                     # Header, footer and chat widget for every page
@@ -49,7 +50,7 @@ src/
 ├── mocks/           # Typed mocks matching the API contract (bootstrap, services, serviceDetails, caseStudies, locations, faqs)
 ├── services/        # apiClient.ts, contentService.ts (data getters), chatService.ts
 ├── types/           # api.types.ts (single source of truth)
-└── utils/           # jsonLd.ts, cn.ts, consultationSchema.ts
+└── utils/           # jsonLd.ts, cn.ts
 ```
 
 | Location | Contents |
@@ -62,7 +63,7 @@ src/
 | `src/config` | Site identity, routes and path helpers, homepage video slots |
 | `src/mocks` | Content served in mock mode, typed against `src/types/api.types.ts` |
 | `src/services` | API client, content getters used by pages, and the site assistant |
-| `src/utils` | Structured data builders, class-name helper and consultation validation |
+| `src/utils` | Structured data builders and class-name helper |
 | `src/app/site.css`, `src/app/interactions.css` | Design tokens, responsive layouts, hover and reveal styles |
 | `public`, `tests` | Site media and browser verification |
 
@@ -80,7 +81,7 @@ Copy `.env.example` to `.env.local` for local overrides or set deployment enviro
 
 Deploy to a Next.js-capable Node or managed hosting platform that supports the Image Optimization endpoint. Confirm the canonical domain, email address, client names, reviews, outcome figures, guarantees, and prices before enabling indexing. Add approved Privacy and Terms pages when available.
 
-The form validates locally and displays the configured consultation email, if available. It does not submit data or create bookings. The demo approval button changes the illustration state locally. See [adding new pages](docs/adding-new-pages.md) for routing and form integration, and [media assets](docs/media-assets.md) for the video mapping.
+The contact form sends leads to the backend through the site's `/api/leads` route, so `SITE_API_KEY` stays on the server (see [the API notes](docs/api/README.md#contact-form-leads-how-it-works)). The demo approval button changes the illustration state locally. See [adding new pages](docs/adding-new-pages.md) for routing and form integration, and [media assets](docs/media-assets.md) for the video mapping.
 
 ### GitHub Actions CI/CD
 

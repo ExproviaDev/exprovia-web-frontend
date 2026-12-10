@@ -1,0 +1,41 @@
+{
+  "success": true,
+  "data": {
+    "serviceOptions": [
+      {
+        "value": "ai-agents-automation",
+        "label": "AI Agents & Automation"
+      },
+      {
+        "value": "ai-web-product",
+        "label": "AI Web & Product"
+      },
+      {
+        "value": "ai-commerce",
+        "label": "AI Commerce"
+      },
+      {
+        "value": "ai-integration-data",
+        "label": "AI Integration & Data"
+      },
+      {
+        "value": "ai-growth-search",
+        "label": "AI Growth & Search"
+      },
+      {
+        "value": "ai-strategy-ops",
+        "label": "AI Strategy & Ops"
+      },
+      {
+        "value": "not-sure-yet",
+        "label": "Not sure yet"
+      }
+    ],
+    "budgetOptions": [
+      "$500-$1000",
+      "$1000-$2000",
+      "$2000-$5000",
+      "Not sure yet"
+    ]
+  }
+}

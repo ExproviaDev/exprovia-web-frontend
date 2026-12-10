@@ -80,8 +80,10 @@ export function ProjectDetailPage({
     techStack,
     testimonial,
     cta,
+    sectionHeadings: headings,
   } = project
   const primary = cta ?? consultation
+  const quoteName = testimonial?.name ?? project.client
   const stack =
     techStack.length > 0
       ? techStack
@@ -324,8 +326,13 @@ export function ProjectDetailPage({
           <div className="wrap">
             <div className={styles.resultsBand} data-reveal="fade">
               <div className={styles.resultsHead}>
-                <span className={styles.resultsEyebrow}>The impact</span>
-                <h2 id="results-title">Results that mattered.</h2>
+                <span className={styles.resultsEyebrow}>
+                  {headings?.results?.eyebrow ?? "The impact"}
+                </span>
+                <h2 id="results-title">
+                  {headings?.results?.heading ?? "Results that mattered."}
+                </h2>
+                {headings?.results?.intro && <p>{headings.results.intro}</p>}
               </div>
               <dl className={styles.results}>
                 {results.map(({ value, label, detail }) => (
@@ -459,13 +466,22 @@ export function ProjectDetailPage({
           <div className="wrap">
             <div className={styles.stackGrid}>
               <div className={styles.stackHead} data-reveal="rise">
-                <span className="kick">Tech stack</span>
-                <h2 id="stack-title">Built on proven technology.</h2>
+                <span className="kick">
+                  {headings?.techStack?.eyebrow ?? "Tech stack"}
+                </span>
+                <h2 id="stack-title">
+                  {headings?.techStack?.heading ??
+                    "Built on proven technology."}
+                </h2>
                 <p>
-                  {stack.reduce((sum, { items }) => sum + items.length, 0)}{" "}
-                  tools across {stack.length}{" "}
-                  {stack.length === 1 ? "layer" : "layers"}, chosen for speed
-                  now and easy upkeep later.
+                  {headings?.techStack?.intro ?? (
+                    <>
+                      {stack.reduce((sum, { items }) => sum + items.length, 0)}{" "}
+                      tools across {stack.length}{" "}
+                      {stack.length === 1 ? "layer" : "layers"}, chosen for
+                      speed now and easy upkeep later.
+                    </>
+                  )}
                 </p>
               </div>
               <div className={cn("glass", styles.stack)} data-reveal="fade">
@@ -515,12 +531,12 @@ export function ProjectDetailPage({
                   />
                 ) : (
                   <span className={styles.avatar} aria-hidden="true">
-                    {initials(testimonial.name)}
+                    {initials(quoteName)}
                   </span>
                 )}
                 <span>
-                  <b>{testimonial.name}</b>
-                  <small>{testimonial.role}</small>
+                  <b>{quoteName}</b>
+                  {testimonial.role && <small>{testimonial.role}</small>}
                 </span>
               </figcaption>
             </figure>
@@ -537,8 +553,13 @@ export function ProjectDetailPage({
           <div className="wrap">
             <div className={styles.moreHead} data-reveal="rise">
               <div>
-                <span className="kick">More work</span>
-                <h2 id="more-title">Other projects you may like.</h2>
+                <span className="kick">
+                  {headings?.related?.eyebrow ?? "More work"}
+                </span>
+                <h2 id="more-title">
+                  {headings?.related?.heading ?? "Other projects you may like."}
+                </h2>
+                {headings?.related?.intro && <p>{headings.related.intro}</p>}
               </div>
               <Link className="btn ghost" href={pages.work}>
                 All projects <Arrow />

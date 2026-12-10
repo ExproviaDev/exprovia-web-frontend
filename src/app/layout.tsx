@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import localFont from "next/font/local"
+import { connection } from "next/server"
 import type { ReactNode } from "react"
 import { site } from "@/config/site"
 import { Navbar } from "@/components/layout/Navbar"
@@ -10,6 +11,7 @@ import {
   getFooterColumns,
   getMegaMenus,
 } from "@/services/contentService"
+import { isApiConfigured } from "@/services/apiClient"
 import { withServiceMenu } from "@/services/serviceCategoryService"
 import { withSolutionMenu } from "@/services/solutionMenuService"
 import "./globals.css"
@@ -33,6 +35,11 @@ export default async function RootLayout({
 }: {
   children: ReactNode
 }) {
+  // A build without SITE_API_KEY (CI, or a machine without .env.local) cannot
+  // read the API. Instead of prerendering pages without the menus and
+  // Insights, render them on request with the running server's settings.
+  // Builds with the key are prerendered as before.
+  if (!isApiConfigured()) await connection()
   const { navigation: bootstrapNavigation } = await getBootstrapData()
   // The Services and Solutions mega menus always come from the API; see
   // src/services/serviceCategoryService.ts and solutionMenuService.ts.

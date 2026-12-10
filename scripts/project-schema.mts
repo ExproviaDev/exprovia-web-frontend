@@ -19,7 +19,7 @@ const files = [
     id: "https://exprovia.com/schemas/project-card.json",
     title: "Project card",
     description:
-      "GET /projects returns an array of these, in display order. Each one is a card on /work and, when featured, on the homepage.",
+      "GET /work returns an array of these, in display order (inside { success, data }). Each one is a card on /work; GET /work?featured=true returns the homepage cards.",
     schema: projectSchema,
   },
   {
@@ -27,7 +27,7 @@ const files = [
     id: "https://exprovia.com/schemas/project.json",
     title: "Project page",
     description:
-      "GET /projects/{slug} returns one object of this shape: the card fields plus the page sections for /work/{slug}.",
+      "GET /work/{slug} returns one object of this shape (inside { success, data }): the card fields plus the page sections for /work/{slug}.",
     schema: projectPageSchema,
   },
 ]

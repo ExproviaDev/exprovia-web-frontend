@@ -1,7 +1,7 @@
 {
   "$id": "https://exprovia.com/schemas/project.json",
   "title": "Project page",
-  "description": "GET /projects/{slug} returns one object of this shape: the card fields plus the page sections for /work/{slug}.",
+  "description": "GET /work/{slug} returns one object of this shape (inside { success, data }): the card fields plus the page sections for /work/{slug}.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
@@ -31,20 +31,39 @@
         "t"
       ]
     },
-    "capabilities": {
-      "minItems": 1,
+    "categories": {
+      "description": "Work categories this project appears under: the filters on /work.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Filter id, e.g. \"web-platforms\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Filter label, e.g. \"Web platforms\"."
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ]
+      },
+      "default": []
+    },
+    "tags": {
+      "description": "Short labels for the project.",
       "type": "array",
       "items": {
         "type": "string",
-        "enum": [
-          "ai",
-          "web",
-          "mobile",
-          "automation",
-          "commerce"
-        ]
+        "minLength": 1
       },
-      "description": "Filters on /work this project appears under. At least one."
+      "default": []
     },
     "headline": {
       "type": "string",
@@ -57,6 +76,10 @@
       "description": "One or two sentences for cards and the meta description."
     },
     "visual": {
+      "default": {
+        "kind": "video"
+      },
+      "description": "Card visual. \"image\": a picture, ideally a 16:10 screenshot. \"mockup\": a built-in device mockup. \"video\": the homepage featured-work clip, also used when the visual is invalid.",
       "oneOf": [
         {
           "type": "object",
@@ -90,6 +113,7 @@
               "const": "mockup"
             },
             "mockup": {
+              "default": "workwise",
               "type": "string",
               "enum": [
                 "workwise",
@@ -99,8 +123,7 @@
             }
           },
           "required": [
-            "kind",
-            "mockup"
+            "kind"
           ]
         },
         {
@@ -115,8 +138,7 @@
             "kind"
           ]
         }
-      ],
-      "description": "Card visual. \"image\": a picture, ideally a 16:10 screenshot. \"mockup\": a built-in device mockup. \"video\": the homepage featured-work clip."
+      ]
     },
     "overlay": {
       "type": "object",
@@ -180,7 +202,7 @@
       "type": "boolean"
     },
     "hasPage": {
-      "description": "Whether GET /projects/{id} returns a page. Cards link to it when true.",
+      "description": "Whether GET /work/{id} returns a page. Cards link to it when true.",
       "default": true,
       "type": "boolean"
     },
@@ -538,6 +560,72 @@
       },
       "default": []
     },
+    "sectionHeadings": {
+      "description": "Headings for the results, tech stack and related sections. Each has a default.",
+      "type": "object",
+      "properties": {
+        "results": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "description": "Small label above the heading.",
+              "type": "string",
+              "minLength": 1
+            },
+            "heading": {
+              "description": "Section heading. Has a default.",
+              "type": "string",
+              "minLength": 1
+            },
+            "intro": {
+              "description": "Paragraph under the heading.",
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "techStack": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "description": "Small label above the heading.",
+              "type": "string",
+              "minLength": 1
+            },
+            "heading": {
+              "description": "Section heading. Has a default.",
+              "type": "string",
+              "minLength": 1
+            },
+            "intro": {
+              "description": "Paragraph under the heading.",
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "related": {
+          "type": "object",
+          "properties": {
+            "eyebrow": {
+              "description": "Small label above the heading.",
+              "type": "string",
+              "minLength": 1
+            },
+            "heading": {
+              "description": "Section heading. Has a default.",
+              "type": "string",
+              "minLength": 1
+            },
+            "intro": {
+              "description": "Paragraph under the heading.",
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
     "testimonial": {
       "description": "Client quote. Hidden when missing.",
       "type": "object",
@@ -547,13 +635,14 @@
           "minLength": 1
         },
         "name": {
+          "description": "Defaults to the client name.",
           "type": "string",
           "minLength": 1
         },
         "role": {
+          "description": "e.g. \"Head of Operations, Workwise\".",
           "type": "string",
-          "minLength": 1,
-          "description": "e.g. \"Head of Operations, Workwise\"."
+          "minLength": 1
         },
         "avatar": {
           "type": "object",
@@ -577,9 +666,7 @@
         }
       },
       "required": [
-        "quote",
-        "name",
-        "role"
+        "quote"
       ]
     },
     "related": {
@@ -616,10 +703,8 @@
     "id",
     "client",
     "sector",
-    "capabilities",
     "headline",
     "summary",
-    "visual",
     "overlay"
   ]
 }

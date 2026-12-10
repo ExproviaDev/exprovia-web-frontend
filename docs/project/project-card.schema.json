@@ -1,7 +1,7 @@
 {
   "$id": "https://exprovia.com/schemas/project-card.json",
   "title": "Project card",
-  "description": "GET /projects returns an array of these, in display order. Each one is a card on /work and, when featured, on the homepage.",
+  "description": "GET /work returns an array of these, in display order (inside { success, data }). Each one is a card on /work; GET /work?featured=true returns the homepage cards.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
@@ -31,20 +31,39 @@
         "t"
       ]
     },
-    "capabilities": {
-      "minItems": 1,
+    "categories": {
+      "description": "Work categories this project appears under: the filters on /work.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Filter id, e.g. \"web-platforms\"."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Filter label, e.g. \"Web platforms\"."
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ]
+      },
+      "default": []
+    },
+    "tags": {
+      "description": "Short labels for the project.",
       "type": "array",
       "items": {
         "type": "string",
-        "enum": [
-          "ai",
-          "web",
-          "mobile",
-          "automation",
-          "commerce"
-        ]
+        "minLength": 1
       },
-      "description": "Filters on /work this project appears under. At least one."
+      "default": []
     },
     "headline": {
       "type": "string",
@@ -57,6 +76,10 @@
       "description": "One or two sentences for cards and the meta description."
     },
     "visual": {
+      "default": {
+        "kind": "video"
+      },
+      "description": "Card visual. \"image\": a picture, ideally a 16:10 screenshot. \"mockup\": a built-in device mockup. \"video\": the homepage featured-work clip, also used when the visual is invalid.",
       "oneOf": [
         {
           "type": "object",
@@ -90,6 +113,7 @@
               "const": "mockup"
             },
             "mockup": {
+              "default": "workwise",
               "type": "string",
               "enum": [
                 "workwise",
@@ -99,8 +123,7 @@
             }
           },
           "required": [
-            "kind",
-            "mockup"
+            "kind"
           ]
         },
         {
@@ -115,8 +138,7 @@
             "kind"
           ]
         }
-      ],
-      "description": "Card visual. \"image\": a picture, ideally a 16:10 screenshot. \"mockup\": a built-in device mockup. \"video\": the homepage featured-work clip."
+      ]
     },
     "overlay": {
       "type": "object",
@@ -180,7 +202,7 @@
       "type": "boolean"
     },
     "hasPage": {
-      "description": "Whether GET /projects/{id} returns a page. Cards link to it when true.",
+      "description": "Whether GET /work/{id} returns a page. Cards link to it when true.",
       "default": true,
       "type": "boolean"
     },
@@ -214,10 +236,8 @@
     "id",
     "client",
     "sector",
-    "capabilities",
     "headline",
     "summary",
-    "visual",
     "overlay"
   ]
 }
