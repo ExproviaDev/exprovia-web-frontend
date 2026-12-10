@@ -1,37 +1,38 @@
 "use client"
 
 import { type ReactNode, useState } from "react"
-import type { ProjectCapability } from "@/types/api.types"
+import type { WorkCategory } from "@/types/api.types"
 import styles from "./WorkGallery.module.css"
 
-type Filter = ProjectCapability | "all"
-
 /**
- * Filters the server-rendered project cards on /work by capability. The
+ * Filters the server-rendered project cards on /work by Work category. The
  * cards arrive as rendered output, so only the filter state lives here.
+ * Categories without projects are not offered.
  */
 export function WorkGallery({
   filters,
   items,
 }: {
-  filters: readonly { id: ProjectCapability; label: string }[]
+  filters: readonly WorkCategory[]
   items: readonly {
     id: string
-    capabilities: readonly ProjectCapability[]
+    categories: readonly string[]
     card: ReactNode
   }[]
 }) {
-  const [active, setActive] = useState<Filter>("all")
-  const count = (id: Filter) =>
+  const [active, setActive] = useState("all")
+  const count = (id: string) =>
     id === "all"
       ? items.length
-      : items.filter(({ capabilities }) => capabilities.includes(id)).length
+      : items.filter(({ categories }) => categories.includes(id)).length
   const shown = items.filter(
-    ({ capabilities }) => active === "all" || capabilities.includes(active),
+    ({ categories }) => active === "all" || categories.includes(active),
   )
   const options = [
-    { id: "all" as const, label: "All projects" },
-    ...filters.filter(({ id }) => count(id) > 0),
+    { id: "all", label: "All projects" },
+    ...filters
+      .map(({ slug, name }) => ({ id: slug, label: name }))
+      .filter(({ id }) => count(id) > 0),
   ]
   const activeLabel = options.find(({ id }) => id === active)?.label
 
@@ -41,7 +42,7 @@ export function WorkGallery({
         <div
           className={styles.chips}
           role="group"
-          aria-label="Filter projects by capability"
+          aria-label="Filter projects by category"
         >
           {options.map(({ id, label }) => (
             <button
@@ -66,11 +67,11 @@ export function WorkGallery({
         )}
       </p>
       <ul className={`g3 ${styles.grid}`}>
-        {items.map(({ id, capabilities, card }) => (
+        {items.map(({ id, categories, card }) => (
           <li
             key={id}
             id={id}
-            hidden={active !== "all" && !capabilities.includes(active)}
+            hidden={active !== "all" && !categories.includes(active)}
           >
             {card}
           </li>

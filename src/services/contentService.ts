@@ -6,7 +6,7 @@ import { anchors, pages, paths } from "@/config/routes"
 import { bootstrapMock } from "@/mocks/bootstrap.mock"
 import { caseStudies } from "@/mocks/caseStudies.mock"
 import { locations } from "@/mocks/locations.mock"
-import { projects } from "@/mocks/projects.mock"
+import { projects, workCategories } from "@/mocks/projects.mock"
 import { reviews } from "@/mocks/reviews.mock"
 import { serviceCatalog, serviceGoals } from "@/mocks/serviceCatalog.mock"
 import { serviceDetails } from "@/mocks/serviceDetails.mock"
@@ -44,7 +44,9 @@ import {
 import {
   projectPageSchema,
   projectSchema,
+  workCategorySchema,
   type ProjectPage,
+  type WorkCategory,
 } from "@/schemas/projectPage.schema"
 import { unwrapApiData } from "@/schemas/apiEnvelope"
 import {
@@ -279,8 +281,6 @@ export function getFooterColumns(navigation: BootstrapResponse["navigation"]) {
 // same way and empty sections are removed before rendering.
 // Revalidate with the "service-pages" tag, or "service-page:<slug>" for one.
 
-const useMock = () => process.env.NEXT_PUBLIC_USE_MOCK !== "false"
-
 function parseServicePage(data: unknown, source: string): ServiceDetail {
   const parsed = servicePageSchema.safeParse(data)
   if (!parsed.success)
@@ -301,7 +301,10 @@ export const getServicePageIndex = cache(
     if (!isLive("service-pages"))
       return serviceDetails.map(({ slug, name }) => ({ slug, name }))
     const data = unwrapApiData(
-      await apiClient<unknown>("/service-pages", { tags: ["service-pages"] }),
+      await apiClient<unknown>("/service-pages", {
+        tags: ["service-pages"],
+        revalidate: 300,
+      }),
       "/service-pages",
     )
     const parsed = z.array(servicePageSummarySchema).safeParse(data)
@@ -329,6 +332,7 @@ export const getServiceDetail = cache(
       const data = unwrapApiData(
         await apiClient<unknown>(endpoint, {
           tags: ["service-pages", `service-page:${slug}`],
+          revalidate: 300,
         }),
         endpoint,
       )
@@ -418,38 +422,118 @@ export const getLocation = cache(
     locations.find((location) => location.slug === slug),
 )
 
-// ───────── Projects ─────────
-// Live: GET /projects (published cards) and GET /projects/{slug} (full page,
-// 404 when unpublished). Mock: src/mocks/projects.mock.ts. Both go through
-// the project schemas. Revalidate with the "projects" tag, or
-// "project:<slug>" for one page.
+// ───────── Work (projects) ─────────
+// Live (LIVE_CONTENT includes "work"):
+// - GET /work: published cards, for /work and the sitemap.
+// - GET /work?featured=true: the homepage "Selected work" cards.
+// - GET /work/categories: the filters on /work.
+// - GET /work/{slug}: one project page (404 when unpublished or without a
+//   page). A project published later renders on its first visit
+//   (dynamicParams), so it needs no rebuild.
+// Mock: src/mocks/projects.mock.ts. Everything goes through the project
+// schemas; a malformed card is skipped with a warning. Responses refresh
+// every 5 minutes, like the backend cache, or at once with the "work" tag
+// ("work:<slug>" for one page).
 
-/** Published project cards, for /work, the homepage and the sitemap. */
-export const getProjects = cache(async (): Promise<readonly Project[]> => {
-  const data = useMock()
-    ? projects
-    : await apiClient<unknown>("/projects", { tags: ["projects"] })
-  const parsed = z.array(projectSchema).safeParse(data)
-  if (!parsed.success)
-    throw new Error("Invalid project list", {
-      cause: z.prettifyError(parsed.error),
+const workRevalidate = 300
+
+/** Parses a list of cards, skipping (and logging) malformed ones. */
+function parseProjects(data: unknown, source: string): Project[] {
+  if (!Array.isArray(data))
+    throw new Error(`Invalid Work list from ${source}: expected an array`)
+  return data.flatMap((item: unknown, index) => {
+    const parsed = projectSchema.safeParse(item)
+    if (parsed.success) return [parsed.data]
+    console.warn(
+      `[work] Skipped card ${index} from ${source}.`,
+      z.prettifyError(parsed.error),
+    )
+    return []
+  })
+}
+
+/** Fetches a card list; on failure logs and shows no cards. */
+async function fetchProjects(endpoint: `/${string}`): Promise<Project[]> {
+  try {
+    const response = await apiClient<unknown>(endpoint, {
+      tags: ["work"],
+      revalidate: workRevalidate,
     })
-  return parsed.data
-})
+    return parseProjects(unwrapApiData(response, endpoint), endpoint)
+  } catch (error) {
+    console.error(`[work] Could not load ${endpoint}; none shown.`, error)
+    return []
+  }
+}
+
+/** Published project cards, for /work, project pages and the sitemap. */
+export const getProjects = cache(async (): Promise<readonly Project[]> =>
+  isLive("work")
+    ? fetchProjects("/work")
+    : parseProjects(projects, "src/mocks/projects.mock.ts"),
+)
+
+/** The homepage "Selected work" cards. */
+export const getFeaturedProjects = cache(
+  async (): Promise<readonly Project[]> =>
+    isLive("work")
+      ? fetchProjects("/work?featured=true")
+      : (await getProjects()).filter(({ featured }) => featured),
+)
+
+/**
+ * The filters on /work: the API categories, plus any category a card uses
+ * that the list does not include.
+ */
+export const getWorkCategories = cache(
+  async (): Promise<readonly WorkCategory[]> => {
+    let listed: WorkCategory[] = [...workCategories]
+    if (isLive("work")) {
+      const endpoint = "/work/categories"
+      listed = []
+      try {
+        const response = await apiClient<unknown>(endpoint, {
+          tags: ["work"],
+          revalidate: workRevalidate,
+        })
+        const data = unwrapApiData(response, endpoint)
+        if (Array.isArray(data))
+          for (const item of data as unknown[]) {
+            const parsed = workCategorySchema.safeParse(item)
+            if (parsed.success) listed.push(parsed.data)
+          }
+      } catch (error) {
+        console.error(`[work] Could not load ${endpoint}.`, error)
+      }
+    }
+    const known = new Set(listed.map(({ slug }) => slug))
+    for (const { categories } of await getProjects())
+      for (const category of categories)
+        if (!known.has(category.slug)) {
+          known.add(category.slug)
+          listed.push(category)
+        }
+    return listed
+  },
+)
 
 /** One published project page, or undefined when it does not exist. */
 export const getProject = cache(
   async (slug: string): Promise<ProjectPage | undefined> => {
     if (!/^[a-z][a-z0-9-]*$/.test(slug)) return undefined
     let data: unknown
-    if (useMock()) {
+    const source = isLive("work") ? `/work/${slug}` : `mock "${slug}"`
+    if (!isLive("work")) {
       data = projects.find((project) => project.id === slug)
       if (data === undefined) return undefined
     } else {
+      const endpoint = `/work/${slug}` as const
       try {
-        data = await apiClient<unknown>(`/projects/${slug}`, {
-          tags: ["projects", `project:${slug}`],
+        const response = await apiClient<unknown>(endpoint, {
+          tags: ["work", `work:${slug}`],
+          revalidate: workRevalidate,
         })
+        data = unwrapApiData(response, endpoint)
       } catch (error) {
         if (error instanceof ApiError && error.status === 404) return undefined
         throw error
@@ -457,7 +541,7 @@ export const getProject = cache(
     }
     const parsed = projectPageSchema.safeParse(data)
     if (!parsed.success)
-      throw new Error(`Invalid project page "${slug}"`, {
+      throw new Error(`Invalid project page from ${source}`, {
         cause: z.prettifyError(parsed.error),
       })
     return parsed.data.hasPage ? parsed.data : undefined
@@ -474,6 +558,7 @@ export const getAllServiceCategories = cache(
     const endpoint = "/service-categories"
     const response = await apiClient<unknown>(endpoint, {
       tags: ["service-categories"],
+      revalidate: 300,
     })
     const data = unwrapApiData(response, endpoint)
     if (!Array.isArray(data)) throw new Error(`${endpoint} is not a list`)

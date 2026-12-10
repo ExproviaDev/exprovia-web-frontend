@@ -3,8 +3,11 @@ import { WorkPage } from "@/components/sections/WorkPage"
 import { JsonLd } from "@/components/ui/JsonLd"
 import { pages } from "@/config/routes"
 import { site } from "@/config/site"
-import { projectCapabilities } from "@/mocks/projects.mock"
-import { getCaseStudy, getProjects } from "@/services/contentService"
+import {
+  getCaseStudy,
+  getProjects,
+  getWorkCategories,
+} from "@/services/contentService"
 import { breadcrumbJsonLd } from "@/utils/jsonLd"
 
 const description =
@@ -30,8 +33,9 @@ export const metadata: Metadata = {
 }
 
 export default async function WorkRoute() {
-  const [projects, featuredStudy] = await Promise.all([
+  const [projects, categories, featuredStudy] = await Promise.all([
     getProjects(),
+    getWorkCategories(),
     getCaseStudy("velora"),
   ])
 
@@ -49,7 +53,7 @@ export default async function WorkRoute() {
       )}
       <WorkPage
         projects={projects}
-        capabilities={projectCapabilities}
+        categories={categories}
         featuredStudy={featuredStudy}
       />
     </>

@@ -1,21 +1,23 @@
 import { anchors } from "@/config/routes"
 import type {
-  ProjectCapability,
   ProjectInput,
   ProjectPageInput,
+  WorkCategory,
 } from "@/schemas/projectPage.schema"
 
-/** Filter labels on /work, in display order. */
-export const projectCapabilities: readonly {
-  id: ProjectCapability
-  label: string
-}[] = [
-  { id: "ai", label: "AI agents & assistants" },
-  { id: "web", label: "Web platforms" },
-  { id: "automation", label: "Automation & documents" },
-  { id: "commerce", label: "E-commerce" },
-  { id: "mobile", label: "Mobile apps" },
-]
+/** Work categories (the filters on /work), in display order. */
+export const workCategories = [
+  { slug: "ai-agents-assistants", name: "AI agents & assistants" },
+  { slug: "web-platforms", name: "Web platforms" },
+  { slug: "automation-documents", name: "Automation & documents" },
+  { slug: "e-commerce", name: "E-commerce" },
+  { slug: "mobile-apps", name: "Mobile apps" },
+] as const satisfies readonly WorkCategory[]
+
+type CategorySlug = (typeof workCategories)[number]["slug"]
+
+const categories = (...slugs: CategorySlug[]) =>
+  workCategories.filter(({ slug }) => slugs.includes(slug))
 
 /** Card fields for each project, in display order. */
 const cards: readonly ProjectInput[] = [
@@ -24,7 +26,12 @@ const cards: readonly ProjectInput[] = [
     client: "Workwise",
     sector: "HR platform · SaaS",
     tone: "p",
-    capabilities: ["web", "automation", "ai"],
+    categories: categories(
+      "web-platforms",
+      "automation-documents",
+      "ai-agents-assistants",
+    ),
+    tags: [],
     headline: "Cut payroll prep from 3 days to 4 hours",
     summary:
       "A web platform for attendance, leave and payroll with automated approvals and an AI policy assistant.",
@@ -47,7 +54,8 @@ const cards: readonly ProjectInput[] = [
     client: "FixFlow",
     sector: "Field service · Mobile app",
     tone: "s",
-    capabilities: ["mobile", "ai"],
+    categories: categories("mobile-apps", "ai-agents-assistants"),
+    tags: [],
     headline: "Technicians now handle 30% more jobs a day",
     summary:
       "Scheduling, routing and on-site invoicing in one app, with AI that plans the day’s route.",
@@ -68,7 +76,8 @@ const cards: readonly ProjectInput[] = [
     client: "Examly",
     sector: "Education · Exam platform",
     tone: "t",
-    capabilities: ["web"],
+    categories: categories("web-platforms"),
+    tags: [],
     headline: "12,000 students sat live exams without a hitch",
     summary:
       "A secure online exam platform with live timers, auto-marking and results analytics.",
@@ -89,7 +98,8 @@ const cards: readonly ProjectInput[] = [
     client: "Lumora",
     sector: "E-commerce · AI assistant",
     tone: "p",
-    capabilities: ["ai", "commerce"],
+    categories: categories("ai-agents-assistants", "e-commerce"),
+    tags: [],
     headline: "Average order value up 22% in three months",
     summary:
       "An AI shopping assistant for a WooCommerce fashion store that recommends products and answers order questions.",
@@ -114,7 +124,8 @@ const cards: readonly ProjectInput[] = [
     client: "Northwind",
     sector: "Finance · Document AI",
     tone: "s",
-    capabilities: ["automation", "ai"],
+    categories: categories("automation-documents", "ai-agents-assistants"),
+    tags: [],
     headline: "2,000 invoices a month processed automatically",
     summary:
       "Document AI that reads supplier invoices, checks them against orders and posts them to accounting.",
@@ -135,7 +146,8 @@ const cards: readonly ProjectInput[] = [
     client: "Bluepeak Realty",
     sector: "Real estate · Voice agent",
     tone: "t",
-    capabilities: ["ai"],
+    categories: categories("ai-agents-assistants"),
+    tags: [],
     headline: "Every after-hours call answered and booked",
     summary:
       "An AI voice agent that answers property inquiries, qualifies buyers and books viewings 24/7.",

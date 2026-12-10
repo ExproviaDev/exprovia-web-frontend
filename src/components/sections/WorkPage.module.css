@@ -425,3 +425,13 @@
 .measureLight .measureList span {
   color: var(--P);
 }
+
+/* Shown on /work while no project is published. */
+.empty {
+  padding: var(--space-32);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-20);
+  background: var(--palette-white-opacity-70);
+  color: var(--mut);
+  text-align: center;
+}

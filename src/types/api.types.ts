@@ -228,9 +228,9 @@ export type {
  */
 export type {
   Project,
-  ProjectCapability,
   ProjectPage,
   ProjectVisual,
+  WorkCategory,
 } from "@/schemas/projectPage.schema"
 
 /** One service in the /services catalog and the Services mega menu. */

@@ -23,6 +23,8 @@ import { isLive } from "./contentSource"
 export const SERVICE_CATEGORIES_TAG = "service-categories"
 /** Cache tag: POST { "tags": ["service-menu"] } to /api/revalidate. */
 export const SERVICE_MENU_TAG = "service-menu"
+/** Seconds between refreshes: the backend caches these for 5 minutes too. */
+export const SERVICE_REVALIDATE = 300
 
 /**
  * Featured service categories from the live API, in API order.
@@ -33,7 +35,7 @@ export async function getFeaturedServiceCategories(): Promise<
 > {
   const response = await apiClient<unknown>(
     "/service-categories?featured=true",
-    { tags: [SERVICE_CATEGORIES_TAG] },
+    { tags: [SERVICE_CATEGORIES_TAG], revalidate: SERVICE_REVALIDATE },
   )
   const envelope = apiEnvelope(z.array(z.unknown())).safeParse(response)
   if (!envelope.success)
@@ -90,6 +92,7 @@ export async function getHomeServiceCards(
 export async function getServiceMenu(): Promise<ServiceMenuCategory[]> {
   const response = await apiClient<unknown>("/service-categories/menu", {
     tags: [SERVICE_MENU_TAG],
+    revalidate: SERVICE_REVALIDATE,
   })
   const envelope = apiEnvelope(z.array(z.unknown())).safeParse(response)
   if (!envelope.success)
@@ -124,13 +127,16 @@ export async function withServiceMenu(
   const others = navigation.mega_menu.filter((column) => !isServices(column))
 
   try {
+    // With live service pages the menu's own hasPage decides the links, so
+    // a newly published page appears without waiting for another list.
     const [menu, servicePages, catalog] = await Promise.all([
       getServiceMenu(),
-      getServicePageIndex(),
+      isLive("service-pages") ? undefined : getServicePageIndex(),
       getServiceCatalog(),
     ])
     const services = toServiceMenuCategories(menu, {
-      servicePages: new Set(servicePages.map(({ slug }) => slug)),
+      servicePages:
+        servicePages && new Set(servicePages.map(({ slug }) => slug)),
       catalog,
     })
     return { ...navigation, mega_menu: [...services, ...others] }

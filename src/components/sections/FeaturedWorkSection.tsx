@@ -1,10 +1,11 @@
 import Link from "next/link"
-import { anchors, pages } from "@/config/routes"
-import { getProjects } from "@/services/contentService"
+import { anchors, pages, paths } from "@/config/routes"
+import { getFeaturedProjects } from "@/services/contentService"
 import { ProjectStage } from "./ProjectStage"
 
 export async function FeaturedWorkSection() {
-  const projects = (await getProjects()).filter(({ featured }) => featured)
+  const projects = await getFeaturedProjects()
+  if (projects.length === 0) return null
   return (
     <section className={"sec s-work"} id={"work"} aria-labelledby={"h-work"}>
       <div className={"blob b-p"} />
@@ -27,7 +28,9 @@ export async function FeaturedWorkSection() {
               key={project.id}
               className={"case glass"}
               data-reveal="fade"
-              href={anchors.spotlight}
+              href={
+                project.hasPage ? paths.project(project.id) : anchors.spotlight
+              }
             >
               <ProjectStage project={project} />
               <div className={"cb"}>

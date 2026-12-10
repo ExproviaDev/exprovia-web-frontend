@@ -3,7 +3,11 @@
   "client": "Velora Commerce",
   "sector": "E-commerce · AI support",
   "tone": "p",
-  "capabilities": ["ai", "commerce"],
+  "categories": [
+    { "slug": "ai-agents-assistants", "name": "AI agents & assistants" },
+    { "slug": "e-commerce", "name": "E-commerce" }
+  ],
+  "tags": ["AI support", "WooCommerce"],
   "headline": "Routine store questions answered in seconds",
   "summary": "An AI support assistant for a WooCommerce store that answers order and policy questions and hands complex cases to people.",
   "visual": {

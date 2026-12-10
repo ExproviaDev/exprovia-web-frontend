@@ -1,0 +1,62 @@
+{
+  "success": true,
+  "data": {
+    "id": "orderly-portal",
+    "client": "Orderly",
+    "sector": "Logistics · Web platform",
+    "tone": "s",
+    "categories": [
+      { "slug": "web-platforms", "name": "Web platforms" },
+      { "slug": "automation-documents", "name": "Automation & documents" }
+    ],
+    "tags": ["Portal", "Tracking"],
+    "headline": "Orders tracked in real time",
+    "summary": "A customer portal for live order tracking.",
+    "visual": { "kind": "mockup", "mockup": "unknown-device" },
+    "overlay": { "title": "Order shipped", "text": "Arriving Thursday" },
+    "results": [
+      { "value": "60%", "label": "fewer status calls", "detail": null }
+    ],
+    "stack": ["Next.js", "PostgreSQL"],
+    "featured": true,
+    "hasPage": true,
+    "updatedAt": "2026-12-01",
+    "seo": { "title": "Orderly Project", "description": "A customer portal." },
+    "hero": { "eyebrow": null, "intro": null, "liveUrl": null },
+    "facts": [{ "label": "Timeline", "value": "8 weeks" }],
+    "services": ["Web platform"],
+    "overview": {
+      "eyebrow": null,
+      "heading": "Why it mattered",
+      "intro": null,
+      "challenge": "Customers phoned for every update.",
+      "solution": null,
+      "outcome": null
+    },
+    "sectionHeadings": {
+      "overview": {
+        "eyebrow": null,
+        "heading": "Why it mattered",
+        "intro": null
+      },
+      "results": {
+        "eyebrow": "Impact",
+        "heading": "What changed",
+        "intro": null
+      }
+    },
+    "highlights": { "items": [] },
+    "gallery": { "items": [] },
+    "process": { "steps": [] },
+    "techStack": [
+      { "group": "Technology", "items": ["Next.js", "PostgreSQL"] }
+    ],
+    "testimonial": {
+      "quote": "Calls dropped in the first week.",
+      "name": null,
+      "role": null
+    },
+    "related": [],
+    "cta": null
+  }
+}

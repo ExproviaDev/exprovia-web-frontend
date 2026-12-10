@@ -485,6 +485,11 @@
   letter-spacing: -0.03em;
 }
 
+.resultsHead p {
+  max-width: 60ch;
+  color: var(--palette-white-opacity-70);
+}
+
 .results {
   counter-reset: result;
   display: grid;
@@ -910,6 +915,12 @@
 .moreHead h2 {
   font-size: clamp(var(--text-size-30), 3.6vw, var(--text-size-44));
   letter-spacing: -0.03em;
+}
+
+.moreHead p {
+  max-width: 60ch;
+  margin-top: var(--space-10);
+  color: var(--mut);
 }
 
 .more {

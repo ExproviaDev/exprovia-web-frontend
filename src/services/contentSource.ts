@@ -16,10 +16,7 @@ import "server-only"
  * from the API (see withServiceMenu and withSolutionMenu).
  */
 export type LiveResource =
-  | "service-categories"
-  | "service-pages"
-  | "solutions"
-  | "case-studies"
+  "service-categories" | "service-pages" | "solutions" | "case-studies" | "work"
 
 export function isLive(resource: LiveResource): boolean {
   if (process.env.NEXT_PUBLIC_USE_MOCK === "false") return true

@@ -4,7 +4,7 @@ import { TestimonialsSection } from "@/components/sections/TestimonialsSection"
 import { WorkGallery } from "@/components/widgets/WorkGallery"
 import { WorkShowcase } from "@/components/widgets/WorkShowcase"
 import { anchors, paths } from "@/config/routes"
-import type { CaseStudy, Project, ProjectCapability } from "@/types/api.types"
+import type { CaseStudy, Project, WorkCategory } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import { ProjectStage } from "./ProjectStage"
 import styles from "./WorkPage.module.css"
@@ -86,11 +86,11 @@ function ProjectCard({ project }: { project: Project }) {
 
 export function WorkPage({
   projects,
-  capabilities,
+  categories,
   featuredStudy,
 }: {
   projects: readonly Project[]
-  capabilities: readonly { id: ProjectCapability; label: string }[]
+  categories: readonly WorkCategory[]
   featuredStudy?: CaseStudy
 }) {
   const industries = new Set(
@@ -129,14 +129,18 @@ export function WorkPage({
                 that mattered to them.
               </p>
               <dl className={styles.heroStats}>
-                <div>
-                  <dt>{projects.length}</dt>
-                  <dd>featured projects</dd>
-                </div>
-                <div>
-                  <dt>{industries}</dt>
-                  <dd>industries</dd>
-                </div>
+                {projects.length > 0 && (
+                  <>
+                    <div>
+                      <dt>{projects.length}</dt>
+                      <dd>featured projects</dd>
+                    </div>
+                    <div>
+                      <dt>{industries}</dt>
+                      <dd>industries</dd>
+                    </div>
+                  </>
+                )}
                 <div>
                   <dt>4.9★</dt>
                   <dd>from 593+ client reviews</dd>
@@ -151,20 +155,22 @@ export function WorkPage({
                 </Link>
               </div>
             </div>
-            <WorkShowcase
-              projects={highlights.map(
-                ({ id, client, sector, tone, results }) => ({
-                  id,
-                  client,
-                  sector,
-                  tone,
-                  results,
-                }),
-              )}
-              stages={highlights.map((project) => (
-                <ProjectStage key={project.id} project={project} />
-              ))}
-            />
+            {highlights.length > 0 && (
+              <WorkShowcase
+                projects={highlights.map(
+                  ({ id, client, sector, tone, results }) => ({
+                    id,
+                    client,
+                    sector,
+                    tone,
+                    results,
+                  }),
+                )}
+                stages={highlights.map((project) => (
+                  <ProjectStage key={project.id} project={project} />
+                ))}
+              />
+            )}
           </div>
         </div>
       </section>
@@ -185,14 +191,20 @@ export function WorkPage({
               the results and the technology behind it.
             </p>
           </div>
-          <WorkGallery
-            filters={capabilities}
-            items={projects.map((project) => ({
-              id: project.id,
-              capabilities: project.capabilities,
-              card: <ProjectCard project={project} />,
-            }))}
-          />
+          {projects.length > 0 ? (
+            <WorkGallery
+              filters={categories}
+              items={projects.map((project) => ({
+                id: project.id,
+                categories: project.categories.map(({ slug }) => slug),
+                card: <ProjectCard project={project} />,
+              }))}
+            />
+          ) : (
+            <p className={styles.empty}>
+              No projects have been published yet. Please check back soon.
+            </p>
+          )}
         </div>
       </section>
 
