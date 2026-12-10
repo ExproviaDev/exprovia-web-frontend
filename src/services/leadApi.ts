@@ -1,12 +1,7 @@
 /**
- * Browser calls to the backend's public lead endpoints. They run in the
- * visitor's browser with the website's public site key, so the backend
- * rate-limits each visitor separately.
- *
- * Settings (public, built into the client bundle):
- * - NEXT_PUBLIC_SITE_KEY: the website's site key. Without it the form shows
- *   the email fallback instead.
- * - NEXT_PUBLIC_API_BASE_URL: optional, defaults to the production API.
+ * Browser calls for the contact form. They go to this site's own routes
+ * (src/app/api/leads), which add the server's site key and talk to the
+ * backend, so no key or backend address is ever sent to the browser.
  */
 import {
   leadFormOptionsSchema,
@@ -14,75 +9,71 @@ import {
   type LeadRequest,
 } from "@/schemas/lead.schema"
 
-const base = (
-  process.env.NEXT_PUBLIC_API_BASE_URL?.trim() ||
-  "https://api.exprovia.com/api/v1/public"
-).replace(/\/$/, "")
-const siteKey = process.env.NEXT_PUBLIC_SITE_KEY?.trim()
-
-/** Whether the form can reach the API at all. */
-export const leadApiConfigured = Boolean(siteKey)
-
-/** A failed request, with the backend's message when it sent one. */
+/** A failed request, with the reason the route gave. */
 export class LeadApiError extends Error {
   constructor(
     readonly status: number,
+    /** e.g. VALIDATION_ERROR, REJECTED (stale choice), RATE_LIMITED. */
+    readonly code: string,
     message: string,
+    /** Field messages from VALIDATION_ERROR. */
+    readonly fields: Record<string, string[] | undefined> = {},
   ) {
     super(message)
     this.name = "LeadApiError"
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null
+}
+
 async function request(path: string, init?: RequestInit): Promise<unknown> {
-  if (!siteKey) throw new LeadApiError(0, "The form is not configured.")
-  const response = await fetch(base + path, {
-    ...init,
-    headers: {
-      accept: "application/json",
-      "content-type": "application/json",
-      "x-site-key": siteKey,
-    },
-  })
+  let response: Response
+  try {
+    response = await fetch(path, {
+      ...init,
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json",
+      },
+    })
+  } catch {
+    throw new LeadApiError(0, "NETWORK_ERROR", "Check your connection.")
+  }
   const body: unknown = await response.json().catch(() => undefined)
   if (!response.ok) {
-    const message =
-      typeof body === "object" &&
-      body !== null &&
-      "error" in body &&
-      typeof body.error === "object" &&
-      body.error !== null &&
-      "message" in body.error &&
-      typeof body.error.message === "string"
-        ? body.error.message
-        : `Request failed (HTTP ${response.status})`
-    throw new LeadApiError(response.status, message)
+    const error = isRecord(body) && isRecord(body.error) ? body.error : {}
+    throw new LeadApiError(
+      response.status,
+      typeof error.code === "string" ? error.code : "ERROR",
+      typeof error.message === "string"
+        ? error.message
+        : `Request failed (HTTP ${response.status})`,
+      isRecord(error.fields)
+        ? (error.fields as Record<string, string[] | undefined>)
+        : {},
+    )
   }
   return body
 }
 
-/** GET /leads/form-options: the service and budget choices. */
+/** GET /api/leads/form-options: the service and budget choices. */
 export async function fetchLeadFormOptions(): Promise<LeadFormOptions> {
-  const body = await request("/leads/form-options")
-  const data =
-    typeof body === "object" && body !== null && "data" in body
-      ? body.data
-      : undefined
-  const parsed = leadFormOptionsSchema.safeParse(data)
-  if (!parsed.success) throw new LeadApiError(0, "Invalid form options.")
+  const body = await request("/api/leads/form-options")
+  const parsed = leadFormOptionsSchema.safeParse(
+    isRecord(body) ? body.data : undefined,
+  )
+  if (!parsed.success)
+    throw new LeadApiError(0, "INVALID_RESPONSE", "Invalid form options.")
   return parsed.data
 }
 
-/** POST /leads. Resolves with the lead id on 201. */
+/** POST /api/leads. Resolves with the lead id on 201. */
 export async function submitLead(lead: LeadRequest): Promise<string> {
-  const body = await request("/leads", {
+  const body = await request("/api/leads", {
     method: "POST",
     body: JSON.stringify(lead),
   })
-  return typeof body === "object" &&
-    body !== null &&
-    "leadId" in body &&
-    typeof body.leadId === "string"
-    ? body.leadId
-    : ""
+  return isRecord(body) && typeof body.leadId === "string" ? body.leadId : ""
 }

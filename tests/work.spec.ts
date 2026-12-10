@@ -28,7 +28,7 @@ test("header Work link opens the work page, which filters projects", async ({
   await expect(page.getByText("Showing 6 projects")).toBeVisible()
 
   const filters = page.getByRole("group", {
-    name: "Filter projects by capability",
+    name: "Filter projects by category",
   })
   await filters.getByRole("button", { name: /Mobile apps/ }).click()
   await expect(cards).toHaveCount(1)
@@ -75,7 +75,7 @@ test("work page fits mobile, tablet and desktop widths", async ({ page }) => {
 
   await page.setViewportSize({ width: 390, height: 844 })
   await page
-    .getByRole("group", { name: "Filter projects by capability" })
+    .getByRole("group", { name: "Filter projects by category" })
     .getByRole("button", { name: /E-commerce/ })
     .click()
   await expect(page.locator("#projects article:visible")).toHaveCount(1)

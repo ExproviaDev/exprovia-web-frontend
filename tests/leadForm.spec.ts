@@ -1,86 +1,80 @@
-import { expect, test, type Page, type Route } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
+import options from "./fixtures/leads.form-options.json" with { type: "json" }
+import { fixtureApiOrigin } from "./support/fixture-env.mjs"
 
-// The contact form calls the backend from the browser. These tests answer
-// those calls themselves, so no real lead is ever sent.
+// The form talks only to this site's /api/leads routes, which call the
+// backend with the server's site key. In tests the backend is the fixture API
+// (tests/support/fixture-api.mjs), so no real lead is ever sent, and it keeps
+// what it received for these checks.
 
-const options = {
-  success: true,
-  data: {
-    serviceOptions: [
-      { value: "ai-agents-automation", label: "AI Agents & Automation" },
-      { value: "not-sure-yet", label: "Not sure yet" },
-    ],
-    budgetOptions: ["$5k–$20k", "$20k–$50k", "Not sure yet"],
-  },
+type ReceivedLead = {
+  leadId: string
+  body: Record<string, unknown>
+  headers: Record<string, string | undefined>
 }
 
-const cors = {
-  "access-control-allow-origin": "*",
-  "access-control-allow-headers": "content-type, x-site-key, accept",
-  "access-control-allow-methods": "GET, POST, OPTIONS",
+async function receivedLead(email: string): Promise<ReceivedLead | undefined> {
+  const response = await fetch(`${fixtureApiOrigin}/__fixture/leads`)
+  const { data } = (await response.json()) as { data: ReceivedLead[] }
+  return data.findLast(({ body }) => body.email === email)
 }
 
-function reply(route: Route, status: number, body?: unknown) {
-  if (route.request().method() === "OPTIONS")
-    return route.fulfill({ status: 204, headers: cors })
-  return route.fulfill({
-    status,
-    headers: { ...cors, "content-type": "application/json" },
-    body: JSON.stringify(body),
-  })
-}
+const uniqueEmail = (name: string) =>
+  `${name}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`
 
-async function openForm(page: Page) {
-  await page.goto("/?utm_source=google&utm_campaign=winter#contact")
+async function openForm(page: Page, query = "") {
+  await page.goto(`/${query}#contact`)
   return page.locator("#contact form")
 }
 
-test("loads options, validates, and sends the lead", async ({ page }) => {
-  const sent: unknown[] = []
-  await page.route("**/leads/form-options", (route) =>
-    reply(route, 200, options),
+const { serviceOptions, budgetOptions } = options.data
+const service = serviceOptions[1]!
+const budget = budgetOptions[1]!
+
+test("loads the choices, validates, and sends the lead through /api/leads", async ({
+  page,
+}) => {
+  const email = uniqueEmail("alex")
+  const form = await openForm(page, "?utm_source=google&utm_campaign=winter")
+  const serviceSelect = form.getByLabel("Main service")
+  const budgetSelect = form.getByLabel("Budget")
+  // Every backend option plus the "Select…" prompt.
+  await expect(serviceSelect.locator("option")).toHaveCount(
+    serviceOptions.length + 1,
   )
-  await page.route("**/leads", (route) => {
-    if (route.request().method() === "POST")
-      sent.push(route.request().postDataJSON())
-    return reply(route, 201, {
-      success: true,
-      message: "Lead submitted successfully",
-      leadId: "lead-1",
-    })
-  })
+  await expect(budgetSelect.locator("option")).toHaveCount(
+    budgetOptions.length + 1,
+  )
 
-  const form = await openForm(page)
-  const service = form.getByLabel("Main service")
-  await expect(service.locator("option")).toHaveCount(3)
-  await expect(form.getByLabel("Budget").locator("option")).toHaveCount(4)
-
-  // Required fields first.
-  await form.getByRole("button", { name: "Book my free consultation" }).click()
+  // Required fields are checked before anything is sent.
+  const submit = form.getByRole("button", { name: "Book my free consultation" })
+  await submit.click()
   await expect(form.getByText("Enter your full name.")).toBeVisible()
   await expect(form.getByText("Enter a valid email address.")).toBeVisible()
   await expect(form.getByText(/Tell us a little more/)).toBeVisible()
   await expect(form.getByLabel("Full name")).toBeFocused()
-  expect(sent).toEqual([])
 
   await form.getByLabel("Full name").fill("Alex Morgan")
-  await form.getByLabel("Business email").fill("alex@example.com")
+  await form.getByLabel("Business email").fill(email)
   await form.getByLabel("Phone (optional)").fill("+1 555 123 4567")
-  await service.selectOption("ai-agents-automation")
-  await form.getByLabel("Budget").selectOption("$20k–$50k")
+  await form.getByLabel("Company (optional)").fill("Example Inc.")
+  await serviceSelect.selectOption(service.value)
+  await budgetSelect.selectOption(budget)
   await form.getByLabel("Goal (optional)").fill("Automate order support")
   await form.getByLabel("Message").fill("Please contact me about the project.")
   await form.getByRole("checkbox").check()
-  await form.getByRole("button", { name: "Book my free consultation" }).click()
+  await submit.click()
 
   await expect(page.getByText("Thank you, your request is in.")).toBeVisible()
-  expect(sent).toHaveLength(1)
-  expect(sent[0]).toMatchObject({
+  const lead = await receivedLead(email)
+  // The service is sent by value, the budget as the exact option text.
+  expect(lead?.body).toMatchObject({
     fullName: "Alex Morgan",
-    email: "alex@example.com",
+    email,
     phone: "+1 555 123 4567",
-    serviceInterest: "ai-agents-automation",
-    budget: "$20k–$50k",
+    company: "Example Inc.",
+    serviceInterest: service.value,
+    budget,
     goal: "Automate order support",
     message: "Please contact me about the project.",
     marketingConsent: true,
@@ -88,18 +82,21 @@ test("loads options, validates, and sends the lead", async ({ page }) => {
     utmSource: "google",
     utmCampaign: "winter",
   })
-  expect((sent[0] as { sourcePageUrl: string }).sourcePageUrl).toContain(
-    "/?utm_source=google",
-  )
+  expect(lead?.body.sourcePageUrl).toContain("/?utm_source=google")
 })
 
-test("shows an error with retry when options fail", async ({ page }) => {
+test("shows an error with retry when the choices fail to load", async ({
+  page,
+}) => {
   let calls = 0
-  await page.route("**/leads/form-options", (route) => {
-    if (route.request().method() !== "OPTIONS") calls++
+  await page.route("**/api/leads/form-options", (route) => {
+    calls++
     return calls === 1
-      ? reply(route, 500, { success: false })
-      : reply(route, 200, options)
+      ? route.fulfill({
+          status: 502,
+          json: { success: false, error: { code: "UPSTREAM_ERROR" } },
+        })
+      : route.continue()
   })
   const form = await openForm(page)
   await expect(form.getByRole("alert")).toContainText(
@@ -111,40 +108,99 @@ test("shows an error with retry when options fail", async ({ page }) => {
   await expect(form.getByRole("alert")).toHaveCount(0)
 })
 
-test("reloads options after a stale choice is rejected", async ({ page }) => {
-  let optionCalls = 0
-  await page.route("**/leads/form-options", (route) => {
-    if (route.request().method() !== "OPTIONS") optionCalls++
-    return reply(route, 200, options)
-  })
-  await page.route("**/leads", (route) =>
-    reply(route, 400, {
-      success: false,
-      error: {
-        code: "BAD_REQUEST",
-        message: "Select a service from the available options",
+test("reloads the choices when the backend rejects a stale one", async ({
+  page,
+}) => {
+  const email = uniqueEmail("stale")
+  let optionLoads = 0
+  // The form loaded its choices before the backend removed one of them:
+  // the first answer still lists it, later ones come from the server.
+  await page.route("**/api/leads/form-options", (route) => {
+    optionLoads++
+    if (optionLoads > 1) return route.continue()
+    return route.fulfill({
+      json: {
+        success: true,
+        data: {
+          serviceOptions: [
+            ...serviceOptions,
+            { value: "retired-service", label: "Retired service" },
+          ],
+          budgetOptions,
+        },
       },
-    }),
-  )
+    })
+  })
   const form = await openForm(page)
-  await expect(form.getByLabel("Main service").locator("option")).toHaveCount(3)
+  const serviceSelect = form.getByLabel("Main service")
+  await expect(serviceSelect.locator("option")).toHaveCount(
+    serviceOptions.length + 2,
+  )
+  await serviceSelect.selectOption("retired-service")
   await form.getByLabel("Full name").fill("Alex Morgan")
-  await form.getByLabel("Business email").fill("alex@example.com")
+  await form.getByLabel("Business email").fill(email)
   await form.getByLabel("Message").fill("Hello there, let us talk.")
   await form.getByRole("button", { name: "Book my free consultation" }).click()
+
   await expect(form.getByRole("status")).toContainText(
-    "Select a service from the available options",
+    "Select a service from the available options. Please check your choices",
   )
-  await expect.poll(() => optionCalls).toBe(2)
+  await expect.poll(() => optionLoads).toBe(2)
+  await expect(
+    serviceSelect.locator("option[value='retired-service']"),
+  ).toHaveCount(0)
+  expect(await receivedLead(email)).toBeUndefined()
+})
+
+test("/api/leads checks the fields and passes on the visitor", async ({
+  request,
+}) => {
+  const invalid = await request.post("/api/leads", {
+    data: { fullName: "A", email: "not-an-email" },
+  })
+  expect(invalid.status()).toBe(400)
+  const { error } = await invalid.json()
+  expect(error.code).toBe("VALIDATION_ERROR")
+  expect(Object.keys(error.fields)).toEqual(
+    expect.arrayContaining(["fullName", "email", "message", "sourcePageUrl"]),
+  )
+
+  const notJson = await request.post("/api/leads", {
+    headers: { "content-type": "text/plain" },
+    data: "fullName=Alex",
+  })
+  expect(notJson.status()).toBe(415)
+
+  const email = uniqueEmail("api")
+  const sent = await request.post("/api/leads", {
+    headers: { "x-forwarded-for": "203.0.113.7", "user-agent": "lead-test" },
+    data: {
+      fullName: "Alex Morgan",
+      email,
+      message: "Please contact me about the project.",
+      sourcePageUrl: "https://exprovia.com/#contact",
+      marketingConsent: false,
+      website: "",
+    },
+  })
+  expect(sent.status()).toBe(201)
+  expect(await sent.json()).toMatchObject({
+    success: true,
+    leadId: expect.stringMatching(/^fixture-lead-/),
+  })
+  // The fixture API only answers the site key, so the server sent it; the
+  // visitor's IP and browser go along for the backend's rate limit.
+  expect((await receivedLead(email))?.headers).toEqual({
+    "x-forwarded-for": "203.0.113.7",
+    "user-agent": "lead-test",
+  })
 })
 
 test("contact form fits mobile and desktop widths", async ({ page }) => {
-  await page.route("**/leads/form-options", (route) =>
-    reply(route, 200, options),
-  )
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 })
-    await openForm(page)
+    const form = await openForm(page)
+    await expect(form.getByLabel("Main service")).toBeEnabled()
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width)

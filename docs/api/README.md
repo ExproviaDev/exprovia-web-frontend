@@ -10,12 +10,12 @@ Set these in `.env.local` for development and in the hosting provider's
 environment settings for production. `.env.local` is ignored by Git, so the
 key never reaches the repository. `.env.example` lists every setting.
 
-| Setting                | Example                                                | Meaning                                                                                                  |
-| ---------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `BACKEND_API_URL`      | `https://exprovia-core-api.onrender.com/api/v1/public` | Base URL of the public API, without a trailing slash.                                                    |
-| `SITE_API_KEY`         | `exp_live_…`                                           | Sent as the `x-site-key` header on every request. Server-side only: never prefix it with `NEXT_PUBLIC_`. |
-| `LIVE_CONTENT`         | `service-categories`                                   | Comma-separated resources served from the API. Everything else keeps using the mocks.                    |
-| `NEXT_PUBLIC_USE_MOCK` | `true`                                                 | `false` switches every resource to the API at once. Use it only when the API serves everything.          |
+| Setting                | Example                                  | Meaning                                                                                                  |
+| ---------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `BACKEND_API_URL`      | `https://api.exprovia.com/api/v1/public` | Base URL of the public API, without a trailing slash.                                                    |
+| `SITE_API_KEY`         | `exp_live_…`                             | Sent as the `x-site-key` header on every request. Server-side only: never prefix it with `NEXT_PUBLIC_`. |
+| `LIVE_CONTENT`         | `service-categories`                     | Comma-separated resources served from the API. Everything else keeps using the mocks.                    |
+| `NEXT_PUBLIC_USE_MOCK` | `true`                                   | `false` switches every resource to the API at once. Use it only when the API serves everything.          |
 
 Without `SITE_API_KEY` the API answers `401 Unauthorized`. The site then logs
 the error on the server and hides the section; it does not fall back to mock
@@ -84,25 +84,33 @@ Authorization: Bearer <REVALIDATION_SECRET>
 
 ### Contact form (leads): how it works
 
-The contact form (`LeadCaptureForm.tsx`, homepage `#contact`) is the one
-part that calls the API **from the browser**, with `NEXT_PUBLIC_SITE_KEY`
-(the same site key, public by design). That way the backend's limit of 5
-leads per 10 minutes applies to each visitor, not to the whole site. Files:
-`src/schemas/lead.schema.ts`, `src/services/leadApi.ts`.
+The contact form (`LeadCaptureForm.tsx`, homepage `#contact`) calls only this
+site's route handlers. They call the API from the server with `SITE_API_KEY`,
+so the key never reaches the browser. Files: `src/app/api/leads/`,
+`src/services/leadService.ts` (server), `src/services/leadApi.ts` (browser),
+`src/schemas/lead.schema.ts`.
 
-- `GET /leads/form-options` when the form loads: `serviceOptions[{ value, label }]`
-  fill "Main service" (sends `value`, shows `label`); `budgetOptions[]` fill
-  "Budget". "Not sure yet" comes from the backend. While loading, the
-  dropdowns are disabled; if it fails, a "Try again" link reloads them.
-- `POST /leads` on submit with `fullName`, `email`, `phone`, `company`,
+- `GET /api/leads/form-options` when the form loads. It returns the
+  backend's `GET /leads/form-options`, cached for 5 minutes with the tag
+  `lead-form-options`. `serviceOptions[{ value, label }]` fill "Main service"
+  (sends `value`, shows `label`); `budgetOptions[]` fill "Budget". "Not sure
+  yet" comes from the backend. While loading, the dropdowns are disabled; if
+  it fails, a "Try again" link reloads them.
+- `POST /api/leads` on submit with `fullName`, `email`, `phone`, `company`,
   `serviceInterest`, `goal`, `budget`, `message`, `marketingConsent`,
   `sourcePageUrl` (`window.location.href`), `utmSource/Medium/Campaign`
   (from `utm_*` in the URL), `referrer` and the empty honeypot `website`.
-  The browser checks the same rules as the backend first.
-- 201 shows a thank-you message. 400 shows the backend's message and reloads
-  the options; 429 asks the visitor to wait; anything else shows the error
-  and the email address. Without `NEXT_PUBLIC_SITE_KEY` the form shows the
-  email address instead.
+  The browser checks the backend's rules first and the route checks them
+  again. The route then calls `POST /leads` with the visitor's IP
+  (`X-Forwarded-For`) and `User-Agent`, so the backend's limit of 5 leads
+  per 10 minutes applies to each visitor, not to the whole site.
+- 201 shows a thank-you message. Errors come back as
+  `{ success: false, error: { code, message, fields? } }`: 400
+  `VALIDATION_ERROR` marks the fields; 400 `REJECTED` (for example a service
+  the backend no longer offers) shows the backend's message and reloads the
+  options; 429 `RATE_LIMITED` asks the visitor to wait; 503 `NOT_CONFIGURED`
+  (no `SITE_API_KEY`) and 502 `UPSTREAM_ERROR` show the error and the email
+  address.
 
 ### Insights: how it works
 
@@ -222,5 +230,14 @@ a build needs `BACKEND_API_URL` and `SITE_API_KEY`. A new column gets the
    falls back to the existing mock when the resource is not live.
 5. Save a real response in `tests/fixtures/` and test the schema and mapper
    against it (see `tests/serviceCategories.spec.ts`). Tests must not call
-   the live API.
+   the live API. If a page always reads the endpoint, also serve it from the
+   fixture API (`tests/support/fixture-api.mjs`).
 6. Add the name to `LIVE_CONTENT` and add a row to the table above.
+
+## Tests
+
+The browser tests never call the real API. `npm run build:e2e` builds the
+site against a local fixture API (`tests/support/fixture-api.mjs`, port 4010) that serves the saved responses in `tests/fixtures/` and records the
+leads the contact form sends; `npm test` starts it again next to the
+production server. It accepts only the key `test-site-key`, so CI needs no
+secret.

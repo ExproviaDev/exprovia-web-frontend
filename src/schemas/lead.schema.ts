@@ -1,15 +1,15 @@
 /**
- * Contract for the contact form (the "lead" form) and the backend's public
- * lead endpoints. The browser calls them directly with the website's public
- * site key (NEXT_PUBLIC_SITE_KEY), so the backend's per-visitor rate limit
- * applies.
+ * Contract for the contact form (the "lead" form). The browser talks only to
+ * this site's routes, which call the backend with the server's site key:
  *
- * - GET  /leads/form-options → { serviceOptions: [{ value, label }], budgetOptions: string[] }
- * - POST /leads              → 201 { success, message, leadId }
+ * - GET  /api/leads/form-options → backend GET /leads/form-options:
+ *   { serviceOptions: [{ value, label }], budgetOptions: string[] }
+ * - POST /api/leads → backend POST /leads: 201 { success, message, leadId }
  *
- * The rules match the backend validator, so most mistakes are caught before
- * the request. The backend still checks that the service and budget match
- * its current options (400 when they are stale).
+ * The rules match the backend validator. The browser checks them so the
+ * visitor sees mistakes at once, and /api/leads checks them again before
+ * anything reaches the backend. The backend still checks that the service
+ * and budget match its current options (400 when they are stale).
  */
 import { z } from "zod"
 
@@ -61,18 +61,23 @@ export const leadFieldsSchema = z.object({
     .trim()
     .min(5, "Tell us a little more (at least 5 characters).")
     .max(5000, "Use 5,000 characters or fewer."),
-  marketingConsent: z.boolean(),
+  marketingConsent: z.boolean().default(false),
   /** Honeypot: hidden from people, so only bots fill it. */
-  website: z.string().max(500),
+  website: z.string().max(500).default(""),
 })
 
 export type LeadField = keyof z.input<typeof leadFieldsSchema>
 
-/** The POST /leads body: the fields plus page and campaign details. */
-export type LeadRequest = z.output<typeof leadFieldsSchema> & {
-  sourcePageUrl: string
-  utmSource?: string
-  utmMedium?: string
-  utmCampaign?: string
-  referrer?: string
-}
+/** The POST /api/leads body: the fields plus page and campaign details. */
+export const leadRequestSchema = leadFieldsSchema.extend({
+  sourcePageUrl: z.url({ protocol: /^https?$/ }).max(2000),
+  utmSource: optionalText(255),
+  utmMedium: optionalText(255),
+  utmCampaign: optionalText(255),
+  referrer: optionalText(2000),
+})
+
+/** What the browser sends. */
+export type LeadRequest = z.input<typeof leadRequestSchema>
+/** What /api/leads forwards to the backend, after validation. */
+export type LeadSubmission = z.output<typeof leadRequestSchema>

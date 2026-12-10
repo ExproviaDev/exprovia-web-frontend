@@ -61,7 +61,7 @@ import {
   type Insight,
   type InsightCategoryItem,
 } from "@/schemas/insight.schema"
-import { ApiError, apiClient } from "./apiClient"
+import { ApiError, apiClient, isApiConfigured } from "./apiClient"
 import { isLive } from "./contentSource"
 
 const implementedLinks = new Set<string>([
@@ -711,7 +711,8 @@ export const getHomeInsights = cache(async (): Promise<readonly Insight[]> => {
 /** One published article, or undefined when it does not exist. */
 export const getInsight = cache(
   async (slug: string): Promise<Insight | undefined> => {
-    if (!/^[a-z][a-z0-9-]*$/.test(slug)) return undefined
+    // Without the API (no site key) no article exists: a 404, not an error.
+    if (!/^[a-z][a-z0-9-]*$/.test(slug) || !isApiConfigured()) return undefined
     const endpoint = `/insights/${slug}` as const
     try {
       const response = await apiClient<unknown>(endpoint, {
@@ -726,6 +727,9 @@ export const getInsight = cache(
       const [article] = await withTags([parsed.data])
       return article
     } catch (error) {
+      // An unpublished or unknown slug is a 404. Other failures throw, so a
+      // page that was already built keeps its last good version instead of
+      // turning into a 404 while the API is briefly down.
       if (error instanceof ApiError && error.status === 404) return undefined
       throw error
     }

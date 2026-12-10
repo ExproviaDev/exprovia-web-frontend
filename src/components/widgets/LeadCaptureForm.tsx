@@ -8,7 +8,6 @@ import {
 } from "@/schemas/lead.schema"
 import {
   fetchLeadFormOptions,
-  leadApiConfigured,
   LeadApiError,
   submitLead,
 } from "@/services/leadApi"
@@ -48,8 +47,9 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 
 /**
  * The contact form. Loads the service and budget choices from
- * GET /leads/form-options and sends POST /leads straight from the browser.
- * Without a site key, or when sending fails, it points to the email address.
+ * /api/leads/form-options and sends the lead to /api/leads; both routes call
+ * the backend from the server. When sending fails it also offers the email
+ * address.
  */
 export function LeadCaptureForm({ email }: { email?: string }) {
   const [options, setOptions] = useState<Options>({ state: "loading" })
@@ -66,7 +66,6 @@ export function LeadCaptureForm({ email }: { email?: string }) {
   }, [])
 
   useEffect(() => {
-    if (!leadApiConfigured) return
     // Load the choices once the form is on the page.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadOptions()
@@ -105,10 +104,6 @@ export function LeadCaptureForm({ email }: { email?: string }) {
     }
 
     setErrors({})
-    if (!leadApiConfigured) {
-      setStatus({ state: "failed", message: "Online booking is unavailable." })
-      return
-    }
     setStatus({ state: "sending" })
     const params = new URLSearchParams(window.location.search)
     const param = (name: string) => params.get(name)?.trim() || undefined
@@ -124,16 +119,26 @@ export function LeadCaptureForm({ email }: { email?: string }) {
       element.reset()
       setStatus({ state: "sent" })
     } catch (error) {
-      const code = error instanceof LeadApiError ? error.status : 0
-      if (code === 400) {
+      const code = error instanceof LeadApiError ? error.code : ""
+      if (error instanceof LeadApiError && code === "VALIDATION_ERROR") {
+        // The server found what the browser missed: show it on the fields.
+        const found: Errors = {}
+        for (const field of fieldOrder)
+          if (error.fields[field]?.[0]) found[field] = error.fields[field][0]
+        setErrors(found)
+        setStatus({ state: "failed", message: error.message })
+        const first = fieldOrder.find((field) => found[field])
+        if (first)
+          element.querySelector<HTMLElement>(`[name="${first}"]`)?.focus()
+      } else if (error instanceof LeadApiError && code === "REJECTED") {
         // A stale service or budget choice: reload them so the visitor can
         // pick again and retry.
         void loadOptions()
         setStatus({
           state: "failed",
-          message: `${error instanceof Error ? error.message : "Check the form"}. Please check your choices and try again.`,
+          message: `${error.message.replace(/\.?$/, ".")} Please check your choices and try again.`,
         })
-      } else if (code === 429) {
+      } else if (code === "RATE_LIMITED") {
         setStatus({
           state: "failed",
           message:
@@ -154,11 +159,11 @@ export function LeadCaptureForm({ email }: { email?: string }) {
   })
 
   const ready = options.state === "ready" ? options.data : undefined
-  const choicesUnavailable = leadApiConfigured && options.state !== "ready"
+  const choicesUnavailable = options.state !== "ready"
   const placeholder =
     options.state === "loading"
       ? "Loading options…"
-      : options.state === "error" || !leadApiConfigured
+      : options.state === "error"
         ? "Options unavailable"
         : undefined
 
