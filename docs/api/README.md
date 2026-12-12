@@ -59,7 +59,10 @@ Each layer has one job:
 Service categories, the Services menu, service pages, Insights and Work
 refresh every 5 minutes (`revalidate: 300`), the same as the backend cache;
 other responses every hour. Each uses a tag such as `service-categories`,
-`service-menu`, `service-pages` or `work`. To show a backend change straight away, have the
+`service-pages` or `work`, the names the backend sends (its
+`revalidation.service.ts`; the dashboard's Revalidation page lists them).
+The Services menu uses `service-categories`; the Solutions menu and lists use
+`solution-groups` and `solution-pages`; topics also use `insight-categories`. To show a backend change straight away, have the
 backend (or anyone with the secret) call:
 
 ```
@@ -82,6 +85,7 @@ Authorization: Bearer <REVALIDATION_SECRET>
 | Solution pages (`/solutions/{slug}`)               | `solutions`          | `GET /solutions/{slug}`                                                            | `contentService.ts` (`getSolutionPage`), `solutionPage.schema.ts`                                                                                                |
 | Work (home "Selected work", /work, `/work/{slug}`) | `work`               | `GET /work?featured=true`, `GET /work`, `GET /work/categories`, `GET /work/{slug}` | `contentService.ts` (`getFeaturedProjects`, `getProjects`, `getWorkCategories`, `getProject`), `projectPage.schema.ts`, see [docs/project](../project/README.md) |
 | Insights (home, /insights, `/insights/{slug}`)     | always (no mock)     | `GET /insights`, `GET /insights/{slug}`, `GET /insight-categories`                 | `contentService.ts` (`getInsights`, `getHomeInsights`, `getInsight`, `getInsightCategories`), `insight.schema.ts`, `InlineText.tsx`                              |
+| Client reviews (home carousel, /reviews)           | `reviews`            | `GET /reviews`                                                                     | `contentService.ts` (`getReviews`), `review.schema.ts`, `ReviewAvatar.tsx`. See `docs/review`                                                                    |
 
 ### Contact form (leads): how it works
 
@@ -150,8 +154,9 @@ Matches the backend's public insight service
 - Solution pages are built ahead for every published slug, and a solution
   published later renders on its first visit (`dynamicParams = true`), so
   a new solution needs no code or rebuild. Unknown slugs are a 404.
-- Refresh after an edit with the `solutions` tag, or `solution:<slug>` for
-  one page.
+- Refresh after an edit with the `solution-groups` and `solution-pages`
+  tags, or `solution-page:<slug>` for one page. The Solutions menu uses the
+  same two tags.
 - Icons: a group, solution or capability shows its `icon` (a react-icons/lu
   name such as `LuFactory`), else the legacy `iconUrl` picture. While the
   API sends neither, known groups, pages and capabilities keep their mock

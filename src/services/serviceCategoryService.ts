@@ -19,10 +19,11 @@ import {
 } from "./contentService"
 import { isLive } from "./contentSource"
 
-/** Cache tag: POST { "tags": ["service-categories"] } to /api/revalidate. */
+/**
+ * Cache tag for the categories and the Services menu: the backend sends it
+ * when a main service or a service changes.
+ */
 export const SERVICE_CATEGORIES_TAG = "service-categories"
-/** Cache tag: POST { "tags": ["service-menu"] } to /api/revalidate. */
-export const SERVICE_MENU_TAG = "service-menu"
 /** Seconds between refreshes: the backend caches these for 5 minutes too. */
 export const SERVICE_REVALIDATE = 300
 
@@ -91,7 +92,7 @@ export async function getHomeServiceCards(
  */
 export async function getServiceMenu(): Promise<ServiceMenuCategory[]> {
   const response = await apiClient<unknown>("/service-categories/menu", {
-    tags: [SERVICE_MENU_TAG],
+    tags: [SERVICE_CATEGORIES_TAG],
     revalidate: SERVICE_REVALIDATE,
   })
   const envelope = apiEnvelope(z.array(z.unknown())).safeParse(response)

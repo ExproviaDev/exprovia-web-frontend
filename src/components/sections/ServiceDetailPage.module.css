@@ -119,6 +119,25 @@
 .heroDemo {
   min-width: 0;
 }
+/* a picture from the dashboard, framed like the site's other media */
+.heroImage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius-28);
+  background: var(--palette-shade-f1ecff);
+  box-shadow: 0 34px 60px -40px var(--palette-ink-opacity-55);
+}
+.heroImage img {
+  object-fit: cover;
+}
+/* the category illustration, on a card */
+.heroVisual {
+  overflow: hidden;
+  aspect-ratio: 480 / 300;
+  border-radius: var(--radius-28);
+}
 /* no interactive preview: the copy takes the full row */
 .heroSolo {
   grid-template-columns: minmax(0, 1fr);

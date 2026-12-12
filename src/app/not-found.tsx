@@ -49,9 +49,9 @@ const destinations: readonly {
     tone: "p",
   },
   {
-    title: "Case study",
-    text: "A full project, from first question to rollout.",
-    href: pages.veloraCaseStudy,
+    title: "Case studies",
+    text: "Full projects, from first question to rollout.",
+    href: pages.caseStudies,
     icon: "eye",
     tone: "s",
   },

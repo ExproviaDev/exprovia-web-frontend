@@ -9,6 +9,7 @@ import type {
 import { ClientMap } from "@/components/widgets/ClientMap"
 import type { Review } from "@/types/api.types"
 import { cn } from "@/utils/cn"
+import { ReviewAvatar } from "./ReviewAvatar"
 import { ReviewCard } from "./ReviewCard"
 import { Arrow } from "./ServicePageParts"
 import styles from "./ReviewsPage.module.css"
@@ -23,9 +24,9 @@ const proof = [
     tone: "p",
   },
   {
-    title: "Case study",
-    text: "Follow a full project, from first question to rollout.",
-    href: pages.veloraCaseStudy,
+    title: "Case studies",
+    text: "Follow full projects, from first question to rollout.",
+    href: pages.caseStudies,
     icon: "eye",
     tone: "s",
   },
@@ -124,10 +125,8 @@ export function ReviewsPage({
                   </div>
                 </div>
                 <div className={styles.faces} aria-hidden="true">
-                  {initials.map(({ id, name, tone }) => (
-                    <span key={id} className={cn("av", `c-${tone}`)}>
-                      {name.charAt(0).toUpperCase()}
-                    </span>
+                  {initials.map((review) => (
+                    <ReviewAvatar key={review.id} review={review} />
                   ))}
                   <span className={styles.facesMore}>{summary.count}</span>
                 </div>
@@ -144,7 +143,8 @@ export function ReviewsPage({
                   </span>
                   <blockquote>“{featured.quote}”</blockquote>
                   <figcaption>
-                    — {featured.name}, {featured.project}
+                    — {featured.name}
+                    {featured.project && `, ${featured.project}`}
                   </figcaption>
                 </figure>
               )}

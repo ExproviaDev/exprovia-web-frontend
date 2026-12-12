@@ -9,8 +9,14 @@ import { breadcrumbJsonLd, faqJsonLd, serviceJsonLd } from "@/utils/jsonLd"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
 import { ServiceSubnav } from "@/components/widgets/ServiceSubnav"
 import type { SectionKey } from "@/schemas/servicePage.schema"
-import type { IntegrationItem, ServiceDetail } from "@/types/api.types"
+import type {
+  FeaturedService,
+  IntegrationItem,
+  ServiceDetail,
+} from "@/types/api.types"
+import { isRemote } from "@/utils/image"
 import { ServiceExtraSection } from "./ServiceExtraSection"
+import { ServiceVisual } from "./ServiceVisual"
 import {
   Arrow,
   Check,
@@ -103,10 +109,13 @@ function integrationSpans(count: number) {
 export function ServiceDetailPage({
   service,
   demo,
+  visual,
 }: {
   service: ServiceDetail
   /** Interactive preview shown beside the hero copy. */
   demo?: ReactNode
+  /** Illustration of the service's category, when it has no image or demo. */
+  visual?: FeaturedService["visual"]
 }) {
   const {
     hero,
@@ -126,6 +135,27 @@ export function ServiceDetailPage({
   const path = paths.service(service.slug)
   const navigation = navigationFor(service)
   const primary = hero.primary ?? cta
+  // Beside the hero copy: the page's own picture, else its chat demo, else
+  // its category's illustration.
+  const heroAside = hero.image ? (
+    <figure className={styles.heroImage}>
+      <Image
+        fill
+        preload
+        sizes="(max-width: 1100px) 92vw, 560px"
+        src={hero.image.src}
+        alt={hero.image.alt}
+        unoptimized={isRemote(hero.image.src)}
+      />
+    </figure>
+  ) : (
+    (demo ??
+    (visual && (
+      <div className={cn("glass", styles.heroVisual)}>
+        <ServiceVisual kind={visual} />
+      </div>
+    )))
+  )
 
   /** Extra sections placed after the given built-in section. */
   const extrasAfter = (key: SectionKey) =>
@@ -172,7 +202,7 @@ export function ServiceDetailPage({
               <li aria-current="page">{service.name}</li>
             </ol>
           </nav>
-          <div className={cn(styles.heroGrid, !demo && styles.heroSolo)}>
+          <div className={cn(styles.heroGrid, !heroAside && styles.heroSolo)}>
             <div className={styles.heroCopy}>
               {hero.eyebrow && <span className="kick">{hero.eyebrow}</span>}
               <h1 id="service-title">{hero.heading}</h1>
@@ -203,7 +233,7 @@ export function ServiceDetailPage({
                 )}
               </div>
             </div>
-            {demo && <div className={styles.heroDemo}>{demo}</div>}
+            {heroAside && <div className={styles.heroDemo}>{heroAside}</div>}
           </div>
           {facts.length > 0 && (
             <dl

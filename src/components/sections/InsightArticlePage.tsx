@@ -182,8 +182,10 @@ export function InsightArticlePage({
           </header>
           {insight.cover && (
             <figure className={styles.cover}>
+              {/* Shown whole, at its own shape: a fixed frame crops it. */}
               <Image
-                fill
+                width={1600}
+                height={900}
                 preload
                 sizes="(max-width: 1240px) 92vw, 1160px"
                 src={insight.cover.src}

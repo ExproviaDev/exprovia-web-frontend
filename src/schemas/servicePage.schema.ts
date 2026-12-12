@@ -98,6 +98,19 @@ const hero = z.object({
   primary: optional(link),
   secondary: optional(link),
   highlights: list(text),
+  /**
+   * Picture beside the hero copy: a site path or an HTTPS URL (Cloudinary).
+   * Without it the page shows its chat demo or its category illustration.
+   */
+  image: optional(
+    z.object({
+      src: text.regex(
+        /^\/(?!\/)|^https:\/\//,
+        "Expected a site path or an HTTPS URL",
+      ),
+      alt: z.preprocess((value) => value ?? "", z.string().trim()),
+    }),
+  ).catch(undefined),
 })
 
 const fact = z.object({ value: text, label: text })

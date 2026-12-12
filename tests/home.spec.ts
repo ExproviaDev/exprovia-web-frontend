@@ -609,6 +609,8 @@ test("site chat answers suggested and typed questions and restores focus", async
   await launcher.click()
   const chat = page.getByRole("dialog", { name: "Exprovia Assistant" })
   await expect(chat).toBeVisible()
+  // Until the live assistant ships, the chat says so.
+  await expect(chat.getByText(/under construction/)).toBeVisible()
   await expect(
     chat
       .getByRole("group", { name: "Suggested questions" })
@@ -622,7 +624,7 @@ test("site chat answers suggested and typed questions and restores focus", async
     .click()
   await expect(chat.getByRole("status", { name: /is typing/ })).toBeVisible()
   await expect(
-    chat.getByRole("link", { name: "Try the Velora demo" }),
+    chat.getByRole("link", { name: "Try the chatbot demo" }),
   ).toBeVisible()
   await chat
     .getByRole("textbox", { name: "Your message" })

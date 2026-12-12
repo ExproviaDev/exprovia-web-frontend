@@ -2317,6 +2317,13 @@ h3 {
   align-items: center;
   justify-content: center;
   font-weight: 700;
+  overflow: hidden;
+}
+/* a client photo or logo fills the circle */
+.av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .tech {
   display: inline-flex;
@@ -2462,6 +2469,10 @@ h3 {
 .faq-l {
   border-radius: var(--r);
   padding: var(--space-8) var(--space-30);
+}
+/* the card's own edge closes the list, so the last question needs no line */
+.faq-l details:last-child {
+  border-bottom: 0;
 }
 summary::after {
   color: var(--S);

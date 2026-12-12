@@ -49,6 +49,7 @@ import {
   type WorkCategory,
 } from "@/schemas/projectPage.schema"
 import { unwrapApiData } from "@/schemas/apiEnvelope"
+import { reviewSchema } from "@/schemas/review.schema"
 import {
   serviceCategorySchema,
   type ServiceCategory,
@@ -336,7 +337,18 @@ export const getServiceDetail = cache(
         }),
         endpoint,
       )
-      return parseServicePage(data, endpoint)
+      const page = parseServicePage(data, endpoint)
+      if (page.chatScenarios) return page
+      // The API sends no chat demo yet: a page the site already knows keeps
+      // the demo from its mock (the AI chatbots page).
+      const mock = serviceDetails.find((record) => record.slug === slug)
+      return mock
+        ? {
+            ...page,
+            chatScenarios: parseServicePage(mock, `mock "${slug}"`)
+              .chatScenarios,
+          }
+        : page
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) return undefined
       throw error
@@ -642,7 +654,8 @@ export const getInsightCategories = cache(
     const endpoint = "/insight-categories"
     try {
       const response = await apiClient<unknown>(endpoint, {
-        tags: ["insights"],
+        // The backend sends "insight-categories" when a topic changes.
+        tags: ["insights", "insight-categories"],
         revalidate: INSIGHTS_REVALIDATE,
       })
       const data = unwrapApiData(response, endpoint)
@@ -748,7 +761,11 @@ export const getInsight = cache(
 // - GET /solutions?featured=true: the featured groups for the homepage.
 // - GET /solutions/{slug}: one full page (404 when unpublished).
 // Mock: src/mocks/solutions.mock.ts, read through the same schemas.
-// Revalidate with the "solutions" tag, or "solution:<slug>" for one page.
+// The backend revalidates the lists with "solution-groups" and
+// "solution-pages", and one page with "solution-page:<slug>".
+
+/** Cache tags the backend sends when a solution group or page changes. */
+export const SOLUTION_LIST_TAGS = ["solution-groups", "solution-pages"]
 
 /** A solution group with its published solutions, in API order. */
 export type SolutionGroupWithSolutions = SolutionGroup & {
@@ -826,7 +843,9 @@ function mockSolutionGroups(): SolutionGroupWithSolutions[] {
 async function fetchSolutionGroups(
   endpoint: "/solutions" | "/solutions?featured=true",
 ): Promise<SolutionGroupWithSolutions[]> {
-  const response = await apiClient<unknown>(endpoint, { tags: ["solutions"] })
+  const response = await apiClient<unknown>(endpoint, {
+    tags: SOLUTION_LIST_TAGS,
+  })
   return parseSolutionGroups(unwrapApiData(response, endpoint), endpoint)
 }
 
@@ -921,7 +940,7 @@ export const getSolutionPage = cache(
     const endpoint = `/solutions/${slug}` as const
     try {
       const response = await apiClient<unknown>(endpoint, {
-        tags: ["solutions", `solution:${slug}`],
+        tags: ["solution-pages", `solution-page:${slug}`],
       })
       return parseSolutionPage(unwrapApiData(response, endpoint), endpoint)
     } catch (error) {
@@ -931,5 +950,47 @@ export const getSolutionPage = cache(
   },
 )
 
-// Reviews are served from the typed mock until a reviews API is connected.
-export const getReviews = cache(async (): Promise<readonly Review[]> => reviews)
+// ───────── Reviews ─────────
+// Live: GET /reviews, in display order. Mock: src/mocks/reviews.mock.ts.
+// Revalidate with the "reviews" tag.
+
+const reviewTones = ["p", "s", "t"] as const
+
+function parseReviews(data: unknown, source: string): Review[] {
+  if (!Array.isArray(data))
+    throw new Error(`Invalid reviews from ${source}: expected a list`)
+  return data.flatMap((item: unknown, index) => {
+    const parsed = reviewSchema.safeParse(item)
+    if (!parsed.success) {
+      console.warn(
+        `[reviews] Skipped review ${index} from ${source}.`,
+        z.prettifyError(parsed.error),
+      )
+      return []
+    }
+    const { project, tone, ...review } = parsed.data
+    return [
+      {
+        ...review,
+        project: project ?? "",
+        tone: tone ?? reviewTones[index % reviewTones.length],
+      },
+    ]
+  })
+}
+
+/**
+ * Published client reviews, for the homepage carousel and /reviews. If the
+ * API fails, no reviews are shown and the reason is logged.
+ */
+export const getReviews = cache(async (): Promise<readonly Review[]> => {
+  if (!isLive("reviews")) return reviews
+  const endpoint = "/reviews"
+  try {
+    const response = await apiClient<unknown>(endpoint, { tags: ["reviews"] })
+    return parseReviews(unwrapApiData(response, endpoint), endpoint)
+  } catch (error) {
+    console.error("[reviews] Could not load the reviews; none shown.", error)
+    return []
+  }
+})
