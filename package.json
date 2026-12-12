@@ -14,7 +14,8 @@
     "format": "prettier --write src",
     "schema:case-study": "node --no-warnings scripts/case-study-schema.mts",
     "schema:solution": "node --no-warnings --import ./scripts/resolve-ts.mts scripts/solution-schema.mts",
-    "schema:project": "node --no-warnings --import ./scripts/resolve-ts.mts scripts/project-schema.mts"
+    "schema:project": "node --no-warnings --import ./scripts/resolve-ts.mts scripts/project-schema.mts",
+    "test:cache-tags": "node --test tests/cacheTags.test.mts"
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^5.3.0",

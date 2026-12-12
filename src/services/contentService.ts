@@ -642,7 +642,7 @@ export const getInsightCategories = cache(
     const endpoint = "/insight-categories"
     try {
       const response = await apiClient<unknown>(endpoint, {
-        tags: ["insights"],
+        tags: ["insights", "insight-categories"],
         revalidate: INSIGHTS_REVALIDATE,
       })
       const data = unwrapApiData(response, endpoint)
@@ -748,7 +748,8 @@ export const getInsight = cache(
 // - GET /solutions?featured=true: the featured groups for the homepage.
 // - GET /solutions/{slug}: one full page (404 when unpublished).
 // Mock: src/mocks/solutions.mock.ts, read through the same schemas.
-// Revalidate with the "solutions" tag, or "solution:<slug>" for one page.
+// Revalidate with the "solution-groups" and "solution-pages" tags, or
+// "solution-page:<slug>" for one page.
 
 /** A solution group with its published solutions, in API order. */
 export type SolutionGroupWithSolutions = SolutionGroup & {
@@ -821,7 +822,11 @@ function mockSolutionGroups(): SolutionGroupWithSolutions[] {
 async function fetchSolutionGroups(
   endpoint: "/solutions" | "/solutions?featured=true",
 ): Promise<SolutionGroupWithSolutions[]> {
-  const response = await apiClient<unknown>(endpoint, { tags: ["solutions"] })
+  // Tagged with the names the backend sends for a solution group or page
+  // change (#7); "solutions" is not one of them.
+  const response = await apiClient<unknown>(endpoint, {
+    tags: ["solution-groups", "solution-pages"],
+  })
   return parseSolutionGroups(unwrapApiData(response, endpoint), endpoint)
 }
 
@@ -916,7 +921,7 @@ export const getSolutionPage = cache(
     const endpoint = `/solutions/${slug}` as const
     try {
       const response = await apiClient<unknown>(endpoint, {
-        tags: ["solutions", `solution:${slug}`],
+        tags: ["solution-pages", `solution-page:${slug}`],
       })
       return parseSolutionPage(unwrapApiData(response, endpoint), endpoint)
     } catch (error) {

@@ -11,8 +11,11 @@ import { toSolutionMenuCategories } from "@/utils/solutionMenu"
 import { apiClient } from "./apiClient"
 import { getSolutionGroups, getSolutionPageIndex } from "./contentService"
 
-/** Cache tag: POST { "tags": ["solution-menu"] } to /api/revalidate. */
-export const SOLUTION_MENU_TAG = "solution-menu"
+/**
+ * Cache tags the backend revalidates for this menu: a group or a page change
+ * sends both names (#7). "solution-menu" is not one of them.
+ */
+export const SOLUTION_MENU_TAGS = ["solution-groups", "solution-pages"] as const
 
 /**
  * The Solutions mega menu from the live API, in API order. Malformed
@@ -20,7 +23,7 @@ export const SOLUTION_MENU_TAG = "solution-menu"
  */
 export async function getSolutionMenu(): Promise<SolutionMenuGroup[]> {
   const response = await apiClient<unknown>("/solutions/menu", {
-    tags: [SOLUTION_MENU_TAG],
+    tags: [...SOLUTION_MENU_TAGS],
   })
   const envelope = apiEnvelope(z.array(z.unknown())).safeParse(response)
   if (!envelope.success)

@@ -21,8 +21,8 @@ import { isLive } from "./contentSource"
 
 /** Cache tag: POST { "tags": ["service-categories"] } to /api/revalidate. */
 export const SERVICE_CATEGORIES_TAG = "service-categories"
-/** Cache tag: POST { "tags": ["service-menu"] } to /api/revalidate. */
-export const SERVICE_MENU_TAG = "service-menu"
+/** Cache tag the backend sends for a main service or service change (#7). */
+export const SERVICE_MENU_TAG = "service-categories"
 /** Seconds between refreshes: the backend caches these for 5 minutes too. */
 export const SERVICE_REVALIDATE = 300
 

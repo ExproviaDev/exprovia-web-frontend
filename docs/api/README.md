@@ -59,7 +59,7 @@ Each layer has one job:
 Service categories, the Services menu, service pages, Insights and Work
 refresh every 5 minutes (`revalidate: 300`), the same as the backend cache;
 other responses every hour. Each uses a tag such as `service-categories`,
-`service-menu`, `service-pages` or `work`. To show a backend change straight away, have the
+`solution-groups`, `solution-pages` or `work`. To show a backend change straight away, have the
 backend (or anyone with the secret) call:
 
 ```
