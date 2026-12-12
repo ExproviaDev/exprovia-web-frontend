@@ -159,7 +159,8 @@ img {
   color: var(--hfg, var(--fg));
 }
 .logo img {
-  width: clamp(116px, 11vw, 158px);
+  /* the wordmark is wide and short: this keeps its letters legible */
+  width: clamp(144px, 14vw, 204px);
   height: auto;
 }
 .hcta {

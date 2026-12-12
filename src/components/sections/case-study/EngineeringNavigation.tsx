@@ -194,7 +194,8 @@ export function EngineeringNavigation({
             data-current={index === phaseIndex || undefined}
           >
             <summary>{title}</summary>
-            <ol>
+            {/* These links scroll the page themselves (see onClick). */}
+            <ol data-scroll-self>
               {sections.map(({ id, label }) => (
                 <li key={id}>
                   <a

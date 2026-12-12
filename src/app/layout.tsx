@@ -6,6 +6,7 @@ import { site } from "@/config/site"
 import { Navbar } from "@/components/layout/Navbar"
 import { Footer } from "@/components/layout/Footer"
 import { AiChatbotWidget } from "@/components/widgets/AiChatbotWidget"
+import { SmoothScroll } from "@/components/ui/SmoothScroll"
 import {
   getBootstrapData,
   getFooterColumns,
@@ -59,6 +60,7 @@ export default async function RootLayout({
           columns={getFooterColumns(navigation)}
         />
         <AiChatbotWidget />
+        <SmoothScroll />
       </body>
     </html>
   )
