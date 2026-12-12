@@ -755,20 +755,25 @@ export type SolutionGroupWithSolutions = SolutionGroup & {
   solutions: SolutionPageSummary[]
 }
 
-// The API sends no icon names yet (only `iconUrl`), so the groups, pages and
-// capabilities the site already knows keep their icons. Anything new gets
-// the default icon until the API sends an `icon` name.
+// Icons: an `icon` name (react-icons/lu) wins, then the legacy `iconUrl`.
+// While the API sends neither, the groups, pages and capabilities the site
+// already knows keep their mock icons. Anything else gets the default icon.
 const knownGroupIcons = new Map(solutionGroups.map((g) => [g.id, g.icon]))
 const knownPages = new Map(solutions.map((page) => [page.slug, page]))
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value)
 
+const isBlank = (value: unknown) =>
+  value == null || (typeof value === "string" && value.trim() === "")
+
 function withKnownIcon(
   record: Record<string, unknown>,
   icon: unknown,
 ): Record<string, unknown> {
-  return record.icon == null && icon != null ? { ...record, icon } : record
+  return isBlank(record.icon) && isBlank(record.iconUrl) && icon != null
+    ? { ...record, icon }
+    : record
 }
 
 function parseSolutionGroups(

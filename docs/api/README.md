@@ -152,8 +152,10 @@ Matches the backend's public insight service
   a new solution needs no code or rebuild. Unknown slugs are a 404.
 - Refresh after an edit with the `solutions` tag, or `solution:<slug>` for
   one page.
-- The API sends no `icon` names yet (only `iconUrl: null`): known groups,
-  pages and capabilities keep their current icon, anything new gets `spark`.
+- Icons: a group, solution or capability shows its `icon` (a react-icons/lu
+  name such as `LuFactory`), else the legacy `iconUrl` picture. While the
+  API sends neither, known groups, pages and capabilities keep their mock
+  icon, and anything new gets the default icon (`LuSparkles`).
   Goal cards use a built-in photo while `imageUrl` is empty.
 - Sections the API doesn't send are hidden: today that is the Live demo,
   the testimonial and "Services we use" (`demo`, `testimonial`,
@@ -194,7 +196,8 @@ The section heading counts the cards: "Three ways we put AI to work…".
 | API field                    | In the menu                                                                                                                                                                                 |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`                       | Column title                                                                                                                                                                                |
-| `slug`                       | Column link and "View all": `/services#{slug}` when /services lists that category, otherwise `/services`. Icon from `src/utils/menuIcons.ts`, tone from its /services section               |
+| `slug`                       | Column link and "View all": `/services#{slug}` when /services lists that category, otherwise `/services`. Tone from its /services section                                                   |
+| `icon`                       | Column icon (react-icons/lu name). Without a known name, the icon for the slug in `src/utils/menuIcons.ts`, else the default icon                                                           |
 | `services[].name`            | Link text                                                                                                                                                                                   |
 | `services[].slug`, `hasPage` | Opens `/services/{slug}` when `hasPage` is true (the page is published; it renders on its first visit). In mock mode the site must also have that mock page. Otherwise the category section |
 
@@ -204,14 +207,15 @@ and the error is logged.
 
 ### Solutions mega menu: field mapping
 
-| API field                                                 | In the menu                                                                                                                             |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `label`                                                   | Column title                                                                                                                            |
-| `id`                                                      | Column link and "View all": `/solutions#{anchor}` of the group with that id, otherwise `/solutions`. Icon from `src/utils/menuIcons.ts` |
-| `tone`                                                    | Column colour (`p`, `s` or `t`); otherwise rotates through the three                                                                    |
-| `solutions[].name`                                        | Link text                                                                                                                               |
-| `solutions[].slug`                                        | Opens `/solutions/{slug}` only when the site has that page; otherwise the group section                                                 |
-| `href`, `iconUrl`, `color`, `hasMore`, `solutions[].href` | Not used: the site builds its own links so they only open pages it can render                                                           |
+| API field                                                 | In the menu                                                                                                                     |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `label`                                                   | Column title                                                                                                                    |
+| `id`                                                      | Column link and "View all": `/solutions#{anchor}` of the group with that id, otherwise `/solutions`                             |
+| `icon`                                                    | Column icon (react-icons/lu name). Without a known name, the icon for the id in `src/utils/menuIcons.ts`, else the default icon |
+| `tone`                                                    | Column colour (`p`, `s` or `t`); otherwise rotates through the three                                                            |
+| `solutions[].name`                                        | Link text                                                                                                                       |
+| `solutions[].slug`                                        | Opens `/solutions/{slug}` only when the site has that page; otherwise the group section                                         |
+| `href`, `iconUrl`, `color`, `hasMore`, `solutions[].href` | Not used: the site builds its own links so they only open pages it can render                                                   |
 
 The feature card and the line under the menu still come from the bootstrap
 mock. If the API fails, the Solutions menu is hidden and the error is logged.
@@ -219,7 +223,8 @@ mock. If the API fails, the Solutions menu is hidden and the error is logged.
 Both mega menus have no mock: the header always reads them from the API. A
 build with `SITE_API_KEY` prerenders pages with the menus; a build without
 it renders pages on request, with the running server's settings. A new
-column gets the `spark` icon until it is added to `src/utils/menuIcons.ts`.
+column without an `icon` name gets the default icon until it is added to
+`src/utils/menuIcons.ts`.
 
 ## Connecting the next section
 

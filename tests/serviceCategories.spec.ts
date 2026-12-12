@@ -11,7 +11,8 @@ import { toServiceCard } from "../src/utils/serviceCategoryCard"
 import { toServiceMenuCategories } from "../src/utils/serviceMenu"
 import { toServiceGoals, toServicePillars } from "../src/utils/servicePillar"
 import { solutionMenuGroupSchema } from "../src/schemas/solutionMenu.schema"
-import { menuIcons, serviceMenuIcons } from "../src/utils/menuIcons"
+import { defaultIconName } from "../src/components/ui/iconNames"
+import { serviceMenuIcons } from "../src/utils/menuIcons"
 import { toSolutionMenuCategories } from "../src/utils/solutionMenu"
 
 /**
@@ -102,6 +103,18 @@ test.describe("service category card", () => {
     expect(card.visual).toBe("agents")
     expect(card.href).toBe("/services")
   })
+
+  test("a new category with a Lucide icon gets the closest illustration", () => {
+    const card = toServiceCard(
+      serviceCategorySchema.parse({
+        slug: "ai-shop-tools",
+        name: "AI Shop Tools",
+        icon: "LuShoppingCart",
+      }),
+      0,
+    )
+    expect(card.visual).toBe("commerce")
+  })
 })
 
 test.describe("services mega menu", () => {
@@ -148,10 +161,26 @@ test.describe("services mega menu", () => {
     // A new category links to /services and gets a fallback icon and tone.
     expect(unknown).toMatchObject({
       href: "/services",
-      icon: menuIcons.spark,
+      icon: defaultIconName,
       tone: "s",
       items: [],
     })
+  })
+
+  test("a column draws the icon the API sends, if the site knows it", () => {
+    const columns = toServiceMenuCategories(
+      [
+        { slug: "ai-agents", name: "Agents", icon: "LuFactory" },
+        { slug: "ai-agents", name: "Agents", icon: "not-an-icon" },
+        { slug: "ai-voice", name: "Voice", icon: "chat" },
+      ].map((category) => serviceMenuCategorySchema.parse(category)),
+      { catalog: serviceCatalog },
+    )
+    expect(columns.map(({ icon }) => icon)).toEqual([
+      "LuFactory",
+      serviceMenuIcons["ai-agents"],
+      "LuMessageCircle",
+    ])
   })
 })
 
@@ -202,6 +231,27 @@ test.describe("solutions mega menu", () => {
     expect(unknown.menu).toBe("solutions")
     expect(unknown.href).toBe("/solutions")
     expect(unknown.items).toEqual([])
+  })
+
+  test("a column draws the icon the API sends, else a known or default icon", () => {
+    const columns = toSolutionMenuCategories(
+      [
+        { id: "industry", label: "By industry", icon: "LuFactory" },
+        {
+          id: "goal",
+          label: "By goal",
+          icon: null,
+          iconUrl: "https://x.test/a.svg",
+        },
+        { id: "new-group", label: "New group", icon: 42 },
+      ].map((group) => solutionMenuGroupSchema.parse(group)),
+      { groupAnchors: new Map(), solutionPages: new Set() },
+    )
+    expect(columns.map(({ icon }) => icon)).toEqual([
+      "LuFactory",
+      "LuTarget",
+      defaultIconName,
+    ])
   })
 })
 

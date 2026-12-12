@@ -15,8 +15,7 @@
  * files in docs/solution.
  */
 import { z } from "zod"
-import { serviceIconNames } from "../components/ui/serviceIconPaths"
-import { hrefSchema } from "./servicePage.schema"
+import { hrefSchema, iconNameSchema } from "./servicePage.schema"
 
 const blankToUndefined = (value: unknown) =>
   value === null || (typeof value === "string" && value.trim() === "")
@@ -34,10 +33,16 @@ const slug = text.regex(
   /^[a-z][a-z0-9-]*$/,
   "Use lowercase letters, digits and hyphens",
 )
-const icon = z
-  .enum(serviceIconNames)
-  .catch("spark")
-  .describe("Icon name. Unknown names fall back to `spark`.")
+const icon = optional(iconNameSchema)
+  .catch(undefined)
+  .describe(
+    "Icon: a react-icons/lu export name, e.g. `LuFactory`. When it is null or unknown the site shows `iconUrl`, or else its default icon (`LuSparkles`).",
+  )
+const iconUrl = optional(z.url({ protocol: /^https$/ }))
+  .catch(undefined)
+  .describe(
+    "Legacy: HTTPS URL of an SVG icon. Shown only when `icon` is null or unknown.",
+  )
 const tone = z
   .enum(["p", "s", "t"])
   .catch("p")
@@ -68,6 +73,7 @@ export const solutionGroupSchema = z
     title: text.describe("Section heading on /solutions."),
     intro: text.describe("One or two sentences under the section heading."),
     icon,
+    iconUrl,
     tone,
     statLabel: optional(text).describe(
       'Plural noun for the hero counter on /solutions, e.g. "industries". The first two groups with a value get a counter.',
@@ -117,6 +123,7 @@ const identity = {
   ),
   tone,
   icon,
+  iconUrl,
   summary: text.describe(
     "One or two sentences for cards, menus and the meta description.",
   ),
@@ -161,7 +168,7 @@ export const solutionPageSchema = z.object({
   capabilities: section(
     z.object({
       ...heading,
-      items: list(z.object({ icon, title: text, description: text })),
+      items: list(z.object({ icon, iconUrl, title: text, description: text })),
     }),
     ({ items }) => items.length > 0,
   ).describe("What we build. Hidden when it has no items."),

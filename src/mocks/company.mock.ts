@@ -1,4 +1,4 @@
-import type { ServiceIconName } from "@/components/ui/ServiceIcon"
+import type { IconName } from "@/components/ui/iconNames"
 import type { Tone } from "@/types/api.types"
 
 /** Ways to work with us, shown on the homepage and /company. */
@@ -43,7 +43,7 @@ export const engagementModels: readonly {
 export const companyPrinciples: readonly {
   title: string
   text: string
-  icon: ServiceIconName
+  icon: IconName
   tone: Tone
 }[] = [
   {

@@ -115,8 +115,8 @@ record
 | `related`         | Project ids, most relevant first. The next projects in display order fill the remaining places, up to three. |
 | `cta`             | `{ label, href }`. The main button in the hero and the on-page navigation.                                   |
 
-Icon names are listed in the `icon` field of the schema. Unknown names fall
-back to `spark`.
+Icons are react-icons/lu export names (react-icons 5.7.0), such as
+`LuShoppingCart`. Unknown names fall back to the default icon, `LuSparkles`.
 
 ## Suggested database tables
 

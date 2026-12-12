@@ -1,5 +1,5 @@
 import type { z } from "zod"
-import type { ServiceIconName } from "@/components/ui/ServiceIcon"
+import type { IconName } from "@/components/ui/iconNames"
 import type { integrationItemSchema } from "@/schemas/servicePage.schema"
 
 export interface SeoMeta {
@@ -29,7 +29,8 @@ export interface MegaMenuCategory {
   items: NavigationItem[]
   menu?: "services" | "solutions"
   tone?: Tone
-  icon?: string
+  /** A react-icons/lu name, drawn by ServiceIcon. */
+  icon?: IconName
   href?: string
   view_all?: NavLink
 }
@@ -253,7 +254,7 @@ export type ServicePillar = {
   tagline: string
   description: string
   tone: Tone
-  icon: ServiceIconName
+  icon: IconName
   visual: NonNullable<FeaturedService["visual"]>
   services: readonly CatalogService[]
 }
@@ -262,7 +263,7 @@ export type ServicePillar = {
 export type ServiceGoal = {
   id: string
   label: string
-  icon: ServiceIconName
+  icon: IconName
   /** Short list of what the goal covers, shown on the goal card. */
   hint: string
   description: string

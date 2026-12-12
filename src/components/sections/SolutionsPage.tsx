@@ -47,7 +47,7 @@ function SolutionGrid({
           href={paths.solution(item.slug)}
         >
           <span className={styles.indIcon}>
-            <ServiceIcon name={item.icon} size={20} />
+            <ServiceIcon name={item.icon} iconUrl={item.iconUrl} size={20} />
           </span>
           <b>{item.name}</b>
           <span>{item.summary}</span>
@@ -179,7 +179,11 @@ export function SolutionsPage({
                           className={styles.mapGroupHead}
                         >
                           <span className={styles.mapIcon}>
-                            <ServiceIcon name={group.icon} size={20} />
+                            <ServiceIcon
+                              name={group.icon}
+                              iconUrl={group.iconUrl}
+                              size={20}
+                            />
                           </span>
                           <b>{group.label}</b>
                           <span className={styles.jumpCount}>
