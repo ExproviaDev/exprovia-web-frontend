@@ -107,7 +107,7 @@
   display: inline-block;
 }
 .logo img {
-  width: clamp(132px, 13vw, 176px);
+  width: clamp(156px, 15vw, 210px);
   height: auto;
 }
 .brand p {

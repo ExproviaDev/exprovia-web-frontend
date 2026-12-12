@@ -38,6 +38,10 @@ img {
   outline: 3px solid var(--acc);
   outline-offset: 3px;
 }
+/* a section reached by an in-page link (SmoothScroll) */
+[data-scroll-focus]:focus {
+  outline: none;
+}
 .skip {
   position: absolute;
   left: -999px;
@@ -159,7 +163,8 @@ img {
   color: var(--hfg, var(--fg));
 }
 .logo img {
-  width: clamp(116px, 11vw, 158px);
+  /* the wordmark is wide and short: this keeps its letters legible */
+  width: clamp(144px, 14vw, 204px);
   height: auto;
 }
 .hcta {

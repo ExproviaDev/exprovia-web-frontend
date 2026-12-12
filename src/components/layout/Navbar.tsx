@@ -31,10 +31,10 @@ export function Navbar({
       <div className="bar">
         <ScrollTopLink className="logo">
           <Image
-            src="/brand/exprovia-dark.png"
+            src="/brand/exprovia-logo.svg"
             alt={site.name}
-            width={500}
-            height={147}
+            width={2280}
+            height={346}
             unoptimized
           />
         </ScrollTopLink>

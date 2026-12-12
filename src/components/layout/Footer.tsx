@@ -79,10 +79,10 @@ export function Footer({
           <div className={styles.brand}>
             <ScrollTopLink className={styles.logo}>
               <Image
-                src="/brand/exprovia-white.png"
+                src="/brand/exprovia-logo-white.svg"
                 alt={site.name}
-                width={500}
-                height={147}
+                width={2280}
+                height={346}
                 unoptimized
               />
             </ScrollTopLink>
