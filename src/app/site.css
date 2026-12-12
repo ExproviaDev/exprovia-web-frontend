@@ -38,6 +38,10 @@ img {
   outline: 3px solid var(--acc);
   outline-offset: 3px;
 }
+/* a section reached by an in-page link (SmoothScroll) */
+[data-scroll-focus]:focus {
+  outline: none;
+}
 .skip {
   position: absolute;
   left: -999px;

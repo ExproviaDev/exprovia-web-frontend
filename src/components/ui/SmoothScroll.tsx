@@ -49,11 +49,14 @@ function nestedScroller(target: EventTarget | null, deltaY: number) {
   let node = target instanceof Element ? target : null
   while (node && node !== document.body && node !== document.documentElement) {
     const style = getComputedStyle(node)
-    if (
-      /auto|scroll|overlay/.test(style.overflowY) &&
-      node.scrollHeight > node.clientHeight
-    ) {
+    if (/auto|scroll|overlay/.test(style.overflowY)) {
+      // Like the browser: such a panel never hands its wheel to the page,
+      // even when it is too short to scroll (an open mega menu).
       if (style.overscrollBehaviorY !== "auto") return true
+      if (node.scrollHeight <= node.clientHeight) {
+        node = node.parentElement
+        continue
+      }
       const canMove =
         deltaY < 0
           ? node.scrollTop > 0
@@ -84,6 +87,30 @@ function inPageTarget(event: MouseEvent) {
   if (id === "top") return { url, element: null }
   const element = document.getElementById(id)
   return element ? { url, element } : null
+}
+
+/**
+ * Moves focus to a link's target, as following a fragment would for the next
+ * Tab press, so keyboard and screen reader users continue from there. An
+ * element that can't take focus gets tabindex="-1" until it loses it.
+ */
+function focusTarget(element: Element) {
+  if (!(element instanceof HTMLElement)) return
+  const added = !element.matches(
+    "a[href], button, input, select, textarea, [tabindex]",
+  )
+  if (added) element.setAttribute("tabindex", "-1")
+  // A section gets no focus ring, as with the browser's own fragment links.
+  element.setAttribute("data-scroll-focus", "")
+  element.addEventListener(
+    "blur",
+    () => {
+      element.removeAttribute("data-scroll-focus")
+      if (added) element.removeAttribute("tabindex")
+    },
+    { once: true },
+  )
+  element.focus({ preventScroll: true })
 }
 
 /**
@@ -181,6 +208,7 @@ export function SmoothScroll() {
       if (element) {
         if (location.hash !== url.hash) history.pushState(null, "", url.hash)
         engine?.glideTo(element)
+        focusTarget(element)
       } else {
         // "#top": back to the start, with a clean URL.
         history.replaceState(null, "", location.pathname + location.search)
