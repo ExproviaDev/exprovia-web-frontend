@@ -1,3 +1,4 @@
+import { lucideIconName } from "@/components/ui/iconNames"
 import { pages, paths } from "@/config/routes"
 import { serviceCatalog } from "@/mocks/serviceCatalog.mock"
 import type { ServiceCategory } from "@/schemas/serviceCategory.schema"
@@ -31,15 +32,16 @@ const visualBySlug: Record<string, Visual> = {
 
 /** For a new category, the illustration closest to its icon. */
 const visualByIcon: Record<string, Visual> = {
-  chat: "agents",
-  users: "agents",
-  code: "web",
-  globe: "web",
-  cart: "commerce",
-  connect: "integration",
-  database: "integration",
-  chart: "growth",
-  search: "growth",
+  LuBot: "agents",
+  LuMessageCircle: "agents",
+  LuUsers: "agents",
+  LuCode: "web",
+  LuGlobe: "web",
+  LuShoppingCart: "commerce",
+  LuPlug: "integration",
+  LuDatabase: "integration",
+  LuChartLine: "growth",
+  LuSearch: "growth",
 }
 
 const tones: readonly Tone[] = ["p", "s", "t"]
@@ -53,7 +55,7 @@ export const categoryTone = (category: ServiceCategory, index: number): Tone =>
 /** A category's illustration: drawn for its slug, else closest to its icon. */
 export const categoryVisual = (category: ServiceCategory): Visual =>
   visualBySlug[category.slug] ??
-  visualByIcon[category.icon ?? ""] ??
+  visualByIcon[lucideIconName(category.icon) ?? ""] ??
   "operations"
 
 export function toServiceCard(

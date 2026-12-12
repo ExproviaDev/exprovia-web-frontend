@@ -161,3 +161,33 @@ test("services hero map and delivery process are interactive", async ({
     "true",
   )
 })
+
+test("icons are line icons drawn on the server, in the text colour", async ({
+  page,
+}) => {
+  await page.goto("/services")
+  // The interactive widgets show icons drawn on the server (ServiceIcon).
+  for (const items of [
+    page
+      .getByRole("group", { name: "Choose a capability" })
+      .getByRole("button"),
+    page.getByRole("tablist", { name: "Delivery steps" }).getByRole("tab"),
+  ]) {
+    const count = await items.count()
+    expect(count).toBeGreaterThan(0)
+    await expect(items.locator("svg[stroke-width='1.7']")).toHaveCount(count)
+  }
+  const icons = page.getByRole("main").locator("svg[stroke-width='1.7']")
+  expect(await icons.count()).toBeGreaterThan(0)
+  for (const icon of await icons.all()) {
+    await expect(icon).toHaveAttribute("stroke", "currentColor")
+    await expect(icon).toHaveAttribute("fill", "none")
+    await expect(icon).toHaveAttribute("aria-hidden", "true")
+  }
+  // Every mega-menu column has its icon, a little bolder.
+  const columns = page.locator(".mcol")
+  expect(await columns.count()).toBeGreaterThan(0)
+  await expect(columns.locator(".mico svg[stroke-width='1.8']")).toHaveCount(
+    await columns.count(),
+  )
+})

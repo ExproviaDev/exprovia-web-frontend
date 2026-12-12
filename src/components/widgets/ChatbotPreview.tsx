@@ -1,7 +1,9 @@
 ﻿"use client"
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
-import { ServiceIcon } from "@/components/ui/ServiceIcon"
+// Named imports, so the bundle gets these three icons only. ServiceIcon
+// draws any icon by name, but only on the server.
+import { LuBookOpen, LuPlug, LuSparkles } from "react-icons/lu"
 import type { ChatScenario } from "@/types/api.types"
 import styles from "./ChatbotPreview.module.css"
 
@@ -46,13 +48,20 @@ function Check({ size = 12 }: { size?: number }) {
   )
 }
 
+/** The site's line weight for icons (Lucide's own is 2), as in ServiceIcon. */
+const iconStroke = 1.7
+
 function BotAvatar({ large = false }: { large?: boolean }) {
   return (
     <span
       className={large ? styles.avatar : styles.botAvatar}
       aria-hidden="true"
     >
-      <ServiceIcon name="spark" size={large ? 20 : 14} />
+      <LuSparkles
+        aria-hidden="true"
+        size={large ? 20 : 14}
+        strokeWidth={iconStroke}
+      />
       {large && <i className={styles.online} />}
     </span>
   )
@@ -262,14 +271,14 @@ export function ChatbotPreview({
       </div>
 
       <div className={`${styles.float} ${styles.floatTop}`} aria-hidden="true">
-        <ServiceIcon name="book" size={16} />
+        <LuBookOpen aria-hidden="true" size={16} strokeWidth={iconStroke} />
         Grounded in your knowledge base
       </div>
       <div
         className={`${styles.float} ${styles.floatBottom}`}
         aria-hidden="true"
       >
-        <ServiceIcon name="connect" size={16} />
+        <LuPlug aria-hidden="true" size={16} strokeWidth={iconStroke} />
         CRM · Helpdesk · Calendar
       </div>
     </div>

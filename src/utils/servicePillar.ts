@@ -1,6 +1,9 @@
-import { serviceIconNames } from "@/components/ui/serviceIconPaths"
+import {
+  defaultIconName,
+  lucideIconName,
+  type IconName,
+} from "@/components/ui/iconNames"
 import type { ServiceCategory } from "@/schemas/serviceCategory.schema"
-import type { ServiceIconName } from "@/components/ui/ServiceIcon"
 import type { ServiceGoal, ServicePillar } from "@/types/api.types"
 import { categoryTone, categoryVisual } from "./serviceCategoryCard"
 
@@ -10,9 +13,8 @@ import { categoryTone, categoryVisual } from "./serviceCategoryCard"
  * service, and one service-finder goal per category.
  */
 
-const iconNames = new Set<string>(serviceIconNames)
-const iconFor = (name: string | undefined): ServiceIconName =>
-  name && iconNames.has(name) ? (name as ServiceIconName) : "spark"
+const iconFor = (name: string | undefined): IconName =>
+  lucideIconName(name) ?? defaultIconName
 
 export function toServicePillars(
   categories: readonly ServiceCategory[],

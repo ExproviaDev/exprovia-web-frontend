@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ServiceIcon } from "@/components/ui/ServiceIcon"
+import { ServiceIcon, type IconName } from "@/components/ui/ServiceIcon"
 import Image from "next/image"
 import { ChatLink } from "@/components/widgets/ChatLink"
 import { SolutionDemo } from "@/components/widgets/SolutionDemo"
@@ -28,7 +28,7 @@ export type SolutionService = {
   name: string
   summary: string
   href: string
-  icon: Parameters<typeof ServiceIcon>[0]["name"]
+  icon: IconName
   tone: "p" | "s" | "t"
 }
 
@@ -143,7 +143,11 @@ export function SolutionDetailPage({
             >
               <div className={styles.snapHead}>
                 <span className={styles.snapIcon}>
-                  <ServiceIcon name={solution.icon} size={26} />
+                  <ServiceIcon
+                    name={solution.icon}
+                    iconUrl={solution.iconUrl}
+                    size={26}
+                  />
                 </span>
                 <div>
                   <span>{badgeFor(solution.group)}</span>
@@ -248,22 +252,24 @@ export function SolutionDetailPage({
               )}
               data-reveal-group
             >
-              {capabilities.items.map(({ icon, title, description }, index) => (
-                <li
-                  key={title}
-                  className={cn("glass", tones[index % tones.length])}
-                  data-reveal="fade"
-                >
-                  <span className={styles.capNo} aria-hidden="true">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className={styles.capIcon}>
-                    <ServiceIcon name={icon} />
-                  </span>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                </li>
-              ))}
+              {capabilities.items.map(
+                ({ icon, iconUrl, title, description }, index) => (
+                  <li
+                    key={title}
+                    className={cn("glass", tones[index % tones.length])}
+                    data-reveal="fade"
+                  >
+                    <span className={styles.capNo} aria-hidden="true">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className={styles.capIcon}>
+                      <ServiceIcon name={icon} iconUrl={iconUrl} />
+                    </span>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                  </li>
+                ),
+              )}
             </ul>
           </div>
         </section>
@@ -480,7 +486,11 @@ export function SolutionDetailPage({
           >
             <div className={styles.ctaCopy}>
               <span className={styles.ctaIcon}>
-                <ServiceIcon name={solution.icon} size={26} />
+                <ServiceIcon
+                  name={solution.icon}
+                  iconUrl={solution.iconUrl}
+                  size={26}
+                />
               </span>
               <span className={styles.ctaEyebrow}>{solution.name}</span>
               <h2 id="solution-cta-title">{cta.heading}</h2>

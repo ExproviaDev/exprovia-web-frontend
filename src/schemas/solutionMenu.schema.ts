@@ -6,7 +6,8 @@
  * per menu column (solution group). Columns are checked one by one, so one
  * malformed column is skipped instead of hiding the whole menu. Unknown
  * fields (iconUrl, color, hasMore, href) are ignored: the site builds its
- * own links so they always point at pages it can render.
+ * own links so they always point at pages it can render, and draws column
+ * icons from `icon` names only.
  */
 import { z } from "zod"
 
@@ -20,6 +21,8 @@ export const solutionMenuGroupSchema = z.object({
   id: slug,
   /** Column title, e.g. "By industry". */
   label: z.string().trim().min(1),
+  /** Column icon: a react-icons/lu name such as "LuFactory", or null. */
+  icon: z.string().optional().catch(undefined),
   /** Column colour; anything other than p, s or t means "not provided". */
   tone: z.enum(["p", "s", "t"]).optional().catch(undefined),
   solutions: z

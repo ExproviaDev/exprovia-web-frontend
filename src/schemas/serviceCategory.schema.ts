@@ -46,7 +46,10 @@ export const serviceCategorySchema = z.object({
   /** Longer text written for the homepage card. */
   cardDescription: optionalText,
   tags: list(z.string().trim().min(1)),
-  /** Icon name, e.g. "chat", "code" or "connect". */
+  /**
+   * A react-icons/lu name, e.g. "LuMessageCircle", or a legacy name such as
+   * "chat". See src/components/ui/iconNames.ts.
+   */
   icon: optionalText,
   /** Brand colour as a hex value, e.g. "#5B3DF5". */
   color: optionalText,
@@ -67,6 +70,8 @@ export const serviceMenuCategorySchema = z.object({
     .trim()
     .regex(/^[a-z][a-z0-9-]*$/, "Use lowercase letters, digits and hyphens"),
   name: z.string().trim().min(1),
+  /** The column's icon: a react-icons/lu name, as on the category. */
+  icon: optionalText,
   services: list(
     z.object({
       slug: z

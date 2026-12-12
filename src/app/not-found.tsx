@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ServiceIcon, type ServiceIconName } from "@/components/ui/ServiceIcon"
+import { ServiceIcon, type IconName } from "@/components/ui/ServiceIcon"
 import { ChatLink } from "@/components/widgets/ChatLink"
 import { RequestedPath } from "@/components/widgets/RequestedPath"
 import { anchors, pages, paths } from "@/config/routes"
@@ -17,7 +17,7 @@ const destinations: readonly {
   title: string
   text: string
   href: string
-  icon: ServiceIconName
+  icon: IconName
   tone: "p" | "s" | "t"
 }[] = [
   {

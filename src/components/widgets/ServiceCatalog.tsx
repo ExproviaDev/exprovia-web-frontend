@@ -1,9 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { ServiceVisual } from "@/components/sections/ServiceVisual"
-import { ServiceIcon } from "@/components/ui/ServiceIcon"
 import { anchors, paths } from "@/config/routes"
 import type { CatalogService, ServicePillar } from "@/types/api.types"
 import { cn } from "@/utils/cn"
@@ -49,8 +48,11 @@ function Arrow() {
  */
 export function ServiceCatalog({
   pillars,
+  icons,
 }: {
   pillars: readonly ServicePillar[]
+  /** Each capability's icon, drawn on the server, by capability id. */
+  icons: Readonly<Record<string, ReactNode>>
 }) {
   const [pillarId, setPillarId] = useState("all")
   const [query, setQuery] = useState("")
@@ -182,9 +184,7 @@ export function ServiceCatalog({
           >
             <div className={styles.intro}>
               <div className={styles.introHead}>
-                <span className={styles.icon}>
-                  <ServiceIcon name={pillar.icon} />
-                </span>
+                <span className={styles.icon}>{icons[pillar.id]}</span>
                 <span className={styles.count}>
                   {String(index + 1).padStart(2, "0")} /{" "}
                   {String(pillars.length).padStart(2, "0")}

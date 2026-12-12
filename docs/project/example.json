@@ -84,17 +84,17 @@
   "highlights": {
     "items": [
       {
-        "icon": "chat",
+        "icon": "LuMessageCircle",
         "title": "Storefront chat",
         "description": "Answers product, order and policy questions on every page."
       },
       {
-        "icon": "lock",
+        "icon": "LuLock",
         "title": "Verified order lookup",
         "description": "Checks identity before sharing any order details."
       },
       {
-        "icon": "handoff",
+        "icon": "LuHandshake",
         "title": "Human handoff",
         "description": "Passes complex cases to the helpdesk with full context."
       }

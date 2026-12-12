@@ -1,12 +1,13 @@
+import { defaultIconName, lucideIconName } from "@/components/ui/iconNames"
 import { pages, paths } from "@/config/routes"
 import type { ServiceMenuCategory } from "@/schemas/serviceCategory.schema"
 import type { MegaMenuCategory, ServicePillar, Tone } from "@/types/api.types"
-import { menuIcons, serviceMenuIcons } from "./menuIcons"
+import { serviceMenuIcons } from "./menuIcons"
 
 /**
  * Turns the API's Services menu (categories with their services) into the
- * mega-menu columns the header draws. The API sends names and slugs; this
- * file decides each column's icon, tone and links.
+ * mega-menu columns the header draws. The API sends names, slugs and icon
+ * names; this file decides each column's icon, tone and links.
  */
 
 const tones: readonly Tone[] = ["p", "s", "t"]
@@ -41,7 +42,10 @@ export function toServiceMenuCategories(
       id,
       menu: "services",
       category_title: category.name,
-      icon: serviceMenuIcons[category.slug] ?? menuIcons.spark,
+      icon:
+        lucideIconName(category.icon) ??
+        serviceMenuIcons[category.slug] ??
+        defaultIconName,
       tone: catalogTones.get(category.slug) ?? tones[index % tones.length],
       href: categoryHref,
       view_all: { label: "View all", href: categoryHref },

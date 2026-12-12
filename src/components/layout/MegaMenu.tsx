@@ -1,5 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
+import { ServiceIcon } from "@/components/ui/ServiceIcon"
 import type { MegaMenu as MegaMenuData } from "@/types/api.types"
 
 export function MenuArrow({ size = 14 }: { size?: number }) {
@@ -31,18 +32,11 @@ export function MegaMenu({ menu }: { menu: MegaMenuData }) {
               <h3>
                 {column.icon && (
                   <span className="mico" aria-hidden="true">
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d={column.icon} />
-                    </svg>
+                    <ServiceIcon
+                      name={column.icon}
+                      size={18}
+                      strokeWidth={1.8}
+                    />
                   </span>
                 )}
                 {column.href ? (
