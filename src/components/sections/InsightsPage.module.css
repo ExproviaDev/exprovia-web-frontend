@@ -179,15 +179,17 @@
 }
 .cover {
   position: relative;
-  aspect-ratio: 21 / 9;
   margin: 0;
   overflow: hidden;
   border-radius: var(--radius-28);
   background: var(--palette-ink);
   box-shadow: 0 34px 60px -40px var(--palette-ink-opacity-55);
 }
+/* the whole picture, full width at its own shape: nothing is cropped */
 .cover img {
-  object-fit: cover;
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 /* ───────── article body ───────── */
@@ -504,9 +506,6 @@
     border-radius: var(--radius-18);
     background: var(--palette-white-opacity-70);
   }
-  .cover {
-    aspect-ratio: 16 / 9;
-  }
 }
 @media (max-width: 760px) {
   .cta {
@@ -521,7 +520,6 @@
     padding-top: var(--space-28);
   }
   .cover {
-    aspect-ratio: 4 / 3;
     border-radius: var(--radius-20);
   }
   .prose {

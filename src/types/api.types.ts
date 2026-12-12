@@ -285,12 +285,14 @@ export interface Review {
   id: string
   /** Reviewer name or marketplace username, as published with permission. */
   name: string
-  /** Project type shown under the name. */
+  /** Project type shown under the name; may be empty. */
   project: string
   /** The review text, without surrounding quotation marks. */
   quote: string
   /** 1–5. */
   rating: number
+  /** The client's photo or logo; without it the card shows the initial. */
+  avatarUrl?: string
   tone: Tone
   featured?: boolean
 }

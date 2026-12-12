@@ -5,6 +5,7 @@ import { ChatbotPreview } from "@/components/widgets/ChatbotPreview"
 import { paths } from "@/config/routes"
 import { site } from "@/config/site"
 import {
+  getServiceCatalog,
   getServiceDetail,
   getServicePageIndex,
 } from "@/services/contentService"
@@ -45,11 +46,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ServicePage({ params }: Props) {
-  const service = await getServiceDetail((await params).slug)
+  const { slug } = await params
+  const [service, catalog] = await Promise.all([
+    getServiceDetail(slug),
+    // Only for the hero illustration, so a failure just leaves it out.
+    getServiceCatalog().catch(() => []),
+  ])
   if (!service) notFound()
+  const category = catalog.find(({ services }) =>
+    services.some(
+      ({ id, slug }) => id === service.slug || slug === service.slug,
+    ),
+  )
   return (
     <ServiceDetailPage
       service={service}
+      visual={category?.visual}
       demo={
         service.chatScenarios && (
           <ChatbotPreview scenarios={service.chatScenarios} />

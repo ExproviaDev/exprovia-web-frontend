@@ -173,6 +173,13 @@ export function AiChatbotWidget() {
                 work, or planning your project.
               </p>
             </BotRow>
+            {/* Until the live assistant ships, replies are pre-written. */}
+            <BotRow>
+              <p className={styles.answer}>
+                Our AI assistant is under construction and will be live very
+                soon. Until then, you&rsquo;ll get quick pre-written answers.
+              </p>
+            </BotRow>
             {turns.length === 0 && (
               <div
                 className={styles.suggestions}

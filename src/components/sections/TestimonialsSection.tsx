@@ -1,11 +1,14 @@
 import Link from "next/link"
 import { pages } from "@/config/routes"
-import { reviews } from "@/mocks/reviews.mock"
+import { getReviews } from "@/services/contentService"
 import { ReviewCard } from "./ReviewCard"
 import { ReviewCarousel } from "./ReviewCarousel"
 import styles from "./ReviewCarousel.module.css"
 
-export function TestimonialsSection() {
+export async function TestimonialsSection() {
+  const reviews = await getReviews()
+  // Hidden while there are none to show, e.g. when the API fails.
+  if (reviews.length === 0) return null
   return (
     <section className={"sec s-rev"} id={"reviews"} aria-labelledby={"h-rev"}>
       <div className={"blob b-s"} />

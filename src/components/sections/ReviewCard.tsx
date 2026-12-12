@@ -1,4 +1,5 @@
 import type { Review } from "@/types/api.types"
+import { ReviewAvatar } from "./ReviewAvatar"
 
 /** The homepage review card. */
 export function ReviewCard({
@@ -18,9 +19,7 @@ export function ReviewCard({
       </span>
       <blockquote>{`“${review.quote}”`}</blockquote>
       <figcaption>
-        <span className={`av c-${review.tone}`}>
-          {review.name.charAt(0).toUpperCase()}
-        </span>
+        <ReviewAvatar review={review} />
         <span>
           <b>{review.name}</b>
           {review.project}

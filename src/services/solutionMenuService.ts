@@ -9,10 +9,12 @@ import {
 import type { BootstrapResponse } from "@/types/api.types"
 import { toSolutionMenuCategories } from "@/utils/solutionMenu"
 import { apiClient } from "./apiClient"
-import { getSolutionGroups, getSolutionPageIndex } from "./contentService"
+import {
+  getSolutionGroups,
+  getSolutionPageIndex,
+  SOLUTION_LIST_TAGS,
+} from "./contentService"
 
-/** Cache tag: POST { "tags": ["solution-menu"] } to /api/revalidate. */
-export const SOLUTION_MENU_TAG = "solution-menu"
 
 /**
  * The Solutions mega menu from the live API, in API order. Malformed
@@ -20,7 +22,8 @@ export const SOLUTION_MENU_TAG = "solution-menu"
  */
 export async function getSolutionMenu(): Promise<SolutionMenuGroup[]> {
   const response = await apiClient<unknown>("/solutions/menu", {
-    tags: [SOLUTION_MENU_TAG],
+    // The backend sends these when a solution group or page changes.
+    tags: SOLUTION_LIST_TAGS,
   })
   const envelope = apiEnvelope(z.array(z.unknown())).safeParse(response)
   if (!envelope.success)

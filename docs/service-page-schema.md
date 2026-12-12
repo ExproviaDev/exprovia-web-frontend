@@ -82,7 +82,7 @@ anchor (`#features`), a site path (`/#contact`, `/case-studies/velora`) or an
 
 | Field | Shape | Shown when |
 | --- | --- | --- |
-| `hero` ✱ | `{ eyebrow?, heading ✱, intro ✱, primary?: Link, secondary?: Link, highlights?: string[] }` | Always. `primary` defaults to `cta` |
+| `hero` ✱ | `{ eyebrow?, heading ✱, intro ✱, primary?: Link, secondary?: Link, highlights?: string[], image?: { src ✱, alt } }` | Always. `primary` defaults to `cta`. `image.src` is a site path or an HTTPS URL (Cloudinary), shown beside the copy in a 4:3 frame; without it the hero shows the chat demo, or else the illustration of the service's category |
 | `facts` | `{ value, label }[]` (1–4 recommended) | Non-empty. Bar under the hero |
 | `problems` | Heading block + `labels?: { before, after }`, `items: { before, after }[]` | `items` non-empty. Labels default to "Today" / "With Exprovia" |
 | `useCases` | Heading block + `items: { icon, title, description, examples?: string[] }[]` | `items` non-empty |
@@ -95,7 +95,7 @@ anchor (`#features`), a site path (`/#contact`, `/case-studies/velora`) or an
 | `proof` | `{ eyebrow?, heading, description, points?: string[], link }` | Present. Case-study panel |
 | `faq` | `{ eyebrow?, heading?, intro?, navLabel?, items: { question, answer }[] }` | `items` non-empty. Heading defaults to "Questions about <name>". Also emitted as FAQPage structured data |
 | `extraSections` | Block[] (see below) | Per block |
-| `chatScenarios` | `{ id, label, messages: { from: "user" \| "bot", text, chips?, card? }[], outcome }[]` | Non-empty. Interactive chat demo beside the hero (chatbot-type services only). Without it, the hero copy uses the full width |
+| `chatScenarios` | `{ id, label, messages: { from: "user" \| "bot", text, chips?, card? }[], outcome }[]` | Non-empty. Interactive chat demo beside the hero (chatbot-type services only). Until the API sends it, a page with a mock keeps the mock's demo |
 
 **Integration** = `{ "name": string, "logo"?: string, "icon"?: Icon }`.
 `logo` is a file name in `public/icons` without `.svg` (for example

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "sarah-lee",
+    "name": "Sarah L.",
+    "project": "AI support chatbot",
+    "quote": "The AI chatbot now handles most of our customer questions overnight. Setup was smooth and the team explained every step clearly.",
+    "rating": 5,
+    "avatarUrl": "https://res.cloudinary.com/exprovia/image/upload/reviews/sarah-lee.jpg",
+    "tone": "p",
+    "featured": true
+  },
+  {
+    "id": "midlandflooring",
+    "name": "midlandflooring",
+    "project": "Business website",
+    "quote": "Excellent service, complicated task and was very satisfied with the results. Would highly recommend.",
+    "rating": 5,
+    "avatarUrl": null,
+    "tone": null,
+    "featured": false
+  }
+]

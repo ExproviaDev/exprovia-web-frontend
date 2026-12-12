@@ -20,10 +20,10 @@ const topics = [
     pattern:
       /\b(?:ai|chatbots?|agents?|automat\w*|support|workflow|integrat\w*|crm|rag)\b|অটোমেশন|সাপোর্ট|চ্যাটবট/i,
     reply: {
-      text: "Yes. An assistant can answer routine questions from approved documents, check verified order details and pass complex requests to your team. The Velora Commerce demo shows how those three journeys can work.",
+      text: "Yes. An assistant can answer routine questions from approved documents, check verified order details and pass complex requests to your team. The live demo on our AI chatbots page shows how those three journeys can work.",
       link: {
-        label: "Try the Velora demo",
-        href: pages.veloraCaseStudy + "#features",
+        label: "Try the chatbot demo",
+        href: pages.aiChatbots,
       },
     },
   },
