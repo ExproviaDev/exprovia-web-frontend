@@ -1,7 +1,12 @@
 "use client"
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
-import { ServiceIcon } from "@/components/ui/ServiceIcon"
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react"
 import type { ServicePillar } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import styles from "./CapabilityMap.module.css"
@@ -49,8 +54,14 @@ function useReducedMotion() {
  */
 export function CapabilityMap({
   pillars,
+  icons,
+  hubIcons,
 }: {
   pillars: readonly ServicePillar[]
+  /** Each capability's node icon, drawn on the server, by capability id. */
+  icons: Readonly<Record<string, ReactNode>>
+  /** The large icon in the hub, by capability id. */
+  hubIcons: Readonly<Record<string, ReactNode>>
 }) {
   const nodes = pillars.slice(0, slots.length)
   const [activeId, setActiveId] = useState(nodes[0]?.id)
@@ -131,7 +142,7 @@ export function CapabilityMap({
 
         <div className={styles.hub} aria-hidden="true">
           <span key={active.id} className={styles.hubIcon}>
-            <ServiceIcon name={active.icon} size={40} />
+            {hubIcons[active.id]}
           </span>
         </div>
 
@@ -151,9 +162,7 @@ export function CapabilityMap({
               onMouseEnter={() => choose(pillar.id)}
               onFocus={() => choose(pillar.id)}
             >
-              <span>
-                <ServiceIcon name={pillar.icon} size={17} />
-              </span>
+              <span>{icons[pillar.id]}</span>
               <b>{shortLabels[pillar.id] ?? pillar.title}</b>
             </button>
           ))}

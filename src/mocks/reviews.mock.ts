@@ -1,4 +1,4 @@
-import type { ServiceIconName } from "@/components/ui/ServiceIcon"
+import type { IconName } from "@/components/ui/iconNames"
 import type { Review } from "@/types/api.types"
 
 /** Headline figures, matching the rest of the site. */
@@ -80,7 +80,7 @@ export const reviews: readonly Review[] = [
 export const reviewThemes: readonly {
   title: string
   text: string
-  icon: ServiceIconName
+  icon: IconName
   reviewId: string
   excerpt: string
 }[] = [

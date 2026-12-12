@@ -15,7 +15,7 @@
  *   set of block types so every page keeps the same design language.
  */
 import { z } from "zod"
-import { serviceIconNames } from "../components/ui/serviceIconPaths"
+import { defaultIconName, isIconName } from "../components/ui/iconNames"
 
 // ───────── Primitives ─────────
 
@@ -42,7 +42,18 @@ export const hrefSchema = text.regex(
 
 const link = z.object({ label: text, href: hrefSchema })
 
-const icon = z.enum(serviceIconNames).catch("spark")
+/**
+ * An icon: a react-icons/lu (5.7.0) export name such as "LuShoppingCart".
+ * Legacy names such as "cart" still parse. Any other name fails, so the
+ * field falls back to the default icon, or to no icon where it is optional.
+ */
+export const iconNameSchema = z
+  .string()
+  .trim()
+  .refine(isIconName, "Unknown icon name")
+  .meta({ examples: ["LuShoppingCart", "LuChartLine"] })
+
+const icon = iconNameSchema.catch(defaultIconName)
 
 /** Anchor id for a section, for example "compliance". */
 const sectionId = text.regex(
@@ -132,7 +143,7 @@ export const integrationItemSchema = z.object({
   /** File name (without .svg) in public/icons, for brand logos. */
   logo: optional(text.regex(/^[a-z0-9-]+$/)).catch(undefined),
   /** Generic glyph for non-brand items. */
-  icon: optional(z.enum(serviceIconNames)).catch(undefined),
+  icon: optional(iconNameSchema).catch(undefined),
 })
 
 const integrations = z.object({
@@ -278,7 +289,7 @@ export const extraSectionSchema = z.discriminatedUnion("type", [
     type: z.literal("cards"),
     items: list(
       z.object({
-        icon: optional(z.enum(serviceIconNames)).catch(undefined),
+        icon: optional(iconNameSchema).catch(undefined),
         title: text,
         description: text,
         tags: list(text),

@@ -44,7 +44,7 @@ placeholders.
 | Optional section missing or `null` | Section is hidden and removed from the sticky "On this page" nav |
 | Section with an empty main list (`items`, `stages`, `groups`, `steps`, `plans`) | Section is hidden |
 | Empty sub-list (`examples`, `deliverables`, `highlights`, …) | That sub-block is hidden; the card still shows |
-| Unknown `icon` name | Falls back to the `spark` icon |
+| Unknown `icon` name | Falls back to the default icon (`LuSparkles`); an optional icon is left out |
 | Unknown `extraSections[].type`, or an invalid block | That block is skipped (warning in server logs); the page still renders |
 | Missing required field (see below) or a malformed link | The page fails validation. A previously cached version stays live; a new page shows an error. Fix the data. |
 
@@ -101,10 +101,11 @@ anchor (`#features`), a site path (`/#contact`, `/case-studies/velora`) or an
 `logo` is a file name in `public/icons` without `.svg` (for example
 `hubspot`); with neither `logo` nor `icon`, a lettered badge is shown.
 
-**Icon** – one of: `chat`, `target`, `connect`, `calendar`, `cart`, `book`,
-`users`, `globe`, `handoff`, `shield`, `chart`, `spark`, `form`, `lock`,
-`eye`, `refresh`, `mail`, `search`, `pen`, `code`, `launch`, `database`.
-(The list is `serviceIconPaths` in `src/components/ui/serviceIconPaths.ts`.)
+**Icon** – the export name of a Lucide icon in react-icons 5.7.0
+(`react-icons/lu`), such as `LuShoppingCart` or `LuChartLine`. The backend
+and the dashboard accept the same names. The 22 names used before Lucide
+(`chat`, `cart` …) still draw their migrated icons; the map is in
+`src/components/ui/iconNames.ts`.
 
 ## Page-specific extra content (`extraSections`)
 
@@ -182,9 +183,9 @@ The same page with some sections and an extra block:
     "eyebrow": "What's included",
     "heading": "Everything a production voice agent needs",
     "items": [
-      { "icon": "calendar", "title": "Bookings", "description": "Books, moves and cancels appointments." },
-      { "icon": "handoff", "title": "Warm transfer", "description": "Transfers to a person with a summary." },
-      { "icon": "shield", "title": "Guardrails", "description": "Stays on topic and on script." }
+      { "icon": "LuCalendar", "title": "Bookings", "description": "Books, moves and cancels appointments." },
+      { "icon": "LuHandshake", "title": "Warm transfer", "description": "Transfers to a person with a summary." },
+      { "icon": "LuShield", "title": "Guardrails", "description": "Stays on topic and on script." }
     ]
   },
   "faq": {

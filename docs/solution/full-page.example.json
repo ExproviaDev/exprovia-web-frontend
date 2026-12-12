@@ -3,7 +3,7 @@
   "name": "E-commerce & Retail",
   "group": "industry",
   "tone": "p",
-  "icon": "cart",
+  "icon": "LuShoppingCart",
   "summary": "Shopping assistants, smart search, order tracking and returns help for WooCommerce and Shopify stores.",
   "hero": {
     "eyebrow": "AI for e-commerce & retail",
@@ -52,22 +52,22 @@
   "capabilities": {
     "items": [
       {
-        "icon": "chat",
+        "icon": "LuMessageCircle",
         "title": "AI shopping assistant",
         "description": "Helps visitors compare products, check sizes and find the right fit, using only your real catalogue."
       },
       {
-        "icon": "search",
+        "icon": "LuSearch",
         "title": "Smart product search",
         "description": "Understands natural language like “waterproof jacket under £150” and returns relevant results."
       },
       {
-        "icon": "refresh",
+        "icon": "LuRefreshCw",
         "title": "Order & returns help",
         "description": "Secure order lookups, tracking updates and return eligibility checks without a ticket."
       },
       {
-        "icon": "chart",
+        "icon": "LuChartLine",
         "title": "Upsell & cross-sell",
         "description": "Recommendations based on what is in stock and what the shopper is buying, measured against a baseline."
       }

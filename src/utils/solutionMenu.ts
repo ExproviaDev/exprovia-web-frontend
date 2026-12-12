@@ -1,12 +1,13 @@
+import { defaultIconName, lucideIconName } from "@/components/ui/iconNames"
 import { pages, paths } from "@/config/routes"
 import type { SolutionMenuGroup } from "@/schemas/solutionMenu.schema"
 import type { MegaMenuCategory, Tone } from "@/types/api.types"
-import { menuIcons, solutionMenuIcons } from "./menuIcons"
+import { solutionMenuIcons } from "./menuIcons"
 
 /**
  * Turns the API's Solutions menu (groups with their solutions) into the
- * mega-menu columns the header draws. The API sends names and slugs; this
- * file decides each column's icon and links.
+ * mega-menu columns the header draws. The API sends names, slugs and icon
+ * names; this file decides each column's icon and links.
  */
 
 const tones: readonly Tone[] = ["p", "s", "t"]
@@ -34,7 +35,10 @@ export function toSolutionMenuCategories(
       id,
       menu: "solutions",
       category_title: group.label,
-      icon: solutionMenuIcons[group.id] ?? menuIcons.spark,
+      icon:
+        lucideIconName(group.icon) ??
+        solutionMenuIcons[group.id] ??
+        defaultIconName,
       tone: group.tone ?? tones[index % tones.length],
       href: groupHref,
       view_all: { label: "View all", href: groupHref },

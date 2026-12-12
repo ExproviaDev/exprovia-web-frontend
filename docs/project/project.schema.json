@@ -379,32 +379,12 @@
             "type": "object",
             "properties": {
               "icon": {
-                "default": "spark",
-                "description": "Icon name. Unknown names fall back to `spark`.",
+                "default": "LuSparkles",
+                "description": "Icon: a react-icons/lu export name, e.g. `LuShoppingCart`. Unknown names fall back to `LuSparkles`.",
                 "type": "string",
-                "enum": [
-                  "chat",
-                  "target",
-                  "connect",
-                  "calendar",
-                  "cart",
-                  "book",
-                  "users",
-                  "globe",
-                  "handoff",
-                  "shield",
-                  "chart",
-                  "spark",
-                  "form",
-                  "lock",
-                  "eye",
-                  "refresh",
-                  "mail",
-                  "search",
-                  "pen",
-                  "code",
-                  "launch",
-                  "database"
+                "examples": [
+                  "LuShoppingCart",
+                  "LuChartLine"
                 ]
               },
               "title": {

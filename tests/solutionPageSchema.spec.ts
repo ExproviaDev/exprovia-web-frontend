@@ -39,11 +39,43 @@ test.describe("solution page schema", () => {
       faqs: { items: [{ question: "Q?", answer: "A." }] },
     })
     expect(page.tone).toBe("p")
-    expect(page.icon).toBe("spark")
+    expect(page.icon).toBeUndefined()
     expect(page.updatedAt).toBeUndefined()
     expect(page.challenges).toBeUndefined()
     expect(page.capabilities).toBeUndefined()
     expect(page.faqs?.items).toHaveLength(1)
+  })
+
+  test("reads Lucide icon names, with iconUrl as the legacy fallback", () => {
+    const page = solutionPageSchema.parse({
+      ...minimal,
+      icon: null,
+      iconUrl: "https://res.cloudinary.com/demo/image/upload/icon.svg",
+      capabilities: {
+        items: [
+          { icon: "LuFactory", title: "Lucide", description: "New name." },
+          { icon: "chat", title: "Legacy", description: "Old name." },
+          {
+            icon: "not-an-icon",
+            iconUrl: "http://example.com/icon.svg",
+            title: "Unknown",
+            description: "Neither shows.",
+          },
+        ],
+      },
+    })
+    expect(page.icon).toBeUndefined()
+    expect(page.iconUrl).toBe(
+      "https://res.cloudinary.com/demo/image/upload/icon.svg",
+    )
+    expect(
+      page.capabilities?.items.map(({ icon, iconUrl }) => [icon, iconUrl]),
+    ).toEqual([
+      ["LuFactory", undefined],
+      ["chat", undefined],
+      // Only HTTPS pictures are drawn.
+      [undefined, undefined],
+    ])
   })
 
   test("rejects a page without a hero", () => {
@@ -106,7 +138,8 @@ test.describe("solution group schema", () => {
       statLabel: "",
     })
     expect(group.anchor).toBe("platform")
-    expect(group.icon).toBe("spark")
+    expect(group.icon).toBeUndefined()
+    expect(group.iconUrl).toBeUndefined()
     expect(group.tone).toBe("p")
     expect(group.order).toBe(0)
     expect(group.statLabel).toBeUndefined()

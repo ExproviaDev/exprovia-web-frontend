@@ -33,33 +33,17 @@
       "description": "One or two sentences under the section heading."
     },
     "icon": {
-      "default": "spark",
-      "description": "Icon name. Unknown names fall back to `spark`.",
+      "description": "Icon: a react-icons/lu export name, e.g. `LuFactory`. When it is null or unknown the site shows `iconUrl`, or else its default icon (`LuSparkles`).",
       "type": "string",
-      "enum": [
-        "chat",
-        "target",
-        "connect",
-        "calendar",
-        "cart",
-        "book",
-        "users",
-        "globe",
-        "handoff",
-        "shield",
-        "chart",
-        "spark",
-        "form",
-        "lock",
-        "eye",
-        "refresh",
-        "mail",
-        "search",
-        "pen",
-        "code",
-        "launch",
-        "database"
+      "examples": [
+        "LuShoppingCart",
+        "LuChartLine"
       ]
+    },
+    "iconUrl": {
+      "description": "Legacy: HTTPS URL of an SVG icon. Shown only when `icon` is null or unknown.",
+      "type": "string",
+      "format": "uri"
     },
     "tone": {
       "default": "p",

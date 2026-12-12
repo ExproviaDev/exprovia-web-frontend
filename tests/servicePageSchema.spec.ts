@@ -52,7 +52,55 @@ test.describe("service page schema", () => {
         items: [{ icon: "not-an-icon", title: "Calls", description: "24/7" }],
       },
     })
-    expect(page.features?.items[0]?.icon).toBe("spark")
+    expect(page.features?.items[0]?.icon).toBe("LuSparkles")
+  })
+
+  test("keeps Lucide and legacy icon names", () => {
+    const page = servicePageSchema.parse({
+      ...minimal,
+      features: {
+        heading: "Features",
+        items: [
+          { icon: "LuFactory", title: "Lucide", description: "New name" },
+          { icon: "cart", title: "Legacy", description: "Old name" },
+          { icon: null, title: "Missing", description: "No name" },
+          { icon: "Lusparkles", title: "Typo", description: "Wrong case" },
+        ],
+      },
+    })
+    expect(page.features?.items.map(({ icon }) => icon)).toEqual([
+      "LuFactory",
+      "cart",
+      "LuSparkles",
+      "LuSparkles",
+    ])
+  })
+
+  test("leaves an optional icon out when its name is unknown", () => {
+    const page = servicePageSchema.parse({
+      ...minimal,
+      integrations: {
+        heading: "Integrations",
+        groups: [
+          {
+            title: "Data",
+            icon: "LuDatabase",
+            items: [
+              { name: "Warehouse", icon: "LuWarehouse" },
+              { name: "Legacy", icon: "database" },
+              { name: "Unknown", icon: "not-an-icon" },
+            ],
+          },
+        ],
+      },
+    })
+    const [group] = page.integrations?.groups ?? []
+    expect(group?.icon).toBe("LuDatabase")
+    expect(group?.items.map(({ icon }) => icon)).toEqual([
+      "LuWarehouse",
+      "database",
+      undefined,
+    ])
   })
 
   test("keeps valid extra sections and skips unknown or empty ones", () => {

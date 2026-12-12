@@ -1,7 +1,6 @@
 "use client"
 
-import { useState } from "react"
-import { ServiceIcon } from "@/components/ui/ServiceIcon"
+import { useState, type ReactNode } from "react"
 import { anchors } from "@/config/routes"
 import type {
   CatalogService,
@@ -19,9 +18,12 @@ const tones = { p: "c-p", s: "c-s", t: "c-t" } as const
 export function ServiceFinder({
   goals,
   pillars,
+  icons,
 }: {
   goals: readonly [ServiceGoal, ...ServiceGoal[]]
   pillars: readonly ServicePillar[]
+  /** Each goal's icon, drawn on the server, by goal id. */
+  icons: Readonly<Record<string, ReactNode>>
 }) {
   const [goalId, setGoalId] = useState(goals[0].id)
   const goal = goals.find(({ id }) => id === goalId) ?? goals[0]
@@ -46,7 +48,7 @@ export function ServiceFinder({
         role="group"
         aria-label="Choose what you want to improve"
       >
-        {goals.map(({ id, label, icon, hint, serviceIds }) => (
+        {goals.map(({ id, label, hint, serviceIds }) => (
           <button
             key={id}
             type="button"
@@ -54,9 +56,7 @@ export function ServiceFinder({
             onClick={() => setGoalId(id)}
           >
             <span className={styles.goalTop}>
-              <span className={styles.goalIcon}>
-                <ServiceIcon name={icon} size={20} />
-              </span>
+              <span className={styles.goalIcon}>{icons[id]}</span>
               <span className={styles.goalCheck} aria-hidden="true">
                 <svg
                   width="12"

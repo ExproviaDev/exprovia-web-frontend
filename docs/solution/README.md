@@ -52,7 +52,7 @@ from the same groups and pages, in group `order`:
   "id": "solutions-4",
   "menu": "solutions",
   "category_title": "By platform",
-  "icon": "<svg path data>",
+  "icon": "LuBuilding2",
   "tone": "s",
   "href": "/solutions#platforms",
   "view_all": { "label": "View all", "href": "/solutions#platforms" },
@@ -75,8 +75,11 @@ row.
 - `null`, `""` and a missing key all mean "not provided".
 - Ids, anchors and slugs use lowercase letters, digits and hyphens, starting
   with a letter. Group `anchor` values must be unique.
-- Unknown `icon` and `tone` values fall back to `spark` and `p` instead of
-  failing.
+- Icons are react-icons/lu export names (react-icons 5.7.0), such as
+  `LuFactory`. A group, page or capability shows its `icon`; when that is
+  `null` or unknown it shows the legacy `iconUrl` picture, and without either
+  the default icon (`LuSparkles`).
+- An unknown `tone` falls back to `p` instead of failing.
 - A group without published pages is hidden. A page whose `group` is not
   published still has its own URL, but is left out of the menu and `/solutions`.
 - A page section without items, such as `challenges`, is hidden together with
@@ -97,7 +100,8 @@ See `full-page.example.json` for a page that uses every section.
 | `title`     | yes      | Section heading on `/solutions`.                                                                          |
 | `intro`     | yes      | One or two sentences under the section heading.                                                           |
 | `anchor`    | no       | Section anchor on `/solutions`, such as `industries`. Defaults to `id`.                                   |
-| `icon`      | no       | Icon name from the list in the schema. Defaults to `spark`.                                               |
+| `icon`      | no       | react-icons/lu name, such as `LuFactory`. See the rules above.                                            |
+| `iconUrl`   | no       | Legacy HTTPS URL of an SVG icon. Shown only when `icon` is `null` or unknown.                             |
 | `tone`      | no       | Accent colour: `p`, `s` or `t`. Defaults to `p`.                                                          |
 | `statLabel` | no       | Plural noun for the hero counter, such as "industries". The first two groups with a value get a counter.  |
 | `badge`     | no       | Label on this group's pages and on their related cards, such as "Industry solution". Defaults to `label`. |
@@ -114,11 +118,12 @@ See `full-page.example.json` for a page that uses every section.
 | `hero`         | yes      | `{ heading, intro, eyebrow?, highlights[], stats[{ value, label }] }`.                                                                                             |
 | `cta`          | yes      | `{ heading, text, primary?{ label, href }, highlights[] }`.                                                                                                        |
 | `icon`, `tone` | no       | As for groups.                                                                                                                                                     |
+| `iconUrl`      | no       | As for groups.                                                                                                                                                     |
 | `featured`     | no       | `true` shows it as "Most requested" on `/solutions`. The first featured page wins.                                                                                 |
 | `updatedAt`    | no       | ISO date of the last change, for the sitemap.                                                                                                                      |
 | `seo`          | no       | `{ title?, description? }`. Default to the name and summary.                                                                                                       |
 | `challenges`   | no       | `{ eyebrow?, heading?, intro?, items[{ title, description }] }`.                                                                                                   |
-| `capabilities` | no       | `{ eyebrow?, heading?, intro?, items[{ icon, title, description }] }`.                                                                                             |
+| `capabilities` | no       | `{ eyebrow?, heading?, intro?, items[{ icon, iconUrl?, title, description }] }`.                                                                                   |
 | `process`      | no       | `{ eyebrow?, heading?, intro?, steps[{ title, description, duration? }] }`.                                                                                        |
 | `results`      | no       | `{ eyebrow?, heading?, intro?, items[{ value, label }], note? }`.                                                                                                  |
 | `demo`         | no       | Interactive demo: `{ eyebrow?, heading?, intro?, scenarios[{ label, channel?, messages[{ from, text }], outcome? }] }`. `from` is `customer`, `agent` or `system`. |

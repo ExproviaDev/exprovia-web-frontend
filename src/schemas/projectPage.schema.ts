@@ -21,8 +21,8 @@
  * docs/project/project.schema.json.
  */
 import { z } from "zod"
-import { serviceIconNames } from "../components/ui/serviceIconPaths"
-import { hrefSchema } from "./servicePage.schema"
+import { defaultIconName } from "../components/ui/iconNames"
+import { hrefSchema, iconNameSchema } from "./servicePage.schema"
 
 const blankToUndefined = (value: unknown) =>
   value === null || (typeof value === "string" && value.trim() === "")
@@ -40,10 +40,11 @@ const slug = text.regex(
   /^[a-z][a-z0-9-]*$/,
   "Use lowercase letters, digits and hyphens",
 )
-const icon = z
-  .enum(serviceIconNames)
-  .catch("spark")
-  .describe("Icon name. Unknown names fall back to `spark`.")
+const icon = iconNameSchema
+  .catch(defaultIconName)
+  .describe(
+    "Icon: a react-icons/lu export name, e.g. `LuShoppingCart`. Unknown names fall back to `LuSparkles`.",
+  )
 const tone = z
   .enum(["p", "s", "t"])
   .catch("p")

@@ -16,7 +16,7 @@ import styles from "./ServicesOverviewPage.module.css"
 const steps: readonly [ProcessStep, ...ProcessStep[]] = [
   {
     title: "Discover",
-    icon: "search",
+    icon: <ServiceIcon name="LuSearch" size={18} />,
     timing: "Week 1",
     summary:
       "Find the highest-value opportunity and agree on what success means.",
@@ -32,7 +32,7 @@ const steps: readonly [ProcessStep, ...ProcessStep[]] = [
   },
   {
     title: "Design",
-    icon: "pen",
+    icon: <ServiceIcon name="LuPenLine" size={18} />,
     timing: "Week 1–2",
     summary:
       "Shape the experience, architecture and safeguards around your team.",
@@ -48,7 +48,7 @@ const steps: readonly [ProcessStep, ...ProcessStep[]] = [
   },
   {
     title: "Build",
-    icon: "code",
+    icon: <ServiceIcon name="LuCode" size={18} />,
     timing: "Week 2–5",
     summary: "Develop and demonstrate a working solution in clear iterations.",
     description:
@@ -59,7 +59,7 @@ const steps: readonly [ProcessStep, ...ProcessStep[]] = [
   },
   {
     title: "Deploy",
-    icon: "launch",
+    icon: <ServiceIcon name="LuRocket" size={18} />,
     timing: "Week 5–6",
     summary: "Launch securely with the right integrations and team training.",
     description:
@@ -70,7 +70,7 @@ const steps: readonly [ProcessStep, ...ProcessStep[]] = [
   },
   {
     title: "Improve",
-    icon: "refresh",
+    icon: <ServiceIcon name="LuRefreshCw" size={18} />,
     timing: "Ongoing",
     summary: "Measure what matters, refine the system and keep it useful.",
     description:
@@ -153,6 +153,22 @@ function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   )
 }
 
+/**
+ * Icons for the client widgets, drawn here on the server so the Lucide set
+ * stays out of the browser bundle (see ServiceIcon). Keyed by item id.
+ */
+function iconsById(
+  items: readonly { id: string; icon: string }[],
+  size?: number,
+) {
+  return Object.fromEntries(
+    items.map(({ id, icon }) => [
+      id,
+      <ServiceIcon key={id} name={icon} size={size} />,
+    ]),
+  )
+}
+
 export function ServicesOverviewPage({
   pillars,
   goals,
@@ -231,7 +247,11 @@ export function ServicesOverviewPage({
                 <span>One engineering partner, end to end</span>
               </div>
             </div>
-            <CapabilityMap pillars={pillars} />
+            <CapabilityMap
+              pillars={pillars}
+              icons={iconsById(pillars, 17)}
+              hubIcons={iconsById(pillars, 40)}
+            />
           </div>
         </div>
       </section>
@@ -256,6 +276,7 @@ export function ServicesOverviewPage({
             <ServiceFinder
               goals={[firstGoal, ...otherGoals]}
               pillars={pillars}
+              icons={iconsById(goals, 20)}
             />
           </div>
         </section>
@@ -282,7 +303,7 @@ export function ServicesOverviewPage({
               connected system.
             </p>
           </div>
-          <ServiceCatalog pillars={pillars} />
+          <ServiceCatalog pillars={pillars} icons={iconsById(pillars)} />
 
           <aside className={styles.sprint} aria-labelledby="sprint-title">
             <div className={styles.sprintCopy}>

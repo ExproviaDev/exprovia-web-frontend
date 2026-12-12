@@ -1,13 +1,19 @@
 "use client"
 
-import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react"
-import { ServiceIcon, type ServiceIconName } from "@/components/ui/ServiceIcon"
+import {
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react"
 import { cn } from "@/utils/cn"
 import styles from "./ProcessExplorer.module.css"
 
 export type ProcessStep = {
   title: string
-  icon: ServiceIconName
+  /** Drawn on the server (a ServiceIcon at size 18). */
+  icon: ReactNode
   timing: string
   summary: string
   description: string
@@ -71,9 +77,7 @@ export function ProcessExplorer({
             className={cn(styles.tab, position < index && styles.done)}
             onClick={() => select(position)}
           >
-            <span className={styles.dot}>
-              <ServiceIcon name={icon} size={18} />
-            </span>
+            <span className={styles.dot}>{icon}</span>
             <span className={styles.tabText}>
               <small>{String(position + 1).padStart(2, "0")}</small>
               <b>{title}</b>

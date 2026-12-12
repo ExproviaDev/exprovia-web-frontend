@@ -5,7 +5,7 @@
     "label": "By platform",
     "title": "AI for the tools you already run on.",
     "intro": "Ready-made integrations for the platforms your team uses every day, so AI works inside them rather than beside them.",
-    "icon": "connect",
+    "icon": "LuPlug",
     "tone": "s",
     "statLabel": "platforms",
     "badge": "Platform solution",
@@ -17,7 +17,7 @@
       "name": "AI for Shopify",
       "group": "platform",
       "tone": "s",
-      "icon": "cart",
+      "icon": "LuShoppingCart",
       "summary": "Product search, support and merchandising agents that run inside your Shopify store.",
       "updatedAt": "2026-12-01",
       "seo": {
@@ -46,7 +46,7 @@
       "capabilities": {
         "items": [
           {
-            "icon": "search",
+            "icon": "LuSearch",
             "title": "Smart product search",
             "description": "Understands intent, typos and plain-language questions."
           }
@@ -80,7 +80,7 @@
       "slug": "ai-for-hubspot",
       "name": "AI for HubSpot",
       "group": "platform",
-      "icon": "connect",
+      "icon": "LuPlug",
       "summary": "Lead scoring, enrichment and follow-up agents that write straight into HubSpot.",
       "hero": {
         "heading": "Let HubSpot do the follow-up for you.",
