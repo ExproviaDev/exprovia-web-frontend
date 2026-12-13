@@ -6,7 +6,7 @@ import { anchors, pages, paths } from "@/config/routes"
 import { bootstrapMock } from "@/mocks/bootstrap.mock"
 import { caseStudies } from "@/mocks/caseStudies.mock"
 import { locations } from "@/mocks/locations.mock"
-import { projects, workCategories } from "@/mocks/projects.mock"
+import { projects } from "@/mocks/projects.mock"
 import { reviewSummary, reviews } from "@/mocks/reviews.mock"
 import { serviceCatalog, serviceGoals } from "@/mocks/serviceCatalog.mock"
 import { serviceDetails } from "@/mocks/serviceDetails.mock"
@@ -42,13 +42,7 @@ import {
   type SolutionPage,
   type SolutionPageSummary,
 } from "@/schemas/solutionPage.schema"
-import {
-  projectPageSchema,
-  projectSchema,
-  workCategorySchema,
-  type ProjectPage,
-  type WorkCategory,
-} from "@/schemas/projectPage.schema"
+import { projectSchema } from "@/schemas/projectPage.schema"
 import { unwrapApiData } from "@/schemas/apiEnvelope"
 import { reviewSchema } from "@/schemas/review.schema"
 import {
@@ -448,17 +442,11 @@ export const getLocation = cache(
 )
 
 // ───────── Work (projects) ─────────
-// Live (LIVE_CONTENT includes "work"):
-// - GET /work: published cards, for /work and the sitemap.
-// - GET /work?featured=true: the homepage "Selected work" cards.
-// - GET /work/categories: the filters on /work.
-// - GET /work/{slug}: one project page (404 when unpublished or without a
-//   page). A project published later renders on its first visit
-//   (dynamicParams), so it needs no rebuild.
-// Mock: src/mocks/projects.mock.ts. Everything goes through the project
-// schemas; a malformed card is skipped with a warning. Responses refresh
-// every 5 minutes, like the backend cache, or at once with the "work" tag
-// ("work:<slug>" for one page).
+// The site has no /work pages: only the homepage "Selected work" cards.
+// Live (LIVE_CONTENT includes "work"): GET /work?featured=true.
+// Mock: the featured cards in src/mocks/projects.mock.ts. A malformed card
+// is skipped with a warning. Responses refresh every 5 minutes, like the
+// backend cache, or at once with the "work" tag.
 
 const workRevalidate = 300
 
@@ -491,86 +479,14 @@ async function fetchProjects(endpoint: `/${string}`): Promise<Project[]> {
   }
 }
 
-/** Published project cards, for /work, project pages and the sitemap. */
-export const getProjects = cache(async (): Promise<readonly Project[]> =>
-  isLive("work")
-    ? fetchProjects("/work")
-    : parseProjects(projects, "src/mocks/projects.mock.ts"),
-)
-
 /** The homepage "Selected work" cards. */
 export const getFeaturedProjects = cache(
   async (): Promise<readonly Project[]> =>
     isLive("work")
       ? fetchProjects("/work?featured=true")
-      : (await getProjects()).filter(({ featured }) => featured),
-)
-
-/**
- * The filters on /work: the API categories, plus any category a card uses
- * that the list does not include.
- */
-export const getWorkCategories = cache(
-  async (): Promise<readonly WorkCategory[]> => {
-    let listed: WorkCategory[] = [...workCategories]
-    if (isLive("work")) {
-      const endpoint = "/work/categories"
-      listed = []
-      try {
-        const response = await apiClient<unknown>(endpoint, {
-          tags: ["work"],
-          revalidate: workRevalidate,
-        })
-        const data = unwrapApiData(response, endpoint)
-        if (Array.isArray(data))
-          for (const item of data as unknown[]) {
-            const parsed = workCategorySchema.safeParse(item)
-            if (parsed.success) listed.push(parsed.data)
-          }
-      } catch (error) {
-        console.error(`[work] Could not load ${endpoint}.`, error)
-      }
-    }
-    const known = new Set(listed.map(({ slug }) => slug))
-    for (const { categories } of await getProjects())
-      for (const category of categories)
-        if (!known.has(category.slug)) {
-          known.add(category.slug)
-          listed.push(category)
-        }
-    return listed
-  },
-)
-
-/** One published project page, or undefined when it does not exist. */
-export const getProject = cache(
-  async (slug: string): Promise<ProjectPage | undefined> => {
-    if (!/^[a-z][a-z0-9-]*$/.test(slug)) return undefined
-    let data: unknown
-    const source = isLive("work") ? `/work/${slug}` : `mock "${slug}"`
-    if (!isLive("work")) {
-      data = projects.find((project) => project.id === slug)
-      if (data === undefined) return undefined
-    } else {
-      const endpoint = `/work/${slug}` as const
-      try {
-        const response = await apiClient<unknown>(endpoint, {
-          tags: ["work", `work:${slug}`],
-          revalidate: workRevalidate,
-        })
-        data = unwrapApiData(response, endpoint)
-      } catch (error) {
-        if (error instanceof ApiError && error.status === 404) return undefined
-        throw error
-      }
-    }
-    const parsed = projectPageSchema.safeParse(data)
-    if (!parsed.success)
-      throw new Error(`Invalid project page from ${source}`, {
-        cause: z.prettifyError(parsed.error),
-      })
-    return parsed.data.hasPage ? parsed.data : undefined
-  },
+      : parseProjects(projects, "src/mocks/projects.mock.ts").filter(
+          ({ featured }) => featured,
+        ),
 )
 
 /**

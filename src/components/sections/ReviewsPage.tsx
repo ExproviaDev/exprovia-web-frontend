@@ -16,10 +16,10 @@ import shared from "./WorkPage.module.css"
 
 const proof = [
   {
-    title: "Our work",
-    text: "The systems behind these reviews, with the results each one delivered.",
-    href: pages.work,
-    icon: "chart",
+    title: "Our services",
+    text: "The AI agents, automation, websites and stores behind these reviews.",
+    href: pages.services,
+    icon: "spark",
     tone: "p",
   },
   {

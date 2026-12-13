@@ -1,9 +1,10 @@
 # Work content API
 
-Project cards on `/work` and the homepage, and every project page at
-`/work/{slug}`, come from one kind of record. A record holds the card fields,
-which every list needs, and the page sections, which only the project page
-needs.
+The homepage "Selected work" cards come from these records. The site has
+no `/work` or `/work/{slug}` pages any more (removed on purpose): it only
+shows the featured cards, without links, and calls only
+`GET /work?featured=true`. The page fields and the other endpoints below
+stay documented in case the pages come back.
 
 | File                                                                                 | What it is                                                                                        |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
@@ -21,21 +22,19 @@ both JSON Schema files and checks that the mocks and the example still parse.
 All paths are under `/api/v1/public`, and every response is wrapped in
 `{ "success": true, "data": ... }`.
 
-| Request                     | Response                                                                                                 |
-| --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `GET /work`                 | Published cards, in display order. Used by `/work`, project pages and the sitemap.                       |
-| `GET /work?featured=true`   | The featured cards: the homepage "Selected work" section.                                                |
-| `GET /work?category={slug}` | Cards in one category. The site filters on `/work` itself, so it does not call this.                     |
-| `GET /work/categories`      | `[{ slug, name }]`: the filter chips on `/work`. Categories without cards are not shown.                 |
-| `GET /work/{slug}`          | One full record. `{slug}` is the card `id`. `404` when it does not exist, is unpublished or has no page. |
+| Request                     | Response                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------ |
+| `GET /work`                 | Published cards, in display order. Not used by the site now.                         |
+| `GET /work?featured=true`   | The featured cards: the homepage "Selected work" section.                            |
+| `GET /work?category={slug}` | Cards in one category. The site filters on `/work` itself, so it does not call this. |
+| `GET /work/categories`      | `[{ slug, name }]`: filter chips. Not used by the site now.                          |
+| `GET /work/{slug}`          | One full record. Not used by the site now.                                           |
 
 The site enables this with `work` in `LIVE_CONTENT`; without it the mocks
 are used. Requests carry the same `x-site-key` header as the other content
 endpoints. Responses refresh every 5 minutes, like the backend cache; to
-publish a change at once, revalidate the tag `work`, or `work:{slug}` for one
-page. A project published after a deploy renders on its first request, so you
-do not need to redeploy. If `GET /work` fails, the site logs the error and
-shows no cards instead of failing the page.
+publish a change at once, revalidate the tag `work`. If the request fails,
+the site logs the error and hides the section instead of failing the page.
 
 ## Rules
 

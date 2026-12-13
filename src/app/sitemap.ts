@@ -5,7 +5,6 @@ import {
   getCaseStudies,
   getInsights,
   getLocations,
-  getProjects,
   getServiceCatalog,
   getServicePageIndex,
   getSolutionPageIndex,
@@ -14,23 +13,15 @@ import {
 /** Published, indexable routes only. Demonstration case studies are left out. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!site.indexable || !site.url) return []
-  const [
-    services,
-    studies,
-    locations,
-    insights,
-    solutions,
-    projects,
-    categories,
-  ] = await Promise.all([
-    getServicePageIndex(),
-    getCaseStudies(),
-    getLocations(),
-    getInsights(),
-    getSolutionPageIndex(),
-    getProjects(),
-    getServiceCatalog(),
-  ])
+  const [services, studies, locations, insights, solutions, categories] =
+    await Promise.all([
+      getServicePageIndex(),
+      getCaseStudies(),
+      getLocations(),
+      getInsights(),
+      getSolutionPageIndex(),
+      getServiceCatalog(),
+    ])
   const servicePages = services.map(({ slug, updatedAt }) => ({
     url: new URL(paths.service(slug), site.url).href,
     lastModified: updatedAt,
@@ -43,7 +34,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...[
       "/",
       paths.services,
-      paths.work,
       paths.company,
       paths.insights,
       paths.caseStudies,
@@ -61,11 +51,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: new URL(paths.solution(slug), site.url).href,
       lastModified: updatedAt,
     })),
-    ...projects
-      .filter(({ hasPage }) => hasPage)
-      .map(({ id, updatedAt }) => ({
-        url: new URL(paths.project(id), site.url).href,
-        lastModified: updatedAt,
-      })),
   ]
 }

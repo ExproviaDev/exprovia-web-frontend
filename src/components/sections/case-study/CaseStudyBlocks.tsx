@@ -46,7 +46,7 @@ function ContactActions() {
         Book a Consultation
       </Link>
       <ChatLink className="btn inv">Talk to Our AI</ChatLink>
-      <Link className="btn inv" href={paths.work}>
+      <Link className="btn inv" href={paths.caseStudies}>
         Explore More Case Studies
       </Link>
     </div>

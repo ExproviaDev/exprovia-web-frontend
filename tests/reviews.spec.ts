@@ -126,8 +126,8 @@ test("View all reviews opens the reviews page", async ({ page }) => {
     page.getByRole("list", { name: "Client countries" }).getByRole("listitem"),
   ).toHaveCount(5)
   await expect(
-    page.getByRole("link", { name: /Our work/ }).last(),
-  ).toHaveAttribute("href", "/work")
+    page.getByRole("link", { name: /Our services/ }).last(),
+  ).toHaveAttribute("href", "/services")
   expect(errors).toEqual([])
 })
 

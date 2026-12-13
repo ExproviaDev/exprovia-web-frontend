@@ -87,8 +87,8 @@ export function CompanyPage({
                 <Link className="btn pri lg" href={anchors.contact}>
                   Work with us <Arrow />
                 </Link>
-                <Link className="btn ghost lg" href={pages.work}>
-                  See our work
+                <Link className="btn ghost lg" href={pages.caseStudies}>
+                  See case studies
                 </Link>
               </div>
             </div>

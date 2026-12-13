@@ -16,9 +16,6 @@ export const anchors = {
 /** Dynamic route paths. Link only to slugs that are published. */
 export const paths = {
   services: "/services",
-  work: "/work",
-  /** A project page, for example "/work/workwise". */
-  project: (slug: string) => `/work/${slug}`,
   company: "/company",
   insights: "/insights",
   insight: (slug: string) => `/insights/${slug}`,
@@ -40,7 +37,6 @@ export const paths = {
 /** Published pages that the site links to directly. */
 export const pages = {
   services: paths.services,
-  work: paths.work,
   company: paths.company,
   insights: paths.insights,
   caseStudies: paths.caseStudies,

@@ -1,5 +1,3 @@
-import Link from "next/link"
-import { anchors, pages, paths } from "@/config/routes"
 import { getFeaturedProjects } from "@/services/contentService"
 import { ProjectStage } from "./ProjectStage"
 
@@ -24,13 +22,10 @@ export async function FeaturedWorkSection() {
         </div>
         <div className={"g3"} data-reveal-group>
           {projects.map((project) => (
-            <Link
+            <article
               key={project.id}
               className={"case glass"}
               data-reveal="fade"
-              href={
-                project.hasPage ? paths.project(project.id) : anchors.spotlight
-              }
             >
               <ProjectStage project={project} />
               <div className={"cb"}>
@@ -43,13 +38,8 @@ export async function FeaturedWorkSection() {
                 <h3>{project.headline}</h3>
                 <p>{project.summary}</p>
               </div>
-            </Link>
+            </article>
           ))}
-        </div>
-        <div className={"more"}>
-          <Link className={"btn pri"} href={pages.work}>
-            {"Explore all our work"}
-          </Link>
         </div>
       </div>
     </section>
