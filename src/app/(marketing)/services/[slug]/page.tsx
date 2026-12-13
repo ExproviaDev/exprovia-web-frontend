@@ -49,7 +49,8 @@ export default async function ServicePage({ params }: Props) {
   const { slug } = await params
   const [service, catalog] = await Promise.all([
     getServiceDetail(slug),
-    // Only for the hero illustration, so a failure just leaves it out.
+    // Only for the breadcrumb and hero illustration, so a failure just
+    // leaves them out.
     getServiceCatalog().catch(() => []),
   ])
   if (!service) notFound()
@@ -62,6 +63,12 @@ export default async function ServicePage({ params }: Props) {
     <ServiceDetailPage
       service={service}
       visual={category?.visual}
+      category={
+        category && {
+          name: category.title,
+          path: paths.serviceCategory(category.id),
+        }
+      }
       demo={
         service.chatScenarios && (
           <ChatbotPreview scenarios={service.chatScenarios} />

@@ -61,7 +61,7 @@ export const categoryVisual = (category: ServiceCategory): Visual =>
 export function toServiceCard(
   category: ServiceCategory,
   index: number,
-  /** Categories with a section on /services, so a card can link to it. */
+  /** Categories with a page (/services/category/{slug}) to link to. */
   catalogIds: ReadonlySet<string> = new Set(serviceCatalog.map(({ id }) => id)),
 ): FeaturedService {
   return {
@@ -73,10 +73,10 @@ export function toServiceCard(
       category.tagline ??
       "",
     features: category.tags.slice(0, 3),
-    // Link only to routes that exist: the category's section on /services,
-    // or the services page itself for a category it doesn't list yet.
+    // Link only to routes that exist: the category's own page, or the
+    // services page itself for a category the catalog doesn't have yet.
     href: catalogIds.has(category.slug)
-      ? paths.catalog(category.slug)
+      ? paths.serviceCategory(category.slug)
       : pages.services,
     // An unknown colour falls back to rotating tones, so cards still vary.
     tone: categoryTone(category, index),

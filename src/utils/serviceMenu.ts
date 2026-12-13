@@ -25,17 +25,17 @@ export function toServiceMenuCategories(
      * page renders on its first visit.
      */
     servicePages?: ReadonlySet<string>
-    /** The capabilities on /services, for each column's link and tone. */
+    /** The service categories the site has pages for, for links and tone. */
     catalog: readonly ServicePillar[]
   },
 ): MegaMenuCategory[] {
   const catalogTones = new Map(catalog.map(({ id, tone }) => [id, tone]))
   return menu.map((category, index) => {
     const id = `services-${index + 1}`
-    // Link only to routes that exist: the category's section on /services,
-    // or /services itself for a category it doesn't list yet.
+    // Link only to routes that exist: the category's own page, or /services
+    // itself for a category the catalog doesn't have yet.
     const categoryHref = catalogTones.has(category.slug)
-      ? paths.catalog(category.slug)
+      ? paths.serviceCategory(category.slug)
       : pages.services
 
     return {
@@ -54,7 +54,7 @@ export function toServiceMenuCategories(
         label: service.name,
         // A service opens its own page when the backend says it has one
         // (and, in mock mode, the site has that mock page); otherwise its
-        // category section.
+        // category page.
         href:
           service.hasPage && (servicePages?.has(service.slug) ?? true)
             ? paths.service(service.slug)

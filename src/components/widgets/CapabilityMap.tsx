@@ -7,6 +7,8 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react"
+import Link from "next/link"
+import { paths } from "@/config/routes"
 import type { ServicePillar } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import styles from "./CapabilityMap.module.css"
@@ -175,7 +177,10 @@ export function CapabilityMap({
             <b>{active.title}</b>
             <span>{active.tagline}</span>
           </div>
-          <a className={styles.explore} href={`#${active.id}`}>
+          <Link
+            className={styles.explore}
+            href={paths.serviceCategory(active.id)}
+          >
             Explore
             <svg
               aria-hidden="true"
@@ -188,19 +193,27 @@ export function CapabilityMap({
               strokeLinecap="round"
               strokeLinejoin="round"
             >
-              <path d="M12 5v14m-6-6 6 6 6-6" />
+              <path d="M4 12h15m-6-6 6 6-6 6" />
             </svg>
-          </a>
+          </Link>
         </div>
         <ul aria-label={`${active.title} services`}>
           {shown.map((service) => (
             <li key={service.id}>
-              <a href={`#${service.id}`}>{service.name}</a>
+              <Link
+                href={
+                  service.slug
+                    ? paths.service(service.slug)
+                    : `${paths.serviceCategory(active.id)}#${service.id}`
+                }
+              >
+                {service.name}
+              </Link>
             </li>
           ))}
           {more > 0 && (
             <li className={styles.more}>
-              <a href={`#${active.id}`}>+{more} more</a>
+              <Link href={paths.serviceCategory(active.id)}>+{more} more</Link>
             </li>
           )}
         </ul>

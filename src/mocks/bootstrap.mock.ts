@@ -45,7 +45,7 @@ const columns: FooterNavigation["columns"] = [
     title: "Services",
     links: serviceCatalog.map(({ id, title }) => ({
       label: title,
-      href: paths.catalog(id),
+      href: paths.serviceCategory(id),
     })),
   },
   {

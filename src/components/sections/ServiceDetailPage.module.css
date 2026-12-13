@@ -5,6 +5,10 @@
   --svc-header: 77px;
   /* height of the on-page navigation bar */
   --svc-subnav: 60px;
+  /* the sticky FAQ heading (site.css .faq) sits below both bars */
+  --faq-sticky-top: calc(
+    var(--svc-header) + var(--svc-subnav) + var(--space-32)
+  );
   background: var(--bg);
 }
 @media (max-width: 1100px) {

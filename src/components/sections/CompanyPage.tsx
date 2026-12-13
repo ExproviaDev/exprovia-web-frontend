@@ -144,7 +144,7 @@ export function CompanyPage({
                 {pillars.map((pillar) => (
                   <li key={pillar.id}>
                     <Link
-                      href={paths.catalog(pillar.id)}
+                      href={paths.serviceCategory(pillar.id)}
                       className={`c-${pillar.tone}`}
                     >
                       <span className={styles.capIcon}>

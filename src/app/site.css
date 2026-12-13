@@ -1180,6 +1180,18 @@ img {
   gap: var(--space-48);
   align-items: start;
 }
+@media (min-width: 1101px) {
+  /* The heading stays in view while a long list of questions scrolls by. */
+  .faq > :first-child {
+    position: sticky;
+    /* pages with an on-page nav set this lower (ServiceDetailPage.module.css) */
+    top: var(--faq-sticky-top, 120px);
+  }
+  /* overflow: hidden (on .sec) would stop it sticking; clip still trims */
+  .sec:has(> .wrap.faq) {
+    overflow: clip;
+  }
+}
 details {
   border-bottom: 1px solid var(--line);
   padding: var(--space-22) 0;

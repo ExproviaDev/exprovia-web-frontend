@@ -112,6 +112,157 @@
   font-size: clamp(var(--text-size-34), 4.1vw, var(--text-size-58));
 }
 
+/* ───────── category cards: each opens /services/category/{slug} ───────── */
+.categories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-20);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.category {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-24);
+  background: var(--palette-white);
+  scroll-margin-top: 120px;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s,
+    translate 0.25s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .category:hover {
+    translate: 0 -4px;
+    border-color: color-mix(in srgb, var(--tc) 35%, var(--palette-transparent));
+    box-shadow: 0 26px 48px -30px var(--palette-ink-opacity-45);
+  }
+  .category:hover .categoryAction svg {
+    translate: 3px 0;
+  }
+}
+.category:focus-within {
+  border-color: var(--tc);
+}
+.categoryVisual {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: var(--palette-shade-e9e4f5);
+}
+.categoryBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-10);
+  padding: var(--space-24);
+}
+.categoryHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.categoryIcon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-14);
+  background: var(--tt);
+  color: var(--tc);
+}
+.categoryCount {
+  color: var(--mut);
+  font-size: var(--text-size-13);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.category h3 {
+  margin-top: var(--space-4);
+  font-size: clamp(var(--text-size-22), 2vw, var(--text-size-26));
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+/* the whole card opens the category */
+.categoryLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.categoryLink:focus-visible {
+  outline: none;
+}
+.categoryTagline {
+  color: var(--tc);
+  font-size: var(--text-size-15);
+  font-weight: 600;
+}
+.categoryText {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--mut);
+  font-size: var(--text-size-15);
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.categoryServices {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: var(--space-6);
+  flex: 1;
+  margin: var(--space-4) 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+.categoryServices li {
+  padding: var(--space-4) var(--space-10);
+  border-radius: var(--radius-999);
+  background: var(--tt);
+  font-size: var(--text-size-13);
+  font-weight: 500;
+}
+.categoryAction {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  align-self: flex-start;
+  margin-top: auto;
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-999);
+  background: var(--G);
+  color: var(--G-ink);
+  font-size: var(--text-size-14);
+  font-weight: 600;
+}
+.categoryAction svg {
+  transition: translate 0.2s;
+}
+@media (max-width: 1100px) {
+  .categories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .categories {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .category,
+  .categoryAction svg {
+    transition: none;
+  }
+}
+
 .sprint {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
@@ -208,6 +359,16 @@
 }
 .faqList {
   width: 100%;
+}
+@media (min-width: 1101px) {
+  /* The heading stays in view while the questions scroll by (as .faq). */
+  :global(.sec).faqSection {
+    overflow: clip;
+  }
+  .faqGrid > :first-child {
+    position: sticky;
+    top: 120px;
+  }
 }
 
 @media (max-width: 1100px) {

@@ -73,19 +73,19 @@ Authorization: Bearer <REVALIDATION_SECRET>
 
 ## Connected sections
 
-| Section (homepage)                                 | Resource name        | Endpoint                                                                           | Files                                                                                                                                                            |
-| -------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| What we build                                      | `service-categories` | `GET /service-categories?featured=true`                                            | `serviceCategoryService.ts`, `serviceCategory.schema.ts`, `serviceCategoryCard.ts`                                                                               |
-| /services page (catalog + service finder)          | `service-categories` | `GET /service-categories`                                                          | `contentService.ts` (`getAllServiceCategories`, `getServiceCatalog`, `getServiceGoals`), `servicePillar.ts`                                                      |
-| Services mega menu (header)                        | always (no mock)     | `GET /service-categories/menu`                                                     | `serviceCategoryService.ts` (`withServiceMenu`), `serviceCategory.schema.ts`, `serviceMenu.ts`                                                                   |
-| Service pages (`/services/{slug}`)                 | `service-pages`      | `GET /service-pages`, `GET /service-pages/{slug}`                                  | `contentService.ts` (`getServicePageIndex`, `getServiceDetail`, `getServiceCatalog`), `servicePage.schema.ts`                                                    |
-| Solutions mega menu (header)                       | always (no mock)     | `GET /solutions/menu`                                                              | `solutionMenuService.ts` (`withSolutionMenu`), `solutionMenu.schema.ts`, `solutionMenu.ts`                                                                       |
-| Industries + Solutions by goal                     | `solutions`          | `GET /solutions?featured=true`                                                     | `contentService.ts` (`getFeaturedSolutionGroups`), `IndustriesSection.tsx`, `BusinessGoalsSection.tsx`                                                           |
-| /solutions                                         | `solutions`          | `GET /solutions`                                                                   | `contentService.ts` (`getSolutionCatalog`, `getSolutionGroups`, `getSolutionPageIndex`)                                                                          |
-| Solution pages (`/solutions/{slug}`)               | `solutions`          | `GET /solutions/{slug}`                                                            | `contentService.ts` (`getSolutionPage`), `solutionPage.schema.ts`                                                                                                |
-| Work (home "Selected work", /work, `/work/{slug}`) | `work`               | `GET /work?featured=true`, `GET /work`, `GET /work/categories`, `GET /work/{slug}` | `contentService.ts` (`getFeaturedProjects`, `getProjects`, `getWorkCategories`, `getProject`), `projectPage.schema.ts`, see [docs/project](../project/README.md) |
-| Insights (home, /insights, `/insights/{slug}`)     | always (no mock)     | `GET /insights`, `GET /insights/{slug}`, `GET /insight-categories`                 | `contentService.ts` (`getInsights`, `getHomeInsights`, `getInsight`, `getInsightCategories`), `insight.schema.ts`, `InlineText.tsx`                              |
-| Client reviews (home carousel, /reviews)           | `reviews`            | `GET /reviews`                                                                     | `contentService.ts` (`getReviews`), `review.schema.ts`, `ReviewAvatar.tsx`. See `docs/review`                                                                    |
+| Section (homepage)                                    | Resource name        | Endpoint                                                                           | Files                                                                                                                                                            |
+| ----------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What we build                                         | `service-categories` | `GET /service-categories?featured=true`                                            | `serviceCategoryService.ts`, `serviceCategory.schema.ts`, `serviceCategoryCard.ts`                                                                               |
+| /services and category pages (cards + service finder) | `service-categories` | `GET /service-categories`                                                          | `contentService.ts` (`getAllServiceCategories`, `getServiceCatalog`, `getServiceGoals`), `servicePillar.ts`                                                      |
+| Services mega menu (header)                           | always (no mock)     | `GET /service-categories/menu`                                                     | `serviceCategoryService.ts` (`withServiceMenu`), `serviceCategory.schema.ts`, `serviceMenu.ts`                                                                   |
+| Service pages (`/services/{slug}`)                    | `service-pages`      | `GET /service-pages`, `GET /service-pages/{slug}`                                  | `contentService.ts` (`getServicePageIndex`, `getServiceDetail`, `getServiceCatalog`), `servicePage.schema.ts`                                                    |
+| Solutions mega menu (header)                          | always (no mock)     | `GET /solutions/menu`                                                              | `solutionMenuService.ts` (`withSolutionMenu`), `solutionMenu.schema.ts`, `solutionMenu.ts`                                                                       |
+| Industries + Solutions by goal                        | `solutions`          | `GET /solutions?featured=true`                                                     | `contentService.ts` (`getFeaturedSolutionGroups`), `IndustriesSection.tsx`, `BusinessGoalsSection.tsx`                                                           |
+| /solutions                                            | `solutions`          | `GET /solutions`                                                                   | `contentService.ts` (`getSolutionCatalog`, `getSolutionGroups`, `getSolutionPageIndex`)                                                                          |
+| Solution pages (`/solutions/{slug}`)                  | `solutions`          | `GET /solutions/{slug}`                                                            | `contentService.ts` (`getSolutionPage`), `solutionPage.schema.ts`                                                                                                |
+| Work (home "Selected work", /work, `/work/{slug}`)    | `work`               | `GET /work?featured=true`, `GET /work`, `GET /work/categories`, `GET /work/{slug}` | `contentService.ts` (`getFeaturedProjects`, `getProjects`, `getWorkCategories`, `getProject`), `projectPage.schema.ts`, see [docs/project](../project/README.md) |
+| Insights (home, /insights, `/insights/{slug}`)        | always (no mock)     | `GET /insights`, `GET /insights/{slug}`, `GET /insight-categories`                 | `contentService.ts` (`getInsights`, `getHomeInsights`, `getInsight`, `getInsightCategories`), `insight.schema.ts`, `InlineText.tsx`                              |
+| Client reviews (home carousel, /reviews)              | `reviews`            | `GET /reviews`                                                                     | `contentService.ts` (`getReviews`), `review.schema.ts`, `ReviewAvatar.tsx`. See `docs/review`                                                                    |
 
 ### Contact form (leads): how it works
 
@@ -166,19 +166,26 @@ Matches the backend's public insight service
   the testimonial and "Services we use" (`demo`, `testimonial`,
   `serviceIds`).
 
-### /services page: field mapping
+### /services and category pages: field mapping
 
-| API field                                                    | On /services                                                                               |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `slug`, `name`                                               | Capability anchor (`/services#{slug}`) and title                                           |
-| `tagline`, `description`                                     | Capability tagline and text; the tagline is also the service finder goal                   |
-| `color`, `icon`                                              | Accent tone, icon and illustration (same rules as the homepage cards)                      |
-| `tags`                                                       | Hint on the service finder goal                                                            |
-| `services[].slug`, `title`, `shortDescription`, `cardPoints` | Service card anchor, name, text and tick list                                              |
-| `services[].pagePublished`                                   | The card links to `/services/{slug}` only when this is true **and** the site has that page |
+/services shows one card per category. Each card opens the category page
+(`/services/category/{slug}`), which lists that category's services; a
+published service opens its own page (`/services/{slug}`). Category pages are
+built ahead for every category and a new one renders on its first visit.
+Unknown slugs are a 404.
+
+| API field                                                    | On /services                                                                                                                                      |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `slug`, `name`                                               | Category page (`/services/category/{slug}`) and title                                                                                             |
+| `tagline`, `description`                                     | Capability tagline and text; the tagline is also the service finder goal                                                                          |
+| `color`, `icon`                                              | Accent tone, icon and illustration (same rules as the homepage cards)                                                                             |
+| `tags`                                                       | Hint on the service finder goal                                                                                                                   |
+| `services[].slug`, `title`, `shortDescription`, `cardPoints` | Service card on the category page: anchor (`#{slug}`), name, text and chips                                                                       |
+| `services[].pagePublished`                                   | The card links to `/services/{slug}` only when this is true **and** the site has that page; otherwise it shows "Coming soon" and links to contact |
 
 Counts (capabilities, services) are worked out from the API. The Services
-mega menu and the homepage cards link to these anchors. A category without
+mega menu and the homepage cards link to the category pages; the service
+finder links to a service's page, else its card on the category page. A category without
 services still shows as a capability but gets no finder goal.
 
 ### What we build: field mapping
@@ -189,7 +196,7 @@ services still shows as a capability but gets no finder goal.
 | `cardDescription`, `description`, `tagline` | Text: the first one that is set                                                                         |
 | `tags`                                      | Tags: the first three                                                                                   |
 | `color`                                     | Accent tone: `#5B3DF5` purple, `#E85F2A` orange, `#0B8F6E` teal. Other colours rotate through the three |
-| `slug`                                      | Link to `/services#{slug}` when /services lists that category, otherwise `/services`                    |
+| `slug`                                      | Link to `/services/category/{slug}` when /services lists that category, otherwise `/services`           |
 | `slug`, then `icon`                         | Illustration: one is drawn for each built-in category; a new one gets the closest match to its icon     |
 | `isFeatured`                                | Filtered by the API (`?featured=true`); the site shows what it returns, in order                        |
 | `services`, `imageUrl`                      | Not used on this card yet                                                                               |
@@ -198,13 +205,13 @@ The section heading counts the cards: "Three ways we put AI to work…".
 
 ### Services mega menu: field mapping
 
-| API field                    | In the menu                                                                                                                                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`                       | Column title                                                                                                                                                                                |
-| `slug`                       | Column link and "View all": `/services#{slug}` when /services lists that category, otherwise `/services`. Tone from its /services section                                                   |
-| `icon`                       | Column icon (react-icons/lu name). Without a known name, the icon for the slug in `src/utils/menuIcons.ts`, else the default icon                                                           |
-| `services[].name`            | Link text                                                                                                                                                                                   |
-| `services[].slug`, `hasPage` | Opens `/services/{slug}` when `hasPage` is true (the page is published; it renders on its first visit). In mock mode the site must also have that mock page. Otherwise the category section |
+| API field                    | In the menu                                                                                                                                                                              |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                       | Column title                                                                                                                                                                             |
+| `slug`                       | Column link and "View all": `/services/category/{slug}` when /services lists that category, otherwise `/services`. Tone from its /services card                                          |
+| `icon`                       | Column icon (react-icons/lu name). Without a known name, the icon for the slug in `src/utils/menuIcons.ts`, else the default icon                                                        |
+| `services[].name`            | Link text                                                                                                                                                                                |
+| `services[].slug`, `hasPage` | Opens `/services/{slug}` when `hasPage` is true (the page is published; it renders on its first visit). In mock mode the site must also have that mock page. Otherwise the category page |
 
 The feature card ("AI Discovery Sprint") and the line under the menu still
 come from the bootstrap mock. If the API fails, the Services menu is hidden

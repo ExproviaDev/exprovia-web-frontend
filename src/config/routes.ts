@@ -28,7 +28,9 @@ export const paths = {
   /** A solution group on /solutions, for example "industries". */
   solutionGroup: (anchor: string) => `/solutions#${anchor}`,
   service: (slug: string) => `/services/${slug}`,
-  /** A capability or service card on the /services catalog. */
+  /** A service category's own page, listing its services. */
+  serviceCategory: (slug: string) => `/services/category/${slug}`,
+  /** A category card on /services (older links; prefer serviceCategory). */
   catalog: (id: string) => `/services#${id}`,
   caseStudy: (slug: string) => `/case-studies/${slug}`,
   location: (slug: string) => `/locations/${slug}`,

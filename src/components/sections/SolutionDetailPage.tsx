@@ -14,6 +14,7 @@ import { cn } from "@/utils/cn"
 import {
   Arrow,
   Check,
+  columnsFor,
   SectionHeading,
   SmartLink,
   tones,
@@ -191,38 +192,33 @@ export function SolutionDetailPage({
           aria-labelledby="challenges-title"
         >
           <div className="wrap">
-            <div className={styles.split}>
-              <div className={styles.splitHead} data-reveal="rise">
-                <span className="kick">
-                  {challenges.eyebrow ?? "The challenge"}
-                </span>
-                <h2 id="challenges-title">
-                  {challenges.heading ?? "What gets in the way today."}
-                </h2>
-                <p>
-                  {challenges.intro ??
-                    "Sound familiar? These are the problems we hear most often, and the ones this solution is built to remove."}
-                </p>
-                {capabilities && (
-                  <a className={styles.jump} href="#capabilities">
-                    See how we solve them <Arrow />
-                  </a>
-                )}
-              </div>
-              <ol className={cn("glass", styles.pains)} data-reveal="fade">
-                {challenges.items.map(({ title, description }, index) => (
-                  <li key={title}>
-                    <span className={styles.painNum}>
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <div>
-                      <h3>{title}</h3>
-                      <p>{description}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            <SectionHeading
+              id="challenges-title"
+              eyebrow={challenges.eyebrow ?? "The challenge"}
+              heading={challenges.heading ?? "What gets in the way today."}
+              intro={challenges.intro}
+            />
+            <ol
+              className={styles.challenges}
+              style={{
+                gridTemplateColumns: `repeat(${columnsFor(challenges.items.length, 3)}, minmax(0, 1fr))`,
+              }}
+              data-reveal-group
+            >
+              {challenges.items.map(({ title, description }, index) => (
+                <li
+                  key={title}
+                  className={cn("card glass", tones[index % tones.length])}
+                  data-reveal="fade"
+                >
+                  <span className={styles.challengeNum}>
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
       )}

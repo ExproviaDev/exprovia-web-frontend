@@ -27,12 +27,12 @@ test("header Company link opens the company page", async ({ page }) => {
     page.getByRole("list", { name: "Client countries" }).getByRole("listitem"),
   ).toHaveCount(5)
 
-  // Capabilities link to their place in the services catalog.
+  // Capabilities link to their category pages.
   await page
     .locator("#mission")
     .getByRole("link", { name: /AI Commerce/ })
     .click()
-  await expect(page).toHaveURL(/\/services#ai-commerce$/)
+  await expect(page).toHaveURL(/\/services\/category\/ai-commerce$/)
 
   // The footer links here too.
   await page.goto("/")

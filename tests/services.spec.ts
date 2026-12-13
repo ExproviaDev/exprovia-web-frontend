@@ -2,124 +2,181 @@ import { expect, test, type Page } from "@playwright/test"
 
 /**
  * /services is built from GET /service-categories (or the mock catalog), so
- * these tests read the capabilities and services from the page instead of
+ * these tests read the categories and services from the page instead of
  * expecting fixed names and counts. The mapping itself is tested in
  * tests/serviceCategories.spec.ts.
+ *
+ * The hierarchy: /services shows a card per category, each card opens
+ * /services/category/<slug>, which lists that category's services, and a
+ * published service opens /services/<slug>.
  */
 
-const countText = (services: number, capabilities: number) =>
-  `Showing ${services} service${services === 1 ? "" : "s"} in ${capabilities} capabilit${capabilities === 1 ? "y" : "ies"}`
+/** The category cards on /services. */
+const categoryCards = (page: Page) =>
+  page.locator("#capabilities li[id]:visible")
 
-/** The capability sections and service cards on /services. */
-function catalog(page: Page) {
-  const root = page.locator("#capabilities")
-  return {
-    root,
-    sections: root.locator("section[id]:visible"),
-    cards: root.locator("li[id]:visible"),
-    filters: page.getByRole("group", { name: "Filter by capability" }),
-  }
-}
+/** The service cards on a category page. */
+const serviceCards = (page: Page) =>
+  page.locator("#category-services li[id]:visible")
 
-test("service overview lists every capability and filters by one", async ({
-  page,
-}) => {
-  await page.goto("/services")
-  await expect(
-    page.getByRole("heading", { level: 1, name: /Build smarter/ }),
-  ).toBeVisible()
-  const { root, sections, cards, filters } = catalog(page)
-  const capabilities = await sections.count()
-  const services = await cards.count()
-  expect(capabilities).toBeGreaterThan(0)
-  await expect(page.getByText(countText(services, capabilities))).toBeVisible()
-  // The hero counts match the catalog.
-  await expect(page.locator("dl").first()).toContainText(`${capabilities}`)
-
-  // Filter to the first capability, then back to all.
-  const first = sections.first()
-  const title = (await first.locator("h3").first().innerText()).trim()
-  const inFirst = await first.locator("li[id]").count()
-  await filters.getByRole("button", { name: new RegExp(title) }).click()
-  await expect(sections).toHaveCount(1)
-  await expect(page.getByText(countText(inFirst, 1))).toBeVisible()
-  await filters.getByRole("button", { name: /All services/ }).click()
-  await expect(cards).toHaveCount(services)
-
-  // A service with a published page links to it.
-  const link = root.locator("a[href^='/services/']").first()
-  if ((await link.count()) > 0) {
-    const href = await link.getAttribute("href")
-    await link.click()
-    await expect(page).toHaveURL(new RegExp(`${href}$`))
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
-  }
-})
-
-test("service overview fits a narrow mobile viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto("/services")
-  await expect(
-    page.getByRole("heading", { level: 1, name: /Build smarter/ }),
-  ).toBeVisible()
+async function expectNoOverflow(page: Page) {
   const widths = await page.evaluate(() => ({
     document: document.documentElement.scrollWidth,
     viewport: document.documentElement.clientWidth,
   }))
   expect(widths.document).toBeLessThanOrEqual(widths.viewport)
-  const { sections, filters } = catalog(page)
-  await filters.getByRole("button").nth(1).click()
-  await expect(sections).toHaveCount(1)
+}
+
+test("service overview shows a card for every category", async ({ page }) => {
+  await page.goto("/services")
+  await expect(
+    page.getByRole("heading", { level: 1, name: /Build smarter/ }),
+  ).toBeVisible()
+  const cards = categoryCards(page)
+  const count = await cards.count()
+  expect(count).toBeGreaterThan(0)
+  // The hero counts match the catalog.
+  await expect(page.locator("dl").first()).toContainText(`${count}`)
+  // Each card has one link, to its category page.
+  for (const card of await cards.all()) {
+    const id = await card.getAttribute("id")
+    const links = card.getByRole("link")
+    await expect(links).toHaveCount(1)
+    await expect(links).toHaveAttribute("href", `/services/category/${id}`)
+  }
 })
 
-test("services catalog searches, deep-links and works with the finder", async ({
+test("services go from category card to category page to service page", async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/services")
+
+  // The whole card is clickable, not only its heading.
+  const categories = await categoryCards(page).count()
+  const card = categoryCards(page).first()
+  const id = await card.getAttribute("id")
+  const title = (await card.locator("h3").innerText()).trim()
+  await card.click({ position: { x: 24, y: 24 } })
+  await expect(page).toHaveURL(new RegExp(`/services/category/${id}$`))
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(title)
+  const crumbs = page.getByRole("navigation", { name: "Breadcrumb" })
+  await expect(crumbs.locator("[aria-current]")).toHaveText(title)
+
+  // Every service is listed: a published one links to its page; the others
+  // say they are coming soon and offer a conversation instead.
+  const services = serviceCards(page)
+  const count = await services.count()
+  expect(count).toBeGreaterThan(0)
+  await expect(page.locator("#category-services-title")).toContainText(
+    `${count}`,
+  )
+  let published: string | null = null
+  for (const service of await services.all()) {
+    const link = service.locator("h3 a")
+    if ((await link.count()) > 0) {
+      published ??= await link.getAttribute("href")
+      await expect(service.getByText("Coming soon")).toHaveCount(0)
+    } else {
+      await expect(service.getByText("Coming soon")).toBeVisible()
+      await expect(
+        service.getByRole("link", { name: /Ask about this service/ }),
+      ).toBeVisible()
+    }
+  }
+
+  // The other categories link to their own pages, not to this one.
+  const others = page
+    .locator("section[aria-labelledby='other-categories-title']")
+    .locator("ul a")
+  await expect(others).toHaveCount(categories - 1)
+  for (const other of await others.all())
+    expect(await other.getAttribute("href")).not.toBe(
+      `/services/category/${id}`,
+    )
+
+  // A published service opens its page, whose breadcrumb names the category.
+  if (published) {
+    await page.locator(`#category-services a[href='${published}']`).click()
+    await expect(page).toHaveURL(new RegExp(`${published}$`))
+    const serviceCrumbs = page.getByRole("navigation", { name: "Breadcrumb" })
+    await expect(
+      serviceCrumbs.getByRole("link", { name: title }),
+    ).toHaveAttribute("href", `/services/category/${id}`)
+    await serviceCrumbs.getByRole("link", { name: title }).click()
+    await expect(page).toHaveURL(new RegExp(`/services/category/${id}$`))
+  }
+  expect(errors).toEqual([])
+})
+
+test("an unknown service category is a 404", async ({ page }) => {
+  const response = await page.goto("/services/category/not-a-category")
+  expect(response?.status()).toBe(404)
+})
+
+test("service overview and category pages fit a narrow mobile viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/services")
+  await expect(
+    page.getByRole("heading", { level: 1, name: /Build smarter/ }),
+  ).toBeVisible()
+  await expectNoOverflow(page)
+  const card = categoryCards(page).first()
+  const id = await card.getAttribute("id")
+  await card.locator("h3 a").click()
+  await expect(page).toHaveURL(new RegExp(`/services/category/${id}$`))
+  await expectNoOverflow(page)
+  // Cards stack in one column.
+  const services = serviceCards(page)
+  if ((await services.count()) > 1) {
+    const [a, b] = await Promise.all([
+      services.nth(0).boundingBox(),
+      services.nth(1).boundingBox(),
+    ])
+    expect(b!.y).toBeGreaterThan(a!.y + a!.height - 1)
+  }
+})
+
+test("the finder and the mega menu open category and service pages", async ({
   page,
 }) => {
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   await page.setViewportSize({ width: 1440, height: 900 })
 
-  // A mega menu column opens its capability on /services.
+  // A mega menu column opens its category page.
   await page.goto("/")
   await page.getByRole("button", { name: "Services", exact: true }).hover()
-  const column = page
-    .locator("#panel-services h3 a, #panel-services .va")
-    .first()
+  const column = page.locator("#panel-services h3 a").first()
   const columnHref = await column.getAttribute("href")
+  expect(columnHref).toMatch(/^\/services(\/category\/[a-z0-9-]+)?$/)
   await column.click()
   await expect(page).toHaveURL(new RegExp(`${columnHref}$`))
-  if (columnHref?.includes("#"))
-    await expect(
-      page.locator(columnHref.slice(columnHref.indexOf("#"))),
-    ).toBeInViewport()
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
 
-  const { root, cards, filters } = catalog(page)
-  const total = await cards.count()
-
-  // Search by a service name, then a term that matches nothing.
-  const firstCard = cards.first()
-  const firstId = await firstCard.getAttribute("id")
-  const name = (await firstCard.locator("h4, h3").first().innerText()).trim()
-  const search = page.getByRole("searchbox", { name: "Search services" })
-  await search.fill(name)
-  await expect(root.locator(`#${firstId}`)).toBeVisible()
-  await search.fill("zzzz nothing")
-  await expect(page.getByText(/No services match/)).toBeVisible()
-  await page.getByRole("button", { name: "Clear search" }).click()
-  await expect(cards).toHaveCount(total)
-
-  // The finder recommends services and links to their cards, clearing filters.
-  await filters.getByRole("button").nth(1).click()
+  // The finder recommends services: each opens its page, or its card on its
+  // category page.
+  await page.goto("/services")
   const finder = page.locator("#service-finder")
   if ((await finder.count()) > 0) {
-    const goal = finder.getByRole("button", { pressed: false }).last()
-    await goal.click()
-    const pick = finder.locator("[data-active] ol a").first()
-    const target = await pick.getAttribute("href")
-    await pick.click()
-    await expect(page).toHaveURL(new RegExp(`${target}$`))
-    await expect(page.locator(target!)).toBeInViewport()
-    await expect(cards).toHaveCount(total)
+    await finder.getByRole("button", { pressed: false }).last().click()
+    const picks = finder.locator("[data-active] ol a")
+    expect(await picks.count()).toBeGreaterThan(0)
+    for (const pick of await picks.all())
+      expect(await pick.getAttribute("href")).toMatch(
+        /^\/services\/(category\/[a-z0-9-]+#[a-z0-9-]+|[a-z0-9-]+)$/,
+      )
+    const target = page.locator("#service-finder [data-active] ol a[href*='#']")
+    if ((await target.count()) > 0) {
+      const href = (await target.first().getAttribute("href"))!
+      await target.first().click()
+      await expect(page).toHaveURL(new RegExp(`${href}$`))
+      await expect(page.locator(href.slice(href.indexOf("#")))).toBeInViewport()
+    }
   }
 
   for (const width of [360, 390, 768, 1024, 1440]) {
@@ -137,16 +194,16 @@ test("services hero map and delivery process are interactive", async ({
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/services")
 
-  // Choosing a capability on the hero map shows its services.
+  // Choosing a capability on the hero map shows its services and links to
+  // its category page.
   const map = page.getByRole("group", { name: "Choose a capability" })
   const option = map.getByRole("button").last()
   await option.click()
   await expect(option).toHaveAttribute("aria-pressed", "true")
   const hero = page.getByRole("main").locator("section").first()
-  const serviceLink = hero.locator("a[href^='#']").last()
-  const anchor = await serviceLink.getAttribute("href")
-  await serviceLink.click()
-  await expect(page).toHaveURL(new RegExp(`${anchor}$`))
+  const explore = hero.getByRole("link", { name: "Explore", exact: true })
+  const href = await explore.getAttribute("href")
+  expect(href).toMatch(/^\/services\/category\/[a-z0-9-]+$/)
 
   // Process steps work as tabs, with arrow-key support.
   const steps = page.getByRole("tablist", { name: "Delivery steps" })
@@ -160,6 +217,11 @@ test("services hero map and delivery process are interactive", async ({
     "aria-selected",
     "true",
   )
+
+  // The hero map's Explore link opens the category page.
+  await explore.click()
+  await expect(page).toHaveURL(new RegExp(`${href}$`))
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
 })
 
 test("icons are line icons drawn on the server, in the text colour", async ({

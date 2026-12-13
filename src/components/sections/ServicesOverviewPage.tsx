@@ -6,8 +6,8 @@ import {
   ProcessExplorer,
   type ProcessStep,
 } from "@/components/widgets/ProcessExplorer"
-import { anchors } from "@/config/routes"
-import { ServiceCatalog } from "@/components/widgets/ServiceCatalog"
+import { anchors, paths } from "@/config/routes"
+import { ServiceVisual } from "@/components/sections/ServiceVisual"
 import { ServiceFinder } from "@/components/widgets/ServiceFinder"
 import type { ServiceGoal, ServicePillar } from "@/types/api.types"
 import { cn } from "@/utils/cn"
@@ -270,7 +270,7 @@ export function ServicesOverviewPage({
               </div>
               <p className="lede">
                 Pick a goal and we&rsquo;ll show the services that usually help
-                most. Each one links to its details below.
+                most. Each one opens its details.
               </p>
             </div>
             <ServiceFinder
@@ -298,12 +298,70 @@ export function ServicesOverviewPage({
               </h2>
             </div>
             <p className="lede">
-              Browse everything we offer, filter by capability or search for
-              what you need. Start with one service or combine them into a
-              connected system.
+              Choose a capability to see its services, each with its own guide.
+              Start with one service or combine them into a connected system.
             </p>
           </div>
-          <ServiceCatalog pillars={pillars} icons={iconsById(pillars)} />
+          <ul className={styles.categories}>
+            {pillars.map((pillar, index) => {
+              const shown = pillar.services.slice(0, 4)
+              const more = pillar.services.length - shown.length
+              return (
+                <li
+                  key={pillar.id}
+                  id={pillar.id}
+                  className={cn(styles.category, `c-${pillar.tone}`)}
+                >
+                  <div className={styles.categoryVisual}>
+                    <ServiceVisual kind={pillar.visual} />
+                  </div>
+                  <div className={styles.categoryBody}>
+                    <div className={styles.categoryHead}>
+                      <span className={styles.categoryIcon}>
+                        <ServiceIcon name={pillar.icon} size={22} />
+                      </span>
+                      <span className={styles.categoryCount}>
+                        {String(index + 1).padStart(2, "0")} /{" "}
+                        {String(pillars.length).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <h3>
+                      <Link
+                        className={styles.categoryLink}
+                        href={paths.serviceCategory(pillar.id)}
+                      >
+                        {pillar.title}
+                      </Link>
+                    </h3>
+                    {pillar.tagline && (
+                      <p className={styles.categoryTagline}>{pillar.tagline}</p>
+                    )}
+                    {pillar.description && (
+                      <p className={styles.categoryText}>
+                        {pillar.description}
+                      </p>
+                    )}
+                    {shown.length > 0 && (
+                      <ul
+                        className={styles.categoryServices}
+                        aria-label={`${pillar.title} services`}
+                      >
+                        {shown.map((service) => (
+                          <li key={service.id}>{service.name}</li>
+                        ))}
+                        {more > 0 && <li>+{more} more</li>}
+                      </ul>
+                    )}
+                    <span className={styles.categoryAction} aria-hidden="true">
+                      View {pillar.services.length}{" "}
+                      {pillar.services.length === 1 ? "service" : "services"}{" "}
+                      <Arrow />
+                    </span>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
 
           <aside className={styles.sprint} aria-labelledby="sprint-title">
             <div className={styles.sprintCopy}>

@@ -1,7 +1,8 @@
 "use client"
 
+import Link from "next/link"
 import { useState, type ReactNode } from "react"
-import { anchors } from "@/config/routes"
+import { anchors, paths } from "@/config/routes"
 import type {
   CatalogService,
   ServiceGoal,
@@ -105,7 +106,13 @@ export function ServiceFinder({
               <ol className={styles.picks}>
                 {picksFor(option).map(({ service, pillar }, index) => (
                   <li key={service.id} className={tones[pillar.tone]}>
-                    <a href={`#${service.id}`}>
+                    <Link
+                      href={
+                        service.slug
+                          ? paths.service(service.slug)
+                          : `${paths.serviceCategory(pillar.id)}#${service.id}`
+                      }
+                    >
                       <span className={styles.rank}>{index + 1}</span>
                       <span className={styles.pickText}>
                         <small>{pillar.title}</small>
@@ -124,9 +131,9 @@ export function ServiceFinder({
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       >
-                        <path d="M12 5v14m-6-6 6 6 6-6" />
+                        <path d="M4 12h15m-6-6 6 6-6 6" />
                       </svg>
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ol>

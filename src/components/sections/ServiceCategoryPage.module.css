@@ -1,0 +1,252 @@
+/* /services/category/{slug}. Shares the hero, breadcrumb, stats and actions
+   of the /services page (ServicesOverviewPage.module.css). The category's
+   tone (.c-p, .c-s or .c-t on <main>) colours --tc and --tt. */
+
+.kickIcon {
+  display: inline-grid;
+  place-items: center;
+  margin-right: var(--space-6);
+  color: var(--tc);
+  vertical-align: -3px;
+}
+.title {
+  max-width: 14ch;
+}
+.visual {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 480 / 300;
+  border-radius: var(--radius-28);
+}
+
+/* ───────── services ───────── */
+.servicesSection {
+  background: var(--palette-white);
+}
+.services {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-18);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.service {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  padding: var(--space-24);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-22);
+  background: var(--palette-white);
+  scroll-margin-top: 120px;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s,
+    translate 0.25s;
+}
+.linked {
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .linked:hover {
+    translate: 0 -3px;
+    border-color: color-mix(in srgb, var(--tc) 35%, var(--palette-transparent));
+    box-shadow: 0 22px 40px -28px var(--palette-ink-opacity-45);
+  }
+}
+.linked:focus-within {
+  border-color: var(--tc);
+}
+.soon {
+  background: var(--palette-white-opacity-70);
+  border-style: dashed;
+}
+.serviceHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+}
+.num {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--tt);
+  color: var(--tc);
+  font: 700 var(--text-size-14) / 1 var(--fd);
+  letter-spacing: 0.04em;
+}
+.badge {
+  padding: var(--space-2) var(--space-10);
+  border-radius: var(--radius-999);
+  background: var(--palette-ink-opacity-7);
+  color: var(--mut);
+  font-size: var(--text-size-12);
+  font-weight: 600;
+}
+.service h3 {
+  margin-top: var(--space-4);
+  font-size: var(--text-size-20);
+  line-height: 1.25;
+}
+/* the whole card opens the service */
+.cardLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.cardLink:focus-visible {
+  outline: none;
+}
+.service > p {
+  color: var(--mut);
+  font-size: var(--text-size-15);
+  line-height: 1.55;
+}
+.includes {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: var(--space-6);
+  flex: 1;
+  margin: var(--space-2) 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.includes li {
+  padding: var(--space-4) var(--space-10);
+  border-radius: var(--radius-999);
+  background: var(--tt);
+  font-size: var(--text-size-13);
+  font-weight: 500;
+}
+.action,
+.ask {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: var(--space-8);
+  color: var(--tc);
+  font-size: var(--text-size-14);
+  font-weight: 600;
+}
+.ask {
+  color: var(--mut);
+}
+.action svg,
+.ask svg {
+  transition: translate 0.2s;
+}
+.linked:hover .action svg,
+.ask:hover svg,
+.ask:focus-visible svg {
+  translate: 3px 0;
+}
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-16);
+  padding: var(--space-48) var(--space-24);
+  border: 1.5px dashed var(--line2);
+  border-radius: var(--radius-28);
+  text-align: center;
+}
+.empty p {
+  max-width: 52ch;
+  color: var(--mut);
+}
+
+/* ───────── other categories ───────── */
+.othersSection {
+  background: var(--bg);
+}
+.others {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-14);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.others a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+  height: 100%;
+  padding: var(--space-18) var(--space-20);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-20);
+  background: var(--palette-white-opacity-70);
+  transition:
+    border-color 0.25s,
+    translate 0.25s;
+}
+.others a > svg {
+  flex: none;
+  color: var(--tc);
+  transition: translate 0.2s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .others a:hover {
+    translate: 0 -2px;
+    border-color: color-mix(in srgb, var(--tc) 35%, var(--palette-transparent));
+  }
+  .others a:hover > svg {
+    translate: 3px 0;
+  }
+}
+.otherIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-14);
+  background: var(--tt);
+  color: var(--tc);
+}
+.otherText {
+  display: grid;
+  flex: 1;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.otherText b {
+  font-size: var(--text-size-16);
+}
+.otherText small {
+  color: var(--mut);
+  font-size: var(--text-size-13);
+}
+
+@media (max-width: 1100px) {
+  .services,
+  .others {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .visual {
+    max-width: 560px;
+  }
+}
+@media (max-width: 640px) {
+  .services,
+  .others {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .service,
+  .others a,
+  .action svg,
+  .ask svg,
+  .others a > svg {
+    transition: none;
+  }
+}

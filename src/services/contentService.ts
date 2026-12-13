@@ -69,12 +69,20 @@ const implementedLinks = new Set<string>([
   "/",
   ...Object.values(anchors),
   ...Object.values(pages),
-  // Capability and service cards on /services.
+  // Category pages, and (older links) the cards on /services.
   ...serviceCatalog.flatMap(({ id, services }) => [
+    paths.serviceCategory(id),
     paths.catalog(id),
     ...services.map((service) => paths.catalog(service.id)),
   ]),
 ])
+/**
+ * Service categories are backend content too (GET /service-categories), so
+ * links to any well-formed /services/category/{slug}, with an optional
+ * #service anchor, are accepted.
+ */
+const serviceCategoryLink =
+  /^\/services\/category\/[a-z][a-z0-9-]*(?:#[a-z0-9-]+)?$/
 /**
  * Solution pages and groups are backend content, so links to any well-formed
  * /solutions/{slug} or /solutions#{anchor} are accepted.
@@ -83,7 +91,10 @@ const solutionLink = /^\/solutions(?:\/|#)[a-z][a-z0-9-]*$/
 const href = z
   .string()
   .refine(
-    (path) => implementedLinks.has(path) || solutionLink.test(path),
+    (path) =>
+      implementedLinks.has(path) ||
+      solutionLink.test(path) ||
+      serviceCategoryLink.test(path),
     "Expected a published route or homepage anchor",
   )
 const image = z
