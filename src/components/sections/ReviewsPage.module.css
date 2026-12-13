@@ -72,6 +72,11 @@
   border-top: 1px solid var(--line);
   list-style: none;
 }
+/* Alone in the card (no summary and no reviews yet): no divider. */
+.countries:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
 .countries li {
   padding: var(--space-4) var(--space-11);
   border-radius: var(--radius-999);

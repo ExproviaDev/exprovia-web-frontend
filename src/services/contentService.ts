@@ -7,7 +7,7 @@ import { bootstrapMock } from "@/mocks/bootstrap.mock"
 import { caseStudies } from "@/mocks/caseStudies.mock"
 import { locations } from "@/mocks/locations.mock"
 import { projects, workCategories } from "@/mocks/projects.mock"
-import { reviews } from "@/mocks/reviews.mock"
+import { reviewSummary, reviews } from "@/mocks/reviews.mock"
 import { serviceCatalog, serviceGoals } from "@/mocks/serviceCatalog.mock"
 import { serviceDetails } from "@/mocks/serviceDetails.mock"
 import { solutionGroups, solutions } from "@/mocks/solutions.mock"
@@ -20,6 +20,7 @@ import type {
   MegaMenu,
   Project,
   Review,
+  ReviewSummary,
   ServiceDetail,
   ServicePageSummary,
   ServiceGoal,
@@ -54,6 +55,7 @@ import {
   serviceCategorySchema,
   type ServiceCategory,
 } from "@/schemas/serviceCategory.schema"
+import { toReviewSummary } from "@/utils/reviewSummary"
 import { toServiceGoals, toServicePillars } from "@/utils/servicePillar"
 import { topicLabel } from "@/config/insights"
 import {
@@ -962,8 +964,12 @@ export const getSolutionPage = cache(
 )
 
 // ───────── Reviews ─────────
-// Live: GET /reviews, in display order. Mock: src/mocks/reviews.mock.ts.
-// Revalidate with the "reviews" tag.
+// Live: GET /reviews (all, for /reviews), GET /reviews/featured (the "What
+// clients say" section) and GET /reviews/summary, in display order.
+// Mock: src/mocks/reviews.mock.ts. Revalidate with the "reviews" tag.
+
+/** The most reviews the "What clients say" section shows. */
+const featuredReviewLimit = 6
 
 const reviewTones = ["p", "s", "t"] as const
 
@@ -1005,3 +1011,58 @@ export const getReviews = cache(async (): Promise<readonly Review[]> => {
     return []
   }
 })
+
+/**
+ * The reviews for the "What clients say" section (home, company and work
+ * pages): the site's featured live reviews, in order, at most six. Picked in
+ * the dashboard (Mappings → Reviews → "On the home page"). If the API fails,
+ * none are shown, which hides the section, and the reason is logged.
+ */
+export const getFeaturedReviews = cache(
+  async (): Promise<readonly Review[]> => {
+    if (!isLive("reviews")) return reviews.slice(0, featuredReviewLimit)
+    const endpoint = "/reviews/featured"
+    try {
+      const response = await apiClient<unknown>(endpoint, {
+        tags: ["reviews"],
+      })
+      // The API sends at most six; the limit only guards the layout.
+      return parseReviews(unwrapApiData(response, endpoint), endpoint).slice(
+        0,
+        featuredReviewLimit,
+      )
+    } catch (error) {
+      console.error(
+        "[reviews] Could not load the featured reviews; none shown.",
+        error,
+      )
+      return []
+    }
+  },
+)
+
+/**
+ * The average rating and number of reviews, for the homepage lede and
+ * /reviews. Live: GET /reviews/summary (tag "reviews"), worked out by the API
+ * from the site's live reviews. Mock: the figures in reviews.mock.ts. Null
+ * hides the figures: no reviews yet, or the API failed (logged).
+ */
+export const getReviewSummary = cache(
+  async (): Promise<ReviewSummary | null> => {
+    if (!isLive("reviews"))
+      return { average: reviewSummary.average, count: reviewSummary.count }
+    const endpoint = "/reviews/summary"
+    try {
+      const response = await apiClient<unknown>(endpoint, {
+        tags: ["reviews"],
+      })
+      return toReviewSummary(unwrapApiData(response, endpoint))
+    } catch (error) {
+      console.error(
+        "[reviews] Could not load the summary; it is hidden.",
+        error,
+      )
+      return null
+    }
+  },
+)

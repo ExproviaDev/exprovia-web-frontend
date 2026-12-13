@@ -1,12 +1,16 @@
 import Link from "next/link"
 import { pages } from "@/config/routes"
-import { getReviews } from "@/services/contentService"
+import { getFeaturedReviews, getReviewSummary } from "@/services/contentService"
 import { ReviewCard } from "./ReviewCard"
 import { ReviewCarousel } from "./ReviewCarousel"
 import styles from "./ReviewCarousel.module.css"
 
 export async function TestimonialsSection() {
-  const reviews = await getReviews()
+  // Only the featured reviews (at most six); /reviews shows them all.
+  const [reviews, summary] = await Promise.all([
+    getFeaturedReviews(),
+    getReviewSummary(),
+  ])
   // Hidden while there are none to show, e.g. when the API fails.
   if (reviews.length === 0) return null
   return (
@@ -18,11 +22,15 @@ export async function TestimonialsSection() {
             <span className={"kick"}>{"Client reviews"}</span>
             <h2 id={"h-rev"}>{"What clients say"}</h2>
           </div>
-          <p className={"lede"}>{"4.9 average across 593+ reviews."}</p>
+          {summary && (
+            <p className={"lede"}>
+              {`${summary.average} average across ${summary.count} review${summary.count === "1" ? "" : "s"}.`}
+            </p>
+          )}
         </div>
         <ReviewCarousel>
           {reviews.map((review) => (
-            <ReviewCard key={review.id} review={review} />
+            <ReviewCard key={review.id} review={review} expandable />
           ))}
         </ReviewCarousel>
         <div className={styles.all}>
