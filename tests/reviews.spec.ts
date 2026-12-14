@@ -171,10 +171,57 @@ test("Learn more opens a long featured review in a dialog", async ({
   await expect(more.first()).toBeFocused()
 })
 
-test("the reviews page shows every quote whole", async ({ page }) => {
+test("the reviews wall shows five rows, then three more at a time", async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  for (const width of [1440, 900, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto("/reviews")
+    const wall = page.locator("#all-reviews ul").first()
+    await expect(wall).toHaveAttribute("data-measured", "")
+    const total = await wall.locator(":scope > li").count()
+    const columns = await wall.evaluate(
+      (grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+    )
+    expect(columns, `${width}px columns`).toBe(
+      width > 1024 ? 3 : width > 640 ? 2 : 1,
+    )
+    const shown = wall.locator(":scope > li:not([hidden])")
+    await expect(shown).toHaveCount(Math.min(total, 5 * columns))
+
+    const more = page.getByRole("button", { name: /Load more reviews/ })
+    if (total <= 5 * columns) {
+      await expect(more).toHaveCount(0)
+      continue
+    }
+    await expect(
+      page.getByText(`Showing ${5 * columns} of ${total} reviews`),
+    ).toBeVisible()
+    await more.click()
+    await expect(shown).toHaveCount(Math.min(total, 8 * columns))
+    // Focus moves to the first new review.
+    await expect(wall.locator(":scope > li").nth(5 * columns)).toBeFocused()
+  }
+  expect(errors).toEqual([])
+})
+
+test("Learn more on the reviews wall opens the full review", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/reviews")
-  await expect(page.locator("#all-reviews figure").first()).toBeVisible()
-  await expect(page.getByRole("button", { name: /Learn more/ })).toHaveCount(0)
+  const more = page
+    .locator("#all-reviews li:not([hidden])")
+    .getByRole("button", { name: /Learn more/ })
+  // The mock quotes are short, so only live data may have one.
+  test.skip((await more.count()) === 0, "No review long enough to shorten")
+  await more.first().click()
+  const dialog = page.getByRole("dialog", { name: /Review from/ })
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(dialog).toBeHidden()
 })
 
 test("the company page shows the featured reviews, at most six", async ({

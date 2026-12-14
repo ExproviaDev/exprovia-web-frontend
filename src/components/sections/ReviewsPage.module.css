@@ -160,14 +160,6 @@
 .wallSection {
   background: var(--palette-shade-f8f4ff);
 }
-.wall {
-  columns: 3 300px;
-  column-gap: var(--space-24);
-}
-.wallCard {
-  break-inside: avoid;
-  margin-bottom: var(--space-24) !important;
-}
 .wallFeatured {
   background:
     radial-gradient(

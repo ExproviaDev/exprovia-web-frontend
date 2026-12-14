@@ -10,6 +10,7 @@ import type { Review, ReviewSummary } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import { ReviewAvatar } from "./ReviewAvatar"
 import { ReviewCard } from "./ReviewCard"
+import { ReviewWall } from "./ReviewWall"
 import { Arrow } from "./ServicePageParts"
 import styles from "./ReviewsPage.module.css"
 import shared from "./WorkPage.module.css"
@@ -250,18 +251,20 @@ export function ReviewsPage({
               Discovery Sprints.
             </p>
           </div>
-          <div className={styles.wall}>
+          {/* Long quotes are shortened, with "Learn more" for the full
+              review; five rows show first, then three more at a time. */}
+          <ReviewWall>
             {reviews.map((review) => (
               <ReviewCard
                 key={review.id}
                 review={review}
+                expandable
                 className={cn(
-                  styles.wallCard,
                   review.id === featured?.id && styles.wallFeatured,
                 )}
               />
             ))}
-          </div>
+          </ReviewWall>
         </div>
       </section>
 
