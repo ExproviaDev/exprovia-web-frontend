@@ -3,6 +3,7 @@
 import Image from "next/image"
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import type { CaseStudy } from "@/schemas/caseStudyPage.schema"
+import { isRemote } from "@/utils/image"
 import legacy from "../CaseStudyPage.module.css"
 import styles from "./ProductShowcase.module.css"
 
@@ -152,6 +153,7 @@ export function ProductShowcase({
                 alt={alt}
                 fill
                 sizes="(max-width: 900px) 92vw, 62vw"
+                unoptimized={isRemote(src)}
               />
             </div>
           ))}

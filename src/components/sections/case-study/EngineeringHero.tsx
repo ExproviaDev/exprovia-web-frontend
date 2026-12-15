@@ -2,6 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { paths } from "@/config/routes"
 import type { CaseStudy } from "@/schemas/caseStudyPage.schema"
+import { isRemote } from "@/utils/image"
 import legacy from "../CaseStudyPage.module.css"
 import styles from "./EngineeringCaseStudy.module.css"
 
@@ -53,6 +54,7 @@ export function EngineeringHero({ study }: { study: CaseStudy }) {
               alt={study.cover.alt}
               fill
               preload
+              unoptimized={isRemote(study.cover.src)}
               sizes="(max-width: 850px) 92vw, 46vw"
             />
             {hero.coverCaption && <figcaption>{hero.coverCaption}</figcaption>}

@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { isRemote } from "@/utils/image"
 import Link from "next/link"
 import { anchors, paths } from "@/config/routes"
 import type { CaseStudySummary } from "@/types/api.types"
@@ -242,6 +243,7 @@ function CaseStudyCard({
                 src={study.cover.src}
                 alt=""
                 loading="lazy"
+                unoptimized={isRemote(study.cover.src)}
               />
             </div>
           </div>

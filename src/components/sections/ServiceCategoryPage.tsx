@@ -3,9 +3,11 @@ import { JsonLd } from "@/components/ui/JsonLd"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
 import { anchors, pages, paths } from "@/config/routes"
 import { site } from "@/config/site"
+import type { ServiceCategoryDetails } from "@/schemas/serviceCategory.schema"
 import type { ServicePillar } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import { breadcrumbJsonLd } from "@/utils/jsonLd"
+import { ServiceCategoryOverview } from "./ServiceCategoryOverview"
 import { Arrow } from "./ServicePageParts"
 import { ServiceVisual } from "./ServiceVisual"
 import overview from "./ServicesOverviewPage.module.css"
@@ -23,9 +25,12 @@ const plural = (count: number, word: string) =>
  */
 export function ServiceCategoryPage({
   category,
+  details = category.details,
   others,
 }: {
   category: ServicePillar
+  /** The Overview below the hero; left out when there is none. */
+  details?: ServiceCategoryDetails
   /** The other categories, for moving between them. */
   others: readonly ServicePillar[]
 }) {
@@ -111,6 +116,12 @@ export function ServiceCategoryPage({
           </div>
         </div>
       </section>
+
+      <ServiceCategoryOverview
+        name={category.title}
+        tags={category.tags}
+        details={details}
+      />
 
       <section
         id="category-services"

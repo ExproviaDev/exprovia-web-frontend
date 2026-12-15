@@ -35,6 +35,48 @@ export const categoryServiceSchema = z.object({
   isFeatured: flag,
 })
 
+const detailItem = z.object({
+  title: z.string().trim().min(1),
+  text: z.string().trim().min(1),
+})
+/** Keeps the valid entries of a list and drops the rest. */
+const validEntries = <T extends z.ZodType>(item: T) =>
+  z.preprocess(
+    (value) =>
+      Array.isArray(value)
+        ? value.filter((entry) => item.safeParse(entry).success)
+        : [],
+    z.array(item),
+  )
+
+/**
+ * The category page's Overview section (the `details` object of
+ * GET /service-categories/{slug}). Without a title, or with nothing to show
+ * under it, the section is left out.
+ */
+export const serviceCategoryDetailsSchema = z.object({
+  title: z.string().trim().min(1),
+  /** Words after the title, shown in the accent colour. */
+  accent: optionalText,
+  /** Paragraphs; the first one is shown larger. */
+  intro: validEntries(z.string().trim().min(1)),
+  /** "Right for you if" points. */
+  fit: validEntries(z.string().trim().min(1)),
+  benefits: validEntries(detailItem),
+  /** "How a project runs" steps, in order. */
+  approach: validEntries(detailItem),
+})
+
+export type ServiceCategoryDetails = z.output<
+  typeof serviceCategoryDetailsSchema
+>
+
+/** `details` when it is valid, otherwise undefined (never fails the record). */
+export const optionalCategoryDetails = z.preprocess(
+  (value) => serviceCategoryDetailsSchema.safeParse(value).data,
+  serviceCategoryDetailsSchema.optional(),
+)
+
 export const serviceCategorySchema = z.object({
   slug: z
     .string()
@@ -56,6 +98,7 @@ export const serviceCategorySchema = z.object({
   imageUrl: optionalText,
   isFeatured: flag,
   services: list(categoryServiceSchema),
+  details: optionalCategoryDetails,
 })
 
 export type ServiceCategory = z.output<typeof serviceCategorySchema>

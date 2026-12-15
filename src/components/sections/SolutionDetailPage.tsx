@@ -11,6 +11,7 @@ import type {
   SolutionPageSummary,
 } from "@/schemas/solutionPage.schema"
 import { cn } from "@/utils/cn"
+import { isRemote } from "@/utils/image"
 import {
   Arrow,
   Check,
@@ -381,6 +382,7 @@ export function SolutionDetailPage({
                       alt={testimonial.avatar.alt}
                       width={52}
                       height={52}
+                      unoptimized={isRemote(testimonial.avatar.src)}
                     />
                   ) : (
                     <span className={styles.avatar} aria-hidden="true">

@@ -9,6 +9,7 @@ import { locations } from "@/mocks/locations.mock"
 import { projects } from "@/mocks/projects.mock"
 import { reviewSummary, reviews } from "@/mocks/reviews.mock"
 import { serviceCatalog, serviceGoals } from "@/mocks/serviceCatalog.mock"
+import { serviceCategoryDetails } from "@/mocks/serviceCategoryDetails.mock"
 import { serviceDetails } from "@/mocks/serviceDetails.mock"
 import { solutionGroups, solutions } from "@/mocks/solutions.mock"
 import type {
@@ -46,8 +47,10 @@ import { projectSchema } from "@/schemas/projectPage.schema"
 import { unwrapApiData } from "@/schemas/apiEnvelope"
 import { reviewSchema } from "@/schemas/review.schema"
 import {
+  optionalCategoryDetails,
   serviceCategorySchema,
   type ServiceCategory,
+  type ServiceCategoryDetails,
 } from "@/schemas/serviceCategory.schema"
 import { toReviewSummary } from "@/utils/reviewSummary"
 import { toServiceGoals, toServicePillars } from "@/utils/servicePillar"
@@ -548,6 +551,40 @@ export const getServiceCatalog = cache(
           : service,
       ),
     }))
+  },
+)
+
+/**
+ * The Overview of one category page: the `details` of
+ * GET /service-categories/{slug} when live. Until the API sends them (or when
+ * they are invalid, or the call fails), the text in
+ * src/mocks/serviceCategoryDetails.mock.ts for that slug, if any; otherwise
+ * undefined and the page shows no Overview.
+ */
+export const getServiceCategoryDetails = cache(
+  async (slug: string): Promise<ServiceCategoryDetails | undefined> => {
+    const fallback = serviceCategoryDetails[slug]
+    if (!isLive("service-categories")) return fallback
+    const endpoint = `/service-categories/${encodeURIComponent(slug)}` as const
+    try {
+      const data = unwrapApiData(
+        await apiClient<unknown>(endpoint, {
+          tags: ["service-categories"],
+          revalidate: 300,
+        }),
+        endpoint,
+      )
+      const record =
+        data && typeof data === "object"
+          ? (data as { details?: unknown })
+          : undefined
+      return optionalCategoryDetails.parse(record?.details) ?? fallback
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 404)) {
+        console.warn(`[service-categories] ${endpoint} failed:`, error)
+      }
+      return fallback
+    }
   },
 )
 

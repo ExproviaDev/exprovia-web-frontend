@@ -253,3 +253,71 @@ test("icons are line icons drawn on the server, in the text colour", async ({
     await columns.count(),
   )
 })
+
+test("a category page shows its Overview below the hero, when it has one", async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  await page.setViewportSize({ width: 1440, height: 900 })
+  // The categories come from the API or the mock: find one with an Overview.
+  await page.goto("/services")
+  const ids = await categoryCards(page).evaluateAll((cards) =>
+    cards.map((card) => card.id),
+  )
+  let found = false
+  for (const id of ids) {
+    await page.goto(`/services/category/${id}`)
+    if ((await page.locator("#overview").count()) > 0) {
+      found = true
+      break
+    }
+    // Without details there is no empty section.
+    await expect(page.locator("#overview-title")).toHaveCount(0)
+  }
+  test.skip(!found, "No category has an Overview")
+
+  const overview = page.locator("#overview")
+  await expect(
+    overview.getByRole("heading", { level: 2, name: /\S/ }),
+  ).toBeVisible()
+  // It sits between the hero and the list of services.
+  const order = await page.evaluate(() => {
+    const sections = Array.from(document.querySelectorAll("main > section"))
+    return sections.map((section) => section.id)
+  })
+  expect(order.indexOf("overview")).toBe(1)
+  expect(order.indexOf("category-services")).toBe(2)
+
+  // Wide screens: the heading column stays in view while the rest scrolls.
+  const aside = overview.locator(":scope > .wrap > div > div").first()
+  expect(await aside.evaluate((el) => getComputedStyle(el).position)).toBe(
+    "sticky",
+  )
+  const room = await overview.evaluate((section) => {
+    const [aside, main] = section.querySelectorAll(":scope > .wrap > div > div")
+    return (
+      main.getBoundingClientRect().height - aside.getBoundingClientRect().height
+    )
+  })
+  if (room > 300) {
+    await page.evaluate(() => {
+      const top = document
+        .getElementById("overview")!
+        .getBoundingClientRect().top
+      window.scrollBy(0, top + 300)
+    })
+    await expect
+      .poll(async () => Math.round((await aside.boundingBox())!.y))
+      .toBe(120)
+  }
+
+  // Mobile: one column, nothing wider than the screen.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(overview).toBeVisible()
+  expect(await aside.evaluate((el) => getComputedStyle(el).position)).toBe(
+    "static",
+  )
+  await expectNoOverflow(page)
+  expect(errors).toEqual([])
+})
