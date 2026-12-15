@@ -42,6 +42,55 @@ test("header Company link opens the company page", async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+test("company page shows selected work, data protection and company details", async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/company")
+
+  // Three case studies from the API, then a link to all of them.
+  const work = page.locator("#selected-work")
+  await expect(work.locator("li article")).toHaveCount(3)
+  await expect(
+    work.getByRole("link", { name: "See all case studies" }),
+  ).toHaveAttribute("href", "/case-studies")
+
+  await expect(page.locator("#security li")).toHaveCount(4)
+  await expect(page.locator("#security")).toContainText(
+    "AI providers that don’t train on your data",
+  )
+
+  const contact = page.locator("#get-in-touch")
+  await expect(contact).toContainText("Exprovia LLC")
+  await expect(contact.locator("address")).toHaveText(
+    "5900 Balcones Drive, Ste 100, Austin, TX 78731",
+  )
+  await expect(
+    contact.getByRole("link", { name: "info@exprovia.com" }),
+  ).toHaveAttribute("href", "mailto:info@exprovia.com")
+  await expect(
+    contact.getByRole("link", { name: /Book a free consultation/ }),
+  ).toHaveAttribute("href", "/#contact")
+
+  // Talk to our AI opens the chat instead of leaving the page.
+  await contact.getByRole("link", { name: "Talk to our AI" }).click()
+  await expect(page.getByRole("dialog")).toBeVisible()
+  await expect(page).toHaveURL(/\/company/)
+
+  // With a site URL, the organization data names the company and its logo.
+  const data = await page
+    .locator("script[type='application/ld+json']")
+    .allTextContents()
+  const organization = data.find((text) => text.includes('"Organization"'))
+  if (organization) {
+    expect(organization).toContain('"legalName":"Exprovia LLC"')
+    expect(organization).toContain("/brand/exprovia-logo.svg")
+  }
+  expect(errors).toEqual([])
+})
+
 test("company page fits mobile, tablet and desktop widths", async ({
   page,
 }) => {

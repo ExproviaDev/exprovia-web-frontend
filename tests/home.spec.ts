@@ -842,7 +842,7 @@ test("the header menu starts with Home and fits narrow desktops", async ({
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/company")
   const nav = page.getByRole("navigation", { name: "Main" })
-  const items = nav.locator(":scope > ul > li > :is(a, button)")
+  const items = nav.locator(":scope > ul > li > :is(a, button, .mt)")
   await expect(items.first()).toHaveText("Home")
   await expect(items.nth(1)).toHaveText(/Services/)
   await nav.getByRole("link", { name: "Home", exact: true }).click()
@@ -862,7 +862,9 @@ test("the header menu starts with Home and fits narrow desktops", async ({
         overlap: logo.right > menu.left || menu.right > actions.left,
         // Every menu item stays on one line.
         wrapped: [
-          ...document.querySelectorAll("#nav > ul > li > :is(a, button)"),
+          ...document.querySelectorAll(
+            "#nav > ul > li > :is(a, button), #nav > ul > li > .mt > *",
+          ),
         ].some((item) => item.getBoundingClientRect().height > 40),
       }
     })
@@ -874,4 +876,52 @@ test("the header menu starts with Home and fits narrow desktops", async ({
     })
     expect(layout.logo, `${width}px logo`).toBeGreaterThanOrEqual(120)
   }
+})
+
+test("Services and Solutions open their pages; the arrow opens the menu", async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/")
+  const nav = page.getByRole("navigation", { name: "Main", exact: true })
+  const services = nav.getByRole("link", { name: "Services", exact: true })
+  const arrow = page.getByRole("button", { name: "Services menu" })
+
+  // Hovering the name still opens the menu; clicking it opens the page.
+  await services.hover()
+  await expect(arrow).toHaveAttribute("aria-expanded", "true")
+  await services.click()
+  await expect(page).toHaveURL(/\/services$/)
+  await expect(arrow).toHaveAttribute("aria-expanded", "false")
+  await expect(services).toHaveAttribute("aria-current", "page")
+  await nav.getByRole("link", { name: "Solutions", exact: true }).click()
+  await expect(page).toHaveURL(/\/solutions$/)
+
+  // The arrow opens the menu from the keyboard.
+  await arrow.focus()
+  await page.keyboard.press("Enter")
+  await expect(arrow).toHaveAttribute("aria-expanded", "true")
+  await page.keyboard.press("Escape")
+  await expect(arrow).toHaveAttribute("aria-expanded", "false")
+
+  // In the drawer the name opens the page and the arrow opens the list.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/")
+  await page.getByRole("button", { name: "Menu" }).click()
+  await arrow.click()
+  await expect(arrow).toHaveAttribute("aria-expanded", "true")
+  await expect(page.locator("#panel-services")).toBeVisible()
+  const box = await arrow.boundingBox()
+  expect(box!.width).toBeGreaterThanOrEqual(44)
+  expect(box!.height).toBeGreaterThanOrEqual(44)
+  // A tap on the other name, with this list open, still lands on it.
+  await nav.getByRole("link", { name: "Solutions", exact: true }).click()
+  await expect(page).toHaveURL(/\/solutions$/)
+  await expect(page.getByRole("button", { name: "Menu" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  )
+  expect(errors).toEqual([])
 })

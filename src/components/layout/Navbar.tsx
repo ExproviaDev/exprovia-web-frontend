@@ -47,7 +47,11 @@ export function Navbar({
             </li>
             {menus.map((menu) => (
               <Dropdown name={menu.id} path={pages[menu.id]} key={menu.id}>
-                <MenuTrigger name={menu.id} label={menu.label} />
+                <MenuTrigger
+                  name={menu.id}
+                  label={menu.label}
+                  href={pages[menu.id]}
+                />
                 <MenuPanel>
                   <MegaMenu menu={menu} />
                 </MenuPanel>

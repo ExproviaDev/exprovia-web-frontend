@@ -36,6 +36,8 @@
 
 /* ───────── mission ───────── */
 .mission {
+  /* clip, not hidden: the sticky text below needs no scroll container here */
+  overflow: clip;
   background: var(--palette-white);
 }
 .missionGrid {
@@ -167,49 +169,81 @@
 .clientsSection {
   background: var(--palette-white);
 }
-.countries {
+.trustPanel {
+  display: grid;
+  gap: clamp(var(--space-24), 3vw, var(--space-36));
+  padding: clamp(var(--space-28), 4vw, var(--space-50));
+  border: 1px solid var(--palette-white-opacity-10);
+  border-radius: var(--radius-28);
+  background:
+    radial-gradient(
+      70% 100% at 100% 0%,
+      var(--palette-brand-purple-opacity-35),
+      var(--palette-transparent) 70%
+    ),
+    var(--palette-ink);
+  box-shadow: 0 30px 60px -34px var(--palette-ink-opacity-45);
+  color: var(--palette-white);
+}
+.trustHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(var(--space-28), 5vw, var(--space-72));
+}
+.trustCopy {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
-  margin: var(--space-4) 0 0;
-  padding: 0;
-  list-style: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-14);
 }
-.countries li {
-  padding: var(--space-6) var(--space-14);
-  border-radius: var(--radius-999);
-  border: 1px solid var(--palette-white-opacity-16);
-  background: var(--palette-white-opacity-6);
-  font-size: var(--text-size-13);
-  font-weight: 500;
+.trustCopy h2 {
+  font-size: clamp(var(--text-size-28), 3.2vw, var(--text-size-40));
+  letter-spacing: -0.035em;
 }
-.clientPanel {
+.trustCopy p {
+  max-width: 56ch;
+  color: var(--palette-shade-c9c3e3);
+}
+/* Figures side by side, split by thin rules. */
+.trustStats {
   display: grid;
-  gap: var(--space-16);
-}
-.clientStats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-10);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   margin: 0;
 }
-.clientStats > div {
+.trustStats > div {
   display: grid;
-  gap: var(--space-2);
-  padding: var(--space-18);
-  border: 1px solid var(--palette-white-opacity-10);
-  border-radius: var(--radius-16);
-  background: var(--palette-white-opacity-6);
+  align-content: end;
+  gap: var(--space-6);
+  padding-inline: clamp(var(--space-14), 2vw, var(--space-28));
+  border-left: 1px solid var(--palette-white-opacity-16);
 }
-.clientStats dt {
+.trustStats > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.trustStats dt {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
   color: var(--palette-shade-9cf0c8);
-  font: 700 clamp(var(--text-size-30), 3vw, var(--text-size-40)) / 1 var(--fd);
+  font: 700 clamp(var(--text-size-30), 3.4vw, var(--text-size-44)) / 1 var(--fd);
   letter-spacing: -0.02em;
 }
-.clientStats dd {
+.trustStats dt span {
+  font-size: 0.6em;
+}
+.trustStats dd {
   margin: 0;
   color: var(--palette-shade-c9c3e3);
   font-size: var(--text-size-14);
+}
+.trustRow {
+  display: grid;
+  gap: var(--space-14);
+  padding-top: clamp(var(--space-22), 2.6vw, var(--space-30));
+  border-top: 1px solid var(--palette-white-opacity-10);
 }
 .clientLabel {
   color: var(--palette-shade-c9c3e3);
@@ -218,17 +252,54 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.clientNames {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8) var(--space-20);
+/* Client names as a logo wall: equal tiles in a grid. */
+.clientWall {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-10);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.clientNames li {
+.clientWall li {
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  padding: var(--space-14) var(--space-16);
+  border: 1px solid var(--palette-white-opacity-10);
+  border-radius: var(--radius-16);
+  background: var(--palette-white-opacity-6);
   font: 600 var(--text-size-17) / 1.3 var(--fd);
-  opacity: 0.85;
+  letter-spacing: -0.01em;
+  text-align: center;
+  opacity: 0.9;
+}
+.trustCountries {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-14) var(--space-24);
+}
+.countries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.countries li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-14);
+  border-radius: var(--radius-999);
+  border: 1px solid var(--palette-white-opacity-16);
+  background: var(--palette-white-opacity-6);
+  font-size: var(--text-size-13);
+  font-weight: 500;
+}
+.countries svg {
+  color: var(--palette-shade-9cf0c8);
 }
 
 /* ───────── engagement ───────── */
@@ -253,18 +324,191 @@
   text-underline-offset: 4px;
 }
 
+/* ───────── selected work ───────── */
+.work {
+  background: var(--palette-shade-f8f4ff);
+}
+.sectionLink {
+  margin-top: clamp(var(--space-24), 3vw, var(--space-36));
+  text-align: center;
+}
+.sectionLink a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--P);
+  font-weight: 600;
+}
+.sectionLink a:focus-visible,
+.sectionLink a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ───────── security ───────── */
+.security {
+  background: var(--palette-white);
+}
+.securityGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(var(--space-32), 5vw, var(--space-80));
+}
+.securityCopy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-18);
+}
+.securityCopy h2 {
+  font-size: clamp(var(--text-size-30), 3.6vw, var(--text-size-52));
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+.securityCopy p {
+  max-width: 54ch;
+  color: var(--mut);
+  font-size: var(--text-size-17);
+}
+.protections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-14);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.protections > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+  padding: clamp(var(--space-20), 2.2vw, var(--space-26));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-24);
+  background: var(--palette-shade-faf9fd);
+}
+.protections > li > span:last-child {
+  display: grid;
+  gap: var(--space-6);
+}
+.protections b {
+  font-size: var(--text-size-17);
+}
+.protections small {
+  color: var(--mut);
+  font-size: var(--text-size-15);
+}
+
+/* ───────── get in touch ───────── */
+.contact {
+  background: var(--palette-white);
+}
+.contactCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(var(--space-28), 5vw, var(--space-72));
+  padding: clamp(var(--space-28), 4vw, var(--space-50));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-28);
+  background: linear-gradient(
+    120deg,
+    var(--palette-shade-f6f2ff),
+    var(--palette-shade-fff4ec)
+  );
+}
+.contactCopy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.contactCopy h2 {
+  font-size: clamp(var(--text-size-28), 3.2vw, var(--text-size-40));
+  letter-spacing: -0.035em;
+}
+.contactCopy p {
+  max-width: 52ch;
+  color: var(--mut);
+  font-size: var(--text-size-17);
+}
+.facts {
+  display: grid;
+  gap: var(--space-10);
+  margin: 0;
+}
+.facts > div {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-14) var(--space-18);
+  border-radius: var(--radius-16);
+  background: var(--palette-white-opacity-80);
+}
+.facts dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--mut);
+  font-size: var(--text-size-12);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.facts dt svg {
+  color: var(--P);
+}
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.facts address {
+  font-style: normal;
+}
+.facts a {
+  color: var(--P);
+}
+.facts a:focus-visible,
+.facts a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 /* ───────── responsive ───────── */
+/* Wide screens: the mission text stays in view beside the longer list. */
+@media (min-width: 1101px) {
+  .missionCopy {
+    position: sticky;
+    top: 120px;
+  }
+}
 @media (max-width: 1100px) {
-  .missionGrid {
+  .missionGrid,
+  .securityGrid,
+  .contactCard,
+  .trustHead {
     grid-template-columns: 1fr;
+  }
+  .trustHead {
+    align-items: start;
   }
   .heroMedia {
     min-height: 380px;
   }
 }
+@media (max-width: 760px) {
+  .clientWall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 560px) {
   .heroMedia {
     min-height: 300px;
+  }
+  .protections {
+    grid-template-columns: 1fr;
+  }
+  .trustCountries {
+    grid-template-columns: 1fr;
   }
   .heroCaption {
     left: 12px;

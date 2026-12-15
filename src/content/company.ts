@@ -85,6 +85,43 @@ export const companyPrinciples: readonly {
 ]
 
 /** Countries our clients are based in. */
+/**
+ * How client data is handled, on /company. The same promises as the homepage
+ * FAQ ("Is our business data safe?") and the principles above: change them
+ * together.
+ */
+export const dataProtections: readonly {
+  title: string
+  text: string
+  icon: IconName
+  tone: Tone
+}[] = [
+  {
+    title: "Encrypted and access-controlled",
+    text: "Your business data is kept in encrypted storage, behind access controls.",
+    icon: "LuLockKeyhole",
+    tone: "p",
+  },
+  {
+    title: "Never used to train AI",
+    text: "We use AI providers that don’t train on your data.",
+    icon: "LuShieldCheck",
+    tone: "s",
+  },
+  {
+    title: "Your own cloud, if you prefer",
+    text: "We can deploy the system inside your own cloud account.",
+    icon: "LuCloud",
+    tone: "t",
+  },
+  {
+    title: "Audit trails as standard",
+    text: "Guardrails and audit trails come with every system, and people approve what matters.",
+    icon: "LuScrollText",
+    tone: "p",
+  },
+]
+
 export const clientCountries = [
   "United Kingdom",
   "United States",
