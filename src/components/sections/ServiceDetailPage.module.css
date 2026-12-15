@@ -138,9 +138,14 @@
 }
 /* the category illustration, on a card */
 .heroVisual {
+  position: relative;
   overflow: hidden;
   aspect-ratio: 480 / 300;
   border-radius: var(--radius-28);
+}
+.heroImage {
+  object-fit: contain;
+  padding: var(--space-32);
 }
 /* no interactive preview: the copy takes the full row */
 .heroSolo {

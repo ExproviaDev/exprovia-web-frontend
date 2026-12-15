@@ -37,13 +37,18 @@ const featuredOnly = (items, url) =>
     ? items.filter((item) => item.featured)
     : items
 
-/** A list answer with cursor pagination: { data, meta }. */
+/** An answer with cursor pagination: { data, meta }. `items` is the data. */
 class Page {
   constructor(items, nextCursor) {
     this.items = items
     this.nextCursor = nextCursor
   }
 }
+
+/** Items per page when the site sends no `limit`, as the backend does. */
+const DEFAULT_LIMIT = 12
+
+const encodeCursor = (index) => Buffer.from(String(index)).toString("base64url")
 
 /** A 400 like the backend's, naming the field it refused. */
 class Invalid {
@@ -53,13 +58,12 @@ class Invalid {
 }
 
 /**
- * Cursor pagination as the backend does it: without `limit` every item (the
- * old answer, no meta); with it, one page and meta.nextCursor. The cursor
- * here is just the next index, base64url-encoded.
+ * Cursor pagination as the backend does it: one page and meta.nextCursor,
+ * twelve items without `limit`. The cursor here is just the next index,
+ * base64url-encoded.
  */
 function paginate(items, url) {
-  if (!url.searchParams.has("limit")) return items
-  const limit = Number(url.searchParams.get("limit"))
+  const limit = Number(url.searchParams.get("limit") ?? DEFAULT_LIMIT)
   if (!Number.isInteger(limit) || limit < 1 || limit > 100)
     return new Invalid("limit")
   const cursor = url.searchParams.get("cursor")
@@ -72,7 +76,114 @@ function paginate(items, url) {
   const end = start + limit
   return new Page(
     items.slice(start, end),
-    end < items.length ? Buffer.from(String(end)).toString("base64url") : null,
+    end < items.length ? encodeCursor(end) : null,
+  )
+}
+
+/**
+ * The saved case studies, then seven generated ones, so /case-studies has
+ * more than one page (nine a page). A generated one opens the first saved
+ * page under its own slug.
+ */
+function caseStudyCards() {
+  const saved = fixture("case-studies.all")
+  const extra = Array.from({ length: 7 }, (_, index) => ({
+    ...saved[saved.length - 1],
+    slug: `fixture-case-study-${index + 1}`,
+    client: `Fixture client ${index + 1}`,
+    headline: `Fixture case study ${index + 1}`,
+    featured: false,
+  }))
+  return [...saved, ...extra]
+}
+
+/** The category whose page has more than one page of services. */
+const PAGED_CATEGORY = "ai-strategy-ops"
+
+/** Thirteen generated services (no pages of their own) for PAGED_CATEGORY. */
+const extraServices = Array.from({ length: 13 }, (_, index) => ({
+  slug: `fixture-service-${index + 1}`,
+  title: `Fixture service ${index + 1}`,
+  shortDescription:
+    "A generated service that fills the category for paging tests.",
+  icon: null,
+  cardPoints: ["Generated", "For paging"],
+  pagePublished: false,
+  isFeatured: false,
+}))
+
+/** The saved categories, PAGED_CATEGORY with its generated services. */
+function serviceCategories() {
+  return fixture("service-categories.all").map((category) =>
+    category.slug === PAGED_CATEGORY
+      ? { ...category, services: [...category.services, ...extraServices] }
+      : category,
+  )
+}
+
+/** The saved menu, naming PAGED_CATEGORY's generated services too. */
+function serviceMenu() {
+  return fixture("service-categories.menu").map((category) =>
+    category.slug === PAGED_CATEGORY
+      ? {
+          ...category,
+          services: [
+            ...category.services,
+            ...extraServices.map(({ slug, title }) => ({
+              slug,
+              name: title,
+              hasPage: false,
+            })),
+          ],
+        }
+      : category,
+  )
+}
+
+/** Like the backend, a paged list of categories names their first four services. */
+const SERVICES_ON_A_CARD = 4
+
+/** GET /service-categories: featured (saved as one answer) or every page. */
+function serviceCategoryList(url) {
+  if (url.searchParams.get("featured") === "true")
+    return fixture("service-categories.featured")
+  const page = paginate(serviceCategories(), url)
+  if (!(page instanceof Page)) return page
+  return new Page(
+    page.items.map((category) => ({
+      ...category,
+      serviceCount: category.services.length,
+      services: category.services.slice(0, SERVICES_ON_A_CARD),
+    })),
+    page.nextCursor,
+  )
+}
+
+/**
+ * The full record of one category: the listed one, with what its saved page
+ * adds (its Overview), or undefined when there is no such category.
+ */
+function serviceCategory(slug) {
+  const listed = serviceCategories().find((category) => category.slug === slug)
+  return listed && { ...listed, ...fixture(`service-categories.${slug}`) }
+}
+
+/**
+ * GET /service-categories/{slug}: the category with its first `limit`
+ * services, `serviceCount` and the cursor for the rest.
+ */
+function serviceCategoryPage(slug, url) {
+  const category = serviceCategory(slug)
+  if (!category) return undefined
+  const page = paginate(category.services, url)
+  if (!(page instanceof Page)) return page
+  return new Page(
+    {
+      ...category,
+      serviceCount: category.services.length,
+      services: page.items,
+    },
+    page.nextCursor,
   )
 }
 
@@ -114,24 +225,19 @@ function insightsList(url) {
 
 /** GET routes: path pattern → data, or undefined for a 404. */
 const routes = [
-  [/^\/service-categories\/menu$/, () => fixture("service-categories.menu")],
-  [
-    /^\/service-categories$/,
-    (_, url) =>
-      fixture(
-        url.searchParams.get("featured") === "true"
-          ? "service-categories.featured"
-          : "service-categories.all",
-      ),
-  ],
+  [/^\/service-categories\/menu$/, () => serviceMenu()],
+  [/^\/service-categories$/, (_, url) => serviceCategoryList(url)],
   [
     /^\/service-categories\/([a-z0-9-]+)$/,
     // The saved page (with its Overview), or the listed category.
-    ([, slug]) =>
-      fixture(`service-categories.${slug}`) ??
-      fixture("service-categories.all").find(
-        (category) => category.slug === slug,
-      ),
+    ([, slug], url) => serviceCategoryPage(slug, url),
+  ],
+  [
+    /^\/service-categories\/([a-z0-9-]+)\/services$/,
+    ([, slug], url) => {
+      const category = serviceCategory(slug)
+      return category && paginate(category.services, url)
+    },
   ],
   [/^\/service-pages$/, () => fixture("service-pages.all")],
   [
@@ -147,10 +253,18 @@ const routes = [
   [/^\/solutions\/menu$/, () => fixture("solutions.menu")],
   [/^\/solutions$/, (_, url) => featuredOnly(fixture("solutions.all"), url)],
   [/^\/solutions\/([a-z0-9-]+)$/, ([, slug]) => fixture(`solutions.${slug}`)],
-  [/^\/case-studies$/, () => fixture("case-studies.all")],
+  [/^\/case-studies$/, (_, url) => paginate(caseStudyCards(), url)],
   [
     /^\/case-studies\/([a-z0-9-]+)$/,
-    ([, slug]) => fixture(`case-studies.${slug}`),
+    // The saved page, or a generated card on the first saved page.
+    ([, slug]) => {
+      const saved = fixture(`case-studies.${slug}`)
+      if (saved) return saved
+      const card = caseStudyCards().find((study) => study.slug === slug)
+      const base =
+        card && fixture(`case-studies.${fixture("case-studies.all")[0].slug}`)
+      return base && { ...base, ...card, slug }
+    },
   ],
   [/^\/insights$/, (_, url) => insightsList(url)],
   // The dashboard's homepage picks: here, the two saved articles.
@@ -266,7 +380,14 @@ const server = createServer((request, response) => {
     for (const [pattern, answer] of routes) {
       const match = path.match(pattern)
       if (!match) continue
-      const data = answer(match, url)
+      let data
+      try {
+        data = answer(match, url)
+      } catch (error) {
+        // A bug in a fixture answers 500 instead of stopping the server.
+        console.error(`[fixture-api] GET ${path} failed.`, error)
+        return fail(response, 500, "FIXTURE_ERROR", "Fixture failed")
+      }
       if (data instanceof Invalid)
         return send(response, 400, {
           success: false,

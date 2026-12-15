@@ -8,10 +8,13 @@ import {
 } from "../src/schemas/serviceCategory.schema"
 import { toServiceCard } from "../src/utils/serviceCategoryCard"
 import { toServiceMenuCategories } from "../src/utils/serviceMenu"
-import { toServiceGoals, toServicePillars } from "../src/utils/servicePillar"
+import {
+  toServiceGoals,
+  toServicePillars,
+  withMenuServices,
+} from "../src/utils/servicePillar"
 import { solutionMenuGroupSchema } from "../src/schemas/solutionMenu.schema"
 import { defaultIconName } from "../src/components/ui/iconNames"
-import { serviceMenuIcons } from "../src/utils/menuIcons"
 import { toSolutionMenuCategories } from "../src/utils/solutionMenu"
 
 /**
@@ -65,7 +68,7 @@ test.describe("service category card", () => {
   /** Categories with a page on the site (from GET /service-categories). */
   const catalogIds = new Set(["ai-web-product", "ai-commerce"])
 
-  test("maps a known category to its tone, illustration and link", () => {
+  test("maps a known category to its tone, dashboard picture and link", () => {
     const card = toServiceCard(
       serviceCategorySchema.parse({
         slug: "ai-web-product",
@@ -75,6 +78,7 @@ test.describe("service category card", () => {
         tags: ["AI Websites", "WordPress", "SaaS & MVP", "Extra"],
         icon: "code",
         color: "#E85F2A",
+        imageUrl: "https://res.cloudinary.com/demo/02-ai-web-product.svg",
       }),
       0,
       catalogIds,
@@ -86,11 +90,11 @@ test.describe("service category card", () => {
       features: ["AI Websites", "WordPress", "SaaS & MVP"],
       href: "/services/ai-web-product",
       tone: "s",
-      visual: "web",
+      imageUrl: "https://res.cloudinary.com/demo/02-ai-web-product.svg",
     })
   })
 
-  test("a new category gets a fallback tone, an icon illustration and a safe link", () => {
+  test("a new category gets a fallback tone, no picture and a safe link", () => {
     const card = toServiceCard(
       serviceCategorySchema.parse({
         slug: "ai-voice",
@@ -104,27 +108,15 @@ test.describe("service category card", () => {
     )
     expect(card.description).toBe("Phone agents that never miss a call.")
     expect(card.tone).toBe("t")
-    expect(card.visual).toBe("agents")
+    // Without a dashboard picture the card draws none.
+    expect(card.imageUrl).toBeUndefined()
     expect(card.href).toBe("/services")
-  })
-
-  test("a new category with a Lucide icon gets the closest illustration", () => {
-    const card = toServiceCard(
-      serviceCategorySchema.parse({
-        slug: "ai-shop-tools",
-        name: "AI Shop Tools",
-        icon: "LuShoppingCart",
-      }),
-      0,
-      catalogIds,
-    )
-    expect(card.visual).toBe("commerce")
   })
 })
 
 test.describe("services mega menu", () => {
   /** The categories the site has pages for (from GET /service-categories). */
-  const catalog = [{ id: "ai-agents", tone: "p" as const }]
+  const catalog = [{ id: "ai-agents", tone: "p" as const, icon: "LuBot" }]
   const menuFixture: unknown = JSON.parse(
     readFileSync("tests/fixtures/service-categories.menu.json", "utf8"),
   )
@@ -151,12 +143,12 @@ test.describe("services mega menu", () => {
       ],
       { catalog },
     )
-    // A known category gets its icon, its tone and its category page.
+    // A known category gets its dashboard icon, tone and category page.
     expect(column).toMatchObject({
       category_title: "AI Agents & Automation",
       href: "/services/ai-agents",
       view_all: { label: "View all", href: "/services/ai-agents" },
-      icon: serviceMenuIcons["ai-agents"],
+      icon: "LuBot",
       tone: "p",
     })
     // Only a service with a published page (hasPage) links to it.
@@ -174,7 +166,7 @@ test.describe("services mega menu", () => {
     })
   })
 
-  test("a column draws the icon the API sends, if the site knows it", () => {
+  test("a column draws the menu's icon, else its category's from the dashboard", () => {
     const columns = toServiceMenuCategories(
       [
         { slug: "ai-agents", name: "Agents", icon: "LuFactory" },
@@ -185,7 +177,7 @@ test.describe("services mega menu", () => {
     )
     expect(columns.map(({ icon }) => icon)).toEqual([
       "LuFactory",
-      serviceMenuIcons["ai-agents"],
+      "LuBot",
       "LuMessageCircle",
     ])
   })
@@ -240,7 +232,7 @@ test.describe("solutions mega menu", () => {
     expect(unknown.items).toEqual([])
   })
 
-  test("a column draws the icon the API sends, else a known or default icon", () => {
+  test("a column draws the icon the API sends, else the default icon", () => {
     const columns = toSolutionMenuCategories(
       [
         { id: "industry", label: "By industry", icon: "LuFactory" },
@@ -256,7 +248,7 @@ test.describe("solutions mega menu", () => {
     )
     expect(columns.map(({ icon }) => icon)).toEqual([
       "LuFactory",
-      "LuTarget",
+      defaultIconName,
       defaultIconName,
     ])
   })
@@ -288,6 +280,58 @@ test.describe("/services catalog from GET /service-categories", () => {
     for (const pillar of pillars.slice(1))
       for (const service of pillar.services)
         expect(service.slug).toBeUndefined()
+  })
+
+  test("a paged category counts all its services and gets the rest from the menu", () => {
+    // With a limit the API sends a category's first services and its count.
+    const paged = serviceCategorySchema.parse({
+      slug: "ai-agents",
+      name: "AI Agents",
+      serviceCount: 3,
+      services: [
+        { slug: "ai-chatbots", title: "AI Chatbots", pagePublished: true },
+      ],
+    })
+    const menu = [
+      serviceMenuCategorySchema.parse({
+        slug: "ai-agents",
+        name: "AI Agents",
+        services: [
+          { slug: "ai-chatbots", name: "AI Chatbots", hasPage: true },
+          { slug: "voice", name: "Voice Agents", hasPage: true },
+          { slug: "intake", name: "Intake", hasPage: false },
+        ],
+      }),
+    ]
+    const [page] = toServicePillars([paged], { servicePages: new Set() })
+    expect(page?.services).toHaveLength(1)
+    expect(page?.serviceCount).toBe(3)
+
+    const [full] = toServicePillars(withMenuServices([paged], menu), {
+      servicePages: new Set(["ai-chatbots", "voice"]),
+    })
+    // The sent service keeps its text; the others come from the menu.
+    expect(
+      full?.services.map(({ id, name, slug }) => [id, name, slug]),
+    ).toEqual([
+      ["ai-chatbots", "AI Chatbots", "ai-chatbots"],
+      ["voice", "Voice Agents", "voice"],
+      ["intake", "Intake", undefined],
+    ])
+    expect(full?.serviceCount).toBe(3)
+    // An older backend leaves serviceCount out: the list is the count.
+    const legacy = serviceCategorySchema.parse({ ...paged, serviceCount: null })
+    expect(legacy.serviceCount).toBeUndefined()
+  })
+
+  test("pages after the first keep the tones turning", () => {
+    const category = serviceCategorySchema.parse({ slug: "x", name: "X" })
+    const [fourth] = toServicePillars([category], {
+      servicePages: new Set(),
+      offset: 3,
+    })
+    const [first] = toServicePillars([category], { servicePages: new Set() })
+    expect(fourth?.tone).toBe(first?.tone)
   })
 
   test("every category with services becomes a finder goal", () => {

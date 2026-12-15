@@ -1791,6 +1791,15 @@ h3 {
   height: 100%;
   object-fit: cover;
 }
+/* a category illustration from the dashboard, shown whole on a light wash
+   of the card tone */
+.svc .media:has(> img.art) {
+  background: var(--tt, var(--palette-shade-e9e4f5));
+}
+.media img.art {
+  object-fit: contain;
+  padding: var(--space-20);
+}
 .media .n {
   position: absolute;
   left: 14px;

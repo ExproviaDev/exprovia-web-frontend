@@ -41,8 +41,7 @@
     border-color: color-mix(in srgb, var(--tc) 40%, var(--palette-transparent));
     box-shadow: 0 30px 56px -36px var(--palette-ink-opacity-45);
   }
-  .card:hover .image,
-  .card:hover .visual {
+  .card:hover .image {
     scale: 1.04;
   }
   .card:hover .cta svg {
@@ -87,17 +86,6 @@
   object-fit: contain;
   padding: var(--space-14) var(--space-20) var(--space-8);
   transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.visual {
-  position: absolute;
-  inset: var(--space-14) var(--space-20) var(--space-8);
-  display: grid;
-  place-items: center;
-  transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.visual > * {
-  max-width: 100%;
-  max-height: 100%;
 }
 .icon {
   position: absolute;
@@ -220,7 +208,6 @@
 @media (prefers-reduced-motion: reduce) {
   .card,
   .image,
-  .visual,
   .cta svg {
     transition: none;
   }

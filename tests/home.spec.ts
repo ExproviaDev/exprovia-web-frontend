@@ -43,7 +43,8 @@ test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
   // rendered count rather than a fixed number.
   const serviceCards = await page.locator("#services .svc").count()
   expect(serviceCards).toBeGreaterThan(0)
-  await expect(page.locator("#services .media svg")).toHaveCount(serviceCards)
+  // Each card shows its category's picture from the dashboard.
+  await expect(page.locator("#services .media img")).toHaveCount(serviceCards)
   expect(
     await page
       .locator("video")
@@ -650,46 +651,28 @@ test("site chat answers suggested and typed questions and restores focus", async
   ).toBeVisible()
 })
 
-test("service illustrations and the Workwise dashboard stay legible", async ({
+test("service pictures and the Workwise dashboard stay legible", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/")
-  const visuals = page.locator("#services .media > svg")
-  await expect(visuals).toHaveCount(
+  // The cards show the dashboard's category pictures whole, inside the card.
+  const pictures = page.locator("#services .media > img.art")
+  await expect(pictures).toHaveCount(
     await page.locator("#services .svc").count(),
   )
-  await expect(visuals).not.toHaveCount(0)
-  await page.evaluate(() => document.fonts.ready)
-  expect(
-    await visuals.evaluateAll((items) =>
-      items.every((svg) =>
-        [...svg.querySelectorAll("text")].every((node) => {
-          const box = node.getBBox()
-          return (
-            box.x >= 0 &&
-            box.x + box.width <= 480 &&
-            box.y >= 0 &&
-            box.y + box.height <= 300
-          )
-        }),
-      ),
-    ),
-  ).toBe(true)
-  await expect(visuals.first()).toHaveCSS("transform", "none")
-  expect(
-    await visuals.evaluateAll((items) =>
-      items.every((svg) => svg.getAnimations({ subtree: true }).length === 0),
-    ),
-  ).toBe(true)
-  await page.emulateMedia({ reducedMotion: "no-preference" })
-  await expect
-    .poll(() =>
-      visuals.evaluateAll((items) =>
-        items.every((svg) => svg.getAnimations({ subtree: true }).length > 0),
-      ),
-    )
-    .toBe(true)
+  await expect(pictures).not.toHaveCount(0)
+  await expect(pictures.first()).toHaveCSS("object-fit", "contain")
+  for (const picture of await pictures.all()) {
+    await picture.scrollIntoViewIfNeeded()
+    await expect
+      .poll(() =>
+        picture.evaluate((img) => (img as HTMLImageElement).naturalWidth),
+      )
+      .toBeGreaterThan(0)
+    const frame = await picture.locator("xpath=..").boundingBox()
+    expect(await picture.boundingBox()).toEqual(frame)
+  }
   const spotlight = page.locator("#spotlight")
   await expect(
     spotlight.getByRole("heading", { name: "Workforce overview" }),

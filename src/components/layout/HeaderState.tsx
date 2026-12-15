@@ -1,5 +1,6 @@
 "use client"
 
+import { usePathname } from "next/navigation"
 import {
   createContext,
   useContext,
@@ -98,13 +99,22 @@ export function HeaderState({ children }: { children: ReactNode }) {
   )
 }
 
+/** Whether a menu item's section (its data-path) holds the current page. */
+function holds(path: string | undefined, pathname: string) {
+  if (!path) return false
+  if (path === "/") return pathname === "/"
+  return pathname === path || pathname.startsWith(`${path}/`)
+}
+
 export function Nav({ children }: { children: ReactNode }) {
   const { mobile, active } = useHeader()
+  const pathname = usePathname()
   const nav = useRef<HTMLElement>(null)
   const pill = useRef<HTMLSpanElement>(null)
   const [hovered, setHovered] = useState<HTMLElement | null>(null)
 
-  // A single highlight that slides between the top-level items.
+  // A single highlight that slides between the top-level items. It marks
+  // the hovered item, else the open menu, else the current page's item.
   useEffect(() => {
     const root = nav.current
     const marker = pill.current
@@ -115,10 +125,19 @@ export function Nav({ children }: { children: ReactNode }) {
       const open = active
         ? root.querySelector<HTMLElement>(`#menu-${active}`)?.parentElement
         : null
-      const target = hovered ?? open ?? null
-      root
-        .querySelectorAll<HTMLElement>(":scope > ul > li")
-        .forEach((item) => item.toggleAttribute("data-on", item === target))
+      const items = [...root.querySelectorAll<HTMLElement>(":scope > ul > li")]
+      const current = items.find((item) => holds(item.dataset.path, pathname))
+      const target = hovered ?? open ?? current ?? null
+      items.forEach((item) => {
+        item.toggleAttribute("data-on", item === target)
+        item.toggleAttribute("data-current", item === current)
+        // The current page's own link says so to screen readers.
+        const link = item.firstElementChild
+        if (link instanceof HTMLAnchorElement)
+          if (item === current && pathname === link.pathname)
+            link.setAttribute("aria-current", "page")
+          else link.removeAttribute("aria-current")
+      })
       if (!target) {
         marker.style.opacity = "0"
         return
@@ -137,7 +156,7 @@ export function Nav({ children }: { children: ReactNode }) {
     place()
     window.addEventListener("resize", place)
     return () => window.removeEventListener("resize", place)
-  }, [active, hovered])
+  }, [active, hovered, pathname])
 
   return (
     <nav
@@ -161,9 +180,12 @@ export function Nav({ children }: { children: ReactNode }) {
 
 export function Dropdown({
   name,
+  path,
   children,
 }: {
   name: Menu
+  /** The section this menu belongs to, e.g. /services, for the current page. */
+  path?: string
   children: ReactNode
 }) {
   const { active, mobile, setActive } = useHeader()
@@ -177,6 +199,7 @@ export function Dropdown({
     <MenuContext.Provider value={name}>
       <li
         className={active === name ? "dd open" : "dd"}
+        data-path={path}
         onPointerEnter={(event) => {
           if (
             event.pointerType !== "mouse" ||

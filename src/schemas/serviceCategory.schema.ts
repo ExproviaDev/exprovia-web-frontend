@@ -35,6 +35,8 @@ export const categoryServiceSchema = z.object({
   isFeatured: flag,
 })
 
+export type CategoryService = z.output<typeof categoryServiceSchema>
+
 const detailItem = z.object({
   title: z.string().trim().min(1),
   text: z.string().trim().min(1),
@@ -97,6 +99,14 @@ export const serviceCategorySchema = z.object({
   color: optionalText,
   imageUrl: optionalText,
   isFeatured: flag,
+  /**
+   * How many live services the category has. A paged answer lists only the
+   * first few in `services`; an older backend leaves it out.
+   */
+  serviceCount: z.preprocess(
+    blankToUndefined,
+    z.number().int().nonnegative().optional().catch(undefined),
+  ),
   services: list(categoryServiceSchema),
   details: optionalCategoryDetails,
 })
@@ -104,7 +114,8 @@ export const serviceCategorySchema = z.object({
 export type ServiceCategory = z.output<typeof serviceCategorySchema>
 
 /**
- * A column of the Services mega menu:
+ * A column of the Services mega menu, and the site's index of every
+ * category and every service in it (not paged):
  * GET {BACKEND_API_URL}/service-categories/menu
  */
 export const serviceMenuCategorySchema = z.object({

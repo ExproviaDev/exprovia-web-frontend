@@ -2,12 +2,12 @@ import { defaultIconName, lucideIconName } from "@/components/ui/iconNames"
 import { pages, paths } from "@/config/routes"
 import type { ServiceMenuCategory } from "@/schemas/serviceCategory.schema"
 import type { MegaMenuCategory, ServicePillar, Tone } from "@/types/api.types"
-import { serviceMenuIcons } from "./menuIcons"
 
 /**
  * Turns the API's Services menu (categories with their services) into the
- * mega-menu columns the header draws. The API sends names, slugs and icon
- * names; this file decides each column's icon, tone and links.
+ * mega-menu columns the header draws. A column's icon is the one set in the
+ * dashboard: the menu's own, else its category's (GET /service-categories),
+ * else the default icon. This file decides each column's tone and links.
  */
 
 const tones: readonly Tone[] = ["p", "s", "t"]
@@ -17,11 +17,12 @@ export function toServiceMenuCategories(
   {
     catalog,
   }: {
-    /** The service categories the site has pages for, for links and tone. */
-    catalog: readonly Pick<ServicePillar, "id" | "tone">[]
+    /** The service categories the site has pages for: links, icon, tone. */
+    catalog: readonly Pick<ServicePillar, "id" | "tone" | "icon">[]
   },
 ): MegaMenuCategory[] {
   const catalogTones = new Map(catalog.map(({ id, tone }) => [id, tone]))
+  const catalogIcons = new Map(catalog.map(({ id, icon }) => [id, icon]))
   return menu.map((category, index) => {
     const id = `services-${index + 1}`
     // Link only to routes that exist: the category's own page, or /services
@@ -37,7 +38,7 @@ export function toServiceMenuCategories(
       category_title: category.name,
       icon:
         lucideIconName(category.icon) ??
-        serviceMenuIcons[category.slug] ??
+        catalogIcons.get(category.slug) ??
         defaultIconName,
       tone: catalogTones.get(category.slug) ?? tones[index % tones.length],
       href: categoryHref,

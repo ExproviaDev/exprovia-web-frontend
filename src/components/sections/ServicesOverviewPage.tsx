@@ -6,10 +6,11 @@ import {
   ProcessExplorer,
   type ProcessStep,
 } from "@/components/widgets/ProcessExplorer"
-import { anchors, paths } from "@/config/routes"
-import { ServiceVisual } from "@/components/sections/ServiceVisual"
+import { anchors } from "@/config/routes"
+import { ServiceCategoryList } from "@/components/widgets/ServiceCategoryList"
 import { ServiceFinder } from "@/components/widgets/ServiceFinder"
 import type {
+  CursorPage,
   ReviewSummary,
   ServiceGoal,
   ServicePillar,
@@ -175,17 +176,21 @@ function iconsById(
 
 export function ServicesOverviewPage({
   pillars,
+  firstPage,
   goals,
   summary,
 }: {
+  /** Every category (the index): counts, the map, the finder. */
   pillars: readonly ServicePillar[]
+  /** The first page of category cards; "Load more" brings the rest. */
+  firstPage: CursorPage<ServicePillar>
   goals: readonly ServiceGoal[]
   /** GET /reviews/summary; null leaves the review figures out. */
   summary: ReviewSummary | null
 }) {
   const [firstGoal, ...otherGoals] = goals
   const serviceCount = pillars.reduce(
-    (sum, { services }) => sum + services.length,
+    (sum, pillar) => sum + pillar.serviceCount,
     0,
   )
 
@@ -318,66 +323,12 @@ export function ServicesOverviewPage({
               Start with one service or combine them into a connected system.
             </p>
           </div>
-          <ul className={styles.categories}>
-            {pillars.map((pillar, index) => {
-              const shown = pillar.services.slice(0, 4)
-              const more = pillar.services.length - shown.length
-              return (
-                <li
-                  key={pillar.id}
-                  id={pillar.id}
-                  className={cn(styles.category, `c-${pillar.tone}`)}
-                >
-                  <div className={styles.categoryVisual}>
-                    <ServiceVisual kind={pillar.visual} />
-                  </div>
-                  <div className={styles.categoryBody}>
-                    <div className={styles.categoryHead}>
-                      <span className={styles.categoryIcon}>
-                        <ServiceIcon name={pillar.icon} size={22} />
-                      </span>
-                      <span className={styles.categoryCount}>
-                        {String(index + 1).padStart(2, "0")} /{" "}
-                        {String(pillars.length).padStart(2, "0")}
-                      </span>
-                    </div>
-                    <h3>
-                      <Link
-                        className={styles.categoryLink}
-                        href={paths.serviceCategory(pillar.id)}
-                      >
-                        {pillar.title}
-                      </Link>
-                    </h3>
-                    {pillar.tagline && (
-                      <p className={styles.categoryTagline}>{pillar.tagline}</p>
-                    )}
-                    {pillar.description && (
-                      <p className={styles.categoryText}>
-                        {pillar.description}
-                      </p>
-                    )}
-                    {shown.length > 0 && (
-                      <ul
-                        className={styles.categoryServices}
-                        aria-label={`${pillar.title} services`}
-                      >
-                        {shown.map((service) => (
-                          <li key={service.id}>{service.name}</li>
-                        ))}
-                        {more > 0 && <li>+{more} more</li>}
-                      </ul>
-                    )}
-                    <span className={styles.categoryAction} aria-hidden="true">
-                      View {pillar.services.length}{" "}
-                      {pillar.services.length === 1 ? "service" : "services"}{" "}
-                      <Arrow />
-                    </span>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
+          <ServiceCategoryList
+            initial={firstPage}
+            total={pillars.length}
+            icons={iconsById(pillars, 22)}
+            fallbackIcon={<ServiceIcon name={undefined} size={22} />}
+          />
 
           <aside className={styles.sprint} aria-labelledby="sprint-title">
             <div className={styles.sprintCopy}>

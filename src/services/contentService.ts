@@ -6,6 +6,7 @@ import { anchors, pages, paths } from "@/config/routes"
 import { siteContent } from "@/content/site"
 import type {
   BootstrapResponse,
+  CatalogService,
   CursorPage,
   CaseStudy,
   CaseStudySummary,
@@ -40,13 +41,19 @@ import { projectSchema } from "@/schemas/projectPage.schema"
 import { unwrapApiData } from "@/schemas/apiEnvelope"
 import { reviewSchema } from "@/schemas/review.schema"
 import {
-  optionalCategoryDetails,
+  categoryServiceSchema,
   serviceCategorySchema,
+  serviceMenuCategorySchema,
   type ServiceCategory,
-  type ServiceCategoryDetails,
+  type ServiceMenuCategory,
 } from "@/schemas/serviceCategory.schema"
 import { toReviewSummary } from "@/utils/reviewSummary"
-import { toServiceGoals, toServicePillars } from "@/utils/servicePillar"
+import {
+  toCatalogServices,
+  toServiceGoals,
+  toServicePillars,
+  withMenuServices,
+} from "@/utils/servicePillar"
 import { topicLabel } from "@/config/insights"
 import {
   insightCategorySchema,
@@ -65,6 +72,9 @@ import { ApiError, apiClient, isApiConfigured } from "./apiClient"
 export const getBootstrapData = cache(
   async (): Promise<BootstrapResponse> => siteContent,
 )
+
+/** Categories the Services menu shows; "View all services" opens the rest. */
+const SERVICE_MENU_COLUMNS = 6
 
 export function getMegaMenus(
   navigation: BootstrapResponse["navigation"],
@@ -95,6 +105,8 @@ export function getMegaMenus(
               : { ...item, href: pages.services },
         ),
       }))
+    if (menu.id === "services")
+      menu.columns = menu.columns.slice(0, SERVICE_MENU_COLUMNS)
     menu.feature = navigation.menu_features?.[menu.id]
     menu.footer = navigation.menu_footers?.[menu.id]
   }
@@ -133,6 +145,107 @@ export async function getFooterColumns(
       { title: "Explore", links: navigation.quick_links },
     ]),
   ].filter((column) => column.links.length > 0)
+}
+
+// ───────── Lists, a page at a time ─────────
+// Every public list pages with a cursor: GET /x?limit=…&cursor=… answers
+// { success, data: [...], meta: { nextCursor, hasMore } }. Without `limit`
+// the backend sends its first 12. An older backend ignores both and sends
+// everything without `meta`: that is read as the only page, so the site
+// works with either.
+
+const cursorMetaSchema = z.object({
+  nextCursor: z.string().min(1).nullable().catch(null),
+})
+
+/** A cursor is opaque: only checked for size and characters, then sent back. */
+export const isCursor = (value: string) => /^[\w.~:=+/-]{1,512}$/.test(value)
+
+/**
+ * GET one page of a cursor-paginated list. The API answers
+ * { success, data: [...], meta: { nextCursor, hasMore } }; without `meta`
+ * (an older backend) this is the only page.
+ */
+async function fetchCursorPage(
+  path: `/${string}`,
+  query: Record<string, string | number | undefined>,
+  options: { tags: string[]; revalidate: number },
+): Promise<{ data: unknown; nextCursor: string | null; endpoint: string }> {
+  const search = new URLSearchParams()
+  for (const [key, value] of Object.entries(query))
+    if (value !== undefined) search.set(key, String(value))
+  const endpoint = `${path}${search.size > 0 ? `?${search}` : ""}` as const
+  const response = await apiClient<unknown>(endpoint, options)
+  const data = unwrapApiData(response, endpoint)
+  const meta = cursorMetaSchema.safeParse(
+    response && typeof response === "object"
+      ? (response as { meta?: unknown }).meta
+      : undefined,
+  )
+  return {
+    data,
+    nextCursor: meta.success ? meta.data.nextCursor : null,
+    endpoint,
+  }
+}
+
+/** The API refused the cursor (a 400 naming it): start again from page 1. */
+const isCursorError = (error: unknown) =>
+  error instanceof ApiError && error.status === 400
+
+type ListOptions = { tags: string[]; revalidate: number }
+
+/**
+ * One page after `cursor`. A refused cursor (a 400 naming it) gives page 1
+ * again, marked `reset`, so a stale or made-up cursor never breaks a page.
+ */
+async function fetchPageOrFirst(
+  path: `/${string}`,
+  query: Record<string, string | number | undefined>,
+  cursor: string | undefined,
+  options: ListOptions,
+) {
+  try {
+    return {
+      page: await fetchCursorPage(path, { ...query, cursor }, options),
+      reset: false,
+    }
+  } catch (error) {
+    if (!cursor || !isCursorError(error)) throw error
+    return { page: await fetchCursorPage(path, query, options), reset: true }
+  }
+}
+
+/** The most a list asks for at once, and the most pages it follows. */
+const ALL_LIMIT = 100
+const MAX_PAGES = 50
+
+/**
+ * Every item of a list, following meta.nextCursor to the last page, for the
+ * places that need them all (the sitemap, static params, indexes).
+ */
+async function fetchAll(
+  path: `/${string}`,
+  query: Record<string, string | number | undefined>,
+  options: ListOptions,
+): Promise<{ data: unknown[]; endpoint: string }> {
+  const data: unknown[] = []
+  let cursor: string | undefined
+  let endpoint: string = path
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const answer = await fetchCursorPage(
+      path,
+      { ...query, limit: ALL_LIMIT, cursor },
+      options,
+    )
+    if (!Array.isArray(answer.data))
+      throw new Error(`${answer.endpoint} is not a list`)
+    if (page === 0) endpoint = answer.endpoint
+    data.push(...answer.data)
+    if (!answer.nextCursor || answer.nextCursor === cursor) break
+    cursor = answer.nextCursor
+  }
+  return { data, endpoint }
 }
 
 // ───────── Service detail pages ─────────
@@ -214,20 +327,72 @@ function parseCaseStudy(data: unknown, source: string): CaseStudy {
   return parsed.data
 }
 
-/** Published case studies, for listings, the sitemap and static params. */
+const CASE_STUDY_LIST = { tags: ["case-studies"], revalidate: 3600 }
+
+/** Case study cards from a list answer; a malformed card is skipped. */
+function parseCaseStudyCards(
+  data: unknown,
+  endpoint: string,
+): CaseStudySummary[] {
+  if (!Array.isArray(data)) throw new Error(`${endpoint} is not a list`)
+  return data.flatMap((record, index) => {
+    const parsed = caseStudySummarySchema.safeParse(record)
+    if (parsed.success) return [parsed.data]
+    console.warn(
+      `[case-studies] Skipped card ${index} from ${endpoint}:\n${z.prettifyError(parsed.error)}`,
+    )
+    return []
+  })
+}
+
+/**
+ * Every published case study (all pages of GET /case-studies), for the
+ * sitemap, static params and the /case-studies hero figures.
+ */
 export const getCaseStudies = cache(
   async (): Promise<readonly CaseStudySummary[]> => {
     if (!isApiConfigured()) return []
-    const data = unwrapApiData(
-      await apiClient<unknown>("/case-studies", { tags: ["case-studies"] }),
+    const { data, endpoint } = await fetchAll(
       "/case-studies",
+      {},
+      CASE_STUDY_LIST,
     )
-    const parsed = z.array(caseStudySummarySchema).safeParse(data)
-    if (!parsed.success)
-      throw new Error("Invalid case study index", {
-        cause: z.prettifyError(parsed.error),
-      })
-    return parsed.data
+    return parseCaseStudyCards(data, endpoint)
+  },
+)
+
+/** Cards per page on /case-studies: whole rows of three. */
+export const CASE_STUDIES_PAGE_SIZE = 9
+
+/**
+ * One page of case study cards for /case-studies, in the dashboard's order:
+ * GET /case-studies?limit=9&cursor=…. A refused cursor gives page 1 again
+ * (`reset`). If the call fails the reason is logged and the page is empty.
+ */
+export const getCaseStudiesPage = cache(
+  async ({ cursor }: { cursor?: string } = {}): Promise<
+    CursorPage<CaseStudySummary>
+  > => {
+    if (!isApiConfigured()) return { items: [], nextCursor: null }
+    try {
+      const { page, reset } = await fetchPageOrFirst(
+        "/case-studies",
+        { limit: CASE_STUDIES_PAGE_SIZE },
+        cursor,
+        CASE_STUDY_LIST,
+      )
+      return {
+        items: parseCaseStudyCards(page.data, page.endpoint),
+        nextCursor: page.nextCursor,
+        ...(reset && { reset }),
+      }
+    } catch (error) {
+      console.error(
+        "[case-studies] Could not load a page of case studies.",
+        error,
+      )
+      return { items: [], nextCursor: null }
+    }
   },
 )
 
@@ -304,30 +469,82 @@ export const getFeaturedProjects = cache(
     isApiConfigured() ? fetchProjects("/work?featured=true") : [],
 )
 
+// ───────── Service categories ─────────
+// - GET /service-categories/menu: every category with the name, slug and
+//   page of every service. Not paged: the index for links and counts.
+// - GET /service-categories?limit=…: category cards, a page at a time. With
+//   a limit each card lists its first four services and `serviceCount`.
+// - GET /service-categories/{slug}?limit=12: a category page: hero,
+//   Overview (`details`) and its first services.
+// - GET /service-categories/{slug}/services?cursor=…: its next services.
+// The backend revalidates all of them with the "service-categories" tag.
+
+const SERVICE_CATEGORY_LIST = {
+  tags: ["service-categories"],
+  revalidate: 300,
+}
+
+/** Categories from a list answer; a malformed one is skipped. */
+function parseServiceCategories(
+  data: unknown,
+  endpoint: string,
+): ServiceCategory[] {
+  if (!Array.isArray(data)) throw new Error(`${endpoint} is not a list`)
+  return data.flatMap((record, index) => {
+    const parsed = serviceCategorySchema.safeParse(record)
+    if (parsed.success) return [parsed.data]
+    console.warn(
+      `[service-categories] Skipped category ${index} from ${endpoint}:\n${z.prettifyError(parsed.error)}`,
+    )
+    return []
+  })
+}
+
 /**
- * Every service category with its services: GET /service-categories.
- * Feeds /services and the category pages. Malformed categories are skipped
- * with a warning; a failed request throws. Without a site key there are none.
+ * The Services menu and the site's service index: GET
+ * /service-categories/menu, every category with every service, in API
+ * order. A malformed category is skipped; a failed request throws.
+ */
+export const getServiceMenu = cache(
+  async (): Promise<readonly ServiceMenuCategory[]> => {
+    if (!isApiConfigured()) return []
+    const endpoint = "/service-categories/menu"
+    const data = unwrapApiData(
+      await apiClient<unknown>(endpoint, SERVICE_CATEGORY_LIST),
+      endpoint,
+    )
+    if (!Array.isArray(data)) throw new Error(`${endpoint} is not a list`)
+    return data.flatMap((record, index) => {
+      const parsed = serviceMenuCategorySchema.safeParse(record)
+      if (parsed.success) return [parsed.data]
+      console.warn(
+        `[service-menu] Skipped category ${index}:\n${z.prettifyError(parsed.error)}`,
+      )
+      return []
+    })
+  },
+)
+
+/**
+ * Every service category, each with every one of its services: all pages
+ * of GET /service-categories, completed from the menu. Feeds the catalog
+ * (links, counts, the finder, the capability map, static params). A failed
+ * request throws. Without a site key there are none.
  */
 export const getAllServiceCategories = cache(
   async (): Promise<readonly ServiceCategory[]> => {
     if (!isApiConfigured()) return []
-    const endpoint = "/service-categories"
-    const response = await apiClient<unknown>(endpoint, {
-      tags: ["service-categories"],
-      revalidate: 300,
-    })
-    const data = unwrapApiData(response, endpoint)
-    if (!Array.isArray(data)) throw new Error(`${endpoint} is not a list`)
-    return data.flatMap((record, index) => {
-      const parsed = serviceCategorySchema.safeParse(record)
-      if (parsed.success) return [parsed.data]
-      console.warn(
-        `[service-categories] Skipped category ${index}:
-${z.prettifyError(parsed.error)}`,
-      )
-      return []
-    })
+    const [{ data, endpoint }, menu] = await Promise.all([
+      fetchAll("/service-categories", {}, SERVICE_CATEGORY_LIST),
+      getServiceMenu().catch((error: unknown) => {
+        console.warn(
+          "[service-categories] The menu failed; categories list only the services they sent.",
+          error,
+        )
+        return []
+      }),
+    ])
+    return withMenuServices(parseServiceCategories(data, endpoint), menu)
   },
 )
 
@@ -377,33 +594,144 @@ export const getServicePath = cache(
   },
 )
 
+/** Categories per page on /services: whole rows of three. */
+export const SERVICE_CATEGORIES_PAGE_SIZE = 12
+
+/** Service cards per page on a category page: whole rows of three. */
+export const CATEGORY_SERVICES_PAGE_SIZE = 12
+
+/** The site's published service pages, as a set of slugs. */
+const servicePageSlugs = async () =>
+  new Set((await getServicePageIndex()).map(({ slug }) => slug))
+
 /**
- * The Overview of one category page: the `details` of
- * GET /service-categories/{slug}. Undefined (no Overview) until the API sends
- * them, or when they are invalid or the call fails.
+ * One page of category cards for /services: GET
+ * /service-categories?limit=12&cursor=…. `offset` is how many came before,
+ * so the tones keep their turn. A refused cursor gives page 1 again
+ * (`reset`). If the call fails the reason is logged and the page is empty.
  */
-export const getServiceCategoryDetails = cache(
-  async (slug: string): Promise<ServiceCategoryDetails | undefined> => {
-    if (!isApiConfigured()) return undefined
-    const endpoint = `/service-categories/${encodeURIComponent(slug)}` as const
+export const getServiceCategoriesPage = cache(
+  async ({
+    cursor,
+    offset = 0,
+  }: { cursor?: string; offset?: number } = {}): Promise<
+    CursorPage<ServicePillar>
+  > => {
+    if (!isApiConfigured()) return { items: [], nextCursor: null }
     try {
-      const data = unwrapApiData(
-        await apiClient<unknown>(endpoint, {
-          tags: ["service-categories"],
-          revalidate: 300,
-        }),
-        endpoint,
-      )
-      const record =
-        data && typeof data === "object"
-          ? (data as { details?: unknown })
-          : undefined
-      return optionalCategoryDetails.parse(record?.details)
-    } catch (error) {
-      if (!(error instanceof ApiError && error.status === 404)) {
-        console.warn(`[service-categories] ${endpoint} failed:`, error)
+      const [{ page, reset }, servicePages] = await Promise.all([
+        fetchPageOrFirst(
+          "/service-categories",
+          { limit: SERVICE_CATEGORIES_PAGE_SIZE },
+          cursor,
+          SERVICE_CATEGORY_LIST,
+        ),
+        servicePageSlugs(),
+      ])
+      return {
+        items: toServicePillars(
+          parseServiceCategories(page.data, page.endpoint),
+          { servicePages, offset: reset ? 0 : offset },
+        ),
+        nextCursor: page.nextCursor,
+        ...(reset && { reset }),
       }
-      return undefined
+    } catch (error) {
+      console.error(
+        "[service-categories] Could not load a page of categories.",
+        error,
+      )
+      return { items: [], nextCursor: null }
+    }
+  },
+)
+
+/**
+ * A category page: GET /service-categories/{slug}?limit=12, with its hero,
+ * Overview, `serviceCount` and first services, and the cursor for the rest.
+ * Undefined when there is no such category (404); other failures throw.
+ */
+export const getServiceCategoryPage = cache(
+  async (
+    slug: string,
+  ): Promise<
+    { category: ServicePillar; nextCursor: string | null } | undefined
+  > => {
+    if (!/^[a-z][a-z0-9-]*$/.test(slug) || !isApiConfigured()) return undefined
+    try {
+      const [page, catalog, servicePages] = await Promise.all([
+        fetchCursorPage(
+          `/service-categories/${slug}`,
+          { limit: CATEGORY_SERVICES_PAGE_SIZE },
+          SERVICE_CATEGORY_LIST,
+        ),
+        getServiceCatalog(),
+        servicePageSlugs(),
+      ])
+      const parsed = serviceCategorySchema.safeParse(page.data)
+      if (!parsed.success)
+        throw new Error(`Invalid category from ${page.endpoint}`, {
+          cause: z.prettifyError(parsed.error),
+        })
+      // The same tone as on /services: from its place in the catalog.
+      const [category] = toServicePillars([parsed.data], {
+        servicePages,
+        offset: Math.max(
+          catalog.findIndex(({ id }) => id === slug),
+          0,
+        ),
+      })
+      return { category, nextCursor: page.nextCursor }
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return undefined
+      throw error
+    }
+  },
+)
+
+/**
+ * A category's next services: GET
+ * /service-categories/{slug}/services?limit=12&cursor=…. A refused cursor
+ * gives page 1 again (`reset`). If the call fails the reason is logged and
+ * the page is empty.
+ */
+export const getCategoryServicesPage = cache(
+  async ({
+    slug,
+    cursor,
+  }: {
+    slug: string
+    cursor?: string
+  }): Promise<CursorPage<CatalogService>> => {
+    if (!/^[a-z][a-z0-9-]*$/.test(slug) || !isApiConfigured())
+      return { items: [], nextCursor: null }
+    try {
+      const [{ page, reset }, servicePages] = await Promise.all([
+        fetchPageOrFirst(
+          `/service-categories/${slug}/services`,
+          { limit: CATEGORY_SERVICES_PAGE_SIZE },
+          cursor,
+          SERVICE_CATEGORY_LIST,
+        ),
+        servicePageSlugs(),
+      ])
+      if (!Array.isArray(page.data))
+        throw new Error(`${page.endpoint} is not a list`)
+      const services = page.data.flatMap((record) => {
+        const parsed = categoryServiceSchema.safeParse(record)
+        return parsed.success ? [parsed.data] : []
+      })
+      return {
+        items: toCatalogServices(services, servicePages),
+        nextCursor: page.nextCursor,
+        ...(reset && { reset }),
+      }
+    } catch (error) {
+      console.error(
+        `[service-categories] Could not load more services of "${slug}".`,
+        error,
+      )
+      return { items: [], nextCursor: null }
     }
   },
 )
@@ -426,45 +754,6 @@ export const getServiceGoals = cache(
 // key (CI, a machine without .env.local) the lists are simply empty.
 
 const INSIGHTS_REVALIDATE = 300
-
-const cursorMetaSchema = z.object({
-  nextCursor: z.string().min(1).nullable().catch(null),
-})
-
-/** A cursor is opaque: only checked for size and characters, then sent back. */
-export const isCursor = (value: string) => /^[\w.~:=+/-]{1,512}$/.test(value)
-
-/**
- * GET one page of a cursor-paginated list. The API answers
- * { success, data: [...], meta: { nextCursor, hasMore } }; without `meta`
- * (an older backend) this is the only page.
- */
-async function fetchCursorPage(
-  path: `/${string}`,
-  query: Record<string, string | number | undefined>,
-  options: { tags: string[]; revalidate: number },
-): Promise<{ data: unknown; nextCursor: string | null; endpoint: string }> {
-  const search = new URLSearchParams()
-  for (const [key, value] of Object.entries(query))
-    if (value !== undefined) search.set(key, String(value))
-  const endpoint = `${path}${search.size > 0 ? `?${search}` : ""}` as const
-  const response = await apiClient<unknown>(endpoint, options)
-  const data = unwrapApiData(response, endpoint)
-  const meta = cursorMetaSchema.safeParse(
-    response && typeof response === "object"
-      ? (response as { meta?: unknown }).meta
-      : undefined,
-  )
-  return {
-    data,
-    nextCursor: meta.success ? meta.data.nextCursor : null,
-    endpoint,
-  }
-}
-
-/** The API refused the cursor (a 400 naming it): start again from page 1. */
-const isCursorError = (error: unknown) =>
-  error instanceof ApiError && error.status === 400
 
 /** Topics from GET /insight-categories, in admin order; [] if it fails. */
 export const getInsightCategories = cache(
@@ -527,20 +816,19 @@ function parseInsightCards(
 export const getInsights = cache(async (): Promise<readonly Insight[]> => {
   // Without the API (no site key) there are no articles: nothing to log.
   if (!isApiConfigured()) return []
-  // No limit: the API sends every article.
-  const endpoint = "/insights"
   try {
-    const response = await apiClient<unknown>(endpoint, {
-      tags: ["insights"],
-      revalidate: INSIGHTS_REVALIDATE,
-    })
-    const articles = parseInsightCards(
-      unwrapApiData(response, endpoint),
-      endpoint,
-    ).toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    // Every page: the backend sends only the first 12 without a limit.
+    const { data, endpoint } = await fetchAll(
+      "/insights",
+      {},
+      { tags: ["insights"], revalidate: INSIGHTS_REVALIDATE },
+    )
+    const articles = parseInsightCards(data, endpoint).toSorted((a, b) =>
+      b.publishedAt.localeCompare(a.publishedAt),
+    )
     return withTags(articles)
   } catch (error) {
-    console.error(`[insights] Could not load ${endpoint}; none shown.`, error)
+    console.error("[insights] Could not load /insights; none shown.", error)
     return []
   }
 })
@@ -575,19 +863,11 @@ export const getInsightsPage = cache(
     }
     const options = { tags: ["insights"], revalidate: INSIGHTS_REVALIDATE }
     try {
-      const { page, reset } = await fetchCursorPage(
+      const { page, reset } = await fetchPageOrFirst(
         "/insights",
-        { ...query, cursor },
+        query,
+        cursor,
         options,
-      ).then(
-        (page) => ({ page, reset: false }),
-        async (error: unknown) => {
-          if (!cursor || !isCursorError(error)) throw error
-          return {
-            page: await fetchCursorPage("/insights", query, options),
-            reset: true,
-          }
-        },
       )
       const items = await withTags(parseInsightCards(page.data, page.endpoint))
       return { items, nextCursor: page.nextCursor, ...(reset && { reset }) }
@@ -844,19 +1124,11 @@ export const getReviewsPage = cache(
     if (!isApiConfigured()) return { items: [], nextCursor: null }
     const options = { tags: ["reviews"], revalidate: 3600 }
     try {
-      const { page, reset } = await fetchCursorPage(
+      const { page, reset } = await fetchPageOrFirst(
         "/reviews",
-        { limit, cursor },
+        { limit },
+        cursor,
         options,
-      ).then(
-        (page) => ({ page, reset: false }),
-        async (error: unknown) => {
-          if (!cursor || !isCursorError(error)) throw error
-          return {
-            page: await fetchCursorPage("/reviews", { limit }, options),
-            reset: true,
-          }
-        },
       )
       return {
         items: parseReviews(page.data, page.endpoint, reset ? 0 : offset),
