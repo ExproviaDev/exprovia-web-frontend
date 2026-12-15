@@ -1,0 +1,132 @@
+{
+  "success": true,
+  "data": {
+    "slug": "ai-for-woocommerce",
+    "name": "AI for WooCommerce",
+    "group": "popular",
+    "tone": "p",
+    "icon": "cart",
+    "summary": "Shopping assistant, smart search and order help added to your WooCommerce store without a rebuild.",
+    "hero": {
+      "eyebrow": "Popular solution",
+      "heading": "Add AI to your WooCommerce store, without a rebuild.",
+      "intro": "A shopping assistant, smart search and order help connected to your WooCommerce catalogue, stock and orders, added to your existing theme in weeks.",
+      "highlights": [
+        "No rebuild",
+        "Live catalogue data",
+        "Measured impact"
+      ],
+      "stats": [
+        {
+          "value": "2–4 wks",
+          "label": "to launch"
+        },
+        {
+          "value": "24/7",
+          "label": "shopping help"
+        },
+        {
+          "value": "Live",
+          "label": "stock & prices"
+        },
+        {
+          "value": "A/B",
+          "label": "tested"
+        }
+      ]
+    },
+    "capabilities": {
+      "items": [
+        {
+          "icon": "chat",
+          "title": "Shopping assistant",
+          "description": "Helps shoppers find, compare and choose products from your real catalogue."
+        },
+        {
+          "icon": "search",
+          "title": "Smart search",
+          "description": "Natural-language search that understands sizes, budgets and use cases."
+        },
+        {
+          "icon": "refresh",
+          "title": "Order help",
+          "description": "Secure order tracking and returns answers through the WooCommerce API."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we deliver",
+      "heading": "From first call to a live system.",
+      "intro": "A fixed scope, weekly demos and a clear handover, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "description": "We map the workflow, agree a baseline and pick the first use case with the clearest return.",
+          "duration": "Week 1"
+        },
+        {
+          "title": "Prototype",
+          "description": "A working prototype on your real data, so you can try it before committing to the full build.",
+          "duration": "Weeks 2–3"
+        },
+        {
+          "title": "Build & integrate",
+          "description": "We connect your systems, add guardrails and test on real work with a small pilot group.",
+          "duration": "Weeks 3–8"
+        },
+        {
+          "title": "Launch & improve",
+          "description": "We roll out, measure against the baseline and keep tuning accuracy and running costs.",
+          "duration": "Ongoing"
+        }
+      ]
+    },
+    "results": {
+      "items": [
+        {
+          "value": "More",
+          "label": "shoppers finding the right product"
+        },
+        {
+          "value": "Fewer",
+          "label": "order-status emails"
+        },
+        {
+          "value": "Clear",
+          "label": "impact on conversion and order value"
+        }
+      ]
+    },
+    "serviceIds": [
+      "wordpress-woocommerce",
+      "shopping-assistant",
+      "smart-product-search"
+    ],
+    "faqs": {
+      "items": [
+        {
+          "question": "Will it slow down our site?",
+          "answer": "No. The assistant loads after your page content and runs on separate infrastructure."
+        }
+      ]
+    },
+    "related": [
+      "ecommerce-retail",
+      "grow-online-sales",
+      "ai-search-visibility"
+    ],
+    "cta": {
+      "heading": "Give your WooCommerce store an AI upgrade.",
+      "text": "Read our step-by-step guide, or talk to us about your store.",
+      "primary": {
+        "label": "Read the WooCommerce guide",
+        "href": "/insights/ai-shopping-assistant-woocommerce"
+      },
+      "highlights": [
+        "Free 30-minute call",
+        "Honest fit assessment",
+        "Costed next steps"
+      ]
+    }
+  }
+}

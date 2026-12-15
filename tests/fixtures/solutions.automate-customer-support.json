@@ -1,0 +1,210 @@
+{
+  "success": true,
+  "data": {
+    "slug": "automate-customer-support",
+    "name": "Automate customer support",
+    "group": "goal",
+    "tone": "s",
+    "icon": "chat",
+    "summary": "An assistant trained on your policies, products and past tickets answers routine questions across chat, email and WhatsApp.",
+    "hero": {
+      "eyebrow": "Goal: faster, cheaper support",
+      "heading": "Answer routine questions instantly. Escalate the rest with context.",
+      "intro": "An assistant trained on your own policies, products and past tickets answers routine questions across chat, email and WhatsApp. Complex cases go to your team with a full summary, so nobody has to ask twice.",
+      "highlights": [
+        "Chat, email & WhatsApp",
+        "Human handoff",
+        "Your helpdesk"
+      ],
+      "stats": [
+        {
+          "value": "24/7",
+          "label": "support coverage"
+        },
+        {
+          "value": "Seconds",
+          "label": "to first answer"
+        },
+        {
+          "value": "3–6 wks",
+          "label": "to launch"
+        },
+        {
+          "value": "Full",
+          "label": "context on every handoff"
+        }
+      ]
+    },
+    "challenges": {
+      "items": [
+        {
+          "title": "The same questions, every day",
+          "description": "Delivery, billing and how-to questions fill the queue and bury the urgent ones."
+        },
+        {
+          "title": "Customers wait too long",
+          "description": "Slow replies outside office hours hurt satisfaction and reviews."
+        },
+        {
+          "title": "Context gets lost on handoff",
+          "description": "Customers repeat themselves when a case moves between people or channels."
+        }
+      ]
+    },
+    "capabilities": {
+      "items": [
+        {
+          "icon": "chat",
+          "title": "Support assistant",
+          "description": "Answers from your help centre, policies and past tickets, in your tone of voice."
+        },
+        {
+          "icon": "handoff",
+          "title": "Smart handoff",
+          "description": "Passes complex or sensitive cases to the right person with a summary and suggested reply."
+        },
+        {
+          "icon": "connect",
+          "title": "Helpdesk integration",
+          "description": "Works inside Zendesk, Freshdesk, Intercom or Gorgias, with order and account lookups."
+        },
+        {
+          "icon": "chart",
+          "title": "Support insights",
+          "description": "Shows what customers ask most and which answers need better content."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we deliver",
+      "heading": "From first call to a live system.",
+      "intro": "A fixed scope, weekly demos and a clear handover, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "description": "We map the workflow, agree a baseline and pick the first use case with the clearest return.",
+          "duration": "Week 1"
+        },
+        {
+          "title": "Prototype",
+          "description": "A working prototype on your real data, so you can try it before committing to the full build.",
+          "duration": "Weeks 2–3"
+        },
+        {
+          "title": "Build & integrate",
+          "description": "We connect your systems, add guardrails and test on real work with a small pilot group.",
+          "duration": "Weeks 3–8"
+        },
+        {
+          "title": "Launch & improve",
+          "description": "We roll out, measure against the baseline and keep tuning accuracy and running costs.",
+          "duration": "Ongoing"
+        }
+      ]
+    },
+    "results": {
+      "items": [
+        {
+          "value": "24/7",
+          "label": "answers across every channel"
+        },
+        {
+          "value": "Fewer",
+          "label": "repeat tickets for your team"
+        },
+        {
+          "value": "Faster",
+          "label": "resolution on escalated cases"
+        }
+      ]
+    },
+    "serviceIds": [
+      "customer-support-automation",
+      "ai-chatbots",
+      "custom-ai-agents",
+      "sentiment-analysis"
+    ],
+    "faqs": {
+      "items": [
+        {
+          "question": "What if the assistant doesn’t know the answer?",
+          "answer": "It says so and hands the conversation to your team with a summary, rather than guessing."
+        },
+        {
+          "question": "Can it take actions like refunds?",
+          "answer": "Yes, within rules you set. We usually start with lookups and add actions, with approval steps, once accuracy is proven."
+        }
+      ]
+    },
+    "related": [
+      "support-agent-24-7",
+      "ecommerce-retail",
+      "cut-manual-work"
+    ],
+    "cta": {
+      "heading": "Give customers answers in seconds.",
+      "text": "Share your top support questions and we’ll show how many an assistant can resolve.",
+      "primary": {
+        "label": "Book a free consultation",
+        "href": "/#contact"
+      },
+      "highlights": [
+        "Free 30-minute call",
+        "Honest fit assessment",
+        "Costed next steps"
+      ]
+    },
+    "demo": {
+      "heading": "Answers your customers can trust.",
+      "scenarios": [
+        {
+          "label": "Policy question",
+          "channel": "Website chat",
+          "messages": [
+            {
+              "from": "customer",
+              "text": "Can I change my plan in the middle of the month?"
+            },
+            {
+              "from": "system",
+              "text": "Answer from Help Center › Billing"
+            },
+            {
+              "from": "agent",
+              "text": "Yes. Upgrades apply straight away and you pay the difference; downgrades start on your next billing date."
+            }
+          ],
+          "outcome": "Resolved · answer cited from your help centre"
+        },
+        {
+          "label": "Hand-off to a person",
+          "channel": "Email",
+          "messages": [
+            {
+              "from": "customer",
+              "text": "I was charged twice this month."
+            },
+            {
+              "from": "agent",
+              "text": "Sorry about that. I can see two charges on 3 March, so I am passing this to billing with the details."
+            },
+            {
+              "from": "system",
+              "text": "Escalated to Billing · summary attached"
+            }
+          ],
+          "outcome": "Escalated with full context in 20 seconds"
+        }
+      ]
+    },
+    "testimonial": {
+      "quote": "Our queue halved in the first month, and the team finally has time for the conversations that need a person.",
+      "name": "Grace Okafor",
+      "role": "Head of Customer Care, Lumora Clinics",
+      "metric": {
+        "value": "52%",
+        "label": "fewer tickets reaching the team"
+      }
+    }
+  }
+}

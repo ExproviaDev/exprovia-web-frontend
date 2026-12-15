@@ -1,0 +1,189 @@
+{
+  "success": true,
+  "data": {
+    "slug": "ai-lead-qualification",
+    "name": "AI lead qualification",
+    "group": "popular",
+    "featured": true,
+    "tone": "p",
+    "icon": "target",
+    "summary": "An agent that asks your qualifying questions, scores every lead and books the best ones into your calendar.",
+    "hero": {
+      "eyebrow": "Popular solution",
+      "heading": "Every lead qualified in minutes, not days.",
+      "intro": "An AI agent that talks to every new lead, asks your qualifying questions, scores them against your ideal customer and books the best ones straight into your sales calendar.",
+      "highlights": [
+        "Your questions",
+        "Lead scores",
+        "Auto-booking"
+      ],
+      "stats": [
+        {
+          "value": "< 30 sec",
+          "label": "response to new leads"
+        },
+        {
+          "value": "24/7",
+          "label": "qualification"
+        },
+        {
+          "value": "2–4 wks",
+          "label": "to launch"
+        },
+        {
+          "value": "CRM",
+          "label": "updated automatically"
+        }
+      ]
+    },
+    "capabilities": {
+      "items": [
+        {
+          "icon": "chat",
+          "title": "Conversational qualification",
+          "description": "Natural conversations on chat, WhatsApp or phone that collect budget, timing and needs."
+        },
+        {
+          "icon": "chart",
+          "title": "Scoring & routing",
+          "description": "Scores each lead and routes it to the right rep or nurture sequence."
+        },
+        {
+          "icon": "calendar",
+          "title": "Meeting booking",
+          "description": "Books qualified leads into calendars with reminders to cut no-shows."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we deliver",
+      "heading": "From first call to a live system.",
+      "intro": "A fixed scope, weekly demos and a clear handover, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "description": "We map the workflow, agree a baseline and pick the first use case with the clearest return.",
+          "duration": "Week 1"
+        },
+        {
+          "title": "Prototype",
+          "description": "A working prototype on your real data, so you can try it before committing to the full build.",
+          "duration": "Weeks 2–3"
+        },
+        {
+          "title": "Build & integrate",
+          "description": "We connect your systems, add guardrails and test on real work with a small pilot group.",
+          "duration": "Weeks 3–8"
+        },
+        {
+          "title": "Launch & improve",
+          "description": "We roll out, measure against the baseline and keep tuning accuracy and running costs.",
+          "duration": "Ongoing"
+        }
+      ]
+    },
+    "results": {
+      "items": [
+        {
+          "value": "Seconds",
+          "label": "to engage every lead"
+        },
+        {
+          "value": "More",
+          "label": "sales time with ready buyers"
+        },
+        {
+          "value": "Complete",
+          "label": "lead data in your CRM"
+        }
+      ]
+    },
+    "serviceIds": [
+      "lead-scoring",
+      "ai-chatbots",
+      "crm-erp-automation"
+    ],
+    "faqs": {
+      "items": [
+        {
+          "question": "Can we use our own qualifying criteria?",
+          "answer": "Yes. We build the questions and scoring with your sales team and refine them on real conversations."
+        }
+      ]
+    },
+    "related": [
+      "lead-generation",
+      "real-estate-hospitality",
+      "support-agent-24-7"
+    ],
+    "cta": {
+      "heading": "Let AI qualify while your team sells.",
+      "text": "Share your sales process and we’ll design the qualification flow around it.",
+      "primary": {
+        "label": "Book a free consultation",
+        "href": "/#contact"
+      },
+      "highlights": [
+        "Free 30-minute call",
+        "Honest fit assessment",
+        "Costed next steps"
+      ]
+    },
+    "demo": {
+      "heading": "From first message to booked meeting.",
+      "scenarios": [
+        {
+          "label": "Qualified lead",
+          "channel": "Website chat",
+          "messages": [
+            {
+              "from": "customer",
+              "text": "We need a CRM setup for our 25-person sales team."
+            },
+            {
+              "from": "system",
+              "text": "Score 86/100 · budget and timeline fit"
+            },
+            {
+              "from": "agent",
+              "text": "That is a great fit. Alex leads our CRM projects and has Tuesday 2pm free. Shall I book it?"
+            },
+            {
+              "from": "customer",
+              "text": "Tuesday works."
+            }
+          ],
+          "outcome": "Meeting booked · lead synced to the CRM"
+        },
+        {
+          "label": "Not a fit yet",
+          "channel": "WhatsApp",
+          "messages": [
+            {
+              "from": "customer",
+              "text": "It's just me, with about 10 leads a month."
+            },
+            {
+              "from": "system",
+              "text": "Score 34/100 · moved to nurture"
+            },
+            {
+              "from": "agent",
+              "text": "Our builds suit larger teams, so I have sent you our free lead-handling checklist instead."
+            }
+          ],
+          "outcome": "Nurtured politely · no rep time spent"
+        }
+      ]
+    },
+    "testimonial": {
+      "quote": "Reps now spend their day with real buyers instead of chasing people who were never going to buy.",
+      "name": "Marcus Bell",
+      "role": "VP Sales, Orbitly",
+      "metric": {
+        "value": "41%",
+        "label": "more meetings with qualified buyers"
+      }
+    }
+  }
+}

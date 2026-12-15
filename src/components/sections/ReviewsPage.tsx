@@ -4,7 +4,7 @@ import { anchors, pages } from "@/config/routes"
 import type {
   clientCountries as ClientCountries,
   reviewThemes as ReviewThemes,
-} from "@/mocks/reviews.mock"
+} from "@/content/reviews"
 import { ClientMap } from "@/components/widgets/ClientMap"
 import type { CursorPage, Review, ReviewSummary } from "@/types/api.types"
 import { cn } from "@/utils/cn"
@@ -55,7 +55,7 @@ export function ReviewsPage({
 }) {
   const reviews = firstPage.items
   const featured = reviews.find(({ featured }) => featured) ?? reviews[0]
-  // The live count is a whole number; the mock one reads "593+".
+  // The count is a whole number; anything else is not used as the total.
   const total =
     summary && /^\d+$/.test(summary.count) ? Number(summary.count) : undefined
   const byId = new Map(reviews.map((review) => [review.id, review]))

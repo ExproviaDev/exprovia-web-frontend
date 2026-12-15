@@ -8,8 +8,8 @@ import {
   clientCountries,
   companyPrinciples,
   engagementModels,
-} from "@/mocks/company.mock"
-import type { ServicePillar } from "@/types/api.types"
+} from "@/content/company"
+import type { ReviewSummary, ServicePillar } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import styles from "./CompanyPage.module.css"
 import shared from "./WorkPage.module.css"
@@ -35,9 +35,12 @@ function Arrow() {
 export function CompanyPage({
   pillars,
   clients,
+  summary,
 }: {
   pillars: readonly ServicePillar[]
   clients: readonly string[]
+  /** GET /reviews/summary; null leaves the review figures out. */
+  summary: ReviewSummary | null
 }) {
   return (
     <main id="main" tabIndex={-1} className={shared.page}>
@@ -70,14 +73,18 @@ export function CompanyPage({
                 work off growing businesses, and we stay to keep it working.
               </p>
               <dl className={shared.heroStats}>
-                <div>
-                  <dt>593+</dt>
-                  <dd>client reviews</dd>
-                </div>
-                <div>
-                  <dt>4.9★</dt>
-                  <dd>average rating</dd>
-                </div>
+                {summary && (
+                  <>
+                    <div>
+                      <dt>{summary.count}</dt>
+                      <dd>client review{summary.count === "1" ? "" : "s"}</dd>
+                    </div>
+                    <div>
+                      <dt>{summary.average}★</dt>
+                      <dd>average rating</dd>
+                    </div>
+                  </>
+                )}
                 <div>
                   <dt>{clientCountries.length}</dt>
                   <dd>countries served</dd>
@@ -225,16 +232,18 @@ export function CompanyPage({
               </ul>
             </div>
             <div className={styles.clientPanel}>
-              <dl className={styles.clientStats}>
-                <div>
-                  <dt>593+</dt>
-                  <dd>client reviews</dd>
-                </div>
-                <div>
-                  <dt>4.9★</dt>
-                  <dd>average rating</dd>
-                </div>
-              </dl>
+              {summary && (
+                <dl className={styles.clientStats}>
+                  <div>
+                    <dt>{summary.count}</dt>
+                    <dd>client review{summary.count === "1" ? "" : "s"}</dd>
+                  </div>
+                  <div>
+                    <dt>{summary.average}★</dt>
+                    <dd>average rating</dd>
+                  </div>
+                </dl>
+              )}
               {clients.length > 0 && (
                 <>
                   <p className={styles.clientLabel}>

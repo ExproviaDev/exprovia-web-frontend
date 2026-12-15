@@ -32,7 +32,7 @@ test("header Company link opens the company page", async ({ page }) => {
     .locator("#mission")
     .getByRole("link", { name: /AI Commerce/ })
     .click()
-  await expect(page).toHaveURL(/\/services\/category\/ai-commerce$/)
+  await expect(page).toHaveURL(/\/services\/ai-commerce$/)
 
   // The footer links here too.
   await page.goto("/")

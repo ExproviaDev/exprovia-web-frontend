@@ -1,17 +1,26 @@
 /**
  * Writes the JSON Schema files in docs/project from the zod contract in
- * src/schemas/projectPage.schema.ts, and checks that the mock projects and
+ * src/schemas/projectPage.schema.ts, and checks that the fixture projects and
  * the example still parse. Run with `npm run schema:project` after changing
  * either.
  */
 import { readFileSync, writeFileSync } from "node:fs"
 import { z } from "zod"
-import { projects } from "../src/mocks/projects.mock.ts"
 import {
   projectPageSchema,
   projectSchema,
 } from "../src/schemas/projectPage.schema.ts"
 import { zodToJsonSchema } from "./zodToJsonSchema.mts"
+
+/** The `data` of a saved API response in tests/fixtures. */
+const fixture = (name: string): unknown =>
+  (
+    JSON.parse(readFileSync(`tests/fixtures/${name}.json`, "utf8")) as {
+      data: unknown
+    }
+  ).data
+
+const projects = fixture("work.all") as { id: string }[]
 
 const files = [
   {
@@ -49,7 +58,7 @@ const example: unknown = JSON.parse(
 )
 const records: [string, unknown][] = [
   ...projects.map((project): [string, unknown] => [
-    `mock "${String(project.id)}"`,
+    `fixture "${String(project.id)}"`,
     project,
   ]),
   ["docs/project/example.json", example],

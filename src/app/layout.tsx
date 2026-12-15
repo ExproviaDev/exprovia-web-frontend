@@ -7,10 +7,12 @@ import { Navbar } from "@/components/layout/Navbar"
 import { Footer } from "@/components/layout/Footer"
 import { AiChatbotWidget } from "@/components/widgets/AiChatbotWidget"
 import { SmoothScroll } from "@/components/ui/SmoothScroll"
+import { footerRating } from "@/content/site"
 import {
   getBootstrapData,
   getFooterColumns,
   getMegaMenus,
+  getReviewSummary,
 } from "@/services/contentService"
 import { isApiConfigured } from "@/services/apiClient"
 import { withServiceMenu } from "@/services/serviceCategoryService"
@@ -44,9 +46,17 @@ export default async function RootLayout({
   const { navigation: bootstrapNavigation } = await getBootstrapData()
   // The Services and Solutions mega menus always come from the API; see
   // src/services/serviceCategoryService.ts and solutionMenuService.ts.
-  const navigation = await withSolutionMenu(
-    await withServiceMenu(bootstrapNavigation),
-  )
+  const [navigation, summary] = await Promise.all([
+    withServiceMenu(bootstrapNavigation).then(withSolutionMenu),
+    getReviewSummary(),
+  ])
+  // The footer's Services and Industries links and its rating come from the
+  // API too.
+  const columns = await getFooterColumns(navigation)
+  const footer = navigation.footer && {
+    ...navigation.footer,
+    rating: footerRating(summary),
+  }
   return (
     <html lang="en" className={outfit.variable}>
       <body suppressHydrationWarning>
@@ -55,10 +65,7 @@ export default async function RootLayout({
         </a>
         <Navbar menus={getMegaMenus(navigation)} navigation={navigation} />
         {children}
-        <Footer
-          footer={navigation.footer}
-          columns={getFooterColumns(navigation)}
-        />
+        <Footer footer={footer} columns={columns} />
         <AiChatbotWidget />
         <SmoothScroll />
       </body>

@@ -1,7 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { Fragment, type CSSProperties, type ReactNode } from "react"
-import { pages, paths } from "@/config/routes"
+import { pages } from "@/config/routes"
 import { site } from "@/config/site"
 import { JsonLd } from "@/components/ui/JsonLd"
 import { cn } from "@/utils/cn"
@@ -108,11 +108,14 @@ function integrationSpans(count: number) {
 
 export function ServiceDetailPage({
   service,
+  path,
   demo,
   visual,
   category,
 }: {
   service: ServiceDetail
+  /** The page's own URL, /services/{category}/{service}. */
+  path: string
   /** Interactive preview shown beside the hero copy. */
   demo?: ReactNode
   /** Illustration of the service's category, when it has no image or demo. */
@@ -135,7 +138,6 @@ export function ServiceDetailPage({
     faq,
     cta,
   } = service
-  const path = paths.service(service.slug)
   const navigation = navigationFor(service)
   const primary = hero.primary ?? cta
   // Beside the hero copy: the page's own picture, else its chat demo, else

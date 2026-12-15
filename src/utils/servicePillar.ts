@@ -21,7 +21,7 @@ export function toServicePillars(
   {
     servicePages,
   }: {
-    /** Slugs of service pages the site can render at /services/{slug}. */
+    /** Slugs of service pages the site can render at /services/{category}/{slug}. */
     servicePages: ReadonlySet<string>
   },
 ): ServicePillar[] {

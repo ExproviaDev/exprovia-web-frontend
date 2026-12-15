@@ -3,21 +3,13 @@
 import { cache } from "react"
 import { z } from "zod"
 import { anchors, pages, paths } from "@/config/routes"
-import { bootstrapMock } from "@/mocks/bootstrap.mock"
-import { caseStudies } from "@/mocks/caseStudies.mock"
-import { locations } from "@/mocks/locations.mock"
-import { projects } from "@/mocks/projects.mock"
-import { reviewSummary, reviews } from "@/mocks/reviews.mock"
-import { serviceCatalog, serviceGoals } from "@/mocks/serviceCatalog.mock"
-import { serviceCategoryDetails } from "@/mocks/serviceCategoryDetails.mock"
-import { serviceDetails } from "@/mocks/serviceDetails.mock"
-import { solutionGroups, solutions } from "@/mocks/solutions.mock"
+import { siteContent } from "@/content/site"
 import type {
   BootstrapResponse,
   CursorPage,
   CaseStudy,
   CaseStudySummary,
-  FeaturedService,
+  FooterNavigation,
   LocationPageResponse,
   MegaMenu,
   Project,
@@ -63,155 +55,16 @@ import {
   type InsightCategoryItem,
 } from "@/schemas/insight.schema"
 import { ApiError, apiClient, isApiConfigured } from "./apiClient"
-import { isLive } from "./contentSource"
 
-const implementedLinks = new Set<string>([
-  "/",
-  ...Object.values(anchors),
-  ...Object.values(pages),
-  // Category pages, and (older links) the cards on /services.
-  ...serviceCatalog.flatMap(({ id, services }) => [
-    paths.serviceCategory(id),
-    paths.catalog(id),
-    ...services.map((service) => paths.catalog(service.id)),
-  ]),
-])
 /**
- * Service categories are backend content too (GET /service-categories), so
- * links to any well-formed /services/category/{slug}, with an optional
- * #service anchor, are accepted.
+ * The site's own header, footer and homepage copy (src/content/site.ts). The
+ * API's GET /bootstrap sends none of it; the menus, footer links and review
+ * figures in it come from the API (see withServiceMenu, withSolutionMenu,
+ * getFooterColumns and getReviewSummary).
  */
-const serviceCategoryLink =
-  /^\/services\/category\/[a-z][a-z0-9-]*(?:#[a-z0-9-]+)?$/
-/**
- * Solution pages and groups are backend content, so links to any well-formed
- * /solutions/{slug} or /solutions#{anchor} are accepted.
- */
-const solutionLink = /^\/solutions(?:\/|#)[a-z][a-z0-9-]*$/
-const href = z
-  .string()
-  .refine(
-    (path) =>
-      implementedLinks.has(path) ||
-      solutionLink.test(path) ||
-      serviceCategoryLink.test(path),
-    "Expected a published route or homepage anchor",
-  )
-const image = z
-  .string()
-  .refine(
-    (src) => /^\/(?!\/)|^https:\/\//.test(src),
-    "Expected a local image or HTTPS URL",
-  )
-const link = z.object({ label: z.string(), href })
-const navigationItem = link.extend({
-  id: z.string(),
-  description: z.string().optional(),
-  icon: z.string().optional(),
-  badge: z.string().optional(),
-})
-const tone = z.enum(["p", "s", "t"])
-const group = z.enum(["services", "solutions"])
-const menuCategory = z.object({
-  id: z.string(),
-  category_title: z.string(),
-  items: z.array(navigationItem),
-  menu: group.optional(),
-  tone: tone.optional(),
-  icon: z.string().optional(),
-  href: href.optional(),
-  view_all: link.optional(),
-})
-const menuFeature = z.object({
-  href,
-  image,
-  alt: z.string(),
-  eyebrow: z.string(),
-  title: z.string(),
-  text: z.string(),
-  cta: z.string(),
-})
-const footer = z.object({
-  columns: z.array(z.object({ title: z.string(), links: z.array(link) })),
-  consultation: link,
-  chat: link,
-  contacts: z.array(
-    link.extend({ detail: z.string(), kind: z.enum(["calendar", "chat"]) }),
-  ),
-  rating: link,
-})
-const featuredService = z.object({
-  id: z.string(),
-  title: z.string(),
-  description: z.string(),
-  features: z.array(z.string()),
-  href,
-  tone,
-  visual: z
-    .enum(["agents", "web", "commerce", "integration", "growth", "operations"])
-    .optional(),
-})
-
-const bootstrapSchema = z.object({
-  navigation: z.object({
-    mega_menu: z.array(menuCategory),
-    quick_links: z.array(navigationItem),
-    menu_labels: z.partialRecord(group, z.string()).optional(),
-    menu_features: z.partialRecord(group, menuFeature).optional(),
-    menu_footers: z
-      .partialRecord(group, z.object({ text: z.string(), link }))
-      .optional(),
-    header_actions: z.object({ consultation: link, chat: link }).optional(),
-    footer: footer.optional(),
-  }),
-  homepage: z.object({
-    hero_title: z.string(),
-    hero_subtitle: z.string(),
-    hero_stats: z.array(
-      z.object({
-        id: z.string(),
-        label: z.string(),
-        value: z.string(),
-        description: z.string(),
-      }),
-    ),
-    trusted_logos: z.array(
-      z
-        .object({
-          id: z.string(),
-          company_name: z.string(),
-          logo_url: z.union([z.literal(""), image]),
-          width: z.number().int().nonnegative(),
-          height: z.number().int().nonnegative(),
-        })
-        .refine(
-          (logo) => !logo.logo_url || (logo.width > 0 && logo.height > 0),
-        ),
-    ),
-    featured_service_ids: z.array(z.string()),
-    featured_services: z.array(featuredService).optional(),
-    hero_actions: z
-      .object({ consultation: link, secondary: link, reviews: link })
-      .optional(),
-    trust_label: z.string().optional(),
-  }),
-})
-
-const serviceSummary = z.object({
-  id: z.string(),
-  title: z.string(),
-  short_description: z.string(),
-  features: z.array(z.string()),
-})
-
-export const getBootstrapData = cache(async (): Promise<BootstrapResponse> => {
-  if (process.env.NEXT_PUBLIC_USE_MOCK !== "false") return bootstrapMock
-  const data = await apiClient<unknown>("/bootstrap", { tags: ["bootstrap"] })
-  const parsed = bootstrapSchema.safeParse(data)
-  if (!parsed.success)
-    throw new Error("Invalid bootstrap response", { cause: parsed.error })
-  return parsed.data
-})
+export const getBootstrapData = cache(
+  async (): Promise<BootstrapResponse> => siteContent,
+)
 
 export function getMegaMenus(
   navigation: BootstrapResponse["navigation"],
@@ -248,49 +101,44 @@ export function getMegaMenus(
   return menus.filter((menu) => menu.columns.length > 0)
 }
 
-export async function getFeaturedServices(
-  homepage: BootstrapResponse["homepage"],
-): Promise<FeaturedService[]> {
-  if (homepage.featured_service_ids.length === 0) return []
-  const inline = homepage.featured_services ?? []
-  const cards = new Map(inline.map((card) => [card.id, card]))
-  if (homepage.featured_service_ids.some((id) => !cards.has(id))) {
-    const data = await apiClient<unknown>("/services", { tags: ["services"] })
-    const parsed = z.array(serviceSummary).safeParse(data)
-    if (!parsed.success)
-      throw new Error("Invalid services response", { cause: parsed.error })
-    for (const service of parsed.data) {
-      if (cards.has(service.id)) continue
-      cards.set(service.id, {
-        id: service.id,
-        title: service.title,
-        description: service.short_description,
-        features: service.features,
-        href: pages.services,
-        tone: "p",
-      })
-    }
-  }
-  return homepage.featured_service_ids.map((id) => {
-    const card = cards.get(id)
-    if (!card) throw new Error(`Featured service missing from content: ${id}`)
-    return card
-  })
-}
+/** How many industries the footer lists. */
+const FOOTER_INDUSTRIES = 6
 
-export function getFooterColumns(navigation: BootstrapResponse["navigation"]) {
-  return (
-    navigation.footer?.columns ?? [
-      { title: "Explore", links: navigation.quick_links },
-    ]
+/**
+ * The footer columns: the service categories of the Services menu and the
+ * first industries of GET /solutions (both from the API), then the site's
+ * own columns. An empty column is left out.
+ */
+export async function getFooterColumns(
+  navigation: BootstrapResponse["navigation"],
+): Promise<FooterNavigation["columns"]> {
+  const services = navigation.mega_menu.flatMap((column) =>
+    column.menu === "services" && column.href
+      ? [{ label: column.category_title, href: column.href }]
+      : [],
   )
+  const groups = await getSolutionCatalog().catch((error: unknown) => {
+    console.error("[footer] Could not load the industries.", error)
+    return []
+  })
+  const industries = (
+    groups.find((group) => group.id === "industry")?.solutions ?? []
+  )
+    .slice(0, FOOTER_INDUSTRIES)
+    .map(({ name, slug }) => ({ label: name, href: paths.solution(slug) }))
+  return [
+    { title: "Services", links: services },
+    { title: "Industries", links: industries },
+    ...(navigation.footer?.columns ?? [
+      { title: "Explore", links: navigation.quick_links },
+    ]),
+  ].filter((column) => column.links.length > 0)
 }
 
 // ───────── Service detail pages ─────────
 // Live: GET /service-pages (published index) and GET /service-pages/{slug}
-// (full page, 404 when unpublished). Mock: src/mocks/serviceDetails.mock.ts.
-// Both go through servicePageSchema, so mock and live data are normalised the
-// same way and empty sections are removed before rendering.
+// (full page, 404 when unpublished), validated by servicePageSchema, which
+// removes empty sections before rendering. Without a site key there are none.
 // Revalidate with the "service-pages" tag, or "service-page:<slug>" for one.
 
 function parseServicePage(data: unknown, source: string): ServiceDetail {
@@ -305,13 +153,11 @@ function parseServicePage(data: unknown, source: string): ServiceDetail {
 /**
  * Published service pages, for static params, the sitemap and deciding which
  * service links may open a page.
- * Live (LIVE_CONTENT includes "service-pages"): GET /service-pages.
- * Otherwise: the mock pages in src/mocks/serviceDetails.mock.ts.
+ * GET /service-pages.
  */
 export const getServicePageIndex = cache(
   async (): Promise<readonly ServicePageSummary[]> => {
-    if (!isLive("service-pages"))
-      return serviceDetails.map(({ slug, name }) => ({ slug, name }))
+    if (!isApiConfigured()) return []
     const data = unwrapApiData(
       await apiClient<unknown>("/service-pages", {
         tags: ["service-pages"],
@@ -330,15 +176,11 @@ export const getServicePageIndex = cache(
 
 /**
  * One published service page, or undefined when it does not exist (404).
- * Live: GET /service-pages/{slug}. Otherwise: the mock pages.
+ * GET /service-pages/{slug}.
  */
 export const getServiceDetail = cache(
   async (slug: string): Promise<ServiceDetail | undefined> => {
-    if (!isLive("service-pages")) {
-      const record = serviceDetails.find((service) => service.slug === slug)
-      return record && parseServicePage(record, `mock "${slug}"`)
-    }
-    if (!/^[a-z][a-z0-9-]*$/.test(slug)) return undefined
+    if (!/^[a-z][a-z0-9-]*$/.test(slug) || !isApiConfigured()) return undefined
     try {
       const endpoint = `/service-pages/${slug}` as const
       const data = unwrapApiData(
@@ -348,18 +190,7 @@ export const getServiceDetail = cache(
         }),
         endpoint,
       )
-      const page = parseServicePage(data, endpoint)
-      if (page.chatScenarios) return page
-      // The API sends no chat demo yet: a page the site already knows keeps
-      // the demo from its mock (the AI chatbots page).
-      const mock = serviceDetails.find((record) => record.slug === slug)
-      return mock
-        ? {
-            ...page,
-            chatScenarios: parseServicePage(mock, `mock "${slug}"`)
-              .chatScenarios,
-          }
-        : page
+      return parseServicePage(data, endpoint)
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) return undefined
       throw error
@@ -367,15 +198,11 @@ export const getServiceDetail = cache(
   },
 )
 
-// Case studies and location pages use contract-validated mocks in mock mode
-// and API responses when live content is enabled.
-
 // ───────── Case studies ─────────
-// Live (LIVE_CONTENT includes "case-studies"): GET /case-studies (published
-// index) and GET /case-studies/{slug} (full page, 404 when unpublished). A
-// case study published later renders on its first visit (dynamicParams), so
-// it needs no rebuild. Mock: src/mocks/caseStudies/*.json.
-// Both go through caseStudyPageSchema. Revalidate with the "case-studies"
+// GET /case-studies (published index) and GET /case-studies/{slug} (full
+// page, 404 when unpublished). A case study published later renders on its
+// first visit (dynamicParams), so it needs no rebuild. Pages go through
+// caseStudyPageSchema. Revalidate with the "case-studies"
 // tag, or "case-study:<slug>" for one page.
 
 function parseCaseStudy(data: unknown, source: string): CaseStudy {
@@ -390,14 +217,11 @@ function parseCaseStudy(data: unknown, source: string): CaseStudy {
 /** Published case studies, for listings, the sitemap and static params. */
 export const getCaseStudies = cache(
   async (): Promise<readonly CaseStudySummary[]> => {
-    const data = isLive("case-studies")
-      ? unwrapApiData(
-          await apiClient<unknown>("/case-studies", {
-            tags: ["case-studies"],
-          }),
-          "/case-studies",
-        )
-      : caseStudies
+    if (!isApiConfigured()) return []
+    const data = unwrapApiData(
+      await apiClient<unknown>("/case-studies", { tags: ["case-studies"] }),
+      "/case-studies",
+    )
     const parsed = z.array(caseStudySummarySchema).safeParse(data)
     if (!parsed.success)
       throw new Error("Invalid case study index", {
@@ -410,19 +234,7 @@ export const getCaseStudies = cache(
 /** One published case study, or undefined when it does not exist. */
 export const getCaseStudy = cache(
   async (slug: string): Promise<CaseStudy | undefined> => {
-    if (!/^[a-z][a-z0-9-]*$/.test(slug)) return undefined
-    if (!isLive("case-studies")) {
-      const record: unknown = caseStudies.find(
-        (study) =>
-          typeof study === "object" &&
-          study !== null &&
-          "slug" in study &&
-          study.slug === slug,
-      )
-      return record === undefined
-        ? undefined
-        : parseCaseStudy(record, `mock "${slug}"`)
-    }
+    if (!/^[a-z][a-z0-9-]*$/.test(slug) || !isApiConfigured()) return undefined
     const endpoint = `/case-studies/${slug}` as const
     try {
       const response = await apiClient<unknown>(endpoint, {
@@ -436,6 +248,11 @@ export const getCaseStudy = cache(
   },
 )
 
+// ───────── Locations ─────────
+// The API publishes no location pages yet (GET /locations is empty), so
+// every /locations/{slug} is a 404 and none is in the sitemap.
+const locations: readonly LocationPageResponse[] = []
+
 export const getLocations = cache(
   async (): Promise<readonly LocationPageResponse[]> => locations,
 )
@@ -447,9 +264,7 @@ export const getLocation = cache(
 
 // ───────── Work (projects) ─────────
 // The site has no /work pages: only the homepage "Selected work" cards.
-// Live (LIVE_CONTENT includes "work"): GET /work?featured=true.
-// Mock: the featured cards in src/mocks/projects.mock.ts. A malformed card
-// is skipped with a warning. Responses refresh every 5 minutes, like the
+// GET /work?featured=true. A malformed card is skipped with a warning. Responses refresh every 5 minutes, like the
 // backend cache, or at once with the "work" tag.
 
 const workRevalidate = 300
@@ -486,20 +301,17 @@ async function fetchProjects(endpoint: `/${string}`): Promise<Project[]> {
 /** The homepage "Selected work" cards. */
 export const getFeaturedProjects = cache(
   async (): Promise<readonly Project[]> =>
-    isLive("work")
-      ? fetchProjects("/work?featured=true")
-      : parseProjects(projects, "src/mocks/projects.mock.ts").filter(
-          ({ featured }) => featured,
-        ),
+    isApiConfigured() ? fetchProjects("/work?featured=true") : [],
 )
 
 /**
  * Every service category with its services: GET /service-categories.
- * Feeds the /services page when "service-categories" is live. Malformed
- * categories are skipped with a warning; a failed request throws.
+ * Feeds /services and the category pages. Malformed categories are skipped
+ * with a warning; a failed request throws. Without a site key there are none.
  */
 export const getAllServiceCategories = cache(
   async (): Promise<readonly ServiceCategory[]> => {
+    if (!isApiConfigured()) return []
     const endpoint = "/service-categories"
     const response = await apiClient<unknown>(endpoint, {
       tags: ["service-categories"],
@@ -520,52 +332,59 @@ ${z.prettifyError(parsed.error)}`,
 )
 
 /**
- * The /services catalog.
- *
- * - Live ("service-categories"): one capability per API category, one card
- *   per service (see src/utils/servicePillar.ts).
- * - Otherwise: the mock catalog.
+ * The /services catalog: one capability per API category, one card per
+ * service (see src/utils/servicePillar.ts).
  *
  * A service links to its own page only when that page is published, so a
  * card never opens a 404.
  */
 export const getServiceCatalog = cache(
   async (): Promise<readonly ServicePillar[]> => {
-    if (isLive("service-categories")) {
-      const [categories, servicePages] = await Promise.all([
-        getAllServiceCategories(),
-        getServicePageIndex(),
-      ])
-      return toServicePillars(categories, {
-        servicePages: new Set(servicePages.map(({ slug }) => slug)),
-      })
-    }
-    if (!isLive("service-pages")) return serviceCatalog
-    const published = new Set(
-      (await getServicePageIndex()).map(({ slug }) => slug),
-    )
-    return serviceCatalog.map((pillar) => ({
-      ...pillar,
-      services: pillar.services.map((service) =>
-        service.slug && !published.has(service.slug)
-          ? { ...service, slug: undefined }
-          : service,
-      ),
-    }))
+    const [categories, servicePages] = await Promise.all([
+      getAllServiceCategories(),
+      getServicePageIndex(),
+    ])
+    return toServicePillars(categories, {
+      servicePages: new Set(servicePages.map(({ slug }) => slug)),
+    })
+  },
+)
+
+/**
+ * The category that lists a service (its id on /services and in the
+ * service's URL), or undefined when none does.
+ */
+export const getServiceCategoryId = cache(
+  async (slug: string): Promise<string | undefined> =>
+    (await getServiceCatalog()).find(({ services }) =>
+      services.some(({ id }) => id === slug),
+    )?.id,
+)
+
+/**
+ * A published service page's URL, /services/{category}/{slug}, or undefined
+ * when it has no page or no category lists it.
+ */
+export const getServicePath = cache(
+  async (slug: string): Promise<string | undefined> => {
+    const [index, category] = await Promise.all([
+      getServicePageIndex(),
+      getServiceCategoryId(slug),
+    ])
+    return category && index.some((page) => page.slug === slug)
+      ? paths.service(category, slug)
+      : undefined
   },
 )
 
 /**
  * The Overview of one category page: the `details` of
- * GET /service-categories/{slug} when live. Until the API sends them (or when
- * they are invalid, or the call fails), the text in
- * src/mocks/serviceCategoryDetails.mock.ts for that slug, if any; otherwise
- * undefined and the page shows no Overview.
+ * GET /service-categories/{slug}. Undefined (no Overview) until the API sends
+ * them, or when they are invalid or the call fails.
  */
 export const getServiceCategoryDetails = cache(
   async (slug: string): Promise<ServiceCategoryDetails | undefined> => {
-    const fallback = serviceCategoryDetails[slug]
-    if (!isLive("service-categories")) return fallback
+    if (!isApiConfigured()) return undefined
     const endpoint = `/service-categories/${encodeURIComponent(slug)}` as const
     try {
       const data = unwrapApiData(
@@ -579,29 +398,24 @@ export const getServiceCategoryDetails = cache(
         data && typeof data === "object"
           ? (data as { details?: unknown })
           : undefined
-      return optionalCategoryDetails.parse(record?.details) ?? fallback
+      return optionalCategoryDetails.parse(record?.details)
     } catch (error) {
       if (!(error instanceof ApiError && error.status === 404)) {
         console.warn(`[service-categories] ${endpoint} failed:`, error)
       }
-      return fallback
+      return undefined
     }
   },
 )
 
-/**
- * Service finder goals: live, one per API category (pointing at its
- * services); otherwise the mock goals.
- */
+/** Service finder goals: one per API category, pointing at its services. */
 export const getServiceGoals = cache(
   async (): Promise<readonly ServiceGoal[]> =>
-    isLive("service-categories")
-      ? toServiceGoals(await getAllServiceCategories())
-      : serviceGoals,
+    toServiceGoals(await getAllServiceCategories()),
 )
 
 // ───────── Insights ─────────
-// Always from the API (there is no mock), as the backend serves them:
+// From the API, as the backend serves it:
 // - GET /insights: published articles, newest first (cards only).
 // - GET /insights/{slug}: one full article, 404 when not published.
 // - GET /insight-categories: topic labels and card tags, in admin order.
@@ -641,7 +455,11 @@ async function fetchCursorPage(
       ? (response as { meta?: unknown }).meta
       : undefined,
   )
-  return { data, nextCursor: meta.success ? meta.data.nextCursor : null, endpoint }
+  return {
+    data,
+    nextCursor: meta.success ? meta.data.nextCursor : null,
+    endpoint,
+  }
 }
 
 /** The API refused the cursor (a 400 naming it): start again from page 1. */
@@ -837,12 +655,11 @@ export const getInsight = cache(
 )
 
 // ───────── Solutions ─────────
-// Live (LIVE_CONTENT includes "solutions"):
 // - GET /solutions: every published group with its solution cards. Feeds
 //   /solutions, the Solutions menu links, the sitemap and static params.
 // - GET /solutions?featured=true: the featured groups for the homepage.
 // - GET /solutions/{slug}: one full page (404 when unpublished).
-// Mock: src/mocks/solutions.mock.ts, read through the same schemas.
+// Without a site key there are none.
 // The backend revalidates the lists with "solution-groups" and
 // "solution-pages", and one page with "solution-page:<slug>".
 
@@ -854,26 +671,10 @@ export type SolutionGroupWithSolutions = SolutionGroup & {
   solutions: SolutionPageSummary[]
 }
 
-// Icons: an `icon` name (react-icons/lu) wins, then the legacy `iconUrl`.
-// While the API sends neither, the groups, pages and capabilities the site
-// already knows keep their mock icons. Anything else gets the default icon.
-const knownGroupIcons = new Map(solutionGroups.map((g) => [g.id, g.icon]))
-const knownPages = new Map(solutions.map((page) => [page.slug, page]))
-
+// Icons: an `icon` name (react-icons/lu) wins, then the legacy `iconUrl`;
+// with neither, the default icon.
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value)
-
-const isBlank = (value: unknown) =>
-  value == null || (typeof value === "string" && value.trim() === "")
-
-function withKnownIcon(
-  record: Record<string, unknown>,
-  icon: unknown,
-): Record<string, unknown> {
-  return isBlank(record.icon) && isBlank(record.iconUrl) && icon != null
-    ? { ...record, icon }
-    : record
-}
 
 function parseSolutionGroups(
   data: unknown,
@@ -884,9 +685,7 @@ function parseSolutionGroups(
 
   const groups = data.flatMap((record, index) => {
     if (!isRecord(record)) return []
-    const group = solutionGroupSchema.safeParse(
-      withKnownIcon(record, knownGroupIcons.get(String(record.id))),
-    )
+    const group = solutionGroupSchema.safeParse(record)
     if (!group.success) {
       console.warn(
         `[solutions] Skipped group ${index} from ${source}:\n${z.prettifyError(group.error)}`,
@@ -897,7 +696,7 @@ function parseSolutionGroups(
     const pages = items.flatMap((item, position) => {
       if (!isRecord(item)) return []
       const page = solutionPageSummarySchema.safeParse({
-        ...withKnownIcon(item, knownPages.get(String(item.slug))?.icon),
+        ...item,
         group: group.data.id,
       })
       if (page.success) return [page.data]
@@ -909,17 +708,6 @@ function parseSolutionGroups(
     return [{ ...group.data, solutions: pages }]
   })
   return groups.toSorted((a, b) => a.order - b.order)
-}
-
-/** The mock groups with their pages, shaped like GET /solutions. */
-function mockSolutionGroups(): SolutionGroupWithSolutions[] {
-  return parseSolutionGroups(
-    solutionGroups.map((group) => ({
-      ...group,
-      solutions: solutions.filter((page) => page.group === group.id),
-    })),
-    "mock",
-  )
 }
 
 async function fetchSolutionGroups(
@@ -934,9 +722,7 @@ async function fetchSolutionGroups(
 /** Every published solution group with its solutions. */
 export const getSolutionCatalog = cache(
   async (): Promise<readonly SolutionGroupWithSolutions[]> =>
-    isLive("solutions")
-      ? fetchSolutionGroups("/solutions")
-      : mockSolutionGroups(),
+    isApiConfigured() ? fetchSolutionGroups("/solutions") : [],
 )
 
 /** Published solution pages, for /solutions, the sitemap and static params. */
@@ -955,13 +741,11 @@ export const getSolutionGroups = cache(
 
 /**
  * Featured solution groups for the homepage sections. If the API fails the
- * sections are hidden and the reason is logged, rather than showing mock
- * content that may not match the backend.
+ * sections are hidden and the reason is logged.
  */
 export const getFeaturedSolutionGroups = cache(
   async (): Promise<readonly SolutionGroupWithSolutions[]> => {
-    if (!isLive("solutions"))
-      return mockSolutionGroups().filter((group) => group.featured)
+    if (!isApiConfigured()) return []
     try {
       return await fetchSolutionGroups("/solutions?featured=true")
     } catch (error) {
@@ -975,35 +759,7 @@ export const getFeaturedSolutionGroups = cache(
 )
 
 function parseSolutionPage(data: unknown, source: string): SolutionPage {
-  const known = isRecord(data) ? knownPages.get(String(data.slug)) : undefined
-  let input = data
-  if (isRecord(data) && known) {
-    // Keep the icons of a page the site already knows (see above).
-    const knownItems =
-      isRecord(known.capabilities) && Array.isArray(known.capabilities.items)
-        ? known.capabilities.items.filter(isRecord)
-        : []
-    const knownCapabilities = new Map(
-      knownItems.map((item) => [String(item.title), item.icon]),
-    )
-    const capabilities = isRecord(data.capabilities)
-      ? {
-          ...data.capabilities,
-          items: Array.isArray(data.capabilities.items)
-            ? data.capabilities.items.map((item) =>
-                isRecord(item)
-                  ? withKnownIcon(
-                      item,
-                      knownCapabilities.get(String(item.title)),
-                    )
-                  : item,
-              )
-            : data.capabilities.items,
-        }
-      : data.capabilities
-    input = { ...withKnownIcon(data, known.icon), capabilities }
-  }
-  const parsed = solutionPageSchema.safeParse(input)
+  const parsed = solutionPageSchema.safeParse(data)
   if (!parsed.success)
     throw new Error(`Invalid solution page from ${source}`, {
       cause: z.prettifyError(parsed.error),
@@ -1014,11 +770,7 @@ function parseSolutionPage(data: unknown, source: string): SolutionPage {
 /** One published solution page, or undefined when it does not exist. */
 export const getSolutionPage = cache(
   async (slug: string): Promise<SolutionPage | undefined> => {
-    if (!/^[a-z][a-z0-9-]*$/.test(slug)) return undefined
-    if (!isLive("solutions")) {
-      const record = knownPages.get(slug)
-      return record && parseSolutionPage(record, `mock "${slug}"`)
-    }
+    if (!/^[a-z][a-z0-9-]*$/.test(slug) || !isApiConfigured()) return undefined
     const endpoint = `/solutions/${slug}` as const
     try {
       const response = await apiClient<unknown>(endpoint, {
@@ -1035,7 +787,7 @@ export const getSolutionPage = cache(
 // ───────── Reviews ─────────
 // Live: GET /reviews (cursor pages, for /reviews), GET /reviews/featured (the
 // "What clients say" section) and GET /reviews/summary, in display order.
-// Mock: src/mocks/reviews.mock.ts. Revalidate with the "reviews" tag.
+// Revalidate with the "reviews" tag. Without a site key there are none.
 
 /** The most reviews the "What clients say" section shows. */
 const featuredReviewLimit = 6
@@ -1075,9 +827,6 @@ function parseReviews(data: unknown, source: string, offset = 0): Review[] {
  */
 export const REVIEWS_PAGE_SIZE = 30
 
-/** The mock list's cursor: where the next page starts. */
-const mockReviewCursor = (start: number) => `mock-${start}`
-
 /**
  * One page of published reviews for /reviews: GET /reviews?limit=…&cursor=…,
  * in the dashboard's order. `offset` is how many reviews came before, for
@@ -1092,17 +841,7 @@ export const getReviewsPage = cache(
     CursorPage<Review>
   > => {
     const limit = REVIEWS_PAGE_SIZE
-    if (!isLive("reviews")) {
-      const match = cursor?.match(/^mock-(\d+)$/)
-      const reset = cursor !== undefined && !match
-      const start = match ? Math.min(Number(match[1]), reviews.length) : 0
-      const end = start + limit
-      return {
-        items: reviews.slice(start, end),
-        nextCursor: end < reviews.length ? mockReviewCursor(end) : null,
-        ...(reset && { reset }),
-      }
-    }
+    if (!isApiConfigured()) return { items: [], nextCursor: null }
     const options = { tags: ["reviews"], revalidate: 3600 }
     try {
       const { page, reset } = await fetchCursorPage(
@@ -1139,7 +878,7 @@ export const getReviewsPage = cache(
  */
 export const getFeaturedReviews = cache(
   async (): Promise<readonly Review[]> => {
-    if (!isLive("reviews")) return reviews.slice(0, featuredReviewLimit)
+    if (!isApiConfigured()) return []
     const endpoint = "/reviews/featured"
     try {
       const response = await apiClient<unknown>(endpoint, {
@@ -1163,13 +902,12 @@ export const getFeaturedReviews = cache(
 /**
  * The average rating and number of reviews, for the homepage lede and
  * /reviews. Live: GET /reviews/summary (tag "reviews"), worked out by the API
- * from the site's live reviews. Mock: the figures in reviews.mock.ts. Null
- * hides the figures: no reviews yet, or the API failed (logged).
+ * from the site's live reviews. Null hides the figures: no reviews yet, no
+ * site key, or the API failed (logged).
  */
 export const getReviewSummary = cache(
   async (): Promise<ReviewSummary | null> => {
-    if (!isLive("reviews"))
-      return { average: reviewSummary.average, count: reviewSummary.count }
+    if (!isApiConfigured()) return null
     const endpoint = "/reviews/summary"
     try {
       const response = await apiClient<unknown>(endpoint, {

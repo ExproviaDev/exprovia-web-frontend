@@ -1,10 +1,14 @@
 import { expect, test } from "@playwright/test"
 import { z } from "zod"
-import { reviewThemes, reviews } from "../src/mocks/reviews.mock"
+import { reviewThemes } from "../src/content/reviews"
 import { apiEnvelope } from "../src/schemas/apiEnvelope"
 import { reviewSchema } from "../src/schemas/review.schema"
 import { toReviewSummary } from "../src/utils/reviewSummary"
 import { shortenText } from "../src/utils/shortenText"
+import reviewList from "./fixtures/reviews.all.json" with { type: "json" }
+
+/** The reviews the fixture API serves for GET /reviews. */
+const reviews = reviewList.data
 
 test.describe("review summary from GET /reviews/summary", () => {
   test("shows the average to one decimal and the count", () => {
@@ -72,19 +76,25 @@ test("the API example reviews parse, ids and extra fields included", () => {
 })
 
 test("the homepage and /reviews show the review summary", async ({ page }) => {
-  // Mock mode: the figures in reviews.mock.ts.
+  // The figures in tests/fixtures/reviews.summary.json.
   await page.goto("/")
   await expect(page.locator("#reviews .lede")).toHaveText(
-    "4.9 average across 593+ reviews.",
+    "4.9 average across 593 reviews.",
   )
+  // The hero and the footer use them too.
+  await expect(
+    page.getByRole("link", { name: "from 593 client reviews", exact: true }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", {
+      name: "4.9 average from 593 client reviews",
+    }),
+  ).toBeVisible()
   await page.goto("/reviews")
   await expect(page.locator("meta[name=description]")).toHaveAttribute(
     "content",
-    /a 4\.9 average from 593\+ reviews\.$/,
+    /a 4\.9 average from 593 reviews\.$/,
   )
-  await expect(
-    page.getByText("from 593+ client reviews", { exact: true }),
-  ).toBeVisible()
 })
 
 test("review theme excerpts quote their reviews word for word", () => {
@@ -158,7 +168,7 @@ test("Learn more opens a long featured review in a dialog", async ({
   await page.goto("/")
   const section = page.locator("#reviews")
   const more = section.getByRole("button", { name: /Learn more/ })
-  // The mock quotes are short, so only live data may have one.
+  // The fixture quotes are short, so only live data may have one.
   test.skip((await more.count()) === 0, "No review long enough to shorten")
   await more.first().click()
   const dialog = page.getByRole("dialog", { name: /Review from/ })
@@ -215,7 +225,7 @@ test("Learn more on the reviews wall opens the full review", async ({
   const more = page
     .locator("#all-reviews li:not([hidden])")
     .getByRole("button", { name: /Learn more/ })
-  // The mock quotes are short, so only live data may have one.
+  // The fixture quotes are short, so only live data may have one.
   test.skip((await more.count()) === 0, "No review long enough to shorten")
   await more.first().click()
   const dialog = page.getByRole("dialog", { name: /Review from/ })

@@ -11,11 +11,11 @@ stay documented in case the pages come back.
 | [`project.schema.json`](project.schema.json)                                         | JSON Schema (draft 2020-12) for a full record, with a description on every field.                 |
 | [`project-card.schema.json`](project-card.schema.json)                               | JSON Schema for the card fields only, as `GET /work` returns them.                                |
 | [`example.json`](example.json)                                                       | A complete record that uses every field, including a screenshot cover, a live link and a gallery. |
-| [`../../src/mocks/projects.mock.ts`](../../src/mocks/projects.mock.ts)               | The six live projects, as the site uses them in mock mode.                                        |
+| [`../../tests/fixtures/work.all.json`](../../tests/fixtures/work.all.json)           | Six projects, as the fixture API serves `GET /work` in tests.                                     |
 | [`../../src/schemas/projectPage.schema.ts`](../../src/schemas/projectPage.schema.ts) | The source of truth. The site validates every response against it.                                |
 
 Run `npm run schema:project` after changing the zod schema. It regenerates
-both JSON Schema files and checks that the mocks and the example still parse.
+both JSON Schema files and checks that the fixtures and the example still parse.
 
 ## Endpoints
 
@@ -30,8 +30,7 @@ All paths are under `/api/v1/public`, and every response is wrapped in
 | `GET /work/categories`      | `[{ slug, name }]`: filter chips. Not used by the site now.                          |
 | `GET /work/{slug}`          | One full record. Not used by the site now.                                           |
 
-The site enables this with `work` in `LIVE_CONTENT`; without it the mocks
-are used. Requests carry the same `x-site-key` header as the other content
+Requests carry the same `x-site-key` header as the other content
 endpoints. Responses refresh every 5 minutes, like the backend cache; to
 publish a change at once, revalidate the tag `work`. If the request fails,
 the site logs the error and hides the section instead of failing the page.

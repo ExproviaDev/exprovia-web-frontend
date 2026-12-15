@@ -109,7 +109,7 @@ export function ServiceFinder({
                     <Link
                       href={
                         service.slug
-                          ? paths.service(service.slug)
+                          ? paths.service(pillar.id, service.slug)
                           : `${paths.serviceCategory(pillar.id)}#${service.id}`
                       }
                     >

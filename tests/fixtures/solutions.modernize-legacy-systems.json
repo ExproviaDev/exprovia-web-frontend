@@ -1,0 +1,158 @@
+{
+  "success": true,
+  "data": {
+    "slug": "modernize-legacy-systems",
+    "name": "Modernize legacy systems",
+    "group": "goal",
+    "tone": "t",
+    "icon": "database",
+    "summary": "Move slow, hard-to-change software onto a modern, AI-ready stack without stopping the business.",
+    "hero": {
+      "eyebrow": "Goal: modern, AI-ready systems",
+      "heading": "Modernize without stopping the business.",
+      "intro": "Move slow, hard-to-change software onto a modern, AI-ready stack without stopping the business. We migrate in safe steps, keep your data intact and add AI where it adds real value.",
+      "highlights": [
+        "Step-by-step migration",
+        "Zero data loss",
+        "AI-ready"
+      ],
+      "stats": [
+        {
+          "value": "Phased",
+          "label": "migration plan"
+        },
+        {
+          "value": "0",
+          "label": "big-bang cutovers"
+        },
+        {
+          "value": "8–16 wks",
+          "label": "typical first phase"
+        },
+        {
+          "value": "Full",
+          "label": "handover & docs"
+        }
+      ]
+    },
+    "challenges": {
+      "items": [
+        {
+          "title": "Every change is risky",
+          "description": "Old code with no tests means small updates break things in unexpected places."
+        },
+        {
+          "title": "Data is trapped",
+          "description": "Information sits in old databases and spreadsheets that new tools can’t reach."
+        },
+        {
+          "title": "AI can’t plug in",
+          "description": "Without APIs and clean data, adding AI means expensive workarounds."
+        }
+      ]
+    },
+    "capabilities": {
+      "items": [
+        {
+          "icon": "search",
+          "title": "System audit",
+          "description": "We map your current system, data and risks, and plan the migration in safe phases."
+        },
+        {
+          "icon": "database",
+          "title": "Data migration",
+          "description": "Clean, validated data moved to a modern database, with checks at every step."
+        },
+        {
+          "icon": "code",
+          "title": "Modern rebuild",
+          "description": "A maintainable web platform with APIs, tests and cloud hosting, built alongside the old one."
+        },
+        {
+          "icon": "spark",
+          "title": "AI where it pays",
+          "description": "Assistants, automation and analytics added once the foundations are in place."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we deliver",
+      "heading": "From first call to a live system.",
+      "intro": "A fixed scope, weekly demos and a clear handover, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "description": "We map the workflow, agree a baseline and pick the first use case with the clearest return.",
+          "duration": "Week 1"
+        },
+        {
+          "title": "Prototype",
+          "description": "A working prototype on your real data, so you can try it before committing to the full build.",
+          "duration": "Weeks 2–3"
+        },
+        {
+          "title": "Build & integrate",
+          "description": "We connect your systems, add guardrails and test on real work with a small pilot group.",
+          "duration": "Weeks 3–8"
+        },
+        {
+          "title": "Launch & improve",
+          "description": "We roll out, measure against the baseline and keep tuning accuracy and running costs.",
+          "duration": "Ongoing"
+        }
+      ]
+    },
+    "results": {
+      "items": [
+        {
+          "value": "Faster",
+          "label": "and safer releases with automated tests"
+        },
+        {
+          "value": "Clean",
+          "label": "data available to every tool"
+        },
+        {
+          "value": "Ready",
+          "label": "for AI features without workarounds"
+        }
+      ]
+    },
+    "serviceIds": [
+      "custom-web-apps",
+      "cloud-for-ai",
+      "crm-erp-automation",
+      "ai-strategy-discovery"
+    ],
+    "faqs": {
+      "items": [
+        {
+          "question": "Will the business be disrupted?",
+          "answer": "We migrate in phases and run old and new systems side by side until each part is proven."
+        },
+        {
+          "question": "Can you work with very old technology?",
+          "answer": "Yes. We start by understanding what you have, then plan the safest route forward."
+        }
+      ]
+    },
+    "related": [
+      "cut-manual-work",
+      "launch-ai-product",
+      "finance-fintech"
+    ],
+    "cta": {
+      "heading": "Ready to retire the system everyone works around?",
+      "text": "We’ll audit what you have and propose a phased, low-risk migration plan.",
+      "primary": {
+        "label": "Book a free consultation",
+        "href": "/#contact"
+      },
+      "highlights": [
+        "Free 30-minute call",
+        "Honest fit assessment",
+        "Costed next steps"
+      ]
+    }
+  }
+}

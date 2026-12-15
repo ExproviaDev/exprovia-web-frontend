@@ -1,0 +1,215 @@
+{
+  "success": true,
+  "data": {
+    "slug": "real-estate-hospitality",
+    "name": "Real Estate & Hospitality",
+    "group": "industry",
+    "tone": "s",
+    "icon": "calendar",
+    "summary": "Inquiry and voice agents that answer calls, qualify buyers and book viewings or stays around the clock.",
+    "hero": {
+      "eyebrow": "AI for real estate & hospitality",
+      "heading": "Never miss an inquiry, a viewing or a booking again.",
+      "intro": "Chat and voice agents that answer every call and message, qualify buyers, renters and guests, and book viewings or stays straight into your calendar.",
+      "highlights": [
+        "Chat & voice agents",
+        "Calendar booking",
+        "CRM & PMS sync"
+      ],
+      "stats": [
+        {
+          "value": "24/7",
+          "label": "call and chat answering"
+        },
+        {
+          "value": "< 1 min",
+          "label": "first response"
+        },
+        {
+          "value": "3–6 wks",
+          "label": "to launch"
+        },
+        {
+          "value": "0",
+          "label": "missed after-hours leads"
+        }
+      ]
+    },
+    "challenges": {
+      "items": [
+        {
+          "title": "Inquiries arrive after hours",
+          "description": "Buyers and guests contact you in the evening and at weekends, then book with whoever answers first."
+        },
+        {
+          "title": "Agents chase unqualified leads",
+          "description": "Time goes on calls with people who can’t afford, aren’t ready or want something else."
+        },
+        {
+          "title": "Bookings live in too many places",
+          "description": "Portals, email, phone and spreadsheets make double bookings and slow replies common."
+        }
+      ]
+    },
+    "capabilities": {
+      "items": [
+        {
+          "icon": "chat",
+          "title": "Inquiry agent",
+          "description": "Answers questions about listings, rooms, prices and availability across web chat and WhatsApp."
+        },
+        {
+          "icon": "users",
+          "title": "AI voice receptionist",
+          "description": "Picks up calls, answers common questions and transfers urgent ones to the right person."
+        },
+        {
+          "icon": "target",
+          "title": "Lead qualification",
+          "description": "Asks about budget, timing and needs, scores each lead and routes it to the right agent."
+        },
+        {
+          "icon": "calendar",
+          "title": "Viewing & stay booking",
+          "description": "Books viewings and reservations into your calendar or property system with automatic reminders."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we deliver",
+      "heading": "From first call to a live system.",
+      "intro": "A fixed scope, weekly demos and a clear handover, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "description": "We map the workflow, agree a baseline and pick the first use case with the clearest return.",
+          "duration": "Week 1"
+        },
+        {
+          "title": "Prototype",
+          "description": "A working prototype on your real data, so you can try it before committing to the full build.",
+          "duration": "Weeks 2–3"
+        },
+        {
+          "title": "Build & integrate",
+          "description": "We connect your systems, add guardrails and test on real work with a small pilot group.",
+          "duration": "Weeks 3–8"
+        },
+        {
+          "title": "Launch & improve",
+          "description": "We roll out, measure against the baseline and keep tuning accuracy and running costs.",
+          "duration": "Ongoing"
+        }
+      ]
+    },
+    "results": {
+      "items": [
+        {
+          "value": "24/7",
+          "label": "coverage for calls and messages"
+        },
+        {
+          "value": "Seconds",
+          "label": "to reply to new inquiries"
+        },
+        {
+          "value": "Fewer",
+          "label": "no-shows with automatic reminders"
+        }
+      ],
+      "note": "We measure response times, qualified leads and bookings against your current baseline."
+    },
+    "serviceIds": [
+      "ai-voice-agents",
+      "ai-chatbots",
+      "lead-scoring",
+      "crm-erp-automation"
+    ],
+    "faqs": {
+      "items": [
+        {
+          "question": "Can the voice agent sound natural?",
+          "answer": "Yes. Modern voice models speak naturally, and we script greetings, tone and hand-off rules with you."
+        },
+        {
+          "question": "Will it work with our CRM or property system?",
+          "answer": "We integrate with common CRMs and property management systems through their APIs, or build a connector if needed."
+        }
+      ]
+    },
+    "related": [
+      "ai-lead-qualification",
+      "lead-generation",
+      "support-agent-24-7"
+    ],
+    "cta": {
+      "heading": "Answer every inquiry, even at 2am.",
+      "text": "Let’s look at where leads slip through today and how an agent can catch them.",
+      "primary": {
+        "label": "Book a free consultation",
+        "href": "/#contact"
+      },
+      "highlights": [
+        "Free 30-minute call",
+        "Honest fit assessment",
+        "Costed next steps"
+      ]
+    },
+    "demo": {
+      "heading": "Every enquiry answered, every viewing booked.",
+      "scenarios": [
+        {
+          "label": "Book a viewing",
+          "channel": "Website chat",
+          "messages": [
+            {
+              "from": "customer",
+              "text": "Is the 2-bed flat on Harbour Street still available?"
+            },
+            {
+              "from": "system",
+              "text": "Listing checked · available"
+            },
+            {
+              "from": "agent",
+              "text": "Yes, from 1 March at $1,850 a month. I have Saturday at 10:00 or 11:30. Which suits you?"
+            },
+            {
+              "from": "customer",
+              "text": "10:00 please."
+            }
+          ],
+          "outcome": "Viewing booked · added to the agent's calendar"
+        },
+        {
+          "label": "Hotel booking",
+          "channel": "WhatsApp",
+          "messages": [
+            {
+              "from": "customer",
+              "text": "Do you have a sea-view double for 12–14 June?"
+            },
+            {
+              "from": "system",
+              "text": "Availability checked"
+            },
+            {
+              "from": "agent",
+              "text": "We do: $210 a night with breakfast. I have held one for 30 minutes; here is the link to confirm."
+            }
+          ],
+          "outcome": "Direct booking · no OTA commission"
+        }
+      ]
+    },
+    "testimonial": {
+      "quote": "Weekend enquiries used to wait until Monday. Now viewings are booked while people are still on the listing.",
+      "name": "Daniel Reyes",
+      "role": "Operations Manager, Harbor Homes",
+      "metric": {
+        "value": "3×",
+        "label": "more viewings booked out of hours"
+      }
+    }
+  }
+}

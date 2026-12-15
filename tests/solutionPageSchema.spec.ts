@@ -1,7 +1,5 @@
 import { readFileSync } from "node:fs"
 import { expect, test } from "@playwright/test"
-import { serviceCatalog } from "../src/mocks/serviceCatalog.mock"
-import { solutionGroups, solutions } from "../src/mocks/solutions.mock"
 import {
   solutionGroupSchema,
   solutionPageSchema,
@@ -84,22 +82,30 @@ test.describe("solution page schema", () => {
     expect(solutionPageSchema.safeParse(rest).success).toBe(false)
   })
 
-  test("every mock solution parses and links to real content", () => {
-    const serviceIds = new Set(
-      serviceCatalog.flatMap(({ services }) => services.map(({ id }) => id)),
+  test("every fixture solution parses and links to real content", () => {
+    // GET /solutions and GET /solutions/{slug}, as the fixture API serves them.
+    const read = (name: string): unknown =>
+      (
+        JSON.parse(readFileSync(`tests/fixtures/${name}.json`, "utf8")) as {
+          data: unknown
+        }
+      ).data
+    const groups = read("solutions.all") as {
+      id: string
+      solutions: { slug: string }[]
+    }[]
+    const slugs = new Set(
+      groups.flatMap((group) => group.solutions.map(({ slug }) => slug)),
     )
-    const slugs = new Set(solutions.map(({ slug }) => slug))
-    expect(slugs.size).toBe(solutions.length)
-    for (const record of solutions) {
-      const page = solutionPageSchema.parse(record)
-      for (const id of page.serviceIds) expect(serviceIds, id).toContain(id)
-      for (const slug of page.related) expect(slugs, slug).toContain(slug)
+    for (const group of groups) {
+      expect(group.solutions.length, group.id).toBeGreaterThan(0)
+      for (const { slug } of group.solutions) {
+        const page = solutionPageSchema.parse(read(`solutions.${slug}`))
+        expect(page.group, slug).toBe(group.id)
+        for (const related of page.related)
+          expect(slugs, related).toContain(related)
+      }
     }
-    for (const group of solutionGroups)
-      expect(solutions.some((s) => s.group === group.id)).toBe(true)
-    const groupIds = new Set(solutionGroups.map(({ id }) => id))
-    for (const record of solutions)
-      expect(groupIds, record.slug).toContain(record.group)
   })
 })
 
@@ -159,7 +165,8 @@ test.describe("solution group schema", () => {
 
 /**
  * Saved copies of real API responses (GET /solutions and
- * GET /solutions/ecommerce-retail), so these tests never call the live API.
+ * GET /solutions/ecommerce-retail, in solutions.ecommerce-retail.live.json), so
+ * these tests never call the live API.
  */
 test.describe("solutions API contract", () => {
   const read = (name: string) =>
@@ -184,7 +191,7 @@ test.describe("solutions API contract", () => {
 
   test("a solution page from GET /solutions/{slug} parses", () => {
     const page = solutionPageSchema.parse(
-      read("solutions.ecommerce-retail.json"),
+      read("solutions.ecommerce-retail.live.json"),
     )
     expect(page.slug).toBe("ecommerce-retail")
     expect(page.hero.heading.length).toBeGreaterThan(0)

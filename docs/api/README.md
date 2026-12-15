@@ -1,8 +1,10 @@
 # Live API
 
-The site is moving from local mock data (`src/mocks`) to the Exprovia core
-API one section at a time. This page explains how a section is connected and
-how to connect the next one.
+All content comes from the Exprovia core API; the site has no mock data. Only
+the site's own copy that the API does not serve (menu feature cards and
+footers, homepage text, company, FAQ and review themes) lives in
+`src/content`. This page explains how a section is connected and how to
+connect the next one.
 
 ## Settings
 
@@ -10,16 +12,15 @@ Set these in `.env.local` for development and in the hosting provider's
 environment settings for production. `.env.local` is ignored by Git, so the
 key never reaches the repository. `.env.example` lists every setting.
 
-| Setting                | Example                                  | Meaning                                                                                                  |
-| ---------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `BACKEND_API_URL`      | `https://api.exprovia.com/api/v1/public` | Base URL of the public API, without a trailing slash.                                                    |
-| `SITE_API_KEY`         | `exp_live_…`                             | Sent as the `x-site-key` header on every request. Server-side only: never prefix it with `NEXT_PUBLIC_`. |
-| `LIVE_CONTENT`         | `service-categories`                     | Comma-separated resources served from the API. Everything else keeps using the mocks.                    |
-| `NEXT_PUBLIC_USE_MOCK` | `true`                                   | `false` switches every resource to the API at once. Use it only when the API serves everything.          |
+| Setting           | Example                                  | Meaning                                                                                                  |
+| ----------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `BACKEND_API_URL` | `https://api.exprovia.com/api/v1/public` | Base URL of the public API, without a trailing slash.                                                    |
+| `SITE_API_KEY`    | `exp_live_…`                             | Sent as the `x-site-key` header on every request. Server-side only: never prefix it with `NEXT_PUBLIC_`. |
 
-Without `SITE_API_KEY` the API answers `401 Unauthorized`. The site then logs
-the error on the server and hides the section; it does not fall back to mock
-content that may not match the backend.
+Without `SITE_API_KEY` the site does not call the API: every API section is
+empty or hidden. When a call fails, the site logs the error on the server and
+hides the section. `LIVE_CONTENT` and `NEXT_PUBLIC_USE_MOCK` are no longer
+read.
 
 Settings are read when a page is built (a build without `SITE_API_KEY`
 renders pages on request and reads them then). After changing them, restart
@@ -30,9 +31,6 @@ renders pages on request and reads them then). After changing them, restart
 ```
 page (src/app/(marketing)/page.tsx)
   └─ getHomeServiceCards()          src/services/serviceCategoryService.ts
-       ├─ isLive("service-categories")?   src/services/contentSource.ts
-       │    no  → mock cards (src/mocks/services.mock.ts), as before
-       │    yes ↓
        ├─ apiClient("/service-categories?featured=true")   src/services/apiClient.ts
        │    adds the x-site-key header, caches for 1 hour, tags the cache
        ├─ serviceCategorySchema           src/schemas/serviceCategory.schema.ts
@@ -51,7 +49,8 @@ Each layer has one job:
 - **Mapper**: design decisions that the API doesn't make, such as which
   accent tone a hex colour becomes, which illustration a category gets, and
   which route a card may link to (only routes that exist).
-- **Service function**: chooses live or mock and handles failure.
+- **Service function**: calls the API (nothing without a site key) and
+  handles failure.
 - **Component**: only renders what it is given.
 
 ## Caching and updates
@@ -73,19 +72,22 @@ Authorization: Bearer <REVALIDATION_SECRET>
 
 ## Connected sections
 
-| Section (homepage)                                            | Resource name        | Endpoint                                                           | Files                                                                                                                               |
+| Section (homepage)                                            | Cache tag            | Endpoint                                                           | Files                                                                                                                               |
 | ------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | What we build                                                 | `service-categories` | `GET /service-categories?featured=true`                            | `serviceCategoryService.ts`, `serviceCategory.schema.ts`, `serviceCategoryCard.ts`                                                  |
 | /services and category pages (cards + service finder)         | `service-categories` | `GET /service-categories`                                          | `contentService.ts` (`getAllServiceCategories`, `getServiceCatalog`, `getServiceGoals`), `servicePillar.ts`                         |
-| Services mega menu (header)                                   | always (no mock)     | `GET /service-categories/menu`                                     | `serviceCategoryService.ts` (`withServiceMenu`), `serviceCategory.schema.ts`, `serviceMenu.ts`                                      |
-| Service pages (`/services/{slug}`)                            | `service-pages`      | `GET /service-pages`, `GET /service-pages/{slug}`                  | `contentService.ts` (`getServicePageIndex`, `getServiceDetail`, `getServiceCatalog`), `servicePage.schema.ts`                       |
-| Solutions mega menu (header)                                  | always (no mock)     | `GET /solutions/menu`                                              | `solutionMenuService.ts` (`withSolutionMenu`), `solutionMenu.schema.ts`, `solutionMenu.ts`                                          |
+| Services mega menu (header)                                   | `service-categories` | `GET /service-categories/menu`                                     | `serviceCategoryService.ts` (`withServiceMenu`), `serviceCategory.schema.ts`, `serviceMenu.ts`                                      |
+| Service pages (`/services/{category}/{slug}`)                 | `service-pages`      | `GET /service-pages`, `GET /service-pages/{slug}`                  | `contentService.ts` (`getServicePageIndex`, `getServiceDetail`, `getServiceCatalog`), `servicePage.schema.ts`                       |
+| Solutions mega menu (header)                                  | `solution-groups`    | `GET /solutions/menu`                                              | `solutionMenuService.ts` (`withSolutionMenu`), `solutionMenu.schema.ts`, `solutionMenu.ts`                                          |
 | Industries + Solutions by goal                                | `solutions`          | `GET /solutions?featured=true`                                     | `contentService.ts` (`getFeaturedSolutionGroups`), `IndustriesSection.tsx`, `BusinessGoalsSection.tsx`                              |
 | /solutions                                                    | `solutions`          | `GET /solutions`                                                   | `contentService.ts` (`getSolutionCatalog`, `getSolutionGroups`, `getSolutionPageIndex`)                                             |
 | Solution pages (`/solutions/{slug}`)                          | `solutions`          | `GET /solutions/{slug}`                                            | `contentService.ts` (`getSolutionPage`), `solutionPage.schema.ts`                                                                   |
 | Work (home "Selected work" only; the site has no /work pages) | `work`               | `GET /work?featured=true`                                          | `contentService.ts` (`getFeaturedProjects`), `projectPage.schema.ts`, see [docs/project](../project/README.md)                      |
-| Insights (home, /insights, `/insights/{slug}`)                | always (no mock)     | `GET /insights`, `GET /insights/{slug}`, `GET /insight-categories` | `contentService.ts` (`getInsights`, `getHomeInsights`, `getInsight`, `getInsightCategories`), `insight.schema.ts`, `InlineText.tsx` |
-| Client reviews (home carousel, /reviews)                      | `reviews`            | `GET /reviews`                                                     | `contentService.ts` (`getReviews`), `review.schema.ts`, `ReviewAvatar.tsx`. See `docs/review`                                       |
+| Insights (home, /insights, `/insights/{slug}`)                | `insights`           | `GET /insights`, `GET /insights/{slug}`, `GET /insight-categories` | `contentService.ts` (`getInsights`, `getHomeInsights`, `getInsight`, `getInsightCategories`), `insight.schema.ts`, `InlineText.tsx` |
+| Client reviews (home carousel, /reviews)                      | `reviews`            | `GET /reviews`, `GET /reviews/featured`                            | `contentService.ts` (`getReviewsPage`, `getFeaturedReviews`), `review.schema.ts`, `ReviewAvatar.tsx`. See `docs/review`             |
+| Review figures (hero, footer, company, /services, /reviews)   | `reviews`            | `GET /reviews/summary`                                             | `contentService.ts` (`getReviewSummary`), `src/content/site.ts` (`withReviewFigures`, `footerRating`)                               |
+| Footer: Services and Industries columns                       | menus, solutions     | `GET /service-categories/menu`, `GET /solutions`                   | `contentService.ts` (`getFooterColumns`): the Services menu's categories and the first six solutions of the `industry` group        |
+| Category Overview (`/services/{slug}`)                        | `service-categories` | `GET /service-categories/{slug}` (`details`)                       | `contentService.ts` (`getServiceCategoryDetails`); hidden until the API sends `details`                                             |
 
 ### Contact form (leads): how it works
 
@@ -122,7 +124,7 @@ so the key never reaches the browser. Files: `src/app/api/leads/`,
 Matches the backend's public insight service
 (`src/services/insightPage.service.ts` in exprovia-core-backend).
 
-- There is no mock: every article comes from the API. Until one is
+- Every article comes from the API. Until one is
   published, /insights shows "New articles are on the way" and the homepage
   section is hidden.
 - `GET /insights` sends cards; `GET /insights/{slug}` adds `seo`,
@@ -158,9 +160,8 @@ Matches the backend's public insight service
   tags, or `solution-page:<slug>` for one page. The Solutions menu uses the
   same two tags.
 - Icons: a group, solution or capability shows its `icon` (a react-icons/lu
-  name such as `LuFactory`), else the legacy `iconUrl` picture. While the
-  API sends neither, known groups, pages and capabilities keep their mock
-  icon, and anything new gets the default icon (`LuSparkles`).
+  name such as `LuFactory`), else the legacy `iconUrl` picture, else the
+  default icon (`LuSparkles`).
   Goal cards use a built-in photo while `imageUrl` is empty.
 - Sections the API doesn't send are hidden: today that is the Live demo,
   the testimonial and "Services we use" (`demo`, `testimonial`,
@@ -169,19 +170,21 @@ Matches the backend's public insight service
 ### /services and category pages: field mapping
 
 /services shows one card per category. Each card opens the category page
-(`/services/category/{slug}`), which lists that category's services; a
-published service opens its own page (`/services/{slug}`). Category pages are
+(`/services/{slug}`), which lists that category's services; a published
+service opens its own page under its category
+(`/services/{category}/{slug}`). The old `/services/category/{slug}` and
+`/services/{service}` URLs move there with a permanent redirect. Category pages are
 built ahead for every category and a new one renders on its first visit.
 Unknown slugs are a 404.
 
-| API field                                                    | On /services                                                                                                                                      |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `slug`, `name`                                               | Category page (`/services/category/{slug}`) and title                                                                                             |
-| `tagline`, `description`                                     | Capability tagline and text; the tagline is also the service finder goal                                                                          |
-| `color`, `icon`                                              | Accent tone, icon and illustration (same rules as the homepage cards)                                                                             |
-| `tags`                                                       | Hint on the service finder goal                                                                                                                   |
-| `services[].slug`, `title`, `shortDescription`, `cardPoints` | Service card on the category page: anchor (`#{slug}`), name, text and chips                                                                       |
-| `services[].pagePublished`                                   | The card links to `/services/{slug}` only when this is true **and** the site has that page; otherwise it shows "Coming soon" and links to contact |
+| API field                                                    | On /services                                                                                                                                                 |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `slug`, `name`                                               | Category page (`/services/{slug}`) and title                                                                                                                 |
+| `tagline`, `description`                                     | Capability tagline and text; the tagline is also the service finder goal                                                                                     |
+| `color`, `icon`                                              | Accent tone, icon and illustration (same rules as the homepage cards)                                                                                        |
+| `tags`                                                       | Hint on the service finder goal                                                                                                                              |
+| `services[].slug`, `title`, `shortDescription`, `cardPoints` | Service card on the category page: anchor (`#{slug}`), name, text and chips                                                                                  |
+| `services[].pagePublished`                                   | The card links to `/services/{category}/{slug}` only when this is true **and** the site has that page; otherwise it shows "Coming soon" and links to contact |
 
 Counts (capabilities, services) are worked out from the API. The Services
 mega menu and the homepage cards link to the category pages; the service
@@ -196,7 +199,7 @@ services still shows as a capability but gets no finder goal.
 | `cardDescription`, `description`, `tagline` | Text: the first one that is set                                                                         |
 | `tags`                                      | Tags: the first three                                                                                   |
 | `color`                                     | Accent tone: `#5B3DF5` purple, `#E85F2A` orange, `#0B8F6E` teal. Other colours rotate through the three |
-| `slug`                                      | Link to `/services/category/{slug}` when /services lists that category, otherwise `/services`           |
+| `slug`                                      | Link to `/services/{slug}` when /services lists that category, otherwise `/services`                    |
 | `slug`, then `icon`                         | Illustration: one is drawn for each built-in category; a new one gets the closest match to its icon     |
 | `isFeatured`                                | Filtered by the API (`?featured=true`); the site shows what it returns, in order                        |
 | `services`, `imageUrl`                      | Not used on this card yet                                                                               |
@@ -205,17 +208,18 @@ The section heading counts the cards: "Three ways we put AI to work…".
 
 ### Services mega menu: field mapping
 
-| API field                    | In the menu                                                                                                                                                                              |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`                       | Column title                                                                                                                                                                             |
-| `slug`                       | Column link and "View all": `/services/category/{slug}` when /services lists that category, otherwise `/services`. Tone from its /services card                                          |
-| `icon`                       | Column icon (react-icons/lu name). Without a known name, the icon for the slug in `src/utils/menuIcons.ts`, else the default icon                                                        |
-| `services[].name`            | Link text                                                                                                                                                                                |
-| `services[].slug`, `hasPage` | Opens `/services/{slug}` when `hasPage` is true (the page is published; it renders on its first visit). In mock mode the site must also have that mock page. Otherwise the category page |
+| API field                    | In the menu                                                                                                                                    |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                       | Column title                                                                                                                                   |
+| `slug`                       | Column link and "View all": `/services/{slug}` when /services lists that category, otherwise `/services`. Tone from its /services card         |
+| `icon`                       | Column icon (react-icons/lu name). Without a known name, the icon for the slug in `src/utils/menuIcons.ts`, else the default icon              |
+| `services[].name`            | Link text                                                                                                                                      |
+| `services[].slug`, `hasPage` | Opens `/services/{category}/{slug}` when `hasPage` is true (the page is published; it renders on its first visit). Otherwise the category page |
 
-The feature card ("AI Discovery Sprint") and the line under the menu still
-come from the bootstrap mock. If the API fails, the Services menu is hidden
-and the error is logged.
+The feature card ("AI Discovery Sprint") and the line under the menu, with
+its "All services" link to /services, are the site's own copy in
+`src/content/site.ts`. If the API fails, the Services menu is hidden and the
+error is logged.
 
 ### Solutions mega menu: field mapping
 
@@ -229,29 +233,29 @@ and the error is logged.
 | `solutions[].slug`                                        | Opens `/solutions/{slug}` only when the site has that page; otherwise the group section                                         |
 | `href`, `iconUrl`, `color`, `hasMore`, `solutions[].href` | Not used: the site builds its own links so they only open pages it can render                                                   |
 
-The feature card and the line under the menu still come from the bootstrap
-mock. If the API fails, the Solutions menu is hidden and the error is logged.
+The feature card and the line under the menu are the site's own copy in
+`src/content/site.ts`. If the API fails, the Solutions menu is hidden and the
+error is logged.
 
-Both mega menus have no mock: the header always reads them from the API. A
-build with `SITE_API_KEY` prerenders pages with the menus; a build without
+The header always reads both mega menus from the API. A build with `SITE_API_KEY` prerenders pages with the menus; a build without
 it renders pages on request, with the running server's settings. A new
 column without an `icon` name gets the default icon until it is added to
 `src/utils/menuIcons.ts`.
 
 ## Connecting the next section
 
-1. Add the resource name to `LiveResource` in `src/services/contentSource.ts`.
-2. Write a zod schema for the response in `src/schemas/`, using
+1. Write a zod schema for the response in `src/schemas/`, using
    `apiEnvelope()` for the `{ success, data }` wrapper.
-3. If the API's shape differs from what the component needs, add a mapper in
+2. If the API's shape differs from what the component needs, add a mapper in
    `src/utils/`.
-4. Add a service function that calls `apiClient` with a cache tag, and
-   falls back to the existing mock when the resource is not live.
-5. Save a real response in `tests/fixtures/` and test the schema and mapper
+3. Add a service function that calls `apiClient` with a cache tag. Without
+   a site key (`isApiConfigured()`) it returns nothing; when the call fails
+   it logs the error and the section is hidden.
+4. Save a real response in `tests/fixtures/` and test the schema and mapper
    against it (see `tests/serviceCategories.spec.ts`). Tests must not call
-   the live API. If a page always reads the endpoint, also serve it from the
-   fixture API (`tests/support/fixture-api.mjs`).
-6. Add the name to `LIVE_CONTENT` and add a row to the table above.
+   the live API. Serve it from the fixture API too
+   (`tests/support/fixture-api.mjs`), which every page test reads.
+5. Add a row to the table above.
 
 ## Tests
 

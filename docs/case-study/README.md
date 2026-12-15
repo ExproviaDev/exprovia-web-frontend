@@ -8,7 +8,7 @@ covers what the backend sends and what each field does.
 | File                                                                                     | What it is                                                                                                         |
 | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | [`case-study.schema.json`](case-study.schema.json)                                       | JSON Schema (draft 2020-12) with a description on every field. Use it to validate records before you publish them. |
-| [`../../src/mocks/caseStudies/velora.json`](../../src/mocks/caseStudies/velora.json)     | A full record that uses all 17 block types. It is the live Velora page.                                            |
+| [`../../tests/fixtures/case-studies.velora.json`](../../tests/fixtures/case-studies.velora.json) | A saved `GET /case-studies/velora` response: the live Velora page.                                        |
 | [`minimal.example.json`](minimal.example.json)                                           | The smallest useful record.                                                                                        |
 | [`../../src/schemas/caseStudyPage.schema.ts`](../../src/schemas/caseStudyPage.schema.ts) | The source of truth. The site validates every response against it.                                                 |
 

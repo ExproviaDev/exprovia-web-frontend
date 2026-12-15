@@ -1,6 +1,5 @@
 import { lucideIconName } from "@/components/ui/iconNames"
 import { pages, paths } from "@/config/routes"
-import { serviceCatalog } from "@/mocks/serviceCatalog.mock"
 import type { ServiceCategory } from "@/schemas/serviceCategory.schema"
 import type { FeaturedService, Tone } from "@/types/api.types"
 
@@ -61,8 +60,8 @@ export const categoryVisual = (category: ServiceCategory): Visual =>
 export function toServiceCard(
   category: ServiceCategory,
   index: number,
-  /** Categories with a page (/services/category/{slug}) to link to. */
-  catalogIds: ReadonlySet<string> = new Set(serviceCatalog.map(({ id }) => id)),
+  /** Categories with a page (/services/{slug}) to link to. */
+  catalogIds: ReadonlySet<string>,
 ): FeaturedService {
   return {
     id: category.slug,

@@ -51,7 +51,8 @@ export interface FooterNavigation {
   consultation: NavLink
   chat: NavLink
   contacts: (NavLink & { detail: string; kind: "calendar" | "chat" })[]
-  rating: NavLink
+  /** From GET /reviews/summary; left out when there are no figures. */
+  rating?: NavLink
 }
 
 export interface HeroStat {
@@ -97,8 +98,6 @@ export interface BootstrapResponse {
     hero_subtitle: string
     hero_stats: HeroStat[]
     trusted_logos: TrustedLogo[]
-    featured_service_ids: string[]
-    featured_services?: FeaturedService[]
     hero_actions?: {
       consultation: NavLink
       secondary: NavLink
@@ -176,7 +175,7 @@ export interface LeadSubmissionResponse {
 }
 
 // ───────── Page content records ─────────
-// Served from src/mocks until the content API provides these endpoints.
+// The shapes the content API serves for these pages.
 
 export type ServiceLink = { label: string; href: string }
 

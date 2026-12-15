@@ -22,10 +22,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getSolutionPageIndex(),
       getServiceCatalog(),
     ])
-  const servicePages = services.map(({ slug, updatedAt }) => ({
-    url: new URL(paths.service(slug), site.url).href,
-    lastModified: updatedAt,
-  }))
+  // Each published service page, under the category that lists it.
+  const updated = new Map(
+    services.map(({ slug, updatedAt }) => [slug, updatedAt]),
+  )
+  const servicePages = categories.flatMap(({ id, services: listed }) =>
+    listed
+      .filter((service) => updated.has(service.id))
+      .map((service) => ({
+        url: new URL(paths.service(id, service.id), site.url).href,
+        lastModified: updated.get(service.id),
+      })),
+  )
   const insightPages = insights.map(({ slug, publishedAt, updatedAt }) => ({
     url: new URL(paths.insight(slug), site.url).href,
     lastModified: updatedAt ?? publishedAt,

@@ -121,7 +121,7 @@ test("mobile navigation, FAQ and approval", async ({ page }) => {
     .locator("#panel-services")
     .getByRole("link", { name: "AI Chatbots", exact: true })
     .click()
-  await expect(page).toHaveURL(/\/services\/ai-chatbots$/)
+  await expect(page).toHaveURL(/\/services\/ai-agents\/ai-chatbots$/)
   await expect(toggle).toHaveAttribute("aria-expanded", "false")
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   await page
@@ -732,7 +732,7 @@ test("AI Chatbots service has working examples, FAQ and consultation links", asy
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   // AI Chatbots is not in the API menu, so open its page directly.
-  await page.goto("/services/ai-chatbots")
+  await page.goto("/services/ai-agents/ai-chatbots")
   await expect(page).toHaveTitle(/AI Chatbot Development/)
   const examples = page.getByRole("group", {
     name: "Choose a chatbot scenario",
@@ -771,7 +771,7 @@ test("AI chatbots service page sections, anchors and responsive layout", async (
   page.on("pageerror", (error) => errors.push(error.message))
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto("/services/ai-chatbots")
+    await page.goto("/services/ai-agents/ai-chatbots")
     await expect(page.locator("h1")).toHaveCount(1)
     await expect(page).toHaveTitle(/AI Chatbot Development/)
     for (const id of [

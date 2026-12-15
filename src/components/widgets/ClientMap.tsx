@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import type { ClientCountryId, clientCountries } from "@/mocks/reviews.mock"
+import type { ClientCountryId, clientCountries } from "@/content/reviews"
 import styles from "./ClientMap.module.css"
 import {
   countryDots,

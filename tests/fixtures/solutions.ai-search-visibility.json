@@ -1,0 +1,132 @@
+{
+  "success": true,
+  "data": {
+    "slug": "ai-search-visibility",
+    "name": "AI search visibility",
+    "group": "popular",
+    "tone": "s",
+    "icon": "search",
+    "summary": "Get your business cited in Google’s AI Overviews, ChatGPT and Perplexity with content and technical fixes.",
+    "hero": {
+      "eyebrow": "Popular solution",
+      "heading": "Get cited when customers ask AI.",
+      "intro": "Technical fixes, structured data and answer-first content that help your business appear in Google’s AI Overviews, ChatGPT and Perplexity, with monthly citation tracking.",
+      "highlights": [
+        "SEO, AEO & GEO",
+        "Structured data",
+        "Citation tracking"
+      ],
+      "stats": [
+        {
+          "value": "Monthly",
+          "label": "citation reports"
+        },
+        {
+          "value": "4–8 wks",
+          "label": "to first improvements"
+        },
+        {
+          "value": "3",
+          "label": "AI platforms tracked"
+        },
+        {
+          "value": "Full",
+          "label": "technical audit"
+        }
+      ]
+    },
+    "capabilities": {
+      "items": [
+        {
+          "icon": "search",
+          "title": "AI search audit",
+          "description": "Checks how AI tools describe and cite you today, and what holds you back."
+        },
+        {
+          "icon": "code",
+          "title": "Technical & schema fixes",
+          "description": "Speed, crawlability and structured data so machines can read your site."
+        },
+        {
+          "icon": "pen",
+          "title": "Answer-first content",
+          "description": "Pages that answer your customers’ real questions clearly and early."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we deliver",
+      "heading": "From first call to a live system.",
+      "intro": "A fixed scope, weekly demos and a clear handover, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "description": "We map the workflow, agree a baseline and pick the first use case with the clearest return.",
+          "duration": "Week 1"
+        },
+        {
+          "title": "Prototype",
+          "description": "A working prototype on your real data, so you can try it before committing to the full build.",
+          "duration": "Weeks 2–3"
+        },
+        {
+          "title": "Build & integrate",
+          "description": "We connect your systems, add guardrails and test on real work with a small pilot group.",
+          "duration": "Weeks 3–8"
+        },
+        {
+          "title": "Launch & improve",
+          "description": "We roll out, measure against the baseline and keep tuning accuracy and running costs.",
+          "duration": "Ongoing"
+        }
+      ]
+    },
+    "results": {
+      "items": [
+        {
+          "value": "More",
+          "label": "citations in AI answers"
+        },
+        {
+          "value": "Qualified",
+          "label": "referral traffic from AI tools"
+        },
+        {
+          "value": "Clear",
+          "label": "monthly tracking of progress"
+        }
+      ]
+    },
+    "serviceIds": [
+      "seo-aeo-geo",
+      "cro-content",
+      "ai-powered-websites"
+    ],
+    "faqs": {
+      "items": [
+        {
+          "question": "Is this different from SEO?",
+          "answer": "It builds on SEO, with extra focus on clear answers, structured data and mentions on trusted sites that AI tools rely on."
+        }
+      ]
+    },
+    "related": [
+      "grow-online-sales",
+      "ai-for-woocommerce",
+      "lead-generation"
+    ],
+    "cta": {
+      "heading": "Be the business AI recommends.",
+      "text": "Read our guide, or let us audit how AI tools see your business today.",
+      "primary": {
+        "label": "Read the AI answers guide",
+        "href": "/insights/getting-cited-in-ai-answers"
+      },
+      "highlights": [
+        "Free 30-minute call",
+        "Honest fit assessment",
+        "Costed next steps"
+      ]
+    }
+  }
+}

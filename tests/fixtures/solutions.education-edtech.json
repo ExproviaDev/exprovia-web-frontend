@@ -1,0 +1,158 @@
+{
+  "success": true,
+  "data": {
+    "slug": "education-edtech",
+    "name": "Education & EdTech",
+    "group": "industry",
+    "tone": "t",
+    "icon": "book",
+    "summary": "Exam platforms, learning portals and tutoring assistants that scale to thousands of students.",
+    "hero": {
+      "eyebrow": "AI for education & EdTech",
+      "heading": "Learning platforms that scale to every student.",
+      "intro": "Exam platforms, learning portals and AI tutoring assistants built to handle thousands of students, with the safeguards schools and parents expect.",
+      "highlights": [
+        "Exam & LMS platforms",
+        "AI tutoring",
+        "Safe by design"
+      ],
+      "stats": [
+        {
+          "value": "1,000s",
+          "label": "of concurrent students"
+        },
+        {
+          "value": "24/7",
+          "label": "study support"
+        },
+        {
+          "value": "6–12 wks",
+          "label": "to a live platform"
+        },
+        {
+          "value": "Role-based",
+          "label": "access for staff & students"
+        }
+      ]
+    },
+    "challenges": {
+      "items": [
+        {
+          "title": "Platforms slow down at exam time",
+          "description": "Traffic spikes during tests and deadlines expose systems that were never built to scale."
+        },
+        {
+          "title": "Teachers answer the same questions",
+          "description": "Routine questions about content, deadlines and policies take time away from teaching."
+        },
+        {
+          "title": "Marking and admin pile up",
+          "description": "Manual grading, reporting and enrolment work grows with every new cohort."
+        }
+      ]
+    },
+    "capabilities": {
+      "items": [
+        {
+          "icon": "code",
+          "title": "Exam & learning platforms",
+          "description": "Scalable web apps for courses, tests and results, built to stay fast under peak load."
+        },
+        {
+          "icon": "chat",
+          "title": "AI tutoring assistant",
+          "description": "Explains topics and answers questions from your course material, with guardrails for age and subject."
+        },
+        {
+          "icon": "form",
+          "title": "Assisted marking",
+          "description": "Drafts feedback and scores for teachers to review, cutting marking time without removing judgement."
+        },
+        {
+          "icon": "chart",
+          "title": "Progress analytics",
+          "description": "Dashboards that flag students who need support early, for teachers and parents."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we deliver",
+      "heading": "From first call to a live system.",
+      "intro": "A fixed scope, weekly demos and a clear handover, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "description": "We map the workflow, agree a baseline and pick the first use case with the clearest return.",
+          "duration": "Week 1"
+        },
+        {
+          "title": "Prototype",
+          "description": "A working prototype on your real data, so you can try it before committing to the full build.",
+          "duration": "Weeks 2–3"
+        },
+        {
+          "title": "Build & integrate",
+          "description": "We connect your systems, add guardrails and test on real work with a small pilot group.",
+          "duration": "Weeks 3–8"
+        },
+        {
+          "title": "Launch & improve",
+          "description": "We roll out, measure against the baseline and keep tuning accuracy and running costs.",
+          "duration": "Ongoing"
+        }
+      ]
+    },
+    "results": {
+      "items": [
+        {
+          "value": "Fast",
+          "label": "page loads during peak exam traffic"
+        },
+        {
+          "value": "24/7",
+          "label": "help for students between lessons"
+        },
+        {
+          "value": "Hours",
+          "label": "of marking and admin saved each week"
+        }
+      ]
+    },
+    "serviceIds": [
+      "custom-web-apps",
+      "saas-mvp",
+      "ai-chatbots",
+      "analytics-bi"
+    ],
+    "faqs": {
+      "items": [
+        {
+          "question": "How do you keep an AI tutor safe for students?",
+          "answer": "It answers only from approved material, follows age-appropriate rules, logs conversations for staff and escalates sensitive topics."
+        },
+        {
+          "question": "Can you integrate with our existing LMS?",
+          "answer": "Yes. We work with common LMS platforms through their APIs and standards, or build a custom portal around them."
+        }
+      ]
+    },
+    "related": [
+      "launch-ai-product",
+      "saas-startups",
+      "cut-manual-work"
+    ],
+    "cta": {
+      "heading": "Planning a platform for thousands of learners?",
+      "text": "Tell us about your students and courses, and we’ll map a build that scales.",
+      "primary": {
+        "label": "Book a free consultation",
+        "href": "/#contact"
+      },
+      "highlights": [
+        "Free 30-minute call",
+        "Honest fit assessment",
+        "Costed next steps"
+      ]
+    }
+  }
+}

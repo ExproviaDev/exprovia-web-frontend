@@ -124,6 +124,26 @@ const routes = [
           : "service-categories.all",
       ),
   ],
+  [
+    /^\/service-categories\/([a-z0-9-]+)$/,
+    // The saved page (with its Overview), or the listed category.
+    ([, slug]) =>
+      fixture(`service-categories.${slug}`) ??
+      fixture("service-categories.all").find(
+        (category) => category.slug === slug,
+      ),
+  ],
+  [/^\/service-pages$/, () => fixture("service-pages.all")],
+  [
+    /^\/service-pages\/([a-z0-9-]+)$/,
+    ([, slug]) => fixture(`service-pages.${slug}`),
+  ],
+  [/^\/reviews$/, (_, url) => paginate(fixture("reviews.all"), url)],
+  // The dashboard's homepage picks: here, the first six.
+  [/^\/reviews\/featured$/, () => fixture("reviews.all").slice(0, 6)],
+  [/^\/reviews\/summary$/, () => fixture("reviews.summary")],
+  [/^\/work$/, (_, url) => featuredOnly(fixture("work.all"), url)],
+  [/^\/locations$/, () => []],
   [/^\/solutions\/menu$/, () => fixture("solutions.menu")],
   [/^\/solutions$/, (_, url) => featuredOnly(fixture("solutions.all"), url)],
   [/^\/solutions\/([a-z0-9-]+)$/, ([, slug]) => fixture(`solutions.${slug}`)],

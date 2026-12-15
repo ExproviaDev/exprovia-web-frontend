@@ -1,12 +1,11 @@
 /**
  * Writes the JSON Schema files in docs/solution from the zod contract in
- * src/schemas/solutionPage.schema.ts, and checks that the mock content and
+ * src/schemas/solutionPage.schema.ts, and checks that the fixture content and
  * the examples still parse. Run with `npm run schema:solution` after changing
  * either.
  */
 import { readFileSync, writeFileSync } from "node:fs"
 import { z } from "zod"
-import { solutionGroups, solutions } from "../src/mocks/solutions.mock.ts"
 import {
   solutionGroupSchema,
   solutionPageSchema,
@@ -51,6 +50,22 @@ function check(label: string, schema: z.ZodType, data: unknown) {
   console.error(z.prettifyError(parsed.error))
   process.exitCode = 1
 }
+
+/** The `data` of a saved API response in tests/fixtures. */
+const fixture = (name: string): unknown =>
+  (
+    JSON.parse(readFileSync(`tests/fixtures/${name}.json`, "utf8")) as {
+      data: unknown
+    }
+  ).data
+
+// GET /solutions and GET /solutions/{slug}, as the fixture API serves them.
+const solutionGroups = fixture("solutions.all") as {
+  solutions: { slug: string }[]
+}[]
+const solutions = solutionGroups.flatMap((group) =>
+  group.solutions.map(({ slug }) => fixture(`solutions.${slug}`)),
+)
 
 const example = JSON.parse(
   readFileSync("docs/solution/new-group.example.json", "utf8"),

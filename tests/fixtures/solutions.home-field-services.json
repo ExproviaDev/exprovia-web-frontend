@@ -1,0 +1,160 @@
+{
+  "success": true,
+  "data": {
+    "slug": "home-field-services",
+    "name": "Home & Field Services",
+    "group": "industry",
+    "tone": "s",
+    "icon": "launch",
+    "summary": "Scheduling, dispatch, quoting and on-site invoicing apps for teams that work on the road.",
+    "hero": {
+      "eyebrow": "AI for home & field services",
+      "heading": "More jobs a day, less time in the van.",
+      "intro": "Scheduling, dispatch, quoting and on-site invoicing in one mobile app, with AI that plans routes and answers customers while your team is on the job.",
+      "highlights": [
+        "Mobile app",
+        "Route planning",
+        "On-site invoicing"
+      ],
+      "stats": [
+        {
+          "value": "+30%",
+          "label": "jobs per technician (FixFlow)"
+        },
+        {
+          "value": "42 min",
+          "label": "driving saved per day"
+        },
+        {
+          "value": "6–10 wks",
+          "label": "to launch"
+        },
+        {
+          "value": "24/7",
+          "label": "booking & quote requests"
+        }
+      ]
+    },
+    "challenges": {
+      "items": [
+        {
+          "title": "Scheduling is a daily puzzle",
+          "description": "Dispatchers juggle calls, cancellations and traffic with a whiteboard and a phone."
+        },
+        {
+          "title": "Paperwork follows every job",
+          "description": "Quotes, job sheets and invoices are written up at night or forgotten altogether."
+        },
+        {
+          "title": "Calls go unanswered on the job",
+          "description": "Technicians can’t pick up while working, so new customers call the next company."
+        }
+      ]
+    },
+    "capabilities": {
+      "items": [
+        {
+          "icon": "calendar",
+          "title": "Smart scheduling & dispatch",
+          "description": "Assigns jobs by skill, location and availability, and reshuffles the day when plans change."
+        },
+        {
+          "icon": "globe",
+          "title": "AI route planning",
+          "description": "Plans the day’s route to cut driving time and fit in more jobs."
+        },
+        {
+          "icon": "form",
+          "title": "On-site quotes & invoices",
+          "description": "Technicians quote, collect signatures and take payment on the spot from their phone."
+        },
+        {
+          "icon": "chat",
+          "title": "Booking assistant",
+          "description": "Answers calls and messages, books jobs and sends arrival updates to customers."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we deliver",
+      "heading": "From first call to a live system.",
+      "intro": "A fixed scope, weekly demos and a clear handover, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "description": "We map the workflow, agree a baseline and pick the first use case with the clearest return.",
+          "duration": "Week 1"
+        },
+        {
+          "title": "Prototype",
+          "description": "A working prototype on your real data, so you can try it before committing to the full build.",
+          "duration": "Weeks 2–3"
+        },
+        {
+          "title": "Build & integrate",
+          "description": "We connect your systems, add guardrails and test on real work with a small pilot group.",
+          "duration": "Weeks 3–8"
+        },
+        {
+          "title": "Launch & improve",
+          "description": "We roll out, measure against the baseline and keep tuning accuracy and running costs.",
+          "duration": "Ongoing"
+        }
+      ]
+    },
+    "results": {
+      "heading": "Results from a field service build.",
+      "items": [
+        {
+          "value": "+30%",
+          "label": "jobs completed per technician"
+        },
+        {
+          "value": "42 min",
+          "label": "driving saved per day"
+        },
+        {
+          "value": "Same day",
+          "label": "invoicing, straight from the job"
+        }
+      ],
+      "note": "From our FixFlow project. Your results depend on team size and job mix; we measure them against your baseline."
+    },
+    "serviceIds": [
+      "custom-web-apps",
+      "workflow-automation",
+      "ai-voice-agents",
+      "crm-erp-automation"
+    ],
+    "faqs": {
+      "items": [
+        {
+          "question": "Does the app work without a signal?",
+          "answer": "Yes. Job details, forms and photos are saved offline and sync when the device reconnects."
+        },
+        {
+          "question": "Can it connect to our accounting software?",
+          "answer": "We integrate with common accounting tools so invoices and payments flow through without retyping."
+        }
+      ]
+    },
+    "related": [
+      "cut-manual-work",
+      "support-agent-24-7",
+      "modernize-legacy-systems"
+    ],
+    "cta": {
+      "heading": "Fit more jobs into every day.",
+      "text": "Tell us how your team schedules and invoices today, and we’ll plan the app around it.",
+      "primary": {
+        "label": "Book a free consultation",
+        "href": "/#contact"
+      },
+      "highlights": [
+        "Free 30-minute call",
+        "Honest fit assessment",
+        "Costed next steps"
+      ]
+    }
+  }
+}

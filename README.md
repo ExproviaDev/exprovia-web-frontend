@@ -32,7 +32,7 @@ src/
 │   ├── (marketing)/
 │   │   ├── layout.tsx                 # Marketing-only behaviour (scroll reveal)
 │   │   ├── page.tsx                   # Homepage
-│   │   ├── services/[slug]/page.tsx   # Service detail pages
+│   │   ├── services/[category]/[slug]/page.tsx   # Service detail pages
 │   │   ├── locations/[slug]/page.tsx  # Localized landing pages
 │   │   └── case-studies/[slug]/page.tsx
 │   ├── api/
@@ -47,7 +47,7 @@ src/
 │   ├── widgets/     # Interactive client pieces (LeadCaptureForm, AiChatbotWidget, ChatbotPreview, ServiceSubnav)
 │   └── ui/          # Reusable primitives (ServiceIcon, JsonLd, BackgroundVideo, ScrollReveal)
 ├── config/          # routes.ts (anchors, pages, path helpers), site.ts, media.ts
-├── mocks/           # Typed mocks matching the API contract (bootstrap, services, serviceDetails, caseStudies, locations, faqs)
+├── content/         # The site's own copy the API does not serve (header, footer, homepage text, company, FAQ, review themes)
 ├── services/        # apiClient.ts, contentService.ts (data getters), chatService.ts
 ├── types/           # api.types.ts (single source of truth)
 └── utils/           # jsonLd.ts, cn.ts
@@ -61,7 +61,7 @@ src/
 | `src/components/widgets` | Client Components: consultation form, chat widget, chat preview, case-study demo and on-page navigation |
 | `src/components/ui` | Small reusable primitives used across sections |
 | `src/config` | Site identity, routes and path helpers, homepage video slots |
-| `src/mocks` | Content served in mock mode, typed against `src/types/api.types.ts` |
+| `src/content` | The site's own copy that the API does not serve: menu feature cards and footers, homepage text, company, FAQ and review themes |
 | `src/services` | API client, content getters used by pages, and the site assistant |
 | `src/utils` | Structured data builders and class-name helper |
 | `src/app/site.css`, `src/app/interactions.css` | Design tokens, responsive layouts, hover and reveal styles |
@@ -99,24 +99,25 @@ Keep these values in GitHub Secrets, not in the repository. The deploy job fails
 
 ## Milestone 1 data flow
 
-- `src/services/contentService.ts` exposes `getBootstrapData()`, validates the live payload and resolves featured cards in the order of `featured_service_ids`. The root layout passes typed navigation to the header and footer. The homepage passes typed data to the hero, trust band and services grid.
+- `src/services/contentService.ts` exposes `getBootstrapData()`, which returns the site's own copy from `src/content/site.ts`. The root layout adds the Services and Solutions menus, the footer's Services and Industries links and its rating from the API, then passes typed navigation to the header and footer.
 - `src/types/api.types.ts` contains the API contracts from the specification. The bootstrap contract has optional presentation fields for the current design, including menu groups and feature panels, footer columns and CTAs, hero actions, and inline featured cards. Empty mock logo URLs preserve the existing text wordmarks.
-- `src/mocks/bootstrap.mock.ts` holds the menu, footer and homepage bootstrap content. `src/mocks/services.mock.ts` holds the six featured card records. Internal navigation targets the published case-study page and implemented homepage sections.
+- `src/content/site.ts` holds the menu feature cards and footers, the footer's Company column and the homepage text. The review figures (hero, footer, company and services pages) come from `GET /reviews/summary`.
 - `src/app/globals.css` maps Tailwind utilities to the shared color and font tokens. `src/app/design-tokens.css` holds typography, spacing and radii. The project uses its existing Next.js App Router and strict TypeScript setup.
 
-Mock mode is the default. To enable live content, set `NEXT_PUBLIC_USE_MOCK=false`, `BACKEND_API_URL` and the server-only `SITE_API_KEY` before building. The client sends `x-site-key` on server requests, rejects redirects and uses a one-hour revalidation interval with content-specific tags. This implementation assumes `GET /bootstrap` returns a bare bootstrap object and `GET /services` returns an array containing the requested featured IDs. The services request is only needed when a referenced card is absent from the bootstrap response. Confirm these endpoint paths and response shapes with the Hono team before deploying live mode.
+All content comes from the content API: there are no mocks. Set `BACKEND_API_URL` (optional, defaults to production) and the server-only `SITE_API_KEY`. Without a key the pages render on request and show no API content (CI builds this way; the tests serve content from the fixture API in `tests/support`). The client sends `x-site-key` on server requests, rejects redirects and revalidates with content-specific tags.
 
 The homepage, service, case-study and location routes, the revalidation webhook and the chat endpoint are in place (see below). Live content endpoints for services, case studies and locations, lead integration, streaming AI chat and Lighthouse targets belong to Milestones 2–4. The example environment file leaves secrets empty. Supply them through the hosting environment.
 
 ## Dynamic routes and API
 
-Pages read content through the getters in `src/services/contentService.ts`. Service detail pages use `GET /service-pages` and `GET /service-pages/{slug}` in live mode and are validated by `src/schemas/servicePage.schema.ts` (see [docs/service-page-schema.md](docs/service-page-schema.md)). Case studies and locations come from `src/mocks` until the content API defines their endpoints, so switching to live data only changes that file.
+Pages read content through the getters in `src/services/contentService.ts`. Service detail pages use `GET /service-pages` and `GET /service-pages/{slug}` in live mode and are validated by `src/schemas/servicePage.schema.ts` (see [docs/service-page-schema.md](docs/service-page-schema.md)). Case studies use `GET /case-studies` and `GET /case-studies/{slug}`. The API publishes no location pages yet.
 
 | Route | Content | Notes |
 | --- | --- | --- |
-| `/services/[slug]` | `src/mocks/serviceDetails.mock.ts` | `/services/ai-chatbots` is published. Add a `ServiceDetail` record to publish another service. |
-| `/case-studies/[slug]` | `src/mocks/caseStudies.mock.ts` | Velora lives at `/case-studies/velora`; `/case-studies` lists published studies. Demonstration studies are `noindex` and left out of the sitemap. |
-| `/locations/[slug]` | `src/mocks/locations.mock.ts` | Uses the `LocationPageResponse` contract. Empty for now, so every location returns 404. |
+| `/services/[category]` | `GET /service-categories` | One page per category. Old `/services/category/{slug}` and `/services/{service}` links move to the new URLs (308). |
+| `/services/[category]/[slug]` | `GET /service-pages/{slug}` | A page published in the dashboard renders on its first visit, under the category that lists it. |
+| `/case-studies/[slug]` | `GET /case-studies/{slug}` | `/case-studies` lists published studies. Demonstration studies are `noindex` and left out of the sitemap. |
+| `/locations/[slug]` | — | Uses the `LocationPageResponse` contract. The API publishes none yet, so every location returns 404. |
 | `POST /api/revalidate` | — | Requires `Authorization: Bearer $REVALIDATION_SECRET`. Body: `{ "tags": [...], "paths": [...] }`. Returns 503 until the secret is set. |
 | `POST /api/chat` | `src/services/chatService.ts` | Body: `{ "message": "..." }`. Answers from the same local topic matching as the chat widget. No AI provider is connected yet. |
 

@@ -21,10 +21,12 @@ import { site } from "@/config/site"
 import { JsonLd } from "@/components/ui/JsonLd"
 import { organization, website } from "@/utils/jsonLd"
 
+import { withReviewFigures } from "@/content/site"
 import {
   getBootstrapData,
   getFeaturedSolutionGroups,
   getHomeInsights,
+  getReviewSummary,
 } from "@/services/contentService"
 import { getHomeServiceCards } from "@/services/serviceCategoryService"
 
@@ -44,12 +46,21 @@ export const metadata: Metadata = {
   },
 }
 export default async function Home() {
-  const { homepage } = await getBootstrapData()
-  const [featuredServices, insights, solutionGroups] = await Promise.all([
-    getHomeServiceCards(homepage),
+  const [
+    { homepage: content },
+    featuredServices,
+    insights,
+    solutionGroups,
+    summary,
+  ] = await Promise.all([
+    getBootstrapData(),
+    getHomeServiceCards(),
     getHomeInsights(),
     getFeaturedSolutionGroups(),
+    getReviewSummary(),
   ])
+  // The hero's review figures come from GET /reviews/summary.
+  const homepage = withReviewFigures(content, summary)
   // Featured solution groups fill their homepage sections by id.
   const featuredGroup = (id: string) =>
     solutionGroups.find((group) => group.id === id)
@@ -70,7 +81,7 @@ export default async function Home() {
       <CaseStudySpotlightSection />
       <IndustriesSection group={featuredGroup("industry")} />
       <ProcessSection />
-      <WhyChooseUsSection />
+      <WhyChooseUsSection summary={summary} />
       <TestimonialsSection />
       <TechnologyStackSection />
       <CtaBanner />

@@ -7,7 +7,7 @@ import {
   getCaseStudy,
   getLocation,
   getLocations,
-  getServiceDetail,
+  getServicePath,
 } from "@/services/contentService"
 
 type Props = { params: Promise<{ slug: string }> }
@@ -46,7 +46,7 @@ export default async function LocationRoute({ params }: Props) {
   const location = await getLocation((await params).slug)
   if (!location) notFound()
 
-  const service = await getServiceDetail(location.service.slug)
+  const serviceHref = await getServicePath(location.service.slug)
   const caseStudyHrefs = new Map<string, string>()
   for (const { slug } of location.local_case_studies) {
     if (await getCaseStudy(slug))
@@ -56,7 +56,7 @@ export default async function LocationRoute({ params }: Props) {
   return (
     <LocationPage
       location={location}
-      serviceHref={service && paths.service(service.slug)}
+      serviceHref={serviceHref}
       caseStudyHrefs={caseStudyHrefs}
     />
   )

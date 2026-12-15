@@ -11,15 +11,12 @@ const baseURL = `http://${hostname}:${port}`
 // file. Keep the port and the key in step with tests/support/fixture-env.mjs.
 const fixtureApiOrigin = `http://127.0.0.1:${Number(process.env.FIXTURE_API_PORT) || 4010}`
 
-// The site's settings in tests. Content comes from the mocks, as in CI; the
-// parts that only exist in the API (the header menus, Insights and the lead
-// form) come from the fixture API. Values set here, empty ones included,
+// The site's settings in tests: all content comes from the fixture API, which
+// answers from the saved responses in tests/fixtures. Values set here
 // override .env.local.
 const fixtureEnv = {
   BACKEND_API_URL: `${fixtureApiOrigin}/api/v1/public`,
   SITE_API_KEY: "test-site-key",
-  LIVE_CONTENT: "",
-  NEXT_PUBLIC_USE_MOCK: "true",
 }
 
 // The standalone server needs public/ and the static files next to it. Copy

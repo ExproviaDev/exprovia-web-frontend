@@ -1,0 +1,158 @@
+{
+  "success": true,
+  "data": {
+    "slug": "finance-fintech",
+    "name": "Finance & Fintech",
+    "group": "industry",
+    "tone": "t",
+    "icon": "shield",
+    "summary": "Reporting, analysis and compliance helpers that keep sensitive data secure and auditable.",
+    "hero": {
+      "eyebrow": "AI for finance & fintech",
+      "heading": "Faster reporting and analysis, without the compliance risk.",
+      "intro": "Reporting automation, document analysis and compliance assistants built for regulated teams, with access controls, audit trails and data that stays where it should.",
+      "highlights": [
+        "Audit trails",
+        "Private models",
+        "Human approval"
+      ],
+      "stats": [
+        {
+          "value": "Hours",
+          "label": "not days, for routine reports"
+        },
+        {
+          "value": "100%",
+          "label": "of AI actions logged"
+        },
+        {
+          "value": "6–12 wks",
+          "label": "to launch"
+        },
+        {
+          "value": "Regional",
+          "label": "data hosting options"
+        }
+      ]
+    },
+    "challenges": {
+      "items": [
+        {
+          "title": "Month-end reporting takes too long",
+          "description": "Analysts pull numbers from several systems and rebuild the same reports by hand."
+        },
+        {
+          "title": "Document reviews are slow and costly",
+          "description": "Statements, applications and contracts need careful checking before anything moves."
+        },
+        {
+          "title": "AI feels too risky to try",
+          "description": "Data protection, auditability and regulators’ expectations make teams hesitate."
+        }
+      ]
+    },
+    "capabilities": {
+      "items": [
+        {
+          "icon": "chart",
+          "title": "Automated reporting",
+          "description": "Pulls data from your systems into scheduled reports with plain-language commentary."
+        },
+        {
+          "icon": "database",
+          "title": "Document analysis",
+          "description": "Extracts and checks data from statements, applications and contracts, flagging exceptions."
+        },
+        {
+          "icon": "shield",
+          "title": "Compliance assistant",
+          "description": "Answers policy questions with sources and checks work against your internal rules."
+        },
+        {
+          "icon": "lock",
+          "title": "Secure AI setup",
+          "description": "Least-privilege access, private or regional models, logging and human approval built in."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we deliver",
+      "heading": "From first call to a live system.",
+      "intro": "A fixed scope, weekly demos and a clear handover, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "description": "We map the workflow, agree a baseline and pick the first use case with the clearest return.",
+          "duration": "Week 1"
+        },
+        {
+          "title": "Prototype",
+          "description": "A working prototype on your real data, so you can try it before committing to the full build.",
+          "duration": "Weeks 2–3"
+        },
+        {
+          "title": "Build & integrate",
+          "description": "We connect your systems, add guardrails and test on real work with a small pilot group.",
+          "duration": "Weeks 3–8"
+        },
+        {
+          "title": "Launch & improve",
+          "description": "We roll out, measure against the baseline and keep tuning accuracy and running costs.",
+          "duration": "Ongoing"
+        }
+      ]
+    },
+    "results": {
+      "items": [
+        {
+          "value": "Hours",
+          "label": "saved on every recurring report"
+        },
+        {
+          "value": "Faster",
+          "label": "document reviews with flagged exceptions"
+        },
+        {
+          "value": "100%",
+          "label": "of AI actions logged and auditable"
+        }
+      ]
+    },
+    "serviceIds": [
+      "security-guardrails",
+      "analytics-bi",
+      "document-processing",
+      "llmops-monitoring"
+    ],
+    "faqs": {
+      "items": [
+        {
+          "question": "Where is our data stored?",
+          "answer": "In the region you choose. We use providers with data processing agreements, or private models for the most sensitive work."
+        },
+        {
+          "question": "Can AI make decisions on its own?",
+          "answer": "Only where you allow it. For anything that moves money or affects customers, the AI prepares the work and a person approves it."
+        }
+      ]
+    },
+    "related": [
+      "professional-services",
+      "invoice-document-ai",
+      "modernize-legacy-systems"
+    ],
+    "cta": {
+      "heading": "Use AI with the controls your regulators expect.",
+      "text": "Let’s find the reporting and review work that AI can speed up safely.",
+      "primary": {
+        "label": "Book a free consultation",
+        "href": "/#contact"
+      },
+      "highlights": [
+        "Free 30-minute call",
+        "Honest fit assessment",
+        "Costed next steps"
+      ]
+    }
+  }
+}

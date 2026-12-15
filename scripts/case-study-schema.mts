@@ -10,6 +10,10 @@ import { zodToJsonSchema } from "./zodToJsonSchema.mts"
 
 const schema = zodToJsonSchema(caseStudyPageSchema)
 
+/** A saved API response ({ success, data }) or a bare record. */
+const unwrap = (json: unknown): unknown =>
+  json && typeof json === "object" && "data" in json ? json.data : json
+
 writeFileSync(
   "docs/case-study/case-study.schema.json",
   JSON.stringify(
@@ -27,13 +31,13 @@ writeFileSync(
 console.log("Wrote docs/case-study/case-study.schema.json")
 
 for (const example of [
-  ...readdirSync("src/mocks/caseStudies")
-    .filter((file) => file.endsWith(".json"))
-    .map((file) => `src/mocks/caseStudies/${file}`),
+  ...readdirSync("tests/fixtures")
+    .filter((file) => /^case-studies\.(?!all\.)[a-z0-9-]+\.json$/.test(file))
+    .map((file) => `tests/fixtures/${file}`),
   "docs/case-study/minimal.example.json",
 ]) {
   const parsed = caseStudyPageSchema.safeParse(
-    JSON.parse(readFileSync(example, "utf8")),
+    unwrap(JSON.parse(readFileSync(example, "utf8"))),
   )
   if (!parsed.success) {
     console.error(`${example} does not match the contract:`)

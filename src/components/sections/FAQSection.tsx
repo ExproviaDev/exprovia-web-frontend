@@ -1,4 +1,4 @@
-import { faqs } from "@/mocks/faqs.mock"
+import { faqs } from "@/content/faqs"
 
 export function FAQSection() {
   return (
