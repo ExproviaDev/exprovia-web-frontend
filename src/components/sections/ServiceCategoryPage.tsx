@@ -7,6 +7,7 @@ import type { ServiceCategoryDetails } from "@/schemas/serviceCategory.schema"
 import type { ServicePillar } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import { breadcrumbJsonLd } from "@/utils/jsonLd"
+import { ServiceCategoryOthers } from "./ServiceCategoryOthers"
 import { ServiceCategoryOverview } from "./ServiceCategoryOverview"
 import { Arrow } from "./ServicePageParts"
 import { ServiceVisual } from "./ServiceVisual"
@@ -213,40 +214,7 @@ export function ServiceCategoryPage({
         </div>
       </section>
 
-      {others.length > 0 && (
-        <section
-          className={cn("sec", styles.othersSection)}
-          aria-labelledby="other-categories-title"
-        >
-          <div className="wrap">
-            <div className="sh">
-              <div>
-                <span className="kick">More capabilities</span>
-                <h2 id="other-categories-title">Explore what else we build.</h2>
-              </div>
-              <Link className="btn ghost" href={pages.services}>
-                All services <Arrow />
-              </Link>
-            </div>
-            <ul className={styles.others}>
-              {others.map((other) => (
-                <li key={other.id} className={toneClass[other.tone]}>
-                  <Link href={paths.serviceCategory(other.id)}>
-                    <span className={styles.otherIcon}>
-                      <ServiceIcon name={other.icon} size={20} />
-                    </span>
-                    <span className={styles.otherText}>
-                      <b>{other.title}</b>
-                      <small>{plural(other.services.length, "service")}</small>
-                    </span>
-                    <Arrow />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
+      <ServiceCategoryOthers others={others} />
     </main>
   )
 }

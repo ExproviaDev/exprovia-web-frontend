@@ -37,6 +37,7 @@ export function toServicePillars(
     tone: categoryTone(category, index),
     icon: iconFor(category.icon),
     visual: categoryVisual(category),
+    imageUrl: category.imageUrl,
     tags: category.tags,
     details: category.details,
     services: category.services.map((service) => ({

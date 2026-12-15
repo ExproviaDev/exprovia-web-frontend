@@ -37,6 +37,81 @@ const featuredOnly = (items, url) =>
     ? items.filter((item) => item.featured)
     : items
 
+/** A list answer with cursor pagination: { data, meta }. */
+class Page {
+  constructor(items, nextCursor) {
+    this.items = items
+    this.nextCursor = nextCursor
+  }
+}
+
+/** A 400 like the backend's, naming the field it refused. */
+class Invalid {
+  constructor(path) {
+    this.path = path
+  }
+}
+
+/**
+ * Cursor pagination as the backend does it: without `limit` every item (the
+ * old answer, no meta); with it, one page and meta.nextCursor. The cursor
+ * here is just the next index, base64url-encoded.
+ */
+function paginate(items, url) {
+  if (!url.searchParams.has("limit")) return items
+  const limit = Number(url.searchParams.get("limit"))
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100)
+    return new Invalid("limit")
+  const cursor = url.searchParams.get("cursor")
+  let start = 0
+  if (cursor !== null) {
+    start = Number(Buffer.from(cursor, "base64url").toString())
+    if (!Number.isInteger(start) || start < 0 || start > items.length)
+      return new Invalid("cursor")
+  }
+  const end = start + limit
+  return new Page(
+    items.slice(start, end),
+    end < items.length ? Buffer.from(String(end)).toString("base64url") : null,
+  )
+}
+
+/**
+ * The saved articles, then twelve older generated ones, so /insights has
+ * more than one page. Newest first, like the backend.
+ */
+function insightCards() {
+  const saved = fixture("insights.all")
+  const topics = ["ai-agents", "automation-integrations", "web-development"]
+  const extra = Array.from({ length: 12 }, (_, index) => ({
+    ...saved[1],
+    slug: `fixture-article-${index + 1}`,
+    title: `Fixture article ${index + 1}`,
+    excerpt: "A generated article that fills the list for paging tests.",
+    category: topics[index % topics.length],
+    publishedAt: `2026-11-${String(28 - index).padStart(2, "0")}`,
+    featured: false,
+  }))
+  return [...saved, ...extra]
+}
+
+/** GET /insights with the backend's filters and paging. */
+function insightsList(url) {
+  let items = insightCards()
+  const category = url.searchParams.get("category")
+  if (category !== null) {
+    if (!/^[a-z][a-z0-9-]*$/.test(category)) return new Invalid("category")
+    items = items.filter((item) => item.category === category)
+  }
+  const featured = url.searchParams.get("featured")
+  if (featured !== null) {
+    if (featured !== "true" && featured !== "false")
+      return new Invalid("featured")
+    items = items.filter((item) => item.featured === (featured === "true"))
+  }
+  return paginate(items, url)
+}
+
 /** GET routes: path pattern → data, or undefined for a 404. */
 const routes = [
   [/^\/service-categories\/menu$/, () => fixture("service-categories.menu")],
@@ -57,13 +132,15 @@ const routes = [
     /^\/case-studies\/([a-z0-9-]+)$/,
     ([, slug]) => fixture(`case-studies.${slug}`),
   ],
-  [/^\/insights$/, (_, url) => featuredOnly(fixture("insights.all"), url)],
+  [/^\/insights$/, (_, url) => insightsList(url)],
+  // The dashboard's homepage picks: here, the two saved articles.
+  [/^\/home-insights$/, () => fixture("insights.all").slice(0, 2)],
   [
     /^\/insights\/([a-z0-9-]+)$/,
     // The saved article, or the listed card for one without a saved page.
     ([, slug]) =>
       fixture(`insights.${slug}`) ??
-      fixture("insights.all").find((article) => article.slug === slug),
+      insightCards().find((article) => article.slug === slug),
   ],
   [/^\/insight-categories$/, () => fixture("insight-categories")],
   [/^\/leads\/form-options$/, () => fixture("leads.form-options")],
@@ -170,6 +247,24 @@ const server = createServer((request, response) => {
       const match = path.match(pattern)
       if (!match) continue
       const data = answer(match, url)
+      if (data instanceof Invalid)
+        return send(response, 400, {
+          success: false,
+          error: {
+            code: "VALIDATION_ERROR",
+            message: `Invalid ${data.path}`,
+            details: [{ path: data.path }],
+          },
+        })
+      if (data instanceof Page)
+        return send(response, 200, {
+          success: true,
+          data: data.items,
+          meta: {
+            nextCursor: data.nextCursor,
+            hasMore: data.nextCursor !== null,
+          },
+        })
       return data === undefined
         ? fail(response, 404, "NOT_FOUND", "Not found")
         : send(response, 200, { success: true, data })

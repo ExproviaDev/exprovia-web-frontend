@@ -31,7 +31,7 @@
     "body": [
       {
         "type": "paragraph",
-        "text": "AI agents combine a model with tools, context and an execution loop. The engineering process starts with a clear goal."
+        "text": "AI agents combine a *model* with ***tools***, `context` and an execution loop, ~~not guesswork~~. The engineering process starts with a clear goal, and 2 * 3 * 4 stays plain text."
       },
       {
         "type": "heading",
@@ -42,7 +42,7 @@
       {
         "type": "callout",
         "title": "Start small",
-        "text": "Choose a task with clear inputs, outputs and a safe fallback."
+        "text": "Choose a task with **clear inputs**, outputs and a *safe fallback*."
       },
       {
         "type": "list",
@@ -62,7 +62,7 @@
         "type": "table",
         "header": ["Component", "Purpose"],
         "rows": [
-          ["Model", "Interprets the task"],
+          ["Model", "Interprets the *task*"],
           ["Tools", "Performs bounded actions"]
         ]
       },
@@ -80,7 +80,7 @@
     "faqs": [
       {
         "question": "What is AI agent development?",
-        "answer": "It is the design and implementation of software that uses a model and bounded tools to complete a task."
+        "answer": "It is the design and implementation of software that uses a model and ~~unbounded~~ bounded tools to complete a `task`."
       }
     ],
     "related": []

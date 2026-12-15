@@ -1,0 +1,227 @@
+/* "More capabilities" on /services/category/{slug}. Each card takes its
+   category's tone (.c-p, .c-s or .c-t sets --tc and --tt). */
+
+.section {
+  background: var(--bg);
+}
+
+/* Six tracks: three cards a row; a row of two splits it in half. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-20);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  grid-column: span 2;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-24);
+  background: var(--palette-white);
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s,
+    translate 0.3s;
+}
+.card:nth-child(3n + 1):nth-last-child(2),
+.card:nth-child(3n + 1):nth-last-child(2) + .card {
+  grid-column: span 3;
+}
+.card:nth-child(3n + 1):last-child {
+  grid-column: 1 / -1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    translate: 0 -4px;
+    border-color: color-mix(in srgb, var(--tc) 40%, var(--palette-transparent));
+    box-shadow: 0 30px 56px -36px var(--palette-ink-opacity-45);
+  }
+  .card:hover .image,
+  .card:hover .visual {
+    scale: 1.04;
+  }
+  .card:hover .cta svg {
+    translate: 4px 0;
+  }
+}
+.card:focus-within {
+  border-color: var(--tc);
+}
+
+/* ───────── picture ───────── */
+.media {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(
+      70% 90% at 50% 55%,
+      var(--palette-white-opacity-90),
+      var(--palette-transparent) 70%
+    ),
+    linear-gradient(160deg, var(--tt), var(--palette-white) 85%);
+}
+/* faint grid behind the picture */
+.media::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--palette-ink-opacity-4) 1px, transparent 1px),
+    linear-gradient(90deg, var(--palette-ink-opacity-4) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(
+    ellipse at 50% 50%,
+    black,
+    transparent 80%
+  );
+  mask-image: radial-gradient(ellipse at 50% 50%, black, transparent 80%);
+}
+.image {
+  object-fit: contain;
+  padding: var(--space-14) var(--space-20) var(--space-8);
+  transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.visual {
+  position: absolute;
+  inset: var(--space-14) var(--space-20) var(--space-8);
+  display: grid;
+  place-items: center;
+  transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.visual > * {
+  max-width: 100%;
+  max-height: 100%;
+}
+.icon {
+  position: absolute;
+  top: var(--space-14);
+  left: var(--space-14);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--palette-white-opacity-80);
+  border-radius: var(--radius-12);
+  background: var(--palette-white-opacity-85);
+  box-shadow: 0 10px 22px -14px var(--palette-ink-opacity-45);
+  color: var(--tc);
+  backdrop-filter: blur(8px);
+}
+.count {
+  position: absolute;
+  top: var(--space-14);
+  right: var(--space-14);
+  padding: var(--space-4) var(--space-10);
+  border-radius: var(--radius-999);
+  background: var(--palette-white-opacity-85);
+  color: var(--tc);
+  font-size: var(--text-size-12);
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+}
+
+/* ───────── text ───────── */
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-10);
+  padding: var(--space-22) var(--space-24) var(--space-24);
+}
+.body h3 {
+  font-size: var(--text-size-21);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+/* the whole card opens the category */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.link:focus-visible {
+  outline: none;
+}
+.tagline {
+  color: var(--mut);
+  font-size: var(--text-size-15);
+  line-height: 1.55;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.chips li {
+  padding: var(--space-4) var(--space-10);
+  border-radius: var(--radius-999);
+  background: var(--tt);
+  font-size: var(--text-size-13);
+  font-weight: 500;
+}
+.chips .more {
+  background: var(--palette-transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--mut);
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-top: auto;
+  padding-top: var(--space-10);
+  color: var(--tc);
+  font-size: var(--text-size-14);
+  font-weight: 600;
+}
+.cta svg {
+  transition: translate 0.25s;
+}
+
+@media (max-width: 1100px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card,
+  .card:nth-child(3n + 1):nth-last-child(2),
+  .card:nth-child(3n + 1):nth-last-child(2) + .card,
+  .card:nth-child(3n + 1):last-child {
+    grid-column: auto;
+  }
+  /* an odd card out spans the row (as specific as the rules above) */
+  .cards > .card:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+  }
+  .media {
+    height: 180px;
+  }
+  .body {
+    padding: var(--space-20);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .image,
+  .visual,
+  .cta svg {
+    transition: none;
+  }
+}

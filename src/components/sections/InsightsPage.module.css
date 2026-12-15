@@ -379,6 +379,23 @@
   color: var(--palette-ink);
   font-weight: 650;
 }
+.prose em {
+  font-style: italic;
+}
+.prose del {
+  color: var(--mut);
+  text-decoration-thickness: 1.5px;
+}
+.prose code {
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-6);
+  background: var(--palette-brand-purple-opacity-7);
+  color: var(--palette-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
 .prose a:not([class]) {
   color: var(--P);
   text-decoration: underline;

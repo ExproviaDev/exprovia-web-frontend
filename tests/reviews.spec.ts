@@ -295,3 +295,24 @@ test("client map highlights a country from its pin or the list", async ({
   await expect(map.getByText("Sample figures")).toBeVisible()
   expect(errors).toEqual([])
 })
+
+test("the reviews page route serves pages and starts over on a bad cursor", async ({
+  request,
+}) => {
+  expect((await request.get("/api/reviews")).status()).toBe(400)
+  expect(
+    (await request.get("/api/reviews?cursor=not%20valid&offset=0")).status(),
+  ).toBe(400)
+  expect(
+    (await request.get("/api/reviews?cursor=abc&offset=-1")).status(),
+  ).toBe(400)
+  // A cursor the API does not know gives the first page again.
+  const reset = await request.get("/api/reviews?cursor=unknown&offset=30")
+  expect(reset.ok()).toBe(true)
+  const body = (await reset.json()) as {
+    data: { items: { id: string }[]; reset?: boolean }
+  }
+  expect(body.data.reset).toBe(true)
+  expect(body.data.items.length).toBeGreaterThan(0)
+  expect(await reset.text()).not.toContain("test-site-key")
+})
