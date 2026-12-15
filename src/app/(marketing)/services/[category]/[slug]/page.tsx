@@ -80,7 +80,7 @@ export default async function ServicePage({ params }: Props) {
     <ServiceDetailPage
       service={service}
       path={paths.service(category.id, service.slug)}
-      visual={category.visual}
+      categoryImage={category.imageUrl}
       category={{
         name: category.title,
         path: paths.serviceCategory(category.id),

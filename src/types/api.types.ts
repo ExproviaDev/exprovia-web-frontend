@@ -77,8 +77,8 @@ export interface FeaturedService {
   features: string[]
   href: string
   tone: Tone
-  visual?:
-    "agents" | "web" | "commerce" | "integration" | "growth" | "operations"
+  /** The category's picture from the dashboard, when it has one. */
+  imageUrl?: string
 }
 
 export interface BootstrapResponse {
@@ -255,9 +255,11 @@ export type ServicePillar = {
   description: string
   tone: Tone
   icon: IconName
-  visual: NonNullable<FeaturedService["visual"]>
+  /** Its services; a page of categories carries only the first few. */
   services: readonly CatalogService[]
-  /** The category's picture (an illustration), when it has one. */
+  /** How many services the category has in all. */
+  serviceCount: number
+  /** The category's picture from the dashboard, when it has one. */
   imageUrl?: string
   /** Topic chips for the category page Overview. */
   tags?: readonly string[]

@@ -14,7 +14,7 @@
       ],
       "icon": "code",
       "color": "#E85F2A",
-      "imageUrl": null,
+      "imageUrl": "https://res.cloudinary.com/vbmlry8m/image/upload/v1797321385/02-ai-web-product.svg",
       "isFeatured": true,
       "services": [
         {
@@ -45,7 +45,7 @@
       ],
       "icon": "cart",
       "color": "#0B8F6E",
-      "imageUrl": null,
+      "imageUrl": "https://res.cloudinary.com/vbmlry8m/image/upload/v1797321428/03-ai-commerce.svg",
       "isFeatured": true,
       "services": [
         {
@@ -76,7 +76,7 @@
       ],
       "icon": "connect",
       "color": "#5B3DF5",
-      "imageUrl": null,
+      "imageUrl": "https://res.cloudinary.com/vbmlry8m/image/upload/v1797321467/04-ai-integration-data.svg",
       "isFeatured": true,
       "services": [
         {
@@ -107,7 +107,7 @@
       ],
       "icon": "chart",
       "color": "#E85F2A",
-      "imageUrl": null,
+      "imageUrl": "https://res.cloudinary.com/vbmlry8m/image/upload/v1797321510/05-ai-growth-search.svg",
       "isFeatured": true,
       "services": [
         {
@@ -138,7 +138,7 @@
       ],
       "icon": "shield",
       "color": "#0B8F6E",
-      "imageUrl": null,
+      "imageUrl": "https://res.cloudinary.com/vbmlry8m/image/upload/v1797321543/06-ai-strategy-ops.svg",
       "isFeatured": true,
       "services": [
         {
@@ -169,7 +169,7 @@
       ],
       "icon": "chat",
       "color": "#5B3DF5",
-      "imageUrl": null,
+      "imageUrl": "https://res.cloudinary.com/vbmlry8m/image/upload/v1797321923/01-ai-agents-automation.svg",
       "isFeatured": true,
       "services": [
         {

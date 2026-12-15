@@ -1,35 +1,39 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import { InsightCard } from "@/components/sections/InsightCard"
-import type { CursorPage, Insight, InsightCategory } from "@/types/api.types"
+import {
+  fetchListPage,
+  itemProps,
+  LoadMoreFooter,
+  pauseScrollAnchoring,
+  SkeletonItems,
+  useArrival,
+} from "@/components/ui/LoadMore"
+import type { Insight, InsightCategory } from "@/types/api.types"
 import styles from "./WorkGallery.module.css"
-import more from "./InsightsFilter.module.css"
 
 type Filter = InsightCategory | "all"
 type List = { items: Insight[]; nextCursor: string | null }
 
 /** GET /api/insights: the next page of one filter, from the server. */
-async function loadPage(
-  filter: Filter,
-  cursor?: string,
-): Promise<CursorPage<Insight>> {
+function loadPage(filter: Filter, cursor?: string) {
   const query = new URLSearchParams()
   if (cursor) query.set("cursor", cursor)
   if (filter !== "all") query.set("category", filter)
-  const response = await fetch(`/api/insights?${query}`)
-  const body = (await response.json().catch(() => undefined)) as
-    { success?: boolean; data?: CursorPage<Insight> } | undefined
-  if (!response.ok || !body?.success || !body.data)
-    throw new Error(`GET /api/insights failed (HTTP ${response.status})`)
-  return body.data
+  return fetchListPage<Insight>(`/api/insights?${query}`)
 }
+
+/** Cards per page, and placeholders while a topic's first page loads. */
+const PAGE_SIZE = 12
+const FIRST_PLACEHOLDERS = 6
 
 /**
  * The articles on /insights, a page at a time. The first page of "All
  * articles" comes from the server; a topic, or "Load more", fetches its next
  * page through /api/insights (the site key stays on the server). Each topic
- * keeps its own list and cursor, so switching back costs nothing.
+ * keeps its own list and cursor, so switching back costs nothing. While a
+ * page loads, placeholder cards hold its place; new cards rise in.
  */
 export function InsightsFilter({
   filters,
@@ -51,16 +55,9 @@ export function InsightsFilter({
   })
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
-  // The first card a "Load more" added, to move focus to it.
-  const [firstNew, setFirstNew] = useState<string | null>(null)
+  // Where the last "Load more" started adding, for its entrance and focus.
+  const [firstNew, setFirstNew] = useState<number | null>(null)
   const grid = useRef<HTMLUListElement>(null)
-
-  useEffect(() => {
-    if (!firstNew) return
-    grid.current
-      ?.querySelector<HTMLElement>(`[data-slug="${CSS.escape(firstNew)}"]`)
-      ?.focus({ preventScroll: true })
-  }, [firstNew])
 
   const options = [
     { id: "all" as const, label: "All articles", count: total },
@@ -69,8 +66,10 @@ export function InsightsFilter({
   const current = options.find(({ id }) => id === active) ?? options[0]
   const list = lists[active]
   const items = list?.items ?? []
+  useArrival(grid, firstNew, items.length)
 
   async function fetchInto(filter: Filter, cursor?: string) {
+    const resume = pauseScrollAnchoring()
     setLoading(true)
     setFailed(false)
     try {
@@ -84,12 +83,13 @@ export function InsightsFilter({
         ...previous,
         [filter]: { items: [...kept, ...added], nextCursor: page.nextCursor },
       }))
-      if (appending) setFirstNew(added[0]?.slug ?? null)
+      if (appending) setFirstNew(added.length > 0 ? kept.length : null)
     } catch (error) {
       console.error("[insights] Could not load more articles.", error)
       setFailed(true)
     } finally {
       setLoading(false)
+      resume()
     }
   }
 
@@ -144,36 +144,31 @@ export function InsightsFilter({
         className={`g3 ${styles.grid}`}
         aria-busy={loading || undefined}
       >
-        {items.map((insight) => (
+        {items.map((insight, index) => (
           <li
             key={insight.slug}
             data-slug={insight.slug}
-            tabIndex={insight.slug === firstNew ? -1 : undefined}
-            className={more.item}
+            {...itemProps(index, firstNew)}
           >
             <InsightCard insight={insight} className={cardClassName} />
           </li>
         ))}
+        {loading && (
+          <SkeletonItems count={list ? 3 : FIRST_PLACEHOLDERS} media />
+        )}
       </ul>
-      {(list?.nextCursor || failed) && (
-        <div className={more.footer}>
-          {failed && (
-            <p className={more.error} role="alert">
-              The next articles could not be loaded. Please try again.
-            </p>
-          )}
-          <button
-            type="button"
-            className="btn ghost lg"
-            disabled={loading}
-            onClick={() =>
-              void fetchInto(active, list?.nextCursor ?? undefined)
-            }
-          >
-            {loading ? "Loading…" : failed ? "Try again" : "Load more articles"}
-          </button>
-        </div>
-      )}
+      <LoadMoreFooter
+        hasMore={Boolean(list?.nextCursor) || failed}
+        loading={loading}
+        failed={failed}
+        onLoadMore={() => void fetchInto(active, list?.nextCursor ?? undefined)}
+        label="Load more articles"
+        more={
+          list?.nextCursor
+            ? Math.min(current.count - items.length, PAGE_SIZE) || undefined
+            : undefined
+        }
+      />
     </div>
   )
 }

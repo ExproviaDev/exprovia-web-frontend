@@ -14,7 +14,7 @@
       ],
       "icon": "chat",
       "color": "#5B3DF5",
-      "imageUrl": null,
+      "imageUrl": "https://res.cloudinary.com/vbmlry8m/image/upload/v1797321923/01-ai-agents-automation.svg",
       "isFeatured": true,
       "services": [
         {
@@ -41,7 +41,7 @@
       ],
       "icon": "code",
       "color": "#E85F2A",
-      "imageUrl": null,
+      "imageUrl": "https://res.cloudinary.com/vbmlry8m/image/upload/v1797321385/02-ai-web-product.svg",
       "isFeatured": true,
       "services": [
         {
@@ -68,7 +68,7 @@
       ],
       "icon": "connect",
       "color": "#5B3DF5",
-      "imageUrl": null,
+      "imageUrl": "https://res.cloudinary.com/vbmlry8m/image/upload/v1797321467/04-ai-integration-data.svg",
       "isFeatured": true,
       "services": [
         {

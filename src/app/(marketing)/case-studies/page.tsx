@@ -3,7 +3,7 @@ import { CaseStudiesPage } from "@/components/sections/CaseStudiesPage"
 import { JsonLd } from "@/components/ui/JsonLd"
 import { pages } from "@/config/routes"
 import { site } from "@/config/site"
-import { getCaseStudies } from "@/services/contentService"
+import { getCaseStudies, getCaseStudiesPage } from "@/services/contentService"
 import { breadcrumbJsonLd } from "@/utils/jsonLd"
 
 const description =
@@ -30,7 +30,11 @@ export const metadata: Metadata = {
 }
 
 export default async function CaseStudiesRoute() {
-  const studies = await getCaseStudies()
+  // The grid pages through the API; the hero counts every case study.
+  const [studies, firstPage] = await Promise.all([
+    getCaseStudies(),
+    getCaseStudiesPage(),
+  ])
 
   return (
     <>
@@ -44,7 +48,7 @@ export default async function CaseStudiesRoute() {
           ]}
         />
       )}
-      <CaseStudiesPage studies={studies} />
+      <CaseStudiesPage studies={studies} firstPage={firstPage} />
     </>
   )
 }

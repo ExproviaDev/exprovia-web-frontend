@@ -531,6 +531,11 @@
   .nav-pill {
     display: none;
   }
+  /* the current page's item, without the sliding highlight */
+  .nav > ul > li[data-current] > :is(a, button) {
+    background: color-mix(in srgb, var(--G) 18%, var(--palette-transparent));
+    color: var(--G-ink);
+  }
   .nav > ul > .dd.open > button,
   .nav > ul > .dd.open[data-on] > button {
     background: var(--G);

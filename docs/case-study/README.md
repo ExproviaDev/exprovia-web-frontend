@@ -5,19 +5,19 @@ at `/case-studies/{slug}` from the case-study API. The listing uses the
 published index; opening a card loads the full record for that slug. This guide
 covers what the backend sends and what each field does.
 
-| File                                                                                     | What it is                                                                                                         |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| [`case-study.schema.json`](case-study.schema.json)                                       | JSON Schema (draft 2020-12) with a description on every field. Use it to validate records before you publish them. |
-| [`../../tests/fixtures/case-studies.velora.json`](../../tests/fixtures/case-studies.velora.json) | A saved `GET /case-studies/velora` response: the live Velora page.                                        |
-| [`minimal.example.json`](minimal.example.json)                                           | The smallest useful record.                                                                                        |
-| [`../../src/schemas/caseStudyPage.schema.ts`](../../src/schemas/caseStudyPage.schema.ts) | The source of truth. The site validates every response against it.                                                 |
+| File                                                                                             | What it is                                                                                                         |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| [`case-study.schema.json`](case-study.schema.json)                                               | JSON Schema (draft 2020-12) with a description on every field. Use it to validate records before you publish them. |
+| [`../../tests/fixtures/case-studies.velora.json`](../../tests/fixtures/case-studies.velora.json) | A saved `GET /case-studies/velora` response: the live Velora page.                                                 |
+| [`minimal.example.json`](minimal.example.json)                                                   | The smallest useful record.                                                                                        |
+| [`../../src/schemas/caseStudyPage.schema.ts`](../../src/schemas/caseStudyPage.schema.ts)         | The source of truth. The site validates every response against it.                                                 |
 
 ## Endpoints
 
-| Request                    | Response                                                                                                                                                                                                                     |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /case-studies`        | Array of published studies with the listing fields only: `slug`, `client`, `headline`, `summary`, `demo`, `cover`, `metrics`, `industry`, `duration`, `services`. Used for the sitemap and for building pages ahead of time. |
-| `GET /case-studies/{slug}` | One full record. Return `404` when the study does not exist or is unpublished.                                                                                                                                               |
+| Request                    | Response                                                                                                                                                                                                                                                                                                                               |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /case-studies`        | Array of published studies with the listing fields only: `slug`, `client`, `headline`, `summary`, `demo`, `cover`, `metrics`, `industry`, `duration`, `services`. Paged with `limit` and `cursor` (`meta.nextCursor`): /case-studies shows nine and "Load more" brings the next nine; the sitemap and static params follow every page. |
+| `GET /case-studies/{slug}` | One full record. Return `404` when the study does not exist or is unpublished.                                                                                                                                                                                                                                                         |
 
 Requests carry the same `x-site-key` header as the other content endpoints.
 Pages refresh every hour. To publish a change sooner, revalidate the cache tag

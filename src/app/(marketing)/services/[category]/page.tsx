@@ -5,17 +5,20 @@ import { paths } from "@/config/routes"
 import { site } from "@/config/site"
 import {
   getServiceCatalog,
-  getServiceCategoryDetails,
+  getServiceCategoryPage,
   getServicePath,
 } from "@/services/contentService"
 
 type Props = { params: Promise<{ category: string }> }
 
 /**
- * /services/{category}: one page per service category, from the same catalog
- * as /services (GET /service-categories). A category added later renders on
- * its first visit. A service slug (the old /services/{service} links) moves
- * to its page under its category; anything else is a 404.
+ * /services/{category}: one page per service category. The hero, Overview
+ * and first services come from GET /service-categories/{slug}?limit=12, and
+ * "Load more" brings the rest. The catalog (every category) gives the
+ * static params, the guide count and the other categories. A category added
+ * later renders on its first visit. A service slug (the old
+ * /services/{service} links) moves to its page under its category; anything
+ * else is a 404.
  */
 export const dynamicParams = true
 
@@ -65,16 +68,16 @@ export default async function ServiceCategoryRoute({ params }: Props) {
     if (servicePath) permanentRedirect(servicePath)
     notFound()
   }
-  const { category, catalog } = found
-  // The Overview: GET /service-categories/{slug}, else what the catalog list
-  // sent.
-  const details =
-    (await getServiceCategoryDetails(category.id)) ?? category.details
+  const { category: listed, catalog } = found
+  const page = await getServiceCategoryPage(listed.id)
+  if (!page) notFound()
   return (
     <ServiceCategoryPage
-      category={category}
-      details={details}
-      others={catalog.filter(({ id }) => id !== category.id)}
+      category={page.category}
+      nextCursor={page.nextCursor}
+      // Every service is in the catalog, so the count is not only this page's.
+      guides={listed.services.filter(({ slug }) => slug).length}
+      others={catalog.filter(({ id }) => id !== listed.id)}
     />
   )
 }

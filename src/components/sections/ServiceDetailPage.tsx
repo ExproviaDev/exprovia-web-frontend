@@ -9,14 +9,10 @@ import { breadcrumbJsonLd, faqJsonLd, serviceJsonLd } from "@/utils/jsonLd"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
 import { ServiceSubnav } from "@/components/widgets/ServiceSubnav"
 import type { SectionKey } from "@/schemas/servicePage.schema"
-import type {
-  FeaturedService,
-  IntegrationItem,
-  ServiceDetail,
-} from "@/types/api.types"
+import type { IntegrationItem, ServiceDetail } from "@/types/api.types"
 import { isRemote } from "@/utils/image"
 import { ServiceExtraSection } from "./ServiceExtraSection"
-import { ServiceVisual } from "./ServiceVisual"
+import { ContentImage } from "@/components/ui/ContentImage"
 import {
   Arrow,
   Check,
@@ -110,7 +106,7 @@ export function ServiceDetailPage({
   service,
   path,
   demo,
-  visual,
+  categoryImage,
   category,
 }: {
   service: ServiceDetail
@@ -118,8 +114,8 @@ export function ServiceDetailPage({
   path: string
   /** Interactive preview shown beside the hero copy. */
   demo?: ReactNode
-  /** Illustration of the service's category, when it has no image or demo. */
-  visual?: FeaturedService["visual"]
+  /** The category's dashboard picture, when the page has no image or demo. */
+  categoryImage?: string
   /** The service's category page, shown in the breadcrumb. */
   category?: { name: string; path: string }
 }) {
@@ -141,7 +137,7 @@ export function ServiceDetailPage({
   const navigation = navigationFor(service)
   const primary = hero.primary ?? cta
   // Beside the hero copy: the page's own picture, else its chat demo, else
-  // its category's illustration.
+  // its category's picture.
   const heroAside = hero.image ? (
     <figure className={styles.heroImage}>
       <Image
@@ -155,9 +151,14 @@ export function ServiceDetailPage({
     </figure>
   ) : (
     (demo ??
-    (visual && (
+    (categoryImage && (
       <div className={cn("glass", styles.heroVisual)}>
-        <ServiceVisual kind={visual} />
+        <ContentImage
+          className={styles.heroImage}
+          src={categoryImage}
+          sizes="(max-width: 1100px) 92vw, 560px"
+          preload
+        />
       </div>
     )))
   )

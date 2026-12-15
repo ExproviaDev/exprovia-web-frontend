@@ -1,12 +1,10 @@
-import Image from "next/image"
 import Link from "next/link"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
 import { pages, paths } from "@/config/routes"
 import type { ServicePillar } from "@/types/api.types"
 import { cn } from "@/utils/cn"
-import { isRemote } from "@/utils/image"
+import { ContentImage } from "@/components/ui/ContentImage"
 import { Arrow } from "./ServicePageParts"
-import { ServiceVisual } from "./ServiceVisual"
 import styles from "./ServiceCategoryOthers.module.css"
 
 const toneClass = { p: "c-p", s: "c-s", t: "c-t" } as const
@@ -19,7 +17,7 @@ const plural = (count: number, word: string) =>
 
 /**
  * "More capabilities" on a category page: a card for every other category,
- * with its picture (or its illustration when it has none), tagline and
+ * with its picture from the dashboard (when it has one), tagline and
  * first services. The whole card opens the category page.
  */
 export function ServiceCategoryOthers({
@@ -55,19 +53,12 @@ export function ServiceCategoryOthers({
                 data-reveal="fade"
               >
                 <div className={styles.media} aria-hidden="true">
-                  {other.imageUrl ? (
-                    <Image
-                      fill
+                  {other.imageUrl && (
+                    <ContentImage
                       src={other.imageUrl}
-                      unoptimized={isRemote(other.imageUrl)}
                       sizes="(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 30vw"
-                      alt=""
                       className={styles.image}
                     />
-                  ) : (
-                    <div className={styles.visual}>
-                      <ServiceVisual kind={other.visual} />
-                    </div>
                   )}
                   <span className={styles.icon}>
                     <ServiceIcon name={other.icon} size={20} />

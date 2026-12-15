@@ -1,0 +1,183 @@
+/* Shared by every "Load more" list: the placeholder cards shown while a page
+   loads, the way new cards arrive, and the button under the list. */
+
+/* ───────── cards a "Load more" adds ───────── */
+/* They rise in one after another (--i is their place in the new batch),
+   then a soft ring fades out, so it is clear which cards are new. */
+.new {
+  position: relative;
+  animation: arrive 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(min(var(--i, 0), 8) * 70ms);
+}
+/* Drawn inside the item, so a card that clips its overflow still shows it. */
+.new::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: var(--new-radius, var(--radius-24));
+  box-shadow: inset 0 0 0 2px
+    color-mix(in srgb, var(--P) 45%, var(--palette-transparent));
+  opacity: 0;
+  pointer-events: none;
+  animation: ring 1.6s ease-out both;
+  animation-delay: calc(min(var(--i, 0), 8) * 70ms + 0.35s);
+}
+.new:focus {
+  outline: none;
+}
+.new:focus-visible {
+  outline: 2px solid var(--P);
+  outline-offset: 4px;
+  border-radius: var(--radius-28);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    scale: 0.98;
+  }
+}
+@keyframes ring {
+  20% {
+    opacity: 1;
+  }
+}
+
+/* ───────── placeholder cards ───────── */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  height: 100%;
+  min-height: 220px;
+  padding: var(--space-20);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-24);
+  background: var(--palette-white);
+  animation: arrive 0.35s ease-out both;
+}
+.skeleton > span {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 12px;
+  border-radius: var(--radius-999);
+  background: var(--palette-shade-e9e4f5);
+}
+/* a light sweep across every bar */
+.skeleton > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  translate: -100% 0;
+  background: linear-gradient(
+    90deg,
+    var(--palette-transparent),
+    var(--palette-white-opacity-80),
+    var(--palette-transparent)
+  );
+  animation: shimmer 1.3s ease-in-out infinite;
+}
+.media {
+  height: auto !important;
+  aspect-ratio: 16 / 9;
+  margin: calc(var(--space-20) * -1) calc(var(--space-20) * -1) var(--space-4);
+  border-radius: var(--radius-24) var(--radius-24) 0 0 !important;
+}
+.chip {
+  width: 34%;
+  height: 22px !important;
+}
+.title {
+  width: 78%;
+  height: 20px !important;
+}
+.line {
+  width: 100%;
+}
+.short {
+  width: 62%;
+}
+.foot {
+  width: 44%;
+  height: 30px !important;
+  margin-top: auto;
+}
+
+@keyframes shimmer {
+  to {
+    translate: 100% 0;
+  }
+}
+
+/* ───────── under the list ───────── */
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+  margin-top: clamp(var(--space-28), 4vw, var(--space-44));
+}
+.status {
+  margin: 0;
+  color: var(--mut);
+  font-size: var(--text-size-14);
+  font-variant-numeric: tabular-nums;
+}
+.status b {
+  color: var(--fg);
+  font-weight: 600;
+}
+.error {
+  margin: 0;
+  color: var(--mut);
+  font-size: var(--text-size-14);
+}
+.button {
+  min-width: 220px;
+}
+.button[aria-busy] {
+  cursor: progress;
+}
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: var(--palette-transparent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+.plus {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  padding: 2px var(--space-8);
+  border-radius: var(--radius-999);
+  background: var(--palette-brand-purple-opacity-10);
+  color: var(--P);
+  font-size: var(--text-size-13);
+  font-weight: 700;
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new,
+  .new::after,
+  .skeleton {
+    animation: none;
+  }
+  .skeleton > span::after {
+    animation: none;
+    display: none;
+  }
+  .spinner {
+    animation-duration: 1.6s;
+  }
+}

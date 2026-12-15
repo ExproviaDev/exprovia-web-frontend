@@ -92,7 +92,11 @@ export function MegaMenu({ menu }: { menu: MegaMenuData }) {
         <div className="mega-foot">
           <div className="mega-foot-in">
             <p>{footer.text}</p>
-            <Link href={footer.link.href}>
+            {/* Services shows its first categories: a button opens them all. */}
+            <Link
+              className={menu.id === "services" ? "btn pri sm" : undefined}
+              href={footer.link.href}
+            >
               {footer.link.label}
               <MenuArrow />
             </Link>

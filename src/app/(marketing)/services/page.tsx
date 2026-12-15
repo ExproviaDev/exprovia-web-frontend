@@ -9,6 +9,7 @@ import { site } from "@/config/site"
 import {
   getReviewSummary,
   getServiceCatalog,
+  getServiceCategoriesPage,
   getServiceGoals,
 } from "@/services/contentService"
 import { breadcrumbJsonLd, faqJsonLd } from "@/utils/jsonLd"
@@ -37,8 +38,9 @@ export const metadata: Metadata = {
 }
 
 export default async function ServicesPage() {
-  const [pillars, goals, summary] = await Promise.all([
+  const [pillars, firstPage, goals, summary] = await Promise.all([
     getServiceCatalog(),
+    getServiceCategoriesPage(),
     getServiceGoals(),
     getReviewSummary(),
   ])
@@ -56,7 +58,12 @@ export default async function ServicesPage() {
           ]}
         />
       )}
-      <ServicesOverviewPage pillars={pillars} goals={goals} summary={summary} />
+      <ServicesOverviewPage
+        pillars={pillars}
+        firstPage={firstPage}
+        goals={goals}
+        summary={summary}
+      />
     </>
   )
 }

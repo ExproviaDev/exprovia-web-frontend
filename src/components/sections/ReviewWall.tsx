@@ -1,7 +1,16 @@
 "use client"
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import {
+  fetchListPage,
+  itemProps,
+  LoadMoreFooter,
+  pauseScrollAnchoring,
+  SkeletonItems,
+  useArrival,
+} from "@/components/ui/LoadMore"
 import type { CursorPage, Review } from "@/types/api.types"
+import { cn } from "@/utils/cn"
 import { ReviewCard } from "./ReviewCard"
 import styles from "./ReviewWall.module.css"
 
@@ -17,17 +26,9 @@ const useIsomorphicLayoutEffect =
  * GET /api/reviews: the next page of reviews, from the server. `offset` is
  * how many are loaded, so the reviewers' colours keep their turn.
  */
-async function loadPage(
-  cursor: string,
-  offset: number,
-): Promise<CursorPage<Review>> {
+function loadPage(cursor: string, offset: number) {
   const query = new URLSearchParams({ cursor, offset: String(offset) })
-  const response = await fetch(`/api/reviews?${query}`)
-  const body = (await response.json().catch(() => undefined)) as
-    { success?: boolean; data?: CursorPage<Review> } | undefined
-  if (!response.ok || !body?.success || !body.data)
-    throw new Error(`GET /api/reviews failed (HTTP ${response.status})`)
-  return body.data
+  return fetchListPage<Review>(`/api/reviews?${query}`)
 }
 
 /**
@@ -37,7 +38,8 @@ async function loadPage(
  *
  * The first page of reviews comes from the server (all in the HTML, the ones
  * past five rows hidden). When a "Load more" needs more than are loaded, the
- * next page comes through /api/reviews, so the site key stays on the server.
+ * next page comes through /api/reviews, so the site key stays on the server;
+ * a row of placeholder cards holds its place meanwhile. New cards rise in.
  */
 export function ReviewWall({
   initial,
@@ -81,20 +83,15 @@ export function ReviewWall({
     return () => observer.disconnect()
   }, [])
 
-  useEffect(() => {
-    if (firstNew === null) return
-    // Keyboard and screen reader users continue from the first new review.
-    list.current
-      ?.querySelector<HTMLElement>(`:scope > li:nth-child(${firstNew + 1})`)
-      ?.focus({ preventScroll: true })
-  }, [firstNew])
-
   const visible = Math.min(reviews.length, rows * columns)
+  // Keyboard and screen reader users continue from the first new review.
+  useArrival(list, firstNew, visible)
   const remaining = reviews.length - visible
   const step = moreRows * columns
 
   async function showMore() {
     const wanted = (rows + moreRows) * columns
+    const resume = pauseScrollAnchoring()
     setFailed(false)
     if (reviews.length < wanted && cursor) {
       let loaded = reviews
@@ -117,10 +114,14 @@ export function ReviewWall({
       setLoading(false)
       setReviews(loaded)
       setCursor(next)
-      if (loaded.length <= visible) return
+      if (loaded.length <= visible) {
+        resume()
+        return
+      }
     }
     setFirstNew(visible)
     setRows((current) => current + moreRows)
+    resume()
   }
 
   return (
@@ -131,54 +132,53 @@ export function ReviewWall({
         data-measured={measured ? "" : undefined}
         aria-busy={loading || undefined}
       >
-        {reviews.map((review, index) => (
-          <li
-            key={review.id}
-            hidden={index >= visible}
-            tabIndex={index === firstNew ? -1 : undefined}
-            data-new={firstNew !== null && index >= firstNew ? "" : undefined}
-            className={styles.cell}
-          >
-            <ReviewCard
-              review={review}
-              expandable
-              className={
-                review.id === featuredId ? featuredClassName : undefined
-              }
-            />
-          </li>
-        ))}
+        {reviews.map((review, index) => {
+          const arrival = itemProps(index, firstNew)
+          return (
+            <li
+              key={review.id}
+              hidden={index >= visible}
+              {...arrival}
+              className={cn(styles.cell, arrival.className)}
+            >
+              <ReviewCard
+                review={review}
+                expandable
+                className={
+                  review.id === featuredId ? featuredClassName : undefined
+                }
+              />
+            </li>
+          )
+        })}
+        {loading && (
+          <SkeletonItems count={columns} itemClassName={styles.cell} />
+        )}
       </ul>
       {(reviews.length > firstRows * columns || cursor !== null) && (
-        <div className={styles.footer}>
-          <p className={styles.status} aria-live="polite">
-            {cursor === null
-              ? `Showing ${visible} of ${reviews.length} reviews`
-              : total
-                ? `Showing ${visible} of ${total} reviews`
-                : `Showing ${visible} reviews`}
-          </p>
-          {failed && (
-            <p className={styles.status} role="alert">
-              More reviews could not be loaded. Please try again.
-            </p>
-          )}
-          {(remaining > 0 || cursor !== null) && (
-            <button
-              type="button"
-              className="btn ghost lg"
-              disabled={loading}
-              onClick={() => void showMore()}
-            >
-              {loading ? "Loading…" : "Load more reviews"}
-              {!loading && (
-                <span className={styles.count}>
-                  +{cursor === null ? Math.min(remaining, step) : step}
-                </span>
-              )}
-            </button>
-          )}
-        </div>
+        <LoadMoreFooter
+          status={
+            cursor === null ? (
+              <>
+                Showing <b>{visible}</b> of <b>{reviews.length}</b> reviews
+              </>
+            ) : total ? (
+              <>
+                Showing <b>{visible}</b> of <b>{total}</b> reviews
+              </>
+            ) : (
+              <>
+                Showing <b>{visible}</b> reviews
+              </>
+            )
+          }
+          hasMore={remaining > 0 || cursor !== null}
+          loading={loading}
+          failed={failed}
+          onLoadMore={() => void showMore()}
+          label="Load more reviews"
+          more={cursor === null ? Math.min(remaining, step) : step}
+        />
       )}
     </>
   )

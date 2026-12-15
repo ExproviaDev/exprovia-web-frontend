@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { JsonLd } from "@/components/ui/JsonLd"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
+import { CategoryServiceList } from "@/components/widgets/CategoryServiceList"
 import { anchors, pages, paths } from "@/config/routes"
 import { site } from "@/config/site"
 import type { ServiceCategoryDetails } from "@/schemas/serviceCategory.schema"
@@ -10,7 +11,7 @@ import { breadcrumbJsonLd } from "@/utils/jsonLd"
 import { ServiceCategoryOthers } from "./ServiceCategoryOthers"
 import { ServiceCategoryOverview } from "./ServiceCategoryOverview"
 import { Arrow } from "./ServicePageParts"
-import { ServiceVisual } from "./ServiceVisual"
+import { ContentImage } from "@/components/ui/ContentImage"
 import overview from "./ServicesOverviewPage.module.css"
 import styles from "./ServiceCategoryPage.module.css"
 
@@ -20,24 +21,30 @@ const plural = (count: number, word: string) =>
   `${count} ${word}${count === 1 ? "" : "s"}`
 
 /**
- * /services/{slug}: one service category (a capability) with all of
- * its services. A service with a published page links to it; the others
- * show as coming soon, with a way to ask about them.
+ * /services/{slug}: one service category (a capability) with its services,
+ * a page at a time. A service with a published page links to it; the
+ * others show as coming soon, with a way to ask about them.
  */
 export function ServiceCategoryPage({
   category,
+  nextCursor = null,
+  guides,
   details = category.details,
   others,
 }: {
+  /** The category with the first page of its services. */
   category: ServicePillar
+  /** Where its next services start; null when all are shown. */
+  nextCursor?: string | null
+  /** How many of its services have a full guide (their own page). */
+  guides: number
   /** The Overview below the hero; left out when there is none. */
   details?: ServiceCategoryDetails
   /** The other categories, for moving between them. */
   others: readonly ServicePillar[]
 }) {
   const path = paths.serviceCategory(category.id)
-  const { services } = category
-  const guides = services.filter(({ slug }) => slug).length
+  const total = category.serviceCount
 
   return (
     <main
@@ -86,8 +93,8 @@ export function ServiceCategoryPage({
               {category.description && <p>{category.description}</p>}
               <dl className={overview.heroStats}>
                 <div>
-                  <dt>{services.length}</dt>
-                  <dd>{services.length === 1 ? "service" : "services"}</dd>
+                  <dt>{total}</dt>
+                  <dd>{total === 1 ? "service" : "services"}</dd>
                 </div>
                 {guides > 0 && (
                   <div>
@@ -101,9 +108,9 @@ export function ServiceCategoryPage({
                 </div>
               </dl>
               <div className={overview.actions}>
-                {services.length > 0 && (
+                {total > 0 && (
                   <a className="btn pri lg" href="#category-services">
-                    See the {plural(services.length, "service")} <Arrow />
+                    See the {plural(total, "service")} <Arrow />
                   </a>
                 )}
                 <Link className="btn ghost lg" href={anchors.contact}>
@@ -111,9 +118,16 @@ export function ServiceCategoryPage({
                 </Link>
               </div>
             </div>
-            <div className={cn("glass", styles.visual)}>
-              <ServiceVisual kind={category.visual} />
-            </div>
+            {category.imageUrl && (
+              <div className={cn("glass", styles.visual)}>
+                <ContentImage
+                  className={styles.image}
+                  src={category.imageUrl}
+                  sizes="(max-width: 1100px) 92vw, 560px"
+                  preload
+                />
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -134,8 +148,8 @@ export function ServiceCategoryPage({
             <div>
               <span className="kick">{category.title}</span>
               <h2 id="category-services-title">
-                {services.length > 0
-                  ? `${plural(services.length, "service")} to choose from.`
+                {total > 0
+                  ? `${plural(total, "service")} to choose from.`
                   : "Services coming soon."}
               </h2>
             </div>
@@ -146,60 +160,12 @@ export function ServiceCategoryPage({
             </p>
           </div>
 
-          {services.length > 0 ? (
-            <ul className={styles.services}>
-              {services.map((service, index) => (
-                <li
-                  key={service.id}
-                  id={service.id}
-                  className={cn(
-                    styles.service,
-                    service.slug ? styles.linked : styles.soon,
-                  )}
-                >
-                  <div className={styles.serviceHead}>
-                    <span className={styles.num}>
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    {!service.slug && (
-                      <span className={styles.badge}>Coming soon</span>
-                    )}
-                  </div>
-                  <h3>
-                    {service.slug ? (
-                      <Link
-                        className={styles.cardLink}
-                        href={paths.service(category.id, service.slug)}
-                      >
-                        {service.name}
-                      </Link>
-                    ) : (
-                      service.name
-                    )}
-                  </h3>
-                  {service.summary && <p>{service.summary}</p>}
-                  {service.includes.length > 0 && (
-                    <ul
-                      className={styles.includes}
-                      aria-label={`${service.name} includes`}
-                    >
-                      {service.includes.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {service.slug ? (
-                    <span className={styles.action} aria-hidden="true">
-                      Explore the service <Arrow />
-                    </span>
-                  ) : (
-                    <Link className={styles.ask} href={anchors.contact}>
-                      Ask about this service <Arrow />
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
+          {category.services.length > 0 ? (
+            <CategoryServiceList
+              categoryId={category.id}
+              initial={{ items: [...category.services], nextCursor }}
+              total={total}
+            />
           ) : (
             <div className={styles.empty}>
               <p>

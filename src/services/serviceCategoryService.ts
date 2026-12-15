@@ -4,15 +4,13 @@ import { z } from "zod"
 import {
   apiEnvelope,
   serviceCategorySchema,
-  serviceMenuCategorySchema,
   type ServiceCategory,
-  type ServiceMenuCategory,
 } from "@/schemas/serviceCategory.schema"
 import type { BootstrapResponse, FeaturedService } from "@/types/api.types"
 import { toServiceCard } from "@/utils/serviceCategoryCard"
 import { toServiceMenuCategories } from "@/utils/serviceMenu"
 import { apiClient, isApiConfigured } from "./apiClient"
-import { getServiceCatalog } from "./contentService"
+import { getServiceCatalog, getServiceMenu } from "./contentService"
 
 /**
  * Cache tag for the categories and the Services menu: the backend sends it
@@ -22,15 +20,19 @@ export const SERVICE_CATEGORIES_TAG = "service-categories"
 /** Seconds between refreshes: the backend caches these for 5 minutes too. */
 export const SERVICE_REVALIDATE = 300
 
+/** The most featured categories a site has, and the homepage shows. */
+const HOME_CATEGORIES_LIMIT = 6
+
 /**
- * Featured service categories from the live API, in API order.
+ * Featured service categories from the live API, in API order: one page
+ * of six, each with its first services only (the cards show none).
  * Malformed records are skipped with a warning; a failed request throws.
  */
 export async function getFeaturedServiceCategories(): Promise<
   ServiceCategory[]
 > {
   const response = await apiClient<unknown>(
-    "/service-categories?featured=true",
+    `/service-categories?featured=true&limit=${HOME_CATEGORIES_LIMIT}`,
     { tags: [SERVICE_CATEGORIES_TAG], revalidate: SERVICE_REVALIDATE },
   )
   const envelope = apiEnvelope(z.array(z.unknown())).safeParse(response)
@@ -73,31 +75,6 @@ export async function getHomeServiceCards(): Promise<FeaturedService[]> {
     )
     return []
   }
-}
-
-/**
- * The Services mega menu from the live API, in API order. Malformed
- * categories are skipped with a warning; a failed request throws.
- */
-export async function getServiceMenu(): Promise<ServiceMenuCategory[]> {
-  const response = await apiClient<unknown>("/service-categories/menu", {
-    tags: [SERVICE_CATEGORIES_TAG],
-    revalidate: SERVICE_REVALIDATE,
-  })
-  const envelope = apiEnvelope(z.array(z.unknown())).safeParse(response)
-  if (!envelope.success)
-    throw new Error("Invalid service menu response", {
-      cause: envelope.error,
-    })
-
-  return envelope.data.data.flatMap((record, index) => {
-    const parsed = serviceMenuCategorySchema.safeParse(record)
-    if (parsed.success) return [parsed.data]
-    console.warn(
-      `[service-menu] Skipped category ${index}:\n${z.prettifyError(parsed.error)}`,
-    )
-    return []
-  })
 }
 
 /**

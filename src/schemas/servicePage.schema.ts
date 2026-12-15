@@ -100,7 +100,7 @@ const hero = z.object({
   highlights: list(text),
   /**
    * Picture beside the hero copy: a site path or an HTTPS URL (Cloudinary).
-   * Without it the page shows its chat demo or its category illustration.
+   * Without it the page shows its chat demo or its category's picture.
    */
   image: optional(
     z.object({

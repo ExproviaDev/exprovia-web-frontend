@@ -89,7 +89,7 @@ export const solutionGroupSchema = z
     featured: z
       .preprocess(blankToUndefined, z.boolean().default(false))
       .describe(
-        'Show on the homepage. "industry" fills the Industries section and "goal" the Solutions by goal section.',
+        'Show on the homepage. "industry" fills the Industries section and "business-goal" (or "goal") the Solutions by goal section.',
       ),
   })
   .transform((group) => ({ ...group, anchor: group.anchor ?? group.id }))
@@ -124,6 +124,11 @@ const identity = {
   tone,
   icon,
   iconUrl,
+  imageUrl: optional(text.regex(/^\/(?!\/)|^https:\/\//))
+    .catch(undefined)
+    .describe(
+      "The solution's picture from the dashboard: an HTTPS URL or a site path. Shown on the homepage goal cards; a card without one (or with an invalid one) shows no picture.",
+    ),
   summary: text.describe(
     "One or two sentences for cards, menus and the meta description.",
   ),

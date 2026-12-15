@@ -36,7 +36,7 @@ page (src/app/(marketing)/page.tsx)
        ├─ serviceCategorySchema           src/schemas/serviceCategory.schema.ts
        │    checks every record; a bad record is skipped with a warning
        └─ toServiceCard()                 src/utils/serviceCategoryCard.ts
-            turns API content into a card: tone, illustration, link
+            turns API content into a card: tone, picture, link
   └─ <ServicesGrid services={…} />  src/components/sections/ServicesGrid.tsx
 ```
 
@@ -47,8 +47,9 @@ Each layer has one job:
 - **Schema (zod)**: the contract. If the backend changes a field, the schema
   is the one place to update, and TypeScript then flags every use.
 - **Mapper**: design decisions that the API doesn't make, such as which
-  accent tone a hex colour becomes, which illustration a category gets, and
-  which route a card may link to (only routes that exist).
+  accent tone a hex colour becomes and which route a card may link to (only
+  routes that exist). Pictures and icons are the dashboard's own; the site
+  draws none of its own in their place.
 - **Service function**: calls the API (nothing without a site key) and
   handles failure.
 - **Component**: only renders what it is given.
@@ -72,22 +73,23 @@ Authorization: Bearer <REVALIDATION_SECRET>
 
 ## Connected sections
 
-| Section (homepage)                                            | Cache tag            | Endpoint                                                           | Files                                                                                                                               |
-| ------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| What we build                                                 | `service-categories` | `GET /service-categories?featured=true`                            | `serviceCategoryService.ts`, `serviceCategory.schema.ts`, `serviceCategoryCard.ts`                                                  |
-| /services and category pages (cards + service finder)         | `service-categories` | `GET /service-categories`                                          | `contentService.ts` (`getAllServiceCategories`, `getServiceCatalog`, `getServiceGoals`), `servicePillar.ts`                         |
-| Services mega menu (header)                                   | `service-categories` | `GET /service-categories/menu`                                     | `serviceCategoryService.ts` (`withServiceMenu`), `serviceCategory.schema.ts`, `serviceMenu.ts`                                      |
-| Service pages (`/services/{category}/{slug}`)                 | `service-pages`      | `GET /service-pages`, `GET /service-pages/{slug}`                  | `contentService.ts` (`getServicePageIndex`, `getServiceDetail`, `getServiceCatalog`), `servicePage.schema.ts`                       |
-| Solutions mega menu (header)                                  | `solution-groups`    | `GET /solutions/menu`                                              | `solutionMenuService.ts` (`withSolutionMenu`), `solutionMenu.schema.ts`, `solutionMenu.ts`                                          |
-| Industries + Solutions by goal                                | `solutions`          | `GET /solutions?featured=true`                                     | `contentService.ts` (`getFeaturedSolutionGroups`), `IndustriesSection.tsx`, `BusinessGoalsSection.tsx`                              |
-| /solutions                                                    | `solutions`          | `GET /solutions`                                                   | `contentService.ts` (`getSolutionCatalog`, `getSolutionGroups`, `getSolutionPageIndex`)                                             |
-| Solution pages (`/solutions/{slug}`)                          | `solutions`          | `GET /solutions/{slug}`                                            | `contentService.ts` (`getSolutionPage`), `solutionPage.schema.ts`                                                                   |
-| Work (home "Selected work" only; the site has no /work pages) | `work`               | `GET /work?featured=true`                                          | `contentService.ts` (`getFeaturedProjects`), `projectPage.schema.ts`, see [docs/project](../project/README.md)                      |
-| Insights (home, /insights, `/insights/{slug}`)                | `insights`           | `GET /insights`, `GET /insights/{slug}`, `GET /insight-categories` | `contentService.ts` (`getInsights`, `getHomeInsights`, `getInsight`, `getInsightCategories`), `insight.schema.ts`, `InlineText.tsx` |
-| Client reviews (home carousel, /reviews)                      | `reviews`            | `GET /reviews`, `GET /reviews/featured`                            | `contentService.ts` (`getReviewsPage`, `getFeaturedReviews`), `review.schema.ts`, `ReviewAvatar.tsx`. See `docs/review`             |
-| Review figures (hero, footer, company, /services, /reviews)   | `reviews`            | `GET /reviews/summary`                                             | `contentService.ts` (`getReviewSummary`), `src/content/site.ts` (`withReviewFigures`, `footerRating`)                               |
-| Footer: Services and Industries columns                       | menus, solutions     | `GET /service-categories/menu`, `GET /solutions`                   | `contentService.ts` (`getFooterColumns`): the Services menu's categories and the first six solutions of the `industry` group        |
-| Category Overview (`/services/{slug}`)                        | `service-categories` | `GET /service-categories/{slug}` (`details`)                       | `contentService.ts` (`getServiceCategoryDetails`); hidden until the API sends `details`                                             |
+| Section (homepage)                                            | Cache tag            | Endpoint                                                           | Files                                                                                                                                   |
+| ------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| What we build                                                 | `service-categories` | `GET /service-categories?featured=true&limit=6`                    | `serviceCategoryService.ts`, `serviceCategory.schema.ts`, `serviceCategoryCard.ts`                                                      |
+| /services and category pages (cards + service finder)         | `service-categories` | `GET /service-categories`, `/service-categories/menu`              | `contentService.ts` (`getServiceCategoriesPage`, `getAllServiceCategories`, `getServiceCatalog`, `getServiceGoals`), `servicePillar.ts` |
+| Services mega menu (header)                                   | `service-categories` | `GET /service-categories/menu`                                     | `serviceCategoryService.ts` (`withServiceMenu`), `serviceCategory.schema.ts`, `serviceMenu.ts`                                          |
+| Service pages (`/services/{category}/{slug}`)                 | `service-pages`      | `GET /service-pages`, `GET /service-pages/{slug}`                  | `contentService.ts` (`getServicePageIndex`, `getServiceDetail`, `getServiceCatalog`), `servicePage.schema.ts`                           |
+| Solutions mega menu (header)                                  | `solution-groups`    | `GET /solutions/menu`                                              | `solutionMenuService.ts` (`withSolutionMenu`), `solutionMenu.schema.ts`, `solutionMenu.ts`                                              |
+| Industries + Solutions by goal                                | `solutions`          | `GET /solutions?featured=true`                                     | `contentService.ts` (`getFeaturedSolutionGroups`), `IndustriesSection.tsx`, `BusinessGoalsSection.tsx`                                  |
+| /solutions                                                    | `solutions`          | `GET /solutions`                                                   | `contentService.ts` (`getSolutionCatalog`, `getSolutionGroups`, `getSolutionPageIndex`)                                                 |
+| Solution pages (`/solutions/{slug}`)                          | `solutions`          | `GET /solutions/{slug}`                                            | `contentService.ts` (`getSolutionPage`), `solutionPage.schema.ts`                                                                       |
+| Work (home "Selected work" only; the site has no /work pages) | `work`               | `GET /work?featured=true`                                          | `contentService.ts` (`getFeaturedProjects`), `projectPage.schema.ts`, see [docs/project](../project/README.md)                          |
+| Insights (home, /insights, `/insights/{slug}`)                | `insights`           | `GET /insights`, `GET /insights/{slug}`, `GET /insight-categories` | `contentService.ts` (`getInsights`, `getHomeInsights`, `getInsight`, `getInsightCategories`), `insight.schema.ts`, `InlineText.tsx`     |
+| Client reviews (home carousel, /reviews)                      | `reviews`            | `GET /reviews`, `GET /reviews/featured`                            | `contentService.ts` (`getReviewsPage`, `getFeaturedReviews`), `review.schema.ts`, `ReviewAvatar.tsx`. See `docs/review`                 |
+| Review figures (hero, footer, company, /services, /reviews)   | `reviews`            | `GET /reviews/summary`                                             | `contentService.ts` (`getReviewSummary`), `src/content/site.ts` (`withReviewFigures`, `footerRating`)                                   |
+| Footer: Services and Industries columns                       | menus, solutions     | `GET /service-categories/menu`, `GET /solutions`                   | `contentService.ts` (`getFooterColumns`): the Services menu's categories and the first six solutions of the `industry` group            |
+| Category page (`/services/{slug}`): hero, Overview, services  | `service-categories` | `GET /service-categories/{slug}?limit=12`, `…/{slug}/services`     | `contentService.ts` (`getServiceCategoryPage`, `getCategoryServicesPage`); the Overview is hidden until the API sends `details`         |
+| /case-studies                                                 | `case-studies`       | `GET /case-studies?limit=9`, `GET /case-studies/{slug}`            | `contentService.ts` (`getCaseStudiesPage`, `getCaseStudies`, `getCaseStudy`), `CaseStudyList.tsx`                                       |
 
 ### Contact form (leads): how it works
 
@@ -118,6 +120,41 @@ so the key never reaches the browser. Files: `src/app/api/leads/`,
   options; 429 `RATE_LIMITED` asks the visitor to wait; 503 `NOT_CONFIGURED`
   (no `SITE_API_KEY`) and 502 `UPSTREAM_ERROR` show the error and the email
   address.
+
+### Lists a page at a time ("Load more")
+
+Every public list pages with a cursor: `GET /x?limit=…&cursor=…` answers
+`{ success, data: [...], meta: { nextCursor, hasMore } }`. Without `limit`
+the backend sends only its first 12.
+
+| List                       | First page (server)                      | "Load more" (browser → site → API)                                       | Per page |
+| -------------------------- | ---------------------------------------- | ------------------------------------------------------------------------ | -------- |
+| /insights                  | `getInsightsPage`                        | `/api/insights?cursor=…&category=…` → `GET /insights`                    | 12       |
+| /reviews                   | `getReviewsPage`                         | `/api/reviews?cursor=…&offset=…` → `GET /reviews`                        | 30       |
+| /case-studies              | `getCaseStudiesPage`                     | `/api/case-studies?cursor=…` → `GET /case-studies`                       | 9        |
+| /services capability cards | `getServiceCategoriesPage`               | `/api/service-categories?cursor=…&offset=…` → `GET /service-categories`  | 12       |
+| A category page's services | `getServiceCategoryPage` (with the hero) | `/api/service-categories/{slug}/services?cursor=…` → `…/{slug}/services` | 12       |
+
+- The browser only calls the site's own `/api/…` routes, so `SITE_API_KEY`
+  never leaves the server.
+- A cursor the API refuses (a 400) gives page 1 again, marked `reset`, so a
+  stale or made-up cursor never breaks a page. A malformed one is refused
+  with a 400 before it reaches the API.
+- Where every item is needed (the sitemap, static params, counts, the
+  service catalog), `fetchAll` asks for `limit=100` and follows
+  `nextCursor` to the last page.
+- An older backend ignores `limit` and sends everything without `meta`:
+  that is read as the only page, so the site works with either.
+- While a page loads, placeholder cards (`SkeletonItems`) hold its place and
+  the button shows a spinner. The new cards rise in one after another with a
+  short ring, the first takes focus, and it glides into view if it landed
+  below the fold. All of it is in `src/components/ui/LoadMore.tsx`.
+- Service categories: a paged list sends each category's first four
+  services and `serviceCount`. `GET /service-categories/menu` names every
+  service, so the catalog (finder, map, links, static params) is completed
+  from it (`withMenuServices`). Counts use `serviceCount`.
+- /case-studies: the hero counts every case study (`getCaseStudies`, all
+  pages, cached), the grid pages through the API.
 
 ### Insights: how it works
 
@@ -151,7 +188,8 @@ Matches the backend's public insight service
   reads the groups (sections on /solutions) and the cards (tiles, sitemap,
   menu links, static pages) from this one call.
 - The homepage takes the featured groups by id: `industry` fills the
-  Industries section, `goal` the "Solutions by goal" section. A section is
+  Industries section, `business-goal` (or `goal`) the "Solutions by goal"
+  section. A section is
   hidden when its group is missing or the API fails.
 - Solution pages are built ahead for every published slug, and a solution
   published later renders on its first visit (`dynamicParams = true`), so
@@ -162,7 +200,8 @@ Matches the backend's public insight service
 - Icons: a group, solution or capability shows its `icon` (a react-icons/lu
   name such as `LuFactory`), else the legacy `iconUrl` picture, else the
   default icon (`LuSparkles`).
-  Goal cards use a built-in photo while `imageUrl` is empty.
+  Goal cards show the solution's `imageUrl` from the dashboard, or no
+  picture when it is empty.
 - Sections the API doesn't send are hidden: today that is the Live demo,
   the testimonial and "Services we use" (`demo`, `testimonial`,
   `serviceIds`).
@@ -181,7 +220,7 @@ Unknown slugs are a 404.
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `slug`, `name`                                               | Category page (`/services/{slug}`) and title                                                                                                                 |
 | `tagline`, `description`                                     | Capability tagline and text; the tagline is also the service finder goal                                                                                     |
-| `color`, `icon`                                              | Accent tone, icon and illustration (same rules as the homepage cards)                                                                                        |
+| `color`, `icon`, `imageUrl`                                  | Accent tone, icon and the dashboard picture (none when `imageUrl` is empty); same rules as the homepage cards                                                |
 | `tags`                                                       | Hint on the service finder goal                                                                                                                              |
 | `services[].slug`, `title`, `shortDescription`, `cardPoints` | Service card on the category page: anchor (`#{slug}`), name, text and chips                                                                                  |
 | `services[].pagePublished`                                   | The card links to `/services/{category}/{slug}` only when this is true **and** the site has that page; otherwise it shows "Coming soon" and links to contact |
@@ -200,9 +239,9 @@ services still shows as a capability but gets no finder goal.
 | `tags`                                      | Tags: the first three                                                                                   |
 | `color`                                     | Accent tone: `#5B3DF5` purple, `#E85F2A` orange, `#0B8F6E` teal. Other colours rotate through the three |
 | `slug`                                      | Link to `/services/{slug}` when /services lists that category, otherwise `/services`                    |
-| `slug`, then `icon`                         | Illustration: one is drawn for each built-in category; a new one gets the closest match to its icon     |
+| `imageUrl`                                  | Picture, shown whole; a card without one shows none                                                     |
 | `isFeatured`                                | Filtered by the API (`?featured=true`); the site shows what it returns, in order                        |
-| `services`, `imageUrl`                      | Not used on this card yet                                                                               |
+| `services`                                  | Not used on this card                                                                                   |
 
 The section heading counts the cards: "Three ways we put AI to work…".
 
@@ -212,7 +251,7 @@ The section heading counts the cards: "Three ways we put AI to work…".
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`                       | Column title                                                                                                                                   |
 | `slug`                       | Column link and "View all": `/services/{slug}` when /services lists that category, otherwise `/services`. Tone from its /services card         |
-| `icon`                       | Column icon (react-icons/lu name). Without a known name, the icon for the slug in `src/utils/menuIcons.ts`, else the default icon              |
+| `icon`                       | Column icon (react-icons/lu name). Without a known name, the category's `icon` from `GET /service-categories`, else the default icon           |
 | `services[].name`            | Link text                                                                                                                                      |
 | `services[].slug`, `hasPage` | Opens `/services/{category}/{slug}` when `hasPage` is true (the page is published; it renders on its first visit). Otherwise the category page |
 
@@ -223,24 +262,23 @@ error is logged.
 
 ### Solutions mega menu: field mapping
 
-| API field                                                 | In the menu                                                                                                                     |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `label`                                                   | Column title                                                                                                                    |
-| `id`                                                      | Column link and "View all": `/solutions#{anchor}` of the group with that id, otherwise `/solutions`                             |
-| `icon`                                                    | Column icon (react-icons/lu name). Without a known name, the icon for the id in `src/utils/menuIcons.ts`, else the default icon |
-| `tone`                                                    | Column colour (`p`, `s` or `t`); otherwise rotates through the three                                                            |
-| `solutions[].name`                                        | Link text                                                                                                                       |
-| `solutions[].slug`                                        | Opens `/solutions/{slug}` only when the site has that page; otherwise the group section                                         |
-| `href`, `iconUrl`, `color`, `hasMore`, `solutions[].href` | Not used: the site builds its own links so they only open pages it can render                                                   |
+| API field                                                 | In the menu                                                                                         |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `label`                                                   | Column title                                                                                        |
+| `id`                                                      | Column link and "View all": `/solutions#{anchor}` of the group with that id, otherwise `/solutions` |
+| `icon`                                                    | Column icon (react-icons/lu name). Without a known name, the default icon                           |
+| `tone`                                                    | Column colour (`p`, `s` or `t`); otherwise rotates through the three                                |
+| `solutions[].name`                                        | Link text                                                                                           |
+| `solutions[].slug`                                        | Opens `/solutions/{slug}` only when the site has that page; otherwise the group section             |
+| `href`, `iconUrl`, `color`, `hasMore`, `solutions[].href` | Not used: the site builds its own links so they only open pages it can render                       |
 
 The feature card and the line under the menu are the site's own copy in
 `src/content/site.ts`. If the API fails, the Solutions menu is hidden and the
 error is logged.
 
 The header always reads both mega menus from the API. A build with `SITE_API_KEY` prerenders pages with the menus; a build without
-it renders pages on request, with the running server's settings. A new
-column without an `icon` name gets the default icon until it is added to
-`src/utils/menuIcons.ts`.
+it renders pages on request, with the running server's settings. A column
+without a known `icon` name gets the default icon (`LuSparkles`).
 
 ## Connecting the next section
 

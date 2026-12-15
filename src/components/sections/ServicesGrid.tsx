@@ -1,4 +1,4 @@
-import { ServiceVisual } from "./ServiceVisual"
+import { ContentImage } from "@/components/ui/ContentImage"
 import Link from "next/link"
 import { pages } from "@/config/routes"
 import type { FeaturedService } from "@/types/api.types"
@@ -51,9 +51,15 @@ export function ServicesGrid({ services }: { services: FeaturedService[] }) {
               data-reveal="fade"
               href={service.href}
             >
-              <div className={"media"}>
-                {service.visual && <ServiceVisual kind={service.visual} />}
-              </div>
+              {service.imageUrl && (
+                <div className={"media"}>
+                  <ContentImage
+                    className={"art"}
+                    src={service.imageUrl}
+                    sizes="(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 30vw"
+                  />
+                </div>
+              )}
               <div className={"svc-b"}>
                 <h3>{service.title}</h3>
                 <p>{service.description}</p>

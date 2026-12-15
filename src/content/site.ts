@@ -24,8 +24,9 @@ const services = {
     cta: "Learn more",
   },
   footer: {
-    text: "Not sure which service fits? Our AI agent can point you in the right direction.",
-    link: { label: "All services", href: pages.services },
+    // The menu lists only the first categories; this opens them all.
+    text: "Looking for something else? See every service category we offer.",
+    link: { label: "View all services", href: pages.services },
   },
 } as const
 

@@ -18,6 +18,10 @@
   aspect-ratio: 480 / 300;
   border-radius: var(--radius-28);
 }
+.image {
+  object-fit: contain;
+  padding: var(--space-32);
+}
 
 /* ───────── services ───────── */
 .servicesSection {

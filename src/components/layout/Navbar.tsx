@@ -1,6 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { ChatLink } from "@/components/widgets/ChatLink"
+import { pages } from "@/config/routes"
 import { site } from "@/config/site"
 import { ScrollTopLink } from "@/components/ui/ScrollTopLink"
 import type {
@@ -40,12 +41,12 @@ export function Navbar({
         </ScrollTopLink>
         <Nav>
           <ul>
-            <li>
+            <li data-path="/">
               {/* On the homepage it glides to the top, like the logo. */}
               <ScrollTopLink>Home</ScrollTopLink>
             </li>
             {menus.map((menu) => (
-              <Dropdown name={menu.id} key={menu.id}>
+              <Dropdown name={menu.id} path={pages[menu.id]} key={menu.id}>
                 <MenuTrigger name={menu.id} label={menu.label} />
                 <MenuPanel>
                   <MegaMenu menu={menu} />
@@ -53,7 +54,7 @@ export function Navbar({
               </Dropdown>
             ))}
             {navigation.quick_links.map((link) => (
-              <li key={link.id}>
+              <li key={link.id} data-path={link.href}>
                 <Link href={link.href}>{link.label}</Link>
               </li>
             ))}

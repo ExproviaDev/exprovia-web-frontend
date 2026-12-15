@@ -153,7 +153,12 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-bottom: 1px solid var(--line);
-  background: var(--palette-shade-e9e4f5);
+  /* a light wash of the card tone behind the dashboard picture */
+  background: var(--tt, var(--palette-shade-e9e4f5));
+}
+.categoryImage {
+  object-fit: contain;
+  padding: var(--space-20);
 }
 .categoryBody {
   display: flex;

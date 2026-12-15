@@ -75,7 +75,9 @@ export default async function Home() {
       />
       <BusinessProblemsSection />
       <ServicesGrid services={featuredServices} />
-      <BusinessGoalsSection group={featuredGroup("goal")} />
+      <BusinessGoalsSection
+        group={featuredGroup("business-goal") ?? featuredGroup("goal")}
+      />
       <AIWorkflowSection />
       <FeaturedWorkSection />
       <CaseStudySpotlightSection />
