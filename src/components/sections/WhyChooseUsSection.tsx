@@ -1,7 +1,14 @@
 import { BackgroundVideo } from "@/components/ui/BackgroundVideo"
 import { media } from "@/config/media"
 
-export function WhyChooseUsSection() {
+import type { ReviewSummary } from "@/types/api.types"
+
+/** `summary`: GET /reviews/summary; null leaves the figures out. */
+export function WhyChooseUsSection({
+  summary,
+}: {
+  summary: ReviewSummary | null
+}) {
   return (
     <section className={"sec s-why"} aria-labelledby={"h-why"}>
       <div className={"blob b-p"} />
@@ -17,15 +24,18 @@ export function WhyChooseUsSection() {
         <div className={"why"}>
           <figure className={"why-img"} data-reveal="fade">
             <BackgroundVideo media={media.engineering} />
-            <figcaption className={"glass"}>
-              <strong>
-                <span className={"count"} data-to={"593"}>
-                  {"593"}
+            {summary && (
+              <figcaption className={"glass"}>
+                <strong>
+                  <span className={"count"} data-to={summary.count}>
+                    {summary.count}
+                  </span>
+                </strong>
+                <span>
+                  {`client review${summary.count === "1" ? "" : "s"}, ${summary.average} average`}
                 </span>
-                {"+"}
-              </strong>
-              <span>{"client reviews, 4.9 average"}</span>
-            </figcaption>
+              </figcaption>
+            )}
           </figure>
           <div className={"why-pts"}>
             <div className={"glass"}>

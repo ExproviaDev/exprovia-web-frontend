@@ -1,0 +1,158 @@
+{
+  "success": true,
+  "data": {
+    "slug": "saas-startups",
+    "name": "SaaS & Startups",
+    "group": "industry",
+    "tone": "p",
+    "icon": "code",
+    "summary": "AI MVPs and product features built fast, on architecture that can scale with your users.",
+    "hero": {
+      "eyebrow": "AI for SaaS & startups",
+      "heading": "Ship AI features your users will pay for.",
+      "intro": "From a first MVP to AI features inside an existing product, built fast by senior engineers on architecture that keeps costs predictable as you grow.",
+      "highlights": [
+        "MVP in weeks",
+        "Scalable architecture",
+        "Token-cost control"
+      ],
+      "stats": [
+        {
+          "value": "6–10 wks",
+          "label": "to a working MVP"
+        },
+        {
+          "value": "Senior",
+          "label": "engineers only"
+        },
+        {
+          "value": "Weekly",
+          "label": "demos"
+        },
+        {
+          "value": "100%",
+          "label": "code ownership"
+        }
+      ]
+    },
+    "challenges": {
+      "items": [
+        {
+          "title": "Hiring AI engineers is slow",
+          "description": "Good people take months to find, and the roadmap can’t wait."
+        },
+        {
+          "title": "Prototypes don’t survive real users",
+          "description": "Demo-grade AI breaks under load, gives unreliable answers or costs too much to run."
+        },
+        {
+          "title": "AI costs are unpredictable",
+          "description": "Token spend grows with usage and eats into margins without careful design."
+        }
+      ]
+    },
+    "capabilities": {
+      "items": [
+        {
+          "icon": "launch",
+          "title": "AI MVP development",
+          "description": "From workshop to a working product real users can try, with clean, extendable code."
+        },
+        {
+          "icon": "spark",
+          "title": "AI features in your product",
+          "description": "Assistants, search, summaries and automation built into your existing app."
+        },
+        {
+          "icon": "connect",
+          "title": "LLM integration",
+          "description": "The right model for each task, with caching, fallbacks and evaluation built in."
+        },
+        {
+          "icon": "eye",
+          "title": "Monitoring & cost control",
+          "description": "Dashboards for quality, latency and token spend, so you can scale with confidence."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we deliver",
+      "heading": "From first call to a live system.",
+      "intro": "A fixed scope, weekly demos and a clear handover, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "description": "We map the workflow, agree a baseline and pick the first use case with the clearest return.",
+          "duration": "Week 1"
+        },
+        {
+          "title": "Prototype",
+          "description": "A working prototype on your real data, so you can try it before committing to the full build.",
+          "duration": "Weeks 2–3"
+        },
+        {
+          "title": "Build & integrate",
+          "description": "We connect your systems, add guardrails and test on real work with a small pilot group.",
+          "duration": "Weeks 3–8"
+        },
+        {
+          "title": "Launch & improve",
+          "description": "We roll out, measure against the baseline and keep tuning accuracy and running costs.",
+          "duration": "Ongoing"
+        }
+      ]
+    },
+    "results": {
+      "items": [
+        {
+          "value": "Weeks",
+          "label": "from idea to users trying your MVP"
+        },
+        {
+          "value": "Predictable",
+          "label": "running costs per user"
+        },
+        {
+          "value": "Yours",
+          "label": "code, data and accounts from day one"
+        }
+      ]
+    },
+    "serviceIds": [
+      "saas-mvp",
+      "llm-api-integration",
+      "custom-web-apps",
+      "llmops-monitoring"
+    ],
+    "faqs": {
+      "items": [
+        {
+          "question": "Can you work alongside our in-house team?",
+          "answer": "Yes. We can own delivery end to end, or join your team and roadmap as dedicated engineers."
+        },
+        {
+          "question": "Who owns the code?",
+          "answer": "You do. Code, data and cloud accounts are yours, and every project ends with a full handover."
+        }
+      ]
+    },
+    "related": [
+      "launch-ai-product",
+      "education-edtech",
+      "modernize-legacy-systems"
+    ],
+    "cta": {
+      "heading": "Have a product idea that needs AI?",
+      "text": "Tell us what you want to build and we’ll outline an MVP, a timeline and a cost.",
+      "primary": {
+        "label": "Book a free consultation",
+        "href": "/#contact"
+      },
+      "highlights": [
+        "Free 30-minute call",
+        "Honest fit assessment",
+        "Costed next steps"
+      ]
+    }
+  }
+}

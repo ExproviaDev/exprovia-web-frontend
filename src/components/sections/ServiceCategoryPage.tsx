@@ -20,7 +20,7 @@ const plural = (count: number, word: string) =>
   `${count} ${word}${count === 1 ? "" : "s"}`
 
 /**
- * /services/category/{slug}: one service category (a capability) with all of
+ * /services/{slug}: one service category (a capability) with all of
  * its services. A service with a published page links to it; the others
  * show as coming soon, with a way to ask about them.
  */
@@ -169,7 +169,7 @@ export function ServiceCategoryPage({
                     {service.slug ? (
                       <Link
                         className={styles.cardLink}
-                        href={paths.service(service.slug)}
+                        href={paths.service(category.id, service.slug)}
                       >
                         {service.name}
                       </Link>

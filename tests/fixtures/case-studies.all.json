@@ -33,7 +33,13 @@
           "detail": "For eligible requests"
         }
       ],
-      "featured": true
+      "featured": true,
+      "industry": "E-commerce",
+      "duration": "10 weeks",
+      "services": [
+        "AI support agent",
+        "WooCommerce"
+      ]
     },
     {
       "slug": "bluepeak-finance",
@@ -51,8 +57,16 @@
           "label": "Invoices posted untouched",
           "detail": null
         },
-        { "value": "4×", "label": "Faster month-end close", "detail": null },
-        { "value": "0.4%", "label": "Extraction error rate", "detail": null }
+        {
+          "value": "4×",
+          "label": "Faster month-end close",
+          "detail": null
+        },
+        {
+          "value": "0.4%",
+          "label": "Extraction error rate",
+          "detail": null
+        }
       ],
       "featured": false
     },
@@ -67,9 +81,21 @@
         "alt": "Three colleagues in a meeting room"
       },
       "metrics": [
-        { "value": "2.4×", "label": "More viewings booked", "detail": null },
-        { "value": "< 1 min", "label": "First reply time", "detail": null },
-        { "value": "31%", "label": "Fewer no-shows", "detail": null }
+        {
+          "value": "2.4×",
+          "label": "More viewings booked",
+          "detail": null
+        },
+        {
+          "value": "< 1 min",
+          "label": "First reply time",
+          "detail": null
+        },
+        {
+          "value": "31%",
+          "label": "Fewer no-shows",
+          "detail": null
+        }
       ],
       "featured": false
     },
@@ -89,8 +115,16 @@
           "label": "Questions answered instantly",
           "detail": null
         },
-        { "value": "3.1×", "label": "More practice sessions", "detail": null },
-        { "value": "−38%", "label": "Tutor ticket backlog", "detail": null }
+        {
+          "value": "3.1×",
+          "label": "More practice sessions",
+          "detail": null
+        },
+        {
+          "value": "−38%",
+          "label": "Tutor ticket backlog",
+          "detail": null
+        }
       ],
       "featured": false
     },
@@ -110,7 +144,11 @@
           "label": "Cancelled slots refilled",
           "detail": "Within 24 hours"
         },
-        { "value": "24/7", "label": "Patient replies", "detail": null },
+        {
+          "value": "24/7",
+          "label": "Patient replies",
+          "detail": null
+        },
         {
           "value": "9 hrs",
           "label": "Front-desk time saved weekly",

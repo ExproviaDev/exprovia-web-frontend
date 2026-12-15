@@ -1,0 +1,158 @@
+{
+  "success": true,
+  "data": {
+    "slug": "grow-online-sales",
+    "name": "Grow online sales",
+    "group": "goal",
+    "tone": "p",
+    "icon": "chart",
+    "summary": "Smarter search, personalised recommendations and timely follow-ups that turn more visitors into buyers.",
+    "hero": {
+      "eyebrow": "Goal: more online revenue",
+      "heading": "Turn more visitors into buyers, and buyers into regulars.",
+      "intro": "Smarter product search, personalised recommendations and timely follow-ups turn more visitors into buyers. We measure every change, so you see which improvements actually move revenue.",
+      "highlights": [
+        "Smart search",
+        "Recommendations",
+        "Retention flows"
+      ],
+      "stats": [
+        {
+          "value": "A/B",
+          "label": "tested changes"
+        },
+        {
+          "value": "24/7",
+          "label": "shopping help"
+        },
+        {
+          "value": "4–8 wks",
+          "label": "to first results"
+        },
+        {
+          "value": "Weekly",
+          "label": "revenue reporting"
+        }
+      ]
+    },
+    "challenges": {
+      "items": [
+        {
+          "title": "Traffic doesn’t convert",
+          "description": "Visitors arrive but leave without finding what they need or trusting enough to buy."
+        },
+        {
+          "title": "One-time buyers don’t return",
+          "description": "Without timely, relevant follow-ups, customers forget you after the first order."
+        },
+        {
+          "title": "It’s unclear what works",
+          "description": "Changes go live without measurement, so wins and losses are hard to tell apart."
+        }
+      ]
+    },
+    "capabilities": {
+      "items": [
+        {
+          "icon": "search",
+          "title": "Smart product search",
+          "description": "Understands what shoppers mean, not just the words they type."
+        },
+        {
+          "icon": "spark",
+          "title": "Personalised recommendations",
+          "description": "Suggestions based on behaviour, stock and margin, shown at the right moment."
+        },
+        {
+          "icon": "mail",
+          "title": "Retention flows",
+          "description": "Abandoned cart, replenishment and win-back messages triggered by real behaviour."
+        },
+        {
+          "icon": "pen",
+          "title": "CRO & content",
+          "description": "Landing page and product content improvements, tested against a control."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we deliver",
+      "heading": "From first call to a live system.",
+      "intro": "A fixed scope, weekly demos and a clear handover, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "description": "We map the workflow, agree a baseline and pick the first use case with the clearest return.",
+          "duration": "Week 1"
+        },
+        {
+          "title": "Prototype",
+          "description": "A working prototype on your real data, so you can try it before committing to the full build.",
+          "duration": "Weeks 2–3"
+        },
+        {
+          "title": "Build & integrate",
+          "description": "We connect your systems, add guardrails and test on real work with a small pilot group.",
+          "duration": "Weeks 3–8"
+        },
+        {
+          "title": "Launch & improve",
+          "description": "We roll out, measure against the baseline and keep tuning accuracy and running costs.",
+          "duration": "Ongoing"
+        }
+      ]
+    },
+    "results": {
+      "items": [
+        {
+          "value": "Higher",
+          "label": "conversion from search and product pages"
+        },
+        {
+          "value": "More",
+          "label": "repeat orders from retention flows"
+        },
+        {
+          "value": "Clear",
+          "label": "attribution for every change"
+        }
+      ]
+    },
+    "serviceIds": [
+      "smart-product-search",
+      "upsell-cross-sell",
+      "retention-systems",
+      "cro-content"
+    ],
+    "faqs": {
+      "items": [
+        {
+          "question": "Which platforms do you work with?",
+          "answer": "WooCommerce, Shopify and custom stores. We connect to your existing platform rather than replacing it."
+        },
+        {
+          "question": "How soon will we see results?",
+          "answer": "Most stores see measurable changes within the first month of a test, depending on traffic volume."
+        }
+      ]
+    },
+    "related": [
+      "ecommerce-retail",
+      "ai-for-woocommerce",
+      "ai-search-visibility"
+    ],
+    "cta": {
+      "heading": "Let’s find your next revenue win.",
+      "text": "Share your store and goals, and we’ll suggest the first experiments worth running.",
+      "primary": {
+        "label": "Book a free consultation",
+        "href": "/#contact"
+      },
+      "highlights": [
+        "Free 30-minute call",
+        "Honest fit assessment",
+        "Costed next steps"
+      ]
+    }
+  }
+}

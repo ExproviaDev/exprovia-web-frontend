@@ -79,7 +79,7 @@ export default async function SolutionRoute({ params }: Props) {
         summary: service.summary,
         // Its own page, else its card on its category's page.
         href: service.slug
-          ? paths.service(service.slug)
+          ? paths.service(pillar.id, service.slug)
           : `${paths.serviceCategory(pillar.id)}#${service.id}`,
         icon: pillar.icon,
         tone: pillar.tone,

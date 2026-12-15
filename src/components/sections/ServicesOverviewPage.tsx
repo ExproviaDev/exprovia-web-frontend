@@ -9,7 +9,11 @@ import {
 import { anchors, paths } from "@/config/routes"
 import { ServiceVisual } from "@/components/sections/ServiceVisual"
 import { ServiceFinder } from "@/components/widgets/ServiceFinder"
-import type { ServiceGoal, ServicePillar } from "@/types/api.types"
+import type {
+  ReviewSummary,
+  ServiceGoal,
+  ServicePillar,
+} from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import styles from "./ServicesOverviewPage.module.css"
 
@@ -172,9 +176,12 @@ function iconsById(
 export function ServicesOverviewPage({
   pillars,
   goals,
+  summary,
 }: {
   pillars: readonly ServicePillar[]
   goals: readonly ServiceGoal[]
+  /** GET /reviews/summary; null leaves the review figures out. */
+  summary: ReviewSummary | null
 }) {
   const [firstGoal, ...otherGoals] = goals
   const serviceCount = pillars.reduce(
@@ -237,13 +244,22 @@ export function ServicesOverviewPage({
                 </Link>
               </div>
               <div className={styles.proof}>
-                <span className={styles.proofStars} aria-label="5 out of 5">
-                  ★★★★★
-                </span>
-                <span>
-                  <b>4.9 average</b> from 593+ client reviews
-                </span>
-                <span className={styles.proofDivider} aria-hidden="true" />
+                {summary && (
+                  <>
+                    <span
+                      className={styles.proofStars}
+                      aria-label={`${summary.average} out of 5`}
+                    >
+                      ★★★★★
+                    </span>
+                    <span>
+                      <b>{summary.average} average</b> from {summary.count}{" "}
+                      client review
+                      {summary.count === "1" ? "" : "s"}
+                    </span>
+                    <span className={styles.proofDivider} aria-hidden="true" />
+                  </>
+                )}
                 <span>One engineering partner, end to end</span>
               </div>
             </div>

@@ -15,18 +15,10 @@ const tones: readonly Tone[] = ["p", "s", "t"]
 export function toServiceMenuCategories(
   menu: readonly ServiceMenuCategory[],
   {
-    servicePages,
     catalog,
   }: {
-    /**
-     * Mock mode only: slugs of the mock service pages. A service then opens
-     * its page only when it is listed. Leave it out when service pages are
-     * live: the menu's `hasPage` (the page is published) decides, and the
-     * page renders on its first visit.
-     */
-    servicePages?: ReadonlySet<string>
     /** The service categories the site has pages for, for links and tone. */
-    catalog: readonly ServicePillar[]
+    catalog: readonly Pick<ServicePillar, "id" | "tone">[]
   },
 ): MegaMenuCategory[] {
   const catalogTones = new Map(catalog.map(({ id, tone }) => [id, tone]))
@@ -34,7 +26,8 @@ export function toServiceMenuCategories(
     const id = `services-${index + 1}`
     // Link only to routes that exist: the category's own page, or /services
     // itself for a category the catalog doesn't have yet.
-    const categoryHref = catalogTones.has(category.slug)
+    const listed = catalogTones.has(category.slug)
+    const categoryHref = listed
       ? paths.serviceCategory(category.slug)
       : pages.services
 
@@ -52,12 +45,12 @@ export function toServiceMenuCategories(
       items: category.services.map((service, item) => ({
         id: `${id}-${item + 1}`,
         label: service.name,
-        // A service opens its own page when the backend says it has one
-        // (and, in mock mode, the site has that mock page); otherwise its
-        // category page.
+        // A service opens its own page, under its category, when the backend
+        // says it has one (the page is published and renders on its first
+        // visit); otherwise its category page.
         href:
-          service.hasPage && (servicePages?.has(service.slug) ?? true)
-            ? paths.service(service.slug)
+          listed && service.hasPage
+            ? paths.service(category.slug, service.slug)
             : categoryHref,
       })),
     }

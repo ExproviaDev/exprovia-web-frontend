@@ -1,6 +1,6 @@
 # Service page content schema
 
-Every page under `/services/[slug]` is rendered by one component
+Every page under `/services/[category]/[slug]` is rendered by one component
 (`ServiceDetailPage`) from one JSON document. The backend stores and serves
 that document; the site validates it with
 [`src/schemas/servicePage.schema.ts`](../src/schemas/servicePage.schema.ts),
@@ -10,7 +10,7 @@ schema wins.
 ## API endpoints
 
 All requests send `x-site-key: <SITE_API_KEY>` and accept JSON. The base URL is
-`BACKEND_API_URL`. Set `NEXT_PUBLIC_USE_MOCK=false` to use live data.
+`BACKEND_API_URL`.
 
 | Endpoint | Returns |
 | --- | --- |
@@ -209,7 +209,7 @@ The same page with some sections and an extra block:
 ```
 
 All other sections are omitted, so they are hidden. The full AI Chatbots page
-in [`src/mocks/serviceDetails.mock.ts`](../src/mocks/serviceDetails.mock.ts)
+in [`tests/fixtures/service-pages.ai-chatbots.json`](../tests/fixtures/service-pages.ai-chatbots.json)
 uses every section.
 
 ## Suggested storage

@@ -140,7 +140,7 @@ export function Footer({
                 </a>
               </li>
             </ul>
-            {footer && (
+            {footer?.rating && (
               <Link className={styles.rating} href={footer.rating.href}>
                 <span aria-hidden="true">★★★★★</span>
                 {footer.rating.label}

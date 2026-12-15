@@ -11,13 +11,8 @@ import {
 import type { BootstrapResponse, FeaturedService } from "@/types/api.types"
 import { toServiceCard } from "@/utils/serviceCategoryCard"
 import { toServiceMenuCategories } from "@/utils/serviceMenu"
-import { apiClient } from "./apiClient"
-import {
-  getFeaturedServices,
-  getServiceCatalog,
-  getServicePageIndex,
-} from "./contentService"
-import { isLive } from "./contentSource"
+import { apiClient, isApiConfigured } from "./apiClient"
+import { getServiceCatalog } from "./contentService"
 
 /**
  * Cache tag for the categories and the Services menu: the backend sends it
@@ -55,18 +50,12 @@ export async function getFeaturedServiceCategories(): Promise<
 }
 
 /**
- * Cards for the homepage "What we build" section.
- *
- * - Live (LIVE_CONTENT includes "service-categories"): from the API.
- * - Otherwise: from the mock bootstrap data, as before.
- *
- * If the API fails, the section is hidden and the reason is logged on the
- * server, rather than showing mock content that may not match the backend.
+ * Cards for the homepage "What we build" section: the featured service
+ * categories from the API. If the API fails, the section is hidden and the
+ * reason is logged on the server; without a site key it is simply hidden.
  */
-export async function getHomeServiceCards(
-  homepage: BootstrapResponse["homepage"],
-): Promise<FeaturedService[]> {
-  if (!isLive("service-categories")) return getFeaturedServices(homepage)
+export async function getHomeServiceCards(): Promise<FeaturedService[]> {
+  if (!isApiConfigured()) return []
   try {
     const [categories, catalog] = await Promise.all([
       getFeaturedServiceCategories(),
@@ -114,8 +103,8 @@ export async function getServiceMenu(): Promise<ServiceMenuCategory[]> {
 /**
  * The header navigation with the Services mega menu from the API.
  *
- * The Services columns always come from the API (there is no mock menu);
- * the Solutions menu, the menu's feature card and footer stay as they are.
+ * The Services columns come from the API; the Solutions menu, the menu's
+ * feature card and footer stay as they are.
  *
  * If the API fails, the header shows no Services menu and the reason is
  * logged on the server.
@@ -126,20 +115,16 @@ export async function withServiceMenu(
   const isServices = (column: { menu?: string }) =>
     (column.menu ?? "services") === "services"
   const others = navigation.mega_menu.filter((column) => !isServices(column))
+  if (!isApiConfigured()) return { ...navigation, mega_menu: others }
 
   try {
-    // With live service pages the menu's own hasPage decides the links, so
-    // a newly published page appears without waiting for another list.
-    const [menu, servicePages, catalog] = await Promise.all([
+    // The menu's own hasPage decides the links, so a newly published page
+    // appears without waiting for another list.
+    const [menu, catalog] = await Promise.all([
       getServiceMenu(),
-      isLive("service-pages") ? undefined : getServicePageIndex(),
       getServiceCatalog(),
     ])
-    const services = toServiceMenuCategories(menu, {
-      servicePages:
-        servicePages && new Set(servicePages.map(({ slug }) => slug)),
-      catalog,
-    })
+    const services = toServiceMenuCategories(menu, { catalog })
     return { ...navigation, mega_menu: [...services, ...others] }
   } catch (error) {
     console.error(

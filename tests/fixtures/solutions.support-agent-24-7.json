@@ -1,0 +1,132 @@
+{
+  "success": true,
+  "data": {
+    "slug": "support-agent-24-7",
+    "name": "24/7 support agent",
+    "group": "popular",
+    "tone": "s",
+    "icon": "chat",
+    "summary": "A support agent that answers from your own content around the clock and hands off to people with full context.",
+    "hero": {
+      "eyebrow": "Popular solution",
+      "heading": "A support agent that never clocks off.",
+      "intro": "An AI support agent trained on your help centre, policies and past tickets. It answers customers instantly on chat, email and WhatsApp, and hands complex cases to your team with a full summary.",
+      "highlights": [
+        "Your knowledge base",
+        "Every channel",
+        "Human handoff"
+      ],
+      "stats": [
+        {
+          "value": "24/7",
+          "label": "coverage"
+        },
+        {
+          "value": "Seconds",
+          "label": "to first answer"
+        },
+        {
+          "value": "2–4 wks",
+          "label": "to launch"
+        },
+        {
+          "value": "Multilingual",
+          "label": "support"
+        }
+      ]
+    },
+    "capabilities": {
+      "items": [
+        {
+          "icon": "book",
+          "title": "Grounded answers",
+          "description": "Answers only from approved content, with links to the source."
+        },
+        {
+          "icon": "handoff",
+          "title": "Context-rich handoff",
+          "description": "Passes cases to your team with a summary, so customers never repeat themselves."
+        },
+        {
+          "icon": "connect",
+          "title": "Order & account lookups",
+          "description": "Secure lookups in your store, CRM or helpdesk to answer “where is my…?” questions."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we deliver",
+      "heading": "From first call to a live system.",
+      "intro": "A fixed scope, weekly demos and a clear handover, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "description": "We map the workflow, agree a baseline and pick the first use case with the clearest return.",
+          "duration": "Week 1"
+        },
+        {
+          "title": "Prototype",
+          "description": "A working prototype on your real data, so you can try it before committing to the full build.",
+          "duration": "Weeks 2–3"
+        },
+        {
+          "title": "Build & integrate",
+          "description": "We connect your systems, add guardrails and test on real work with a small pilot group.",
+          "duration": "Weeks 3–8"
+        },
+        {
+          "title": "Launch & improve",
+          "description": "We roll out, measure against the baseline and keep tuning accuracy and running costs.",
+          "duration": "Ongoing"
+        }
+      ]
+    },
+    "results": {
+      "items": [
+        {
+          "value": "24/7",
+          "label": "instant answers"
+        },
+        {
+          "value": "Fewer",
+          "label": "routine tickets for your team"
+        },
+        {
+          "value": "Happier",
+          "label": "customers outside office hours"
+        }
+      ]
+    },
+    "serviceIds": [
+      "ai-chatbots",
+      "customer-support-automation",
+      "managed-ai-support"
+    ],
+    "faqs": {
+      "items": [
+        {
+          "question": "How do you keep answers accurate?",
+          "answer": "The agent answers from your approved content only, we test it on real questions before launch, and we review conversations after."
+        }
+      ]
+    },
+    "related": [
+      "automate-customer-support",
+      "ecommerce-retail",
+      "ai-lead-qualification"
+    ],
+    "cta": {
+      "heading": "Support your customers around the clock.",
+      "text": "Send us your top questions and we’ll show what the agent can answer on day one.",
+      "primary": {
+        "label": "See the AI chatbot service",
+        "href": "/services/ai-chatbots"
+      },
+      "highlights": [
+        "Free 30-minute call",
+        "Honest fit assessment",
+        "Costed next steps"
+      ]
+    }
+  }
+}

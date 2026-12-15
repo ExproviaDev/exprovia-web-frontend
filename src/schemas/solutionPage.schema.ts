@@ -260,9 +260,9 @@ export const solutionPageSchema = z.object({
 })
 
 export type SolutionGroup = z.output<typeof solutionGroupSchema>
-/** What the API (or mock) sends for a group, before defaults. */
+/** What the API sends for a group, before defaults. */
 export type SolutionGroupInput = z.input<typeof solutionGroupSchema>
 export type SolutionPage = z.output<typeof solutionPageSchema>
 export type SolutionPageSummary = z.output<typeof solutionPageSummarySchema>
-/** What the API (or mock) sends, before defaults and clean-up. */
+/** What the API sends, before defaults and clean-up. */
 export type SolutionPageInput = z.input<typeof solutionPageSchema>

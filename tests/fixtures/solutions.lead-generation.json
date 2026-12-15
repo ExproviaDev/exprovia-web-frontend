@@ -1,0 +1,158 @@
+{
+  "success": true,
+  "data": {
+    "slug": "lead-generation",
+    "name": "Generate & qualify more leads",
+    "group": "goal",
+    "tone": "p",
+    "icon": "target",
+    "summary": "AI chat and voice agents reply in seconds, score each lead and book qualified buyers into your calendar.",
+    "hero": {
+      "eyebrow": "Goal: more qualified leads",
+      "heading": "Reply first, qualify fast, book more meetings.",
+      "intro": "AI chat and voice agents reply in seconds, day or night. They ask the right questions, score each lead and book qualified buyers straight into your calendar, so your sales team only talks to people ready to buy.",
+      "highlights": [
+        "Instant replies",
+        "Lead scoring",
+        "Calendar booking"
+      ],
+      "stats": [
+        {
+          "value": "< 30 sec",
+          "label": "first response"
+        },
+        {
+          "value": "24/7",
+          "label": "lead capture"
+        },
+        {
+          "value": "3–6 wks",
+          "label": "to launch"
+        },
+        {
+          "value": "CRM",
+          "label": "synced automatically"
+        }
+      ]
+    },
+    "challenges": {
+      "items": [
+        {
+          "title": "Leads go cold while they wait",
+          "description": "The first business to reply usually wins, but forms sit in an inbox for hours."
+        },
+        {
+          "title": "Sales time goes on poor fits",
+          "description": "Reps spend calls discovering budget and timing that a few questions could have revealed."
+        },
+        {
+          "title": "Follow-up is inconsistent",
+          "description": "Without reminders, warm leads slip through the cracks after the first contact."
+        }
+      ]
+    },
+    "capabilities": {
+      "items": [
+        {
+          "icon": "chat",
+          "title": "Lead capture agent",
+          "description": "Engages visitors on your site and WhatsApp, answers questions and collects details naturally."
+        },
+        {
+          "icon": "target",
+          "title": "Qualification & scoring",
+          "description": "Asks your qualifying questions and scores each lead against your ideal customer."
+        },
+        {
+          "icon": "calendar",
+          "title": "Instant booking",
+          "description": "Books qualified leads into the right rep’s calendar with confirmations and reminders."
+        },
+        {
+          "icon": "connect",
+          "title": "CRM automation",
+          "description": "Creates and updates CRM records, notes and follow-up tasks automatically."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we deliver",
+      "heading": "From first call to a live system.",
+      "intro": "A fixed scope, weekly demos and a clear handover, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "description": "We map the workflow, agree a baseline and pick the first use case with the clearest return.",
+          "duration": "Week 1"
+        },
+        {
+          "title": "Prototype",
+          "description": "A working prototype on your real data, so you can try it before committing to the full build.",
+          "duration": "Weeks 2–3"
+        },
+        {
+          "title": "Build & integrate",
+          "description": "We connect your systems, add guardrails and test on real work with a small pilot group.",
+          "duration": "Weeks 3–8"
+        },
+        {
+          "title": "Launch & improve",
+          "description": "We roll out, measure against the baseline and keep tuning accuracy and running costs.",
+          "duration": "Ongoing"
+        }
+      ]
+    },
+    "results": {
+      "items": [
+        {
+          "value": "Seconds",
+          "label": "to respond to every new lead"
+        },
+        {
+          "value": "More",
+          "label": "meetings with qualified buyers"
+        },
+        {
+          "value": "Zero",
+          "label": "leads lost to slow follow-up"
+        }
+      ]
+    },
+    "serviceIds": [
+      "ai-chatbots",
+      "lead-scoring",
+      "ai-voice-agents",
+      "crm-erp-automation"
+    ],
+    "faqs": {
+      "items": [
+        {
+          "question": "Will leads know they’re talking to AI?",
+          "answer": "We recommend being transparent. Well-designed agents are helpful enough that most people are happy to continue, and can ask for a person at any time."
+        },
+        {
+          "question": "Which CRMs do you support?",
+          "answer": "HubSpot, Salesforce, Pipedrive, Zoho and others through their APIs, or a custom connector."
+        }
+      ]
+    },
+    "related": [
+      "ai-lead-qualification",
+      "real-estate-hospitality",
+      "grow-online-sales"
+    ],
+    "cta": {
+      "heading": "Turn more visitors into booked meetings.",
+      "text": "We’ll review how leads reach you today and where an agent would win more of them.",
+      "primary": {
+        "label": "Book a free consultation",
+        "href": "/#contact"
+      },
+      "highlights": [
+        "Free 30-minute call",
+        "Honest fit assessment",
+        "Costed next steps"
+      ]
+    }
+  }
+}

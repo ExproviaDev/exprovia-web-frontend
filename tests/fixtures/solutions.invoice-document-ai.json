@@ -1,0 +1,176 @@
+{
+  "success": true,
+  "data": {
+    "slug": "invoice-document-ai",
+    "name": "Invoice & document AI",
+    "group": "popular",
+    "tone": "t",
+    "icon": "form",
+    "summary": "Reads invoices, receipts and forms, extracts the data and posts it to your systems for a quick review.",
+    "hero": {
+      "eyebrow": "Popular solution",
+      "heading": "Invoices and documents, processed while you sleep.",
+      "intro": "AI that reads invoices, receipts, forms and contracts from your inbox, extracts the data, checks it against your rules and posts drafts to your accounting or ERP system for a quick review.",
+      "highlights": [
+        "Inbox to ledger",
+        "Rule checks",
+        "Human approval"
+      ],
+      "stats": [
+        {
+          "value": "80%+",
+          "label": "less data entry"
+        },
+        {
+          "value": "Minutes",
+          "label": "per batch, not hours"
+        },
+        {
+          "value": "2–6 wks",
+          "label": "to launch"
+        },
+        {
+          "value": "Full",
+          "label": "audit trail"
+        }
+      ]
+    },
+    "capabilities": {
+      "items": [
+        {
+          "icon": "mail",
+          "title": "Inbox capture",
+          "description": "Collects documents from email, uploads and scans automatically."
+        },
+        {
+          "icon": "database",
+          "title": "Extraction & checks",
+          "description": "Pulls supplier, amounts, dates and line items, and checks them against POs and rules."
+        },
+        {
+          "icon": "connect",
+          "title": "System posting",
+          "description": "Creates draft bills or records in Xero, QuickBooks, your ERP or CRM for approval."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we deliver",
+      "heading": "From first call to a live system.",
+      "intro": "A fixed scope, weekly demos and a clear handover, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "description": "We map the workflow, agree a baseline and pick the first use case with the clearest return.",
+          "duration": "Week 1"
+        },
+        {
+          "title": "Prototype",
+          "description": "A working prototype on your real data, so you can try it before committing to the full build.",
+          "duration": "Weeks 2–3"
+        },
+        {
+          "title": "Build & integrate",
+          "description": "We connect your systems, add guardrails and test on real work with a small pilot group.",
+          "duration": "Weeks 3–8"
+        },
+        {
+          "title": "Launch & improve",
+          "description": "We roll out, measure against the baseline and keep tuning accuracy and running costs.",
+          "duration": "Ongoing"
+        }
+      ]
+    },
+    "results": {
+      "items": [
+        {
+          "value": "80%+",
+          "label": "less manual data entry"
+        },
+        {
+          "value": "Fewer",
+          "label": "errors caught at month-end"
+        },
+        {
+          "value": "Faster",
+          "label": "supplier payments and close"
+        }
+      ]
+    },
+    "serviceIds": [
+      "document-processing",
+      "workflow-automation",
+      "crm-erp-automation"
+    ],
+    "faqs": {
+      "items": [
+        {
+          "question": "What about handwritten or poor-quality scans?",
+          "answer": "Modern OCR handles most documents well. Low-confidence fields are flagged for a person to check."
+        }
+      ]
+    },
+    "related": [
+      "cut-manual-work",
+      "professional-services",
+      "finance-fintech"
+    ],
+    "cta": {
+      "heading": "Stop typing invoices by hand.",
+      "text": "Send us a few sample documents and we’ll show you the extraction on your own files.",
+      "primary": {
+        "label": "Book a free consultation",
+        "href": "/#contact"
+      },
+      "highlights": [
+        "Free 30-minute call",
+        "Honest fit assessment",
+        "Costed next steps"
+      ]
+    },
+    "demo": {
+      "heading": "From inbox to ledger without typing.",
+      "scenarios": [
+        {
+          "label": "Supplier invoice",
+          "channel": "Accounts inbox",
+          "messages": [
+            {
+              "from": "system",
+              "text": "New invoice from Northwind Supplies"
+            },
+            {
+              "from": "agent",
+              "text": "Read INV-2291: $4,280.00, due 30 April, matched to PO-7781. Draft bill created and sent for approval."
+            }
+          ],
+          "outcome": "Processed in 12 seconds"
+        },
+        {
+          "label": "Mismatch caught",
+          "channel": "Accounts inbox",
+          "messages": [
+            {
+              "from": "system",
+              "text": "New invoice from Bluepeak Freight"
+            },
+            {
+              "from": "agent",
+              "text": "The invoice says 14 pallets but the delivery shows 12. I have put it on hold and asked the supplier for a correction."
+            }
+          ],
+          "outcome": "$280 overcharge stopped before payment"
+        }
+      ]
+    },
+    "testimonial": {
+      "quote": "Invoices are posted the day they arrive, and month end is spent checking exceptions instead of typing.",
+      "name": "Lena Fischer",
+      "role": "Finance Lead, Northwind",
+      "metric": {
+        "value": "85%",
+        "label": "of invoices processed with no typing"
+      }
+    }
+  }
+}

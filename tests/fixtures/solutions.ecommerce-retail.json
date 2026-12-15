@@ -5,12 +5,8 @@
     "name": "E-commerce & Retail",
     "group": "industry",
     "tone": "p",
-    "color": "#5B3DF5",
-    "iconUrl": null,
+    "icon": "cart",
     "summary": "Shopping assistants, smart search, order tracking and returns help for WooCommerce and Shopify stores.",
-    "featured": false,
-    "updatedAt": "2026-12-08",
-    "seo": { "title": null, "description": null },
     "hero": {
       "eyebrow": "AI for e-commerce & retail",
       "heading": "Sell more and answer every shopper, around the clock.",
@@ -21,16 +17,25 @@
         "Order tracking & returns"
       ],
       "stats": [
-        { "value": "24/7", "label": "shopper support" },
-        { "value": "< 5 sec", "label": "typical reply time" },
-        { "value": "2–6 wks", "label": "to launch" },
-        { "value": "100%", "label": "answers from your catalogue" }
+        {
+          "value": "24/7",
+          "label": "shopper support"
+        },
+        {
+          "value": "< 5 sec",
+          "label": "typical reply time"
+        },
+        {
+          "value": "2–6 wks",
+          "label": "to launch"
+        },
+        {
+          "value": "100%",
+          "label": "answers from your catalogue"
+        }
       ]
     },
     "challenges": {
-      "eyebrow": null,
-      "heading": null,
-      "intro": null,
       "items": [
         {
           "title": "Shoppers can’t find the right product",
@@ -47,27 +52,24 @@
       ]
     },
     "capabilities": {
-      "eyebrow": null,
-      "heading": null,
-      "intro": null,
       "items": [
         {
-          "iconUrl": null,
+          "icon": "chat",
           "title": "AI shopping assistant",
           "description": "Helps visitors compare products, check sizes and find the right fit, using only your real catalogue."
         },
         {
-          "iconUrl": null,
+          "icon": "search",
           "title": "Smart product search",
           "description": "Understands natural language like “waterproof jacket under £150” and returns relevant results."
         },
         {
-          "iconUrl": null,
+          "icon": "refresh",
           "title": "Order & returns help",
           "description": "Secure order lookups, tracking updates and return eligibility checks without a ticket."
         },
         {
-          "iconUrl": null,
+          "icon": "chart",
           "title": "Upsell & cross-sell",
           "description": "Recommendations based on what is in stock and what the shopper is buying, measured against a baseline."
         }
@@ -101,11 +103,12 @@
       ]
     },
     "results": {
-      "eyebrow": null,
       "heading": "What changes for your store.",
-      "intro": null,
       "items": [
-        { "value": "24/7", "label": "answers on every product page" },
+        {
+          "value": "24/7",
+          "label": "answers on every product page"
+        },
         {
           "value": "Minutes",
           "label": "not hours, to resolve order questions"
@@ -117,11 +120,12 @@
       ],
       "note": "We agree a baseline before launch and report results from your own store data."
     },
-    "serviceIds": [],
+    "serviceIds": [
+      "ai-shopping-assistant",
+      "custom-software",
+      "not-a-service"
+    ],
     "faqs": {
-      "eyebrow": null,
-      "heading": null,
-      "intro": null,
       "items": [
         {
           "question": "Do we need to rebuild our store?",
@@ -145,12 +149,71 @@
     "cta": {
       "heading": "Ready to turn more visitors into buyers?",
       "text": "Tell us about your store and we’ll show you where AI will move revenue first.",
-      "primary": { "label": "Book a free consultation", "href": "/#contact" },
+      "primary": {
+        "label": "Book a free consultation",
+        "href": "/#contact"
+      },
       "highlights": [
         "Free 30-minute call",
         "Honest fit assessment",
         "Costed next steps"
       ]
+    },
+    "demo": {
+      "heading": "Watch it help a real shopper.",
+      "scenarios": [
+        {
+          "label": "Find a product",
+          "channel": "Product page chat",
+          "messages": [
+            {
+              "from": "customer",
+              "text": "I need a waterproof jacket for hiking, under $150."
+            },
+            {
+              "from": "system",
+              "text": "Searched the catalogue · in stock only"
+            },
+            {
+              "from": "agent",
+              "text": "The Ridge Shell ($129) is the most waterproof option and comes in your size M. Shall I add it to your basket?"
+            },
+            {
+              "from": "customer",
+              "text": "Yes please."
+            }
+          ],
+          "outcome": "Added to basket · $129 order"
+        },
+        {
+          "label": "Where is my order?",
+          "channel": "WhatsApp",
+          "messages": [
+            {
+              "from": "customer",
+              "text": "Hi, where is my order #48213?"
+            },
+            {
+              "from": "system",
+              "text": "Order verified · tracking fetched"
+            },
+            {
+              "from": "agent",
+              "text": "It left our warehouse yesterday and arrives tomorrow before 6pm. Here is your tracking link."
+            }
+          ],
+          "outcome": "Resolved in 40 seconds · no ticket"
+        }
+      ]
+    },
+    "testimonial": {
+      "quote": "The assistant answers most order questions before my team even sees them, and shoppers who use it spend noticeably more.",
+      "name": "Hannah Clarke",
+      "role": "E-commerce Director, Velora",
+      "metric": {
+        "value": "68%",
+        "label": "of chats resolved without a person"
+      }
     }
   }
 }

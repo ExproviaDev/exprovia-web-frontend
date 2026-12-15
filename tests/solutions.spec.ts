@@ -68,10 +68,11 @@ test("solution page renders its sections, navigation and links", async ({
   await expect(page.locator("#challenges li")).toHaveCount(3)
   await expect(page.locator("#capabilities li")).toHaveCount(4)
   await expect(page.locator("#process ol > li")).toHaveCount(4)
-  await expect(page.locator("#services a")).toHaveCount(5)
+  // Services the API catalog has; an unknown id is skipped.
+  await expect(page.locator("#services a")).toHaveCount(2)
   await expect(
     page.locator("#services").getByRole("link", { name: /Shopping Assistant/ }),
-  ).toHaveAttribute("href", "/services/category/ai-commerce#shopping-assistant")
+  ).toHaveAttribute("href", "/services/ai-commerce#ai-shopping-assistant")
   await expect(page.locator("#faq details")).toHaveCount(3)
 
   const related = page.locator("section[aria-labelledby='related-title'] .ind")

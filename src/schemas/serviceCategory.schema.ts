@@ -125,7 +125,7 @@ export const serviceMenuCategorySchema = z.object({
           "Use lowercase letters, digits and hyphens",
         ),
       name: z.string().trim().min(1),
-      /** The service has its own page at /services/{slug}. */
+      /** The service has its own page at /services/{category}/{slug}. */
       hasPage: flag,
     }),
   ),

@@ -1,5 +1,5 @@
 /**
- * Content contract for service detail pages (/services/[slug]).
+ * Content contract for service detail pages (/services/[category]/[slug]).
  *
  * This schema is the single source of truth for the backend: the API must
  * return JSON that parses with `servicePageSchema`, and the TypeScript types

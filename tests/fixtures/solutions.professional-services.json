@@ -1,0 +1,159 @@
+{
+  "success": true,
+  "data": {
+    "slug": "professional-services",
+    "name": "Professional Services",
+    "group": "industry",
+    "tone": "p",
+    "icon": "handoff",
+    "summary": "Client portals, intake automation and document AI for accounting, legal and consulting firms.",
+    "hero": {
+      "eyebrow": "AI for accounting, legal & consulting",
+      "heading": "More billable hours, less paperwork.",
+      "intro": "Client portals, intake automation and document AI that take the admin out of accounting, legal and consulting work, with the confidentiality your clients expect.",
+      "highlights": [
+        "Client portals",
+        "Document AI",
+        "Confidential by design"
+      ],
+      "stats": [
+        {
+          "value": "Minutes",
+          "label": "to onboard a new client"
+        },
+        {
+          "value": "80%+",
+          "label": "of data entry automated"
+        },
+        {
+          "value": "4–10 wks",
+          "label": "to launch"
+        },
+        {
+          "value": "Full",
+          "label": "audit trail"
+        }
+      ]
+    },
+    "challenges": {
+      "items": [
+        {
+          "title": "Client onboarding drags on",
+          "description": "Engagement letters, ID checks and document requests bounce around by email for days."
+        },
+        {
+          "title": "Skilled staff retype documents",
+          "description": "Invoices, statements and contracts are copied by hand into practice software."
+        },
+        {
+          "title": "Clients ask for status updates",
+          "description": "Without a portal, every “where are we?” becomes an email or a phone call."
+        }
+      ]
+    },
+    "capabilities": {
+      "items": [
+        {
+          "icon": "form",
+          "title": "Smart client intake",
+          "description": "Guided onboarding forms, document collection and checks that feed straight into your systems."
+        },
+        {
+          "icon": "database",
+          "title": "Document AI",
+          "description": "Reads statements, invoices and contracts, extracts key data and flags anything unusual for review."
+        },
+        {
+          "icon": "lock",
+          "title": "Secure client portal",
+          "description": "One place for files, messages, approvals and status, with role-based access."
+        },
+        {
+          "icon": "chat",
+          "title": "Internal knowledge assistant",
+          "description": "Answers staff questions from your precedents, policies and templates, with sources."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we deliver",
+      "heading": "From first call to a live system.",
+      "intro": "A fixed scope, weekly demos and a clear handover, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "description": "We map the workflow, agree a baseline and pick the first use case with the clearest return.",
+          "duration": "Week 1"
+        },
+        {
+          "title": "Prototype",
+          "description": "A working prototype on your real data, so you can try it before committing to the full build.",
+          "duration": "Weeks 2–3"
+        },
+        {
+          "title": "Build & integrate",
+          "description": "We connect your systems, add guardrails and test on real work with a small pilot group.",
+          "duration": "Weeks 3–8"
+        },
+        {
+          "title": "Launch & improve",
+          "description": "We roll out, measure against the baseline and keep tuning accuracy and running costs.",
+          "duration": "Ongoing"
+        }
+      ]
+    },
+    "results": {
+      "items": [
+        {
+          "value": "Days → hours",
+          "label": "for client onboarding"
+        },
+        {
+          "value": "80%+",
+          "label": "less manual data entry on target documents"
+        },
+        {
+          "value": "100%",
+          "label": "of approvals tracked"
+        }
+      ],
+      "note": "Figures are targets we agree and measure with you on real files during the pilot."
+    },
+    "serviceIds": [
+      "document-processing",
+      "crm-erp-automation",
+      "custom-web-apps",
+      "security-guardrails"
+    ],
+    "faqs": {
+      "items": [
+        {
+          "question": "Is client data used to train AI models?",
+          "answer": "No. We use business AI services that do not train on your data, or private models where required."
+        },
+        {
+          "question": "Can it work with our practice management software?",
+          "answer": "In most cases, yes. We integrate through APIs or secure exports, and keep a person approving every posting."
+        }
+      ]
+    },
+    "related": [
+      "invoice-document-ai",
+      "cut-manual-work",
+      "finance-fintech"
+    ],
+    "cta": {
+      "heading": "Give your team back their billable hours.",
+      "text": "Show us the admin that slows you down, and we’ll show you what can be automated safely.",
+      "primary": {
+        "label": "Book a free consultation",
+        "href": "/#contact"
+      },
+      "highlights": [
+        "Free 30-minute call",
+        "Honest fit assessment",
+        "Costed next steps"
+      ]
+    }
+  }
+}

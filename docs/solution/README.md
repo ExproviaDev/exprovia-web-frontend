@@ -24,11 +24,11 @@ the solution's icon, `name` and `summary` in its `tone`, and links to
 | [`solution-group.schema.json`](solution-group.schema.json)                             | JSON Schema (draft 2020-12) for one group, with a description on every field. |
 | [`solution-page.schema.json`](solution-page.schema.json)                               | JSON Schema (draft 2020-12) for one page, with a description on every field.  |
 | [`new-group.example.json`](new-group.example.json)                                     | A new "By platform" group with one full page and one minimal page.            |
-| [`../../src/mocks/solutions.mock.ts`](../../src/mocks/solutions.mock.ts)               | The live groups and pages, as the site uses them in mock mode.                |
+| [`../../tests/fixtures/`](../../tests/fixtures/)                                         | `solutions.all.json` and `solutions.{slug}.json`, as the fixture API serves them. |
 | [`../../src/schemas/solutionPage.schema.ts`](../../src/schemas/solutionPage.schema.ts) | The source of truth. The site validates every response against it.            |
 
 Run `npm run schema:solution` after changing the zod schema. It regenerates
-both JSON Schema files and checks that the mocks and the example still parse.
+both JSON Schema files and checks that the fixtures and the example still parse.
 
 ## Endpoints
 

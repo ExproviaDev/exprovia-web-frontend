@@ -1,14 +1,23 @@
 /**
  * Writes docs/review/review.schema.json from the zod contract in
- * src/schemas/review.schema.ts, and checks that the mock reviews and the
+ * src/schemas/review.schema.ts, and checks that the fixture reviews and the
  * example still parse. Run with `npm run schema:review` after changing
  * either.
  */
 import { readFileSync, writeFileSync } from "node:fs"
 import { z } from "zod"
-import { reviews } from "../src/mocks/reviews.mock.ts"
 import { reviewSchema } from "../src/schemas/review.schema.ts"
 import { zodToJsonSchema } from "./zodToJsonSchema.mts"
+
+/** The `data` of a saved API response in tests/fixtures. */
+const fixture = (name: string): unknown =>
+  (
+    JSON.parse(readFileSync(`tests/fixtures/${name}.json`, "utf8")) as {
+      data: unknown
+    }
+  ).data
+
+const reviews = fixture("reviews.all") as { id: string }[]
 
 const path = "docs/review/review.schema.json"
 writeFileSync(
@@ -32,7 +41,7 @@ const example: unknown = JSON.parse(
 )
 const records: [string, unknown][] = [
   ...reviews.map((review): [string, unknown] => [
-    `mock "${review.id}"`,
+    `fixture "${review.id}"`,
     review,
   ]),
   ...(Array.isArray(example) ? example : [example]).map(

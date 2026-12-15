@@ -1,14 +1,14 @@
 import { expect, test, type Page } from "@playwright/test"
 
 /**
- * /services is built from GET /service-categories (or the mock catalog), so
+ * /services is built from GET /service-categories, so
  * these tests read the categories and services from the page instead of
  * expecting fixed names and counts. The mapping itself is tested in
  * tests/serviceCategories.spec.ts.
  *
  * The hierarchy: /services shows a card per category, each card opens
- * /services/category/<slug>, which lists that category's services, and a
- * published service opens /services/<slug>.
+ * /services/<category>, which lists that category's services, and a
+ * published service opens /services/<category>/<service>.
  */
 
 /** The category cards on /services. */
@@ -42,7 +42,7 @@ test("service overview shows a card for every category", async ({ page }) => {
     const id = await card.getAttribute("id")
     const links = card.getByRole("link")
     await expect(links).toHaveCount(1)
-    await expect(links).toHaveAttribute("href", `/services/category/${id}`)
+    await expect(links).toHaveAttribute("href", `/services/${id}`)
   }
 })
 
@@ -60,7 +60,7 @@ test("services go from category card to category page to service page", async ({
   const id = await card.getAttribute("id")
   const title = (await card.locator("h3").innerText()).trim()
   await card.click({ position: { x: 24, y: 24 } })
-  await expect(page).toHaveURL(new RegExp(`/services/category/${id}$`))
+  await expect(page).toHaveURL(new RegExp(`/services/${id}$`))
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title)
   const crumbs = page.getByRole("navigation", { name: "Breadcrumb" })
   await expect(crumbs.locator("[aria-current]")).toHaveText(title)
@@ -93,9 +93,7 @@ test("services go from category card to category page to service page", async ({
     .locator("ul a")
   await expect(others).toHaveCount(categories - 1)
   for (const other of await others.all())
-    expect(await other.getAttribute("href")).not.toBe(
-      `/services/category/${id}`,
-    )
+    expect(await other.getAttribute("href")).not.toBe(`/services/${id}`)
 
   // A published service opens its page, whose breadcrumb names the category.
   if (published) {
@@ -104,16 +102,41 @@ test("services go from category card to category page to service page", async ({
     const serviceCrumbs = page.getByRole("navigation", { name: "Breadcrumb" })
     await expect(
       serviceCrumbs.getByRole("link", { name: title }),
-    ).toHaveAttribute("href", `/services/category/${id}`)
+    ).toHaveAttribute("href", `/services/${id}`)
     await serviceCrumbs.getByRole("link", { name: title }).click()
-    await expect(page).toHaveURL(new RegExp(`/services/category/${id}$`))
+    await expect(page).toHaveURL(new RegExp(`/services/${id}$`))
   }
   expect(errors).toEqual([])
 })
 
-test("an unknown service category is a 404", async ({ page }) => {
-  const response = await page.goto("/services/category/not-a-category")
-  expect(response?.status()).toBe(404)
+test("an unknown service category or service is a 404", async ({ page }) => {
+  for (const path of [
+    "/services/not-a-category",
+    "/services/ai-agents/not-a-service",
+  ])
+    expect((await page.goto(path))?.status(), path).toBe(404)
+})
+
+test("old service URLs move to the category URLs", async ({ request }) => {
+  for (const [from, to] of [
+    // The old category URL.
+    ["/services/category/ai-web-product", "/services/ai-web-product"],
+    // A service without its category, or under another one.
+    ["/services/ai-chatbots", "/services/ai-agents/ai-chatbots"],
+    ["/services/ai-web-product/ai-chatbots", "/services/ai-agents/ai-chatbots"],
+  ]) {
+    const response = await request.get(from, { maxRedirects: 0 })
+    expect(response.status(), from).toBe(308)
+    // Next.js may repeat the header; every copy names the new URL.
+    const locations = response
+      .headersArray()
+      .filter(({ name }) => name.toLowerCase() === "location")
+      .map(({ value }) => new URL(value, "http://site.test").pathname)
+    expect(locations.length, from).toBeGreaterThan(0)
+    expect(new Set(locations), from).toEqual(new Set([to]))
+  }
+  const page = await request.get("/services/ai-agents/ai-chatbots")
+  expect(page.status()).toBe(200)
 })
 
 test("service overview and category pages fit a narrow mobile viewport", async ({
@@ -128,7 +151,7 @@ test("service overview and category pages fit a narrow mobile viewport", async (
   const card = categoryCards(page).first()
   const id = await card.getAttribute("id")
   await card.locator("h3 a").click()
-  await expect(page).toHaveURL(new RegExp(`/services/category/${id}$`))
+  await expect(page).toHaveURL(new RegExp(`/services/${id}$`))
   await expectNoOverflow(page)
   // Cards stack in one column.
   const services = serviceCards(page)
@@ -153,7 +176,7 @@ test("the finder and the mega menu open category and service pages", async ({
   await page.getByRole("button", { name: "Services", exact: true }).hover()
   const column = page.locator("#panel-services h3 a").first()
   const columnHref = await column.getAttribute("href")
-  expect(columnHref).toMatch(/^\/services(\/category\/[a-z0-9-]+)?$/)
+  expect(columnHref).toMatch(/^\/services(\/[a-z0-9-]+)?$/)
   await column.click()
   await expect(page).toHaveURL(new RegExp(`${columnHref}$`))
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
@@ -168,7 +191,7 @@ test("the finder and the mega menu open category and service pages", async ({
     expect(await picks.count()).toBeGreaterThan(0)
     for (const pick of await picks.all())
       expect(await pick.getAttribute("href")).toMatch(
-        /^\/services\/(category\/[a-z0-9-]+#[a-z0-9-]+|[a-z0-9-]+)$/,
+        /^\/services\/[a-z0-9-]+(#[a-z0-9-]+|\/[a-z0-9-]+)$/,
       )
     const target = page.locator("#service-finder [data-active] ol a[href*='#']")
     if ((await target.count()) > 0) {
@@ -203,7 +226,7 @@ test("services hero map and delivery process are interactive", async ({
   const hero = page.getByRole("main").locator("section").first()
   const explore = hero.getByRole("link", { name: "Explore", exact: true })
   const href = await explore.getAttribute("href")
-  expect(href).toMatch(/^\/services\/category\/[a-z0-9-]+$/)
+  expect(href).toMatch(/^\/services\/[a-z0-9-]+$/)
 
   // Process steps work as tabs, with arrow-key support.
   const steps = page.getByRole("tablist", { name: "Delivery steps" })
@@ -260,14 +283,14 @@ test("a category page shows its Overview below the hero, when it has one", async
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   await page.setViewportSize({ width: 1440, height: 900 })
-  // The categories come from the API or the mock: find one with an Overview.
+  // The categories come from the API: find one with an Overview.
   await page.goto("/services")
   const ids = await categoryCards(page).evaluateAll((cards) =>
     cards.map((card) => card.id),
   )
   let found = false
   for (const id of ids) {
-    await page.goto(`/services/category/${id}`)
+    await page.goto(`/services/${id}`)
     if ((await page.locator("#overview").count()) > 0) {
       found = true
       break

@@ -6,7 +6,11 @@ import {
 import { JsonLd } from "@/components/ui/JsonLd"
 import { pages } from "@/config/routes"
 import { site } from "@/config/site"
-import { getServiceCatalog, getServiceGoals } from "@/services/contentService"
+import {
+  getReviewSummary,
+  getServiceCatalog,
+  getServiceGoals,
+} from "@/services/contentService"
 import { breadcrumbJsonLd, faqJsonLd } from "@/utils/jsonLd"
 
 export const metadata: Metadata = {
@@ -33,9 +37,10 @@ export const metadata: Metadata = {
 }
 
 export default async function ServicesPage() {
-  const [pillars, goals] = await Promise.all([
+  const [pillars, goals, summary] = await Promise.all([
     getServiceCatalog(),
     getServiceGoals(),
+    getReviewSummary(),
   ])
 
   return (
@@ -51,7 +56,7 @@ export default async function ServicesPage() {
           ]}
         />
       )}
-      <ServicesOverviewPage pillars={pillars} goals={goals} />
+      <ServicesOverviewPage pillars={pillars} goals={goals} summary={summary} />
     </>
   )
 }

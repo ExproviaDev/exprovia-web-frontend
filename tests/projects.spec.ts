@@ -1,8 +1,11 @@
 import { expect, test } from "@playwright/test"
-import { projects } from "../src/mocks/projects.mock"
 import { unwrapApiData } from "../src/schemas/apiEnvelope"
 import { projectPageSchema } from "../src/schemas/projectPage.schema"
 import detail from "./fixtures/work.detail.json" with { type: "json" }
+import work from "./fixtures/work.all.json" with { type: "json" }
+
+/** The cards the fixture API serves for GET /work. */
+const projects: unknown[] = work.data
 
 test.describe("project page schema", () => {
   const minimal = {
@@ -73,13 +76,12 @@ test.describe("project page schema", () => {
     expect(page.cta).toBeUndefined()
   })
 
-  test("every mock project parses and links to real projects", () => {
-    const ids = new Set(projects.map(({ id }) => id))
-    expect(ids.size).toBe(projects.length)
-    for (const record of projects) {
-      const page = projectPageSchema.parse(record)
+  test("every fixture project parses and links to real projects", () => {
+    const pages = projects.map((record) => projectPageSchema.parse(record))
+    const ids = new Set(pages.map(({ id }) => id))
+    expect(ids.size).toBe(pages.length)
+    for (const page of pages)
       for (const id of page.related) expect(ids, id).toContain(id)
-    }
   })
 })
 

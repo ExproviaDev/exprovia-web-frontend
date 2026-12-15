@@ -24,9 +24,10 @@ export const paths = {
   solution: (slug: string) => `/solutions/${slug}`,
   /** A solution group on /solutions, for example "industries". */
   solutionGroup: (anchor: string) => `/solutions#${anchor}`,
-  service: (slug: string) => `/services/${slug}`,
+  /** A service page, under its category: /services/{category}/{service}. */
+  service: (category: string, slug: string) => `/services/${category}/${slug}`,
   /** A service category's own page, listing its services. */
-  serviceCategory: (slug: string) => `/services/category/${slug}`,
+  serviceCategory: (slug: string) => `/services/${slug}`,
   /** A category card on /services (older links; prefer serviceCategory). */
   catalog: (id: string) => `/services#${id}`,
   caseStudy: (slug: string) => `/case-studies/${slug}`,
@@ -42,6 +43,7 @@ export const pages = {
   caseStudies: paths.caseStudies,
   solutions: paths.solutions,
   reviews: paths.reviews,
-  aiChatbots: paths.service("ai-chatbots"),
+  /** Redirects to the page under its category (see services/[category]). */
+  aiChatbots: `${paths.services}/ai-chatbots`,
   veloraCaseStudy: paths.caseStudy("velora"),
 } as const

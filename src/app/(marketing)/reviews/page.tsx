@@ -3,11 +3,8 @@ import { ReviewsPage } from "@/components/sections/ReviewsPage"
 import { JsonLd } from "@/components/ui/JsonLd"
 import { pages } from "@/config/routes"
 import { site } from "@/config/site"
-import {
-  clientCountries,
-  reviewSummary,
-  reviewThemes,
-} from "@/mocks/reviews.mock"
+import { clientCountries as countries } from "@/content/company"
+import { clientCountries, reviewThemes } from "@/content/reviews"
 import { getReviewSummary, getReviewsPage } from "@/services/contentService"
 import { breadcrumbJsonLd } from "@/utils/jsonLd"
 
@@ -62,7 +59,7 @@ export default async function ReviewsRoute() {
       <ReviewsPage
         firstPage={firstPage}
         summary={summary}
-        countries={reviewSummary.countries}
+        countries={countries}
         themes={reviewThemes}
         clientMap={clientCountries}
       />

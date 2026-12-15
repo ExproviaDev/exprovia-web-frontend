@@ -1,0 +1,158 @@
+{
+  "success": true,
+  "data": {
+    "slug": "launch-ai-product",
+    "name": "Launch an AI product or MVP",
+    "group": "goal",
+    "tone": "s",
+    "icon": "launch",
+    "summary": "From workshop to a working MVP real users can try, with clean architecture that can grow into a full platform.",
+    "hero": {
+      "eyebrow": "Goal: launch an AI product",
+      "heading": "From idea to an AI product real users can try.",
+      "intro": "Have an idea for an AI-powered product? We take it from workshop to a working MVP that real users can try, with clean architecture that can grow into a full platform.",
+      "highlights": [
+        "Product workshop",
+        "Working MVP",
+        "Built to scale"
+      ],
+      "stats": [
+        {
+          "value": "10 days",
+          "label": "Discovery Sprint"
+        },
+        {
+          "value": "6–10 wks",
+          "label": "to a live MVP"
+        },
+        {
+          "value": "Weekly",
+          "label": "demos"
+        },
+        {
+          "value": "100%",
+          "label": "code ownership"
+        }
+      ]
+    },
+    "challenges": {
+      "items": [
+        {
+          "title": "Too many unknowns",
+          "description": "Which model, what it will cost and whether users want it are hard to answer upfront."
+        },
+        {
+          "title": "No in-house AI team",
+          "description": "Building one takes months and a big budget before you know the idea works."
+        },
+        {
+          "title": "MVPs that can’t grow",
+          "description": "Quick prototypes often need a full rewrite as soon as real users arrive."
+        }
+      ]
+    },
+    "capabilities": {
+      "items": [
+        {
+          "icon": "target",
+          "title": "Product discovery",
+          "description": "Workshops to define users, the core problem and the smallest product worth building."
+        },
+        {
+          "icon": "pen",
+          "title": "UX & prototype",
+          "description": "Clickable designs and a working AI prototype to test with real users."
+        },
+        {
+          "icon": "code",
+          "title": "MVP build",
+          "description": "Web or mobile app, AI features, auth, payments and analytics on scalable architecture."
+        },
+        {
+          "icon": "eye",
+          "title": "Launch & iterate",
+          "description": "Monitoring, user feedback and a roadmap for what to build next."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we deliver",
+      "heading": "From first call to a live system.",
+      "intro": "A fixed scope, weekly demos and a clear handover, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "description": "We map the workflow, agree a baseline and pick the first use case with the clearest return.",
+          "duration": "Week 1"
+        },
+        {
+          "title": "Prototype",
+          "description": "A working prototype on your real data, so you can try it before committing to the full build.",
+          "duration": "Weeks 2–3"
+        },
+        {
+          "title": "Build & integrate",
+          "description": "We connect your systems, add guardrails and test on real work with a small pilot group.",
+          "duration": "Weeks 3–8"
+        },
+        {
+          "title": "Launch & improve",
+          "description": "We roll out, measure against the baseline and keep tuning accuracy and running costs.",
+          "duration": "Ongoing"
+        }
+      ]
+    },
+    "results": {
+      "items": [
+        {
+          "value": "Weeks",
+          "label": "from idea to real users"
+        },
+        {
+          "value": "Validated",
+          "label": "demand before a big investment"
+        },
+        {
+          "value": "Scalable",
+          "label": "code you won’t need to rewrite"
+        }
+      ]
+    },
+    "serviceIds": [
+      "ai-strategy-discovery",
+      "saas-mvp",
+      "llm-api-integration",
+      "cloud-for-ai"
+    ],
+    "faqs": {
+      "items": [
+        {
+          "question": "What does an MVP cost?",
+          "answer": "It depends on scope. The Discovery Sprint gives you a costed roadmap before you commit to the full build."
+        },
+        {
+          "question": "Can you help after launch?",
+          "answer": "Yes. We offer managed support and can keep building features as your product grows."
+        }
+      ]
+    },
+    "related": [
+      "saas-startups",
+      "education-edtech",
+      "modernize-legacy-systems"
+    ],
+    "cta": {
+      "heading": "Bring your AI product idea to life.",
+      "text": "Tell us about your idea and we’ll outline the fastest path to real users.",
+      "primary": {
+        "label": "Book a free consultation",
+        "href": "/#contact"
+      },
+      "highlights": [
+        "Free 30-minute call",
+        "Honest fit assessment",
+        "Costed next steps"
+      ]
+    }
+  }
+}

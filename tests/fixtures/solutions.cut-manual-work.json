@@ -1,0 +1,160 @@
+{
+  "success": true,
+  "data": {
+    "slug": "cut-manual-work",
+    "name": "Cut manual work & admin",
+    "group": "goal",
+    "tone": "t",
+    "icon": "refresh",
+    "summary": "Invoices, forms, contracts and approvals are read, checked and entered automatically, with a clear audit trail.",
+    "hero": {
+      "eyebrow": "Goal: less admin",
+      "heading": "Stop retyping. Start reviewing exceptions.",
+      "intro": "Invoices, forms, contracts and approvals are read, checked and entered automatically. Your team reviews exceptions instead of retyping data, and every step leaves a clear audit trail.",
+      "highlights": [
+        "Document AI",
+        "Approval flows",
+        "Audit trail"
+      ],
+      "stats": [
+        {
+          "value": "80%",
+          "label": "less manual data entry (Workwise)"
+        },
+        {
+          "value": "3 days → 4 hrs",
+          "label": "payroll prep"
+        },
+        {
+          "value": "2–8 wks",
+          "label": "per workflow"
+        },
+        {
+          "value": "100%",
+          "label": "approvals tracked"
+        }
+      ]
+    },
+    "challenges": {
+      "items": [
+        {
+          "title": "Skilled people do data entry",
+          "description": "Hours each week go on copying details from documents and emails into systems."
+        },
+        {
+          "title": "Approvals stall in inboxes",
+          "description": "Requests wait for sign-off with no visibility of who has them or why."
+        },
+        {
+          "title": "Errors are found too late",
+          "description": "Typos and mismatches surface at month-end, when they are costly to fix."
+        }
+      ]
+    },
+    "capabilities": {
+      "items": [
+        {
+          "icon": "database",
+          "title": "Document processing",
+          "description": "Reads invoices, forms and contracts, extracts the data and checks it against your rules."
+        },
+        {
+          "icon": "refresh",
+          "title": "Workflow automation",
+          "description": "Moves data between your tools and triggers the next step automatically."
+        },
+        {
+          "icon": "users",
+          "title": "Approval flows",
+          "description": "Routes requests to the right person with reminders, escalation and a full history."
+        },
+        {
+          "icon": "chart",
+          "title": "Automatic reporting",
+          "description": "Weekly summaries pulled from every system, with a plain-language note on what changed."
+        }
+      ]
+    },
+    "process": {
+      "eyebrow": "How we deliver",
+      "heading": "From first call to a live system.",
+      "intro": "A fixed scope, weekly demos and a clear handover, so you always know what happens next.",
+      "steps": [
+        {
+          "title": "Discovery",
+          "description": "We map the workflow, agree a baseline and pick the first use case with the clearest return.",
+          "duration": "Week 1"
+        },
+        {
+          "title": "Prototype",
+          "description": "A working prototype on your real data, so you can try it before committing to the full build.",
+          "duration": "Weeks 2–3"
+        },
+        {
+          "title": "Build & integrate",
+          "description": "We connect your systems, add guardrails and test on real work with a small pilot group.",
+          "duration": "Weeks 3–8"
+        },
+        {
+          "title": "Launch & improve",
+          "description": "We roll out, measure against the baseline and keep tuning accuracy and running costs.",
+          "duration": "Ongoing"
+        }
+      ]
+    },
+    "results": {
+      "heading": "Results from an admin automation build.",
+      "items": [
+        {
+          "value": "80%",
+          "label": "less manual data entry"
+        },
+        {
+          "value": "4 hrs",
+          "label": "payroll prep, down from 3 days"
+        },
+        {
+          "value": "100%",
+          "label": "of approvals tracked"
+        }
+      ],
+      "note": "From our Workwise project. We agree a baseline and measure your own results during the pilot."
+    },
+    "serviceIds": [
+      "workflow-automation",
+      "document-processing",
+      "crm-erp-automation",
+      "analytics-bi"
+    ],
+    "faqs": {
+      "items": [
+        {
+          "question": "Which tasks should we automate first?",
+          "answer": "Frequent, rule-based tasks that cost the most hours and carry the least risk. We help you pick in the discovery week."
+        },
+        {
+          "question": "What happens when the AI isn’t sure?",
+          "answer": "It flags the item for review instead of guessing, and learns from the correction where appropriate."
+        }
+      ]
+    },
+    "related": [
+      "invoice-document-ai",
+      "professional-services",
+      "modernize-legacy-systems"
+    ],
+    "cta": {
+      "heading": "Find the hours hiding in your admin.",
+      "text": "Walk us through a typical week and we’ll estimate what automation would save.",
+      "primary": {
+        "label": "Book a free consultation",
+        "href": "/#contact"
+      },
+      "highlights": [
+        "Free 30-minute call",
+        "Honest fit assessment",
+        "Costed next steps"
+      ]
+    }
+  }
+}

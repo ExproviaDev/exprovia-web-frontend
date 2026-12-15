@@ -1,4 +1,4 @@
-import { engagementModels } from "@/mocks/company.mock"
+import { engagementModels } from "@/content/company"
 
 type StepIconName = "search" | "pen" | "code" | "rocket" | "chart"
 

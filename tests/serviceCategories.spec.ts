@@ -6,7 +6,6 @@ import {
   serviceCategorySchema,
   serviceMenuCategorySchema,
 } from "../src/schemas/serviceCategory.schema"
-import { serviceCatalog } from "../src/mocks/serviceCatalog.mock"
 import { toServiceCard } from "../src/utils/serviceCategoryCard"
 import { toServiceMenuCategories } from "../src/utils/serviceMenu"
 import { toServiceGoals, toServicePillars } from "../src/utils/servicePillar"
@@ -63,6 +62,9 @@ test.describe("service categories API contract", () => {
 })
 
 test.describe("service category card", () => {
+  /** Categories with a page on the site (from GET /service-categories). */
+  const catalogIds = new Set(["ai-web-product", "ai-commerce"])
+
   test("maps a known category to its tone, illustration and link", () => {
     const card = toServiceCard(
       serviceCategorySchema.parse({
@@ -75,13 +77,14 @@ test.describe("service category card", () => {
         color: "#E85F2A",
       }),
       0,
+      catalogIds,
     )
     expect(card).toEqual({
       id: "ai-web-product",
       title: "AI Web & Product",
       description: "Longer card text.",
       features: ["AI Websites", "WordPress", "SaaS & MVP"],
-      href: "/services/category/ai-web-product",
+      href: "/services/ai-web-product",
       tone: "s",
       visual: "web",
     })
@@ -97,6 +100,7 @@ test.describe("service category card", () => {
         color: "#123456",
       }),
       2,
+      catalogIds,
     )
     expect(card.description).toBe("Phone agents that never miss a call.")
     expect(card.tone).toBe("t")
@@ -112,12 +116,15 @@ test.describe("service category card", () => {
         icon: "LuShoppingCart",
       }),
       0,
+      catalogIds,
     )
     expect(card.visual).toBe("commerce")
   })
 })
 
 test.describe("services mega menu", () => {
+  /** The categories the site has pages for (from GET /service-categories). */
+  const catalog = [{ id: "ai-agents", tone: "p" as const }]
   const menuFixture: unknown = JSON.parse(
     readFileSync("tests/fixtures/service-categories.menu.json", "utf8"),
   )
@@ -142,21 +149,21 @@ test.describe("services mega menu", () => {
         }),
         serviceMenuCategorySchema.parse({ slug: "ai-voice", name: "AI Voice" }),
       ],
-      { servicePages: new Set(["ai-chatbots"]), catalog: serviceCatalog },
+      { catalog },
     )
     // A known category gets its icon, its tone and its category page.
     expect(column).toMatchObject({
       category_title: "AI Agents & Automation",
-      href: "/services/category/ai-agents",
-      view_all: { label: "View all", href: "/services/category/ai-agents" },
+      href: "/services/ai-agents",
+      view_all: { label: "View all", href: "/services/ai-agents" },
       icon: serviceMenuIcons["ai-agents"],
       tone: "p",
     })
-    // Only a service with a page the site can render links to it.
+    // Only a service with a published page (hasPage) links to it.
     expect(column?.items.map(({ label, href }) => [label, href])).toEqual([
-      ["AI Chatbots", "/services/ai-chatbots"],
-      ["AI Automation", "/services/category/ai-agents"],
-      ["Voice Agents", "/services/category/ai-agents"],
+      ["AI Chatbots", "/services/ai-agents/ai-chatbots"],
+      ["AI Automation", "/services/ai-agents/ai-automation"],
+      ["Voice Agents", "/services/ai-agents"],
     ])
     // A new category links to /services and gets a fallback icon and tone.
     expect(unknown).toMatchObject({
@@ -174,7 +181,7 @@ test.describe("services mega menu", () => {
         { slug: "ai-agents", name: "Agents", icon: "not-an-icon" },
         { slug: "ai-voice", name: "Voice", icon: "chat" },
       ].map((category) => serviceMenuCategorySchema.parse(category)),
-      { catalog: serviceCatalog },
+      { catalog },
     )
     expect(columns.map(({ icon }) => icon)).toEqual([
       "LuFactory",

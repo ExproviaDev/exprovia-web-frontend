@@ -13,7 +13,7 @@
         {
           "name": "AI Automation",
           "slug": "ai-automation",
-          "hasPage": true
+          "hasPage": false
         }
       ]
     },
@@ -24,7 +24,7 @@
         {
           "name": "Custom Software",
           "slug": "custom-software",
-          "hasPage": true
+          "hasPage": false
         }
       ]
     },
@@ -35,7 +35,7 @@
         {
           "name": "AI Shopping Assistant",
           "slug": "ai-shopping-assistant",
-          "hasPage": true
+          "hasPage": false
         }
       ]
     },
@@ -46,7 +46,7 @@
         {
           "name": "Cloud Architecture & DevOps",
           "slug": "cloud-architecture",
-          "hasPage": true
+          "hasPage": false
         }
       ]
     },
@@ -57,7 +57,7 @@
         {
           "name": "AI SEO & Content",
           "slug": "ai-seo-content",
-          "hasPage": true
+          "hasPage": false
         }
       ]
     },
@@ -68,7 +68,7 @@
         {
           "name": "AI Strategy & Roadmap",
           "slug": "ai-strategy-roadmap",
-          "hasPage": true
+          "hasPage": false
         }
       ]
     }

@@ -203,7 +203,7 @@ export function CapabilityMap({
               <Link
                 href={
                   service.slug
-                    ? paths.service(service.slug)
+                    ? paths.service(active.id, service.slug)
                     : `${paths.serviceCategory(active.id)}#${service.id}`
                 }
               >

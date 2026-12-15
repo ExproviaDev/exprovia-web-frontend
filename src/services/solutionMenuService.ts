@@ -8,7 +8,7 @@ import {
 } from "@/schemas/solutionMenu.schema"
 import type { BootstrapResponse } from "@/types/api.types"
 import { toSolutionMenuCategories } from "@/utils/solutionMenu"
-import { apiClient } from "./apiClient"
+import { apiClient, isApiConfigured } from "./apiClient"
 import {
   getSolutionGroups,
   getSolutionPageIndex,
@@ -44,8 +44,8 @@ export async function getSolutionMenu(): Promise<SolutionMenuGroup[]> {
 /**
  * The header navigation with the Solutions mega menu from the API.
  *
- * The Solutions columns always come from the API (there is no mock menu);
- * the Services menu, the menu's feature card and footer stay as they are.
+ * The Solutions columns come from the API; the Services menu, the menu's
+ * feature card and footer stay as they are.
  *
  * If the API fails, the header shows no Solutions menu and the reason is
  * logged on the server.
@@ -55,6 +55,7 @@ export async function withSolutionMenu(
 ): Promise<BootstrapResponse["navigation"]> {
   const isSolutions = (column: { menu?: string }) => column.menu === "solutions"
   const others = navigation.mega_menu.filter((column) => !isSolutions(column))
+  if (!isApiConfigured()) return { ...navigation, mega_menu: others }
 
   try {
     const [menu, groups, solutionPages] = await Promise.all([

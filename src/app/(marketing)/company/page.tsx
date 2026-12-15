@@ -3,7 +3,11 @@ import { CompanyPage } from "@/components/sections/CompanyPage"
 import { JsonLd } from "@/components/ui/JsonLd"
 import { pages } from "@/config/routes"
 import { site } from "@/config/site"
-import { getBootstrapData, getServiceCatalog } from "@/services/contentService"
+import {
+  getBootstrapData,
+  getReviewSummary,
+  getServiceCatalog,
+} from "@/services/contentService"
 import { breadcrumbJsonLd, organization } from "@/utils/jsonLd"
 
 const description =
@@ -29,9 +33,10 @@ export const metadata: Metadata = {
 }
 
 export default async function CompanyRoute() {
-  const [pillars, { homepage }] = await Promise.all([
+  const [pillars, { homepage }, summary] = await Promise.all([
     getServiceCatalog(),
     getBootstrapData(),
+    getReviewSummary(),
   ])
 
   return (
@@ -50,6 +55,7 @@ export default async function CompanyRoute() {
       <CompanyPage
         pillars={pillars}
         clients={homepage.trusted_logos.map(({ company_name }) => company_name)}
+        summary={summary}
       />
     </>
   )

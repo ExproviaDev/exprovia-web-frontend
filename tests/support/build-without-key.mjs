@@ -1,6 +1,6 @@
 /**
- * `npm run build:e2e`: `next build` as CI runs it, without the site key or
- * live content, even when .env.local has them. Without a key the pages render
+ * `npm run build:e2e`: `next build` as CI runs it, without the site key,
+ * even when .env.local has it. Without a key the pages render
  * on request (see src/app/layout.tsx), so the tests can serve them with the
  * fixture API (playwright.config.ts).
  *
@@ -16,8 +16,6 @@ const child = spawn(process.execPath, [next, "build"], {
     ...process.env,
     SITE_API_KEY: "",
     BACKEND_API_URL: "",
-    LIVE_CONTENT: "",
-    NEXT_PUBLIC_USE_MOCK: "",
   },
 })
 child.on("exit", (code, signal) => process.exit(code ?? (signal ? 1 : 0)))

@@ -1,10 +1,7 @@
 # Client reviews
 
 Reviews fill the "What clients say" carousel (home, company and work pages)
-and `/reviews`. They
-come from `GET /reviews` once `reviews` is listed in `LIVE_CONTENT` (or
-`NEXT_PUBLIC_USE_MOCK=false`); until then the site shows
-`src/mocks/reviews.mock.ts`.
+and `/reviews`. They come from `GET /reviews`.
 
 | File                 | What it is                                              |
 | -------------------- | ------------------------------------------------------- |
@@ -14,7 +11,8 @@ come from `GET /reviews` once `reviews` is listed in `LIVE_CONTENT` (or
 
 The contract is `src/schemas/review.schema.ts`. After changing it, run
 `npm run schema:review`: it rewrites the JSON Schema and checks that the
-mock reviews and `example.json` still parse.
+test fixture reviews (`tests/fixtures/reviews.all.json`) and `example.json`
+still parse.
 
 ## Endpoints
 
@@ -39,16 +37,14 @@ knows the site from the `x-site-key` header that `apiClient` sends.
   homepage lede ("4.7 average across 12 reviews.") and the figures on
   `/reviews` (hero, score card, page description) come from it. They are
   hidden when `average` is `null`, `count` is `0` or the request fails.
-  The client countries, the map and the review themes stay in
-  `src/mocks/reviews.mock.ts` for now.
+  The hero, footer, company and /services figures use it too. The client
+  countries, the map and the review themes are the site's own copy in
+  `src/content/reviews.ts`.
 - Both answers use the `reviews` tag: the backend revalidates it when a
   review, its Work item or the Mappings change. To refresh by hand, POST
   `{ "tags": ["reviews"] }` to `/api/revalidate`.
 - If `GET /reviews` fails, the homepage section and the review wall are
   hidden and the error is logged.
-- In mock mode (`reviews` not in `LIVE_CONTENT`) all three come from
-  `src/mocks/reviews.mock.ts`: the featured reviews are its first six, the
-  summary 4.9 from 593+.
 
 ## Fields
 
