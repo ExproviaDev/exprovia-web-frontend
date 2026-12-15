@@ -258,6 +258,8 @@ export type ServicePillar = {
   icon: IconName
   visual: NonNullable<FeaturedService["visual"]>
   services: readonly CatalogService[]
+  /** The category's picture (an illustration), when it has one. */
+  imageUrl?: string
   /** Topic chips for the category page Overview. */
   tags?: readonly string[]
   /** The category page Overview; without it the section is left out. */
@@ -307,4 +309,15 @@ export interface Review {
 export interface ReviewSummary {
   average: string
   count: string
+}
+
+/**
+ * One page of a cursor-paginated list (GET /insights, GET /reviews). Pass
+ * nextCursor back for the next page; null means this was the last page.
+ * `reset` says the cursor sent was no longer valid, so this is page 1 again.
+ */
+export type CursorPage<T> = {
+  items: T[]
+  nextCursor: string | null
+  reset?: boolean
 }

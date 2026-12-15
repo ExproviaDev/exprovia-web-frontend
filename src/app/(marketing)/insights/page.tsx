@@ -4,7 +4,11 @@ import { JsonLd } from "@/components/ui/JsonLd"
 import { pages } from "@/config/routes"
 import { site } from "@/config/site"
 import { topicLabel } from "@/config/insights"
-import { getInsightCategories, getInsights } from "@/services/contentService"
+import {
+  getInsightCategories,
+  getInsights,
+  getInsightsPage,
+} from "@/services/contentService"
 import { breadcrumbJsonLd } from "@/utils/jsonLd"
 
 const description =
@@ -30,19 +34,33 @@ export const metadata: Metadata = {
 }
 
 export default async function InsightsRoute() {
-  const [insights, topics] = await Promise.all([
+  const [firstPage, picks, all, topics] = await Promise.all([
+    // The cards: the first page; "Load more" fetches the rest.
+    getInsightsPage(),
+    // The Editor's pick may be on any page, so it is asked for on its own.
+    getInsightsPage({ featured: true, limit: 1 }),
+    // Every article, for the counts only (shared with the sitemap).
     getInsights(),
     getInsightCategories(),
   ])
+  const counts = new Map<string, number>()
+  for (const { category } of all)
+    counts.set(category, (counts.get(category) ?? 0) + 1)
   // Filters: the API topics in admin order, then any topic it does not list.
   // Topics without articles are hidden by the filter itself.
   const known = new Set(topics.map(({ id }) => id))
   const categories = [
-    ...topics.map(({ id, label }) => ({ id, label })),
-    ...[...new Set(insights.map(({ category }) => category))]
-      .filter((id) => !known.has(id))
-      .map((id) => ({ id, label: topicLabel(id) })),
+    ...topics.map(({ id, label }) => ({
+      id,
+      label,
+      count: counts.get(id) ?? 0,
+    })),
+    ...[...counts]
+      .filter(([id]) => !known.has(id))
+      .map(([id, count]) => ({ id, label: topicLabel(id), count })),
   ]
+  const featured =
+    picks.items.find((insight) => insight.featured) ?? firstPage.items[0]
 
   return (
     <>
@@ -56,7 +74,12 @@ export default async function InsightsRoute() {
           ]}
         />
       )}
-      <InsightsPage insights={insights} categories={categories} />
+      <InsightsPage
+        firstPage={firstPage}
+        featured={featured}
+        total={Math.max(all.length, firstPage.items.length)}
+        categories={categories}
+      />
     </>
   )
 }

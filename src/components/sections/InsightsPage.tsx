@@ -4,9 +4,8 @@ import { InsightsFilter } from "@/components/widgets/InsightsFilter"
 import { anchors, paths } from "@/config/routes"
 import { isRemote } from "@/utils/image"
 import { shortenText } from "@/utils/shortenText"
-import type { Insight, InsightCategory } from "@/types/api.types"
+import type { CursorPage, Insight, InsightCategory } from "@/types/api.types"
 import { cn } from "@/utils/cn"
-import { InsightCard } from "./InsightCard"
 import styles from "./InsightsPage.module.css"
 import shared from "./WorkPage.module.css"
 
@@ -58,14 +57,21 @@ const promises = [
 ] as const
 
 export function InsightsPage({
-  insights,
+  firstPage,
+  featured,
+  total,
   categories,
 }: {
-  insights: readonly Insight[]
-  categories: readonly { id: InsightCategory; label: string }[]
+  /** The first page of all articles; the list fetches the rest. */
+  firstPage: CursorPage<Insight>
+  /** The Editor's pick, or the newest article. */
+  featured?: Insight
+  /** How many articles are published. */
+  total: number
+  /** Topics in admin order, with their article counts. */
+  categories: readonly { id: InsightCategory; label: string; count: number }[]
 }) {
-  const featured = insights.find(({ featured }) => featured) ?? insights[0]
-  const topics = new Set(insights.map(({ category }) => category)).size
+  const topics = categories.filter(({ count }) => count > 0).length
 
   return (
     <main id="main" tabIndex={-1} className={shared.page}>
@@ -99,7 +105,7 @@ export function InsightsPage({
               </p>
               <dl className={shared.heroStats}>
                 <div>
-                  <dt>{insights.length}</dt>
+                  <dt>{total}</dt>
                   <dd>in-depth articles</dd>
                 </div>
                 <div>
@@ -191,14 +197,12 @@ export function InsightsPage({
               the costs, timelines and trade-offs involved.
             </p>
           </div>
-          {insights.length > 0 ? (
+          {firstPage.items.length > 0 ? (
             <InsightsFilter
               filters={categories}
-              items={insights.map((insight) => ({
-                id: insight.slug,
-                category: insight.category,
-                card: <InsightCard insight={insight} className={styles.card} />,
-              }))}
+              total={total}
+              initial={firstPage}
+              cardClassName={styles.card}
             />
           ) : (
             <p className="lede" role="status">

@@ -115,4 +115,12 @@ test.describe("insight schema", () => {
       "Read this guide",
     )
   })
+
+  test("strips every inline mark, and leaves lone asterisks alone", () => {
+    expect(plainText("***A*** *b* ~~c~~ `d` [e](/f)")).toBe("A b c d e")
+    expect(plainText("2 * 3 * 4 and * word * stay")).toBe(
+      "2 * 3 * 4 and * word * stay",
+    )
+    expect(plainText("**bold** then *italic*")).toBe("bold then italic")
+  })
 })

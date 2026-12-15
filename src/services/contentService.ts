@@ -14,6 +14,7 @@ import { serviceDetails } from "@/mocks/serviceDetails.mock"
 import { solutionGroups, solutions } from "@/mocks/solutions.mock"
 import type {
   BootstrapResponse,
+  CursorPage,
   CaseStudy,
   CaseStudySummary,
   FeaturedService,
@@ -612,6 +613,41 @@ export const getServiceGoals = cache(
 
 const INSIGHTS_REVALIDATE = 300
 
+const cursorMetaSchema = z.object({
+  nextCursor: z.string().min(1).nullable().catch(null),
+})
+
+/** A cursor is opaque: only checked for size and characters, then sent back. */
+export const isCursor = (value: string) => /^[\w.~:=+/-]{1,512}$/.test(value)
+
+/**
+ * GET one page of a cursor-paginated list. The API answers
+ * { success, data: [...], meta: { nextCursor, hasMore } }; without `meta`
+ * (an older backend) this is the only page.
+ */
+async function fetchCursorPage(
+  path: `/${string}`,
+  query: Record<string, string | number | undefined>,
+  options: { tags: string[]; revalidate: number },
+): Promise<{ data: unknown; nextCursor: string | null; endpoint: string }> {
+  const search = new URLSearchParams()
+  for (const [key, value] of Object.entries(query))
+    if (value !== undefined) search.set(key, String(value))
+  const endpoint = `${path}${search.size > 0 ? `?${search}` : ""}` as const
+  const response = await apiClient<unknown>(endpoint, options)
+  const data = unwrapApiData(response, endpoint)
+  const meta = cursorMetaSchema.safeParse(
+    response && typeof response === "object"
+      ? (response as { meta?: unknown }).meta
+      : undefined,
+  )
+  return { data, nextCursor: meta.success ? meta.data.nextCursor : null, endpoint }
+}
+
+/** The API refused the cursor (a 400 naming it): start again from page 1. */
+const isCursorError = (error: unknown) =>
+  error instanceof ApiError && error.status === 400
+
 /** Topics from GET /insight-categories, in admin order; [] if it fails. */
 export const getInsightCategories = cache(
   async (): Promise<readonly InsightCategoryItem[]> => {
@@ -653,28 +689,37 @@ async function withTags(
   }))
 }
 
-/** Published articles, newest first, for /insights, the sitemap and 404. */
+/** Article cards from a list answer; a malformed card is skipped. */
+function parseInsightCards(
+  data: unknown,
+  endpoint: string,
+): z.output<typeof insightSchema>[] {
+  if (!Array.isArray(data)) throw new Error(`${endpoint} is not a list`)
+  return data.flatMap((record, index) => {
+    const parsed = insightSchema.safeParse(record)
+    if (parsed.success) return [parsed.data]
+    console.warn(
+      `[insights] Skipped article ${index} from ${endpoint}:\n${z.prettifyError(parsed.error)}`,
+    )
+    return []
+  })
+}
+
+/** Published articles, newest first, for the sitemap and 404. */
 export const getInsights = cache(async (): Promise<readonly Insight[]> => {
   // Without the API (no site key) there are no articles: nothing to log.
   if (!isApiConfigured()) return []
+  // No limit: the API sends every article.
   const endpoint = "/insights"
   try {
     const response = await apiClient<unknown>(endpoint, {
       tags: ["insights"],
       revalidate: INSIGHTS_REVALIDATE,
     })
-    const data = unwrapApiData(response, endpoint)
-    if (!Array.isArray(data)) throw new Error(`${endpoint} is not a list`)
-    const articles = data
-      .flatMap((record, index) => {
-        const parsed = insightSchema.safeParse(record)
-        if (parsed.success) return [parsed.data]
-        console.warn(
-          `[insights] Skipped article ${index} from ${endpoint}:\n${z.prettifyError(parsed.error)}`,
-        )
-        return []
-      })
-      .toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    const articles = parseInsightCards(
+      unwrapApiData(response, endpoint),
+      endpoint,
+    ).toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt))
     return withTags(articles)
   } catch (error) {
     console.error(`[insights] Could not load ${endpoint}; none shown.`, error)
@@ -682,14 +727,85 @@ export const getInsights = cache(async (): Promise<readonly Insight[]> => {
   }
 })
 
+/** Cards per page on /insights. */
+export const INSIGHTS_PAGE_SIZE = 12
+
 /**
- * Up to six articles for the homepage: the ones marked featured for this
- * site, or the newest when none is featured.
+ * One page of articles for /insights: GET /insights?limit=…, in the API's
+ * order (newest first; the cursor follows that order, so it is not sorted
+ * again). With a category, only its articles; with featured, only the
+ * Editor's pick. A refused cursor gives page 1 again (`reset`). If the
+ * call fails the reason is logged and the page is empty.
+ */
+export const getInsightsPage = cache(
+  async ({
+    cursor,
+    category,
+    featured,
+    limit = INSIGHTS_PAGE_SIZE,
+  }: {
+    cursor?: string
+    category?: string
+    featured?: boolean
+    limit?: number
+  } = {}): Promise<CursorPage<Insight>> => {
+    if (!isApiConfigured()) return { items: [], nextCursor: null }
+    const query = {
+      limit,
+      category,
+      featured: featured === undefined ? undefined : String(featured),
+    }
+    const options = { tags: ["insights"], revalidate: INSIGHTS_REVALIDATE }
+    try {
+      const { page, reset } = await fetchCursorPage(
+        "/insights",
+        { ...query, cursor },
+        options,
+      ).then(
+        (page) => ({ page, reset: false }),
+        async (error: unknown) => {
+          if (!cursor || !isCursorError(error)) throw error
+          return {
+            page: await fetchCursorPage("/insights", query, options),
+            reset: true,
+          }
+        },
+      )
+      const items = await withTags(parseInsightCards(page.data, page.endpoint))
+      return { items, nextCursor: page.nextCursor, ...(reset && { reset }) }
+    } catch (error) {
+      console.error("[insights] Could not load a page of /insights.", error)
+      return { items: [], nextCursor: null }
+    }
+  },
+)
+
+const HOME_INSIGHTS_LIMIT = 6
+
+/**
+ * The homepage articles: GET /home-insights, the ones chosen in the dashboard
+ * (Mappings → Insights → "On the home page"), at most six, in that order.
+ * Nothing fills the gaps: none chosen (or a failed call) hides the section.
+ * The backend revalidates "home-insights" when the choice or an article
+ * changes.
  */
 export const getHomeInsights = cache(async (): Promise<readonly Insight[]> => {
-  const articles = await getInsights()
-  const featured = articles.filter((article) => article.featured)
-  return (featured.length > 0 ? featured : articles).slice(0, 6)
+  if (!isApiConfigured()) return []
+  const endpoint = "/home-insights"
+  try {
+    const response = await apiClient<unknown>(endpoint, {
+      tags: ["home-insights"],
+      revalidate: INSIGHTS_REVALIDATE,
+    })
+    const articles = parseInsightCards(
+      unwrapApiData(response, endpoint),
+      endpoint,
+    ).slice(0, HOME_INSIGHTS_LIMIT)
+    return withTags(articles)
+  } catch (error) {
+    console.error(`[insights] Could not load ${endpoint}; none shown.`, error)
+    return []
+  }
 })
 
 /** One published article, or undefined when it does not exist. */
@@ -917,8 +1033,8 @@ export const getSolutionPage = cache(
 )
 
 // ───────── Reviews ─────────
-// Live: GET /reviews (all, for /reviews), GET /reviews/featured (the "What
-// clients say" section) and GET /reviews/summary, in display order.
+// Live: GET /reviews (cursor pages, for /reviews), GET /reviews/featured (the
+// "What clients say" section) and GET /reviews/summary, in display order.
 // Mock: src/mocks/reviews.mock.ts. Revalidate with the "reviews" tag.
 
 /** The most reviews the "What clients say" section shows. */
@@ -926,7 +1042,11 @@ const featuredReviewLimit = 6
 
 const reviewTones = ["p", "s", "t"] as const
 
-function parseReviews(data: unknown, source: string): Review[] {
+/**
+ * Reviews from the API. A review without a tone gets one in turn; `offset`
+ * (the reviews on earlier pages) keeps that turn going across pages.
+ */
+function parseReviews(data: unknown, source: string, offset = 0): Review[] {
   if (!Array.isArray(data))
     throw new Error(`Invalid reviews from ${source}: expected a list`)
   return data.flatMap((item: unknown, index) => {
@@ -943,27 +1063,73 @@ function parseReviews(data: unknown, source: string): Review[] {
       {
         ...review,
         project: project ?? "",
-        tone: tone ?? reviewTones[index % reviewTones.length],
+        tone: tone ?? reviewTones[(offset + index) % reviewTones.length],
       },
     ]
   })
 }
 
 /**
- * Published client reviews, for the homepage carousel and /reviews. If the
- * API fails, no reviews are shown and the reason is logged.
+ * Reviews per page on /reviews. Whole rows at three, two or one columns, and
+ * enough for the wall's first five rows from one call.
  */
-export const getReviews = cache(async (): Promise<readonly Review[]> => {
-  if (!isLive("reviews")) return reviews
-  const endpoint = "/reviews"
-  try {
-    const response = await apiClient<unknown>(endpoint, { tags: ["reviews"] })
-    return parseReviews(unwrapApiData(response, endpoint), endpoint)
-  } catch (error) {
-    console.error("[reviews] Could not load the reviews; none shown.", error)
-    return []
-  }
-})
+export const REVIEWS_PAGE_SIZE = 30
+
+/** The mock list's cursor: where the next page starts. */
+const mockReviewCursor = (start: number) => `mock-${start}`
+
+/**
+ * One page of published reviews for /reviews: GET /reviews?limit=…&cursor=…,
+ * in the dashboard's order. `offset` is how many reviews came before, for
+ * their tones. A refused cursor gives page 1 again (`reset`). If the call
+ * fails the reason is logged and the page is empty.
+ */
+export const getReviewsPage = cache(
+  async ({
+    cursor,
+    offset = 0,
+  }: { cursor?: string; offset?: number } = {}): Promise<
+    CursorPage<Review>
+  > => {
+    const limit = REVIEWS_PAGE_SIZE
+    if (!isLive("reviews")) {
+      const match = cursor?.match(/^mock-(\d+)$/)
+      const reset = cursor !== undefined && !match
+      const start = match ? Math.min(Number(match[1]), reviews.length) : 0
+      const end = start + limit
+      return {
+        items: reviews.slice(start, end),
+        nextCursor: end < reviews.length ? mockReviewCursor(end) : null,
+        ...(reset && { reset }),
+      }
+    }
+    const options = { tags: ["reviews"], revalidate: 3600 }
+    try {
+      const { page, reset } = await fetchCursorPage(
+        "/reviews",
+        { limit, cursor },
+        options,
+      ).then(
+        (page) => ({ page, reset: false }),
+        async (error: unknown) => {
+          if (!cursor || !isCursorError(error)) throw error
+          return {
+            page: await fetchCursorPage("/reviews", { limit }, options),
+            reset: true,
+          }
+        },
+      )
+      return {
+        items: parseReviews(page.data, page.endpoint, reset ? 0 : offset),
+        nextCursor: page.nextCursor,
+        ...(reset && { reset }),
+      }
+    } catch (error) {
+      console.error("[reviews] Could not load a page of /reviews.", error)
+      return { items: [], nextCursor: null }
+    }
+  },
+)
 
 /**
  * The reviews for the "What clients say" section (home, company and work

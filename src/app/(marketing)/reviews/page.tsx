@@ -8,7 +8,7 @@ import {
   reviewSummary,
   reviewThemes,
 } from "@/mocks/reviews.mock"
-import { getReviewSummary, getReviews } from "@/services/contentService"
+import { getReviewSummary, getReviewsPage } from "@/services/contentService"
 import { breadcrumbJsonLd } from "@/utils/jsonLd"
 
 const canonical = site.url ? new URL(pages.reviews, site.url).href : undefined
@@ -41,8 +41,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ReviewsRoute() {
-  const [reviews, summary] = await Promise.all([
-    getReviews(),
+  const [firstPage, summary] = await Promise.all([
+    // The first page; the wall fetches more through /api/reviews.
+    getReviewsPage(),
     getReviewSummary(),
   ])
 
@@ -59,7 +60,7 @@ export default async function ReviewsRoute() {
         />
       )}
       <ReviewsPage
-        reviews={reviews}
+        firstPage={firstPage}
         summary={summary}
         countries={reviewSummary.countries}
         themes={reviewThemes}

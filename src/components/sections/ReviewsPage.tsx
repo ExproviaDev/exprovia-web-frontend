@@ -6,10 +6,9 @@ import type {
   reviewThemes as ReviewThemes,
 } from "@/mocks/reviews.mock"
 import { ClientMap } from "@/components/widgets/ClientMap"
-import type { Review, ReviewSummary } from "@/types/api.types"
+import type { CursorPage, Review, ReviewSummary } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import { ReviewAvatar } from "./ReviewAvatar"
-import { ReviewCard } from "./ReviewCard"
 import { ReviewWall } from "./ReviewWall"
 import { Arrow } from "./ServicePageParts"
 import styles from "./ReviewsPage.module.css"
@@ -40,20 +39,25 @@ const proof = [
 ] as const
 
 export function ReviewsPage({
-  reviews,
+  firstPage,
   summary,
   countries,
   themes,
   clientMap,
 }: {
-  reviews: readonly Review[]
+  /** The first page of reviews; the wall fetches the rest. */
+  firstPage: CursorPage<Review>
   /** Average and count from GET /reviews/summary; null hides them. */
   summary: ReviewSummary | null
   countries: readonly string[]
   themes: typeof ReviewThemes
   clientMap: typeof ClientCountries
 }) {
+  const reviews = firstPage.items
   const featured = reviews.find(({ featured }) => featured) ?? reviews[0]
+  // The live count is a whole number; the mock one reads "593+".
+  const total =
+    summary && /^\d+$/.test(summary.count) ? Number(summary.count) : undefined
   const byId = new Map(reviews.map((review) => [review.id, review]))
   const initials = reviews.slice(0, 4)
 
@@ -253,18 +257,12 @@ export function ReviewsPage({
           </div>
           {/* Long quotes are shortened, with "Learn more" for the full
               review; five rows show first, then three more at a time. */}
-          <ReviewWall>
-            {reviews.map((review) => (
-              <ReviewCard
-                key={review.id}
-                review={review}
-                expandable
-                className={cn(
-                  review.id === featured?.id && styles.wallFeatured,
-                )}
-              />
-            ))}
-          </ReviewWall>
+          <ReviewWall
+            initial={firstPage}
+            total={total}
+            featuredId={featured?.id}
+            featuredClassName={styles.wallFeatured}
+          />
         </div>
       </section>
 

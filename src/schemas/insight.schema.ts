@@ -12,7 +12,8 @@
  * `related`.
  *
  * Running text (paragraphs, list items, callouts, table cells, FAQ answers)
- * may hold **bold** and [text](link); the InlineText component renders it.
+ * may hold Markdown marks (***bold italic***, **bold**, *italic*, ~~struck~~,
+ * `code`) and [text](link); the InlineText component renders them.
  */
 import { z } from "zod"
 
