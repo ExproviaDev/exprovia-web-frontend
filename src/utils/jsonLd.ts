@@ -10,7 +10,9 @@ export const organization = {
   "@type": "Organization",
   "@id": absolute("#organization"),
   name: site.name,
+  legalName: site.legalName,
   url: site.url?.href,
+  logo: absolute("/brand/exprovia-logo.svg"),
   email: site.email,
   address: {
     "@type": "PostalAddress",

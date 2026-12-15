@@ -25,7 +25,8 @@
     0 10px 30px -18px var(--palette-ink-opacity-35),
     inset 0 1px 0 var(--palette-white);
 }
-.nav > ul > li > :is(a, button) {
+.nav > ul > li > :is(a, button),
+.nav > ul > li > .mt > :is(a, button) {
   display: flex;
   align-items: center;
   gap: var(--space-6);
@@ -40,15 +41,17 @@
     background-color 0.2s ease,
     color 0.2s ease;
 }
-.nav > ul > li > :is(a, button):focus-visible {
+.nav > ul > li > :is(a, button):focus-visible,
+.nav > ul > li > .mt > :is(a, button):focus-visible {
   background: var(--palette-brand-purple-opacity-10);
   color: var(--P);
 }
-.nav > ul > .dd.open > button {
+.nav > ul > .dd.open > .mt > :is(a, button) {
   color: var(--P);
 }
 .nav > ul > li[data-on] > :is(a, button),
-.nav > ul > .dd.open[data-on] > button {
+.nav > ul > li[data-on] > .mt > :is(a, button),
+.nav > ul > .dd.open[data-on] > .mt > :is(a, button) {
   color: var(--G-ink);
 }
 /* sliding highlight (positioned by Nav) */
@@ -72,11 +75,12 @@
     box-shadow 0.25s ease,
     opacity 0.2s ease;
 }
-.nav > ul > li > :is(a, button) {
+.nav > ul > li > :is(a, button),
+.nav > ul > li > .mt > :is(a, button) {
   position: relative;
   z-index: 1;
 }
-.dd > button::after {
+.dd > .mt > button::after {
   content: "";
   width: 6px;
   height: 6px;
@@ -86,8 +90,23 @@
   margin-left: var(--space-2);
   transition: transform 0.25s ease;
 }
-.dd.open > button::after {
+.dd.open > .mt > button::after {
   transform: translateY(2px) rotate(225deg);
+}
+/* Services and Solutions: the name opens the page, the arrow the menu.
+   The pair moves as one item under the sliding highlight. */
+.nav > ul > li > .mt {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  border-radius: var(--radius-999);
+}
+.nav > ul > li.dd > .mt > a {
+  padding-right: var(--space-3);
+}
+.nav > ul > li.dd > .mt > button {
+  padding-left: var(--space-3);
 }
 .menu-t {
   display: none;
@@ -437,7 +456,8 @@
   .nav {
     justify-self: center;
   }
-  .nav > ul > li > :is(a, button) {
+  .nav > ul > li > :is(a, button),
+  .nav > ul > li > .mt > :is(a, button) {
     padding-inline: var(--space-11);
   }
   .mega {
@@ -461,7 +481,8 @@
   .logo img {
     width: 144px;
   }
-  .nav > ul > li > :is(a, button) {
+  .nav > ul > li > :is(a, button),
+  .nav > ul > li > .mt > :is(a, button) {
     padding-inline: var(--space-11);
     white-space: nowrap;
   }
@@ -476,7 +497,8 @@
   .logo img {
     width: 128px;
   }
-  .nav > ul > li > :is(a, button) {
+  .nav > ul > li > :is(a, button),
+  .nav > ul > li > .mt > :is(a, button) {
     padding-inline: var(--space-8);
     font-size: var(--text-size-14);
   }
@@ -521,7 +543,8 @@
   .nav > ul > li + li {
     border-top: 1px solid var(--line);
   }
-  .nav > ul > li > :is(a, button) {
+  .nav > ul > li > :is(a, button),
+  .nav > ul > li > .mt > :is(a, button) {
     width: 100%;
     justify-content: space-between;
     padding: var(--space-14);
@@ -532,14 +555,33 @@
     display: none;
   }
   /* the current page's item, without the sliding highlight */
-  .nav > ul > li[data-current] > :is(a, button) {
+  .nav > ul > li[data-current] > :is(a, button),
+  .nav > ul > li[data-current] > .mt > a {
     background: color-mix(in srgb, var(--G) 18%, var(--palette-transparent));
     color: var(--G-ink);
   }
-  .nav > ul > .dd.open > button,
-  .nav > ul > .dd.open[data-on] > button {
+  .nav > ul > .dd.open > .mt > button {
     background: var(--G);
     color: var(--G-ink);
+  }
+  /* The name fills the row and opens the page; the arrow is its own
+     square button that opens the list. */
+  .nav > ul > li > .mt {
+    gap: var(--space-6);
+  }
+  .nav > ul > li.dd > .mt > a {
+    flex: 1;
+    padding-right: var(--space-14);
+  }
+  .nav > ul > li.dd > .mt > button {
+    flex: none;
+    justify-content: center;
+    width: 52px;
+    padding: 0;
+    background: var(--palette-shade-f6f2ff);
+  }
+  .dd > .mt > button::after {
+    margin-left: 0;
   }
   .drop {
     position: static;

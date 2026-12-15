@@ -173,7 +173,7 @@ test("the finder and the mega menu open category and service pages", async ({
 
   // A mega menu column opens its category page.
   await page.goto("/")
-  await page.getByRole("button", { name: "Services", exact: true }).hover()
+  await page.getByRole("button", { name: "Services menu" }).hover()
   const column = page.locator("#panel-services h3 a").first()
   const columnHref = await column.getAttribute("href")
   expect(columnHref).toMatch(/^\/services(\/[a-z0-9-]+)?$/)

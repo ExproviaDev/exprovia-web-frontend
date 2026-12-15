@@ -3,6 +3,8 @@ const origin =
 
 export const site = {
   name: "Exprovia",
+  /** The registered company name, as on the logo. */
+  legalName: "Exprovia LLC",
   title: "AI Software Development Agency | AI Agents & Automation – Exprovia",
   description:
     "Exprovia designs, builds and runs AI agents, automation, AI-powered websites and integrations.",

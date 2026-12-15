@@ -1517,6 +1517,8 @@ h3 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-areas: "m m v v" "m m a s" "m m a p";
+  /* The video takes the height the cards under it don't need. */
+  grid-template-rows: minmax(340px, 1fr) auto auto;
   gap: var(--space-16);
 }
 .bt {
@@ -1563,15 +1565,37 @@ h3 {
   display: flex;
   align-items: stretch;
   justify-content: center;
-  padding: var(--space-10);
+  padding: var(--space-8);
 }
 /* The workflow card fills its tile, with its steps centred vertically. */
 .bt-ag .agent {
   width: 100%;
   max-width: none;
   justify-content: center;
+  gap: var(--space-6);
+  padding: var(--space-14) var(--space-16);
+}
+/* The approval step stays one row: its text wraps beside the button. */
+.bt-ag .appr {
+  flex-wrap: nowrap;
+}
+.bt-ag .ag-top b {
+  font-size: var(--text-size-16);
+}
+.bt-ag :is(.msg, .appr) {
+  font-size: var(--text-size-13);
+  line-height: 1.45;
+  padding: var(--space-9) var(--space-12);
+}
+.bt-ag .ok {
+  font-size: var(--text-size-12);
   border-radius: var(--radius-20);
   box-shadow: 0 20px 44px -30px var(--palette-black-opacity-45);
+}
+/* The figure and sprint tiles stay compact under the video. */
+.bt-st,
+.bt-sp {
+  padding: clamp(var(--space-16), 1.6vw, var(--space-22));
 }
 .bt-st {
   grid-area: s;
@@ -1580,15 +1604,15 @@ h3 {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: var(--space-14);
+  gap: var(--space-8);
 }
 .bt-st b {
-  font: 600 58px/1 var(--fd);
+  font: 600 40px/1 var(--fd);
 }
 .bt-st > span {
-  font-size: var(--text-size-15);
+  font-size: var(--text-size-13);
   opacity: 0.9;
-  line-height: 1.5;
+  line-height: 1.4;
 }
 .bt-sp {
   grid-area: p;
@@ -1600,8 +1624,14 @@ h3 {
   gap: var(--space-6);
 }
 .bt-sp b {
-  font: 600 23px/1.25 var(--fd);
+  font: 600 19px/1.25 var(--fd);
   max-width: 80%;
+}
+.bt-sp .round {
+  top: 16px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
 }
 .bt-sp small {
   font-weight: 500;
@@ -2577,6 +2607,14 @@ summary::after {
   .bento {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas: "m m" "v v" "a s" "a p";
+    grid-template-rows: none;
+  }
+  /* Full width, the video keeps its own shape. */
+  .bt-vid {
+    width: 100%;
+    min-height: 0;
+    max-height: 480px;
+    aspect-ratio: 16 / 9;
   }
 }
 @media (max-width: 640px) {
@@ -2587,5 +2625,9 @@ summary::after {
   .bento {
     grid-template-columns: 1fr;
     grid-template-areas: "m" "v" "a" "s" "p";
+  }
+  .bt-vid {
+    min-height: 300px;
+    aspect-ratio: auto;
   }
 }

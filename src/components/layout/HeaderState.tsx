@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
   createContext,
@@ -123,7 +124,7 @@ export function Nav({ children }: { children: ReactNode }) {
     function place() {
       if (!root || !marker || !header) return
       const open = active
-        ? root.querySelector<HTMLElement>(`#menu-${active}`)?.parentElement
+        ? root.querySelector<HTMLElement>(`#menu-${active}`)?.closest("li")
         : null
       const items = [...root.querySelectorAll<HTMLElement>(":scope > ul > li")]
       const current = items.find((item) => holds(item.dataset.path, pathname))
@@ -132,7 +133,7 @@ export function Nav({ children }: { children: ReactNode }) {
         item.toggleAttribute("data-on", item === target)
         item.toggleAttribute("data-current", item === current)
         // The current page's own link says so to screen readers.
-        const link = item.firstElementChild
+        const link = item.querySelector(":scope > a, :scope > .mt > a")
         if (link instanceof HTMLAnchorElement)
           if (item === current && pathname === link.pathname)
             link.setAttribute("aria-current", "page")
@@ -229,10 +230,18 @@ export function Dropdown({
           }, 180)
         }}
         onBlur={(event) => {
+          const next = event.relatedTarget
           if (
             active === name &&
             (mobile || !hovered.current) &&
-            !event.currentTarget.contains(event.relatedTarget)
+            !event.currentTarget.contains(next) &&
+            // In the drawer, a tap on another item's name leaves this list
+            // open: closing it first would move that name from under the tap.
+            !(
+              mobile &&
+              next &&
+              event.currentTarget.closest("nav")?.contains(next)
+            )
           )
             setActive(null)
         }}
@@ -258,17 +267,32 @@ export function Dropdown({
   )
 }
 
-export function MenuTrigger({ name, label }: { name: Menu; label: string }) {
+/**
+ * A menu's name and its arrow. The name opens the section's page (hovering
+ * it with a mouse still opens the menu); the arrow opens and closes the menu,
+ * for touch screens and the keyboard.
+ */
+export function MenuTrigger({
+  name,
+  label,
+  href,
+}: {
+  name: Menu
+  label: string
+  href: string
+}) {
   const { active } = useHeader()
   return (
-    <button
-      id={`menu-${name}`}
-      type="button"
-      aria-expanded={active === name}
-      aria-controls={`panel-${name}`}
-    >
-      {label}
-    </button>
+    <div className="mt">
+      <Link href={href}>{label}</Link>
+      <button
+        id={`menu-${name}`}
+        type="button"
+        aria-label={`${label} menu`}
+        aria-expanded={active === name}
+        aria-controls={`panel-${name}`}
+      />
+    </div>
   )
 }
 
