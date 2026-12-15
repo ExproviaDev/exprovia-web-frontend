@@ -71,7 +71,7 @@ test("solution page renders its sections, navigation and links", async ({
   await expect(page.locator("#services a")).toHaveCount(5)
   await expect(
     page.locator("#services").getByRole("link", { name: /Shopping Assistant/ }),
-  ).toHaveAttribute("href", "/services#shopping-assistant")
+  ).toHaveAttribute("href", "/services/category/ai-commerce#shopping-assistant")
   await expect(page.locator("#faq details")).toHaveCount(3)
 
   const related = page.locator("section[aria-labelledby='related-title'] .ind")

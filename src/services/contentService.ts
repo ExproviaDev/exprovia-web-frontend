@@ -6,8 +6,8 @@ import { anchors, pages, paths } from "@/config/routes"
 import { bootstrapMock } from "@/mocks/bootstrap.mock"
 import { caseStudies } from "@/mocks/caseStudies.mock"
 import { locations } from "@/mocks/locations.mock"
-import { projects, workCategories } from "@/mocks/projects.mock"
-import { reviews } from "@/mocks/reviews.mock"
+import { projects } from "@/mocks/projects.mock"
+import { reviewSummary, reviews } from "@/mocks/reviews.mock"
 import { serviceCatalog, serviceGoals } from "@/mocks/serviceCatalog.mock"
 import { serviceDetails } from "@/mocks/serviceDetails.mock"
 import { solutionGroups, solutions } from "@/mocks/solutions.mock"
@@ -20,6 +20,7 @@ import type {
   MegaMenu,
   Project,
   Review,
+  ReviewSummary,
   ServiceDetail,
   ServicePageSummary,
   ServiceGoal,
@@ -41,19 +42,14 @@ import {
   type SolutionPage,
   type SolutionPageSummary,
 } from "@/schemas/solutionPage.schema"
-import {
-  projectPageSchema,
-  projectSchema,
-  workCategorySchema,
-  type ProjectPage,
-  type WorkCategory,
-} from "@/schemas/projectPage.schema"
+import { projectSchema } from "@/schemas/projectPage.schema"
 import { unwrapApiData } from "@/schemas/apiEnvelope"
 import { reviewSchema } from "@/schemas/review.schema"
 import {
   serviceCategorySchema,
   type ServiceCategory,
 } from "@/schemas/serviceCategory.schema"
+import { toReviewSummary } from "@/utils/reviewSummary"
 import { toServiceGoals, toServicePillars } from "@/utils/servicePillar"
 import { topicLabel } from "@/config/insights"
 import {
@@ -69,12 +65,20 @@ const implementedLinks = new Set<string>([
   "/",
   ...Object.values(anchors),
   ...Object.values(pages),
-  // Capability and service cards on /services.
+  // Category pages, and (older links) the cards on /services.
   ...serviceCatalog.flatMap(({ id, services }) => [
+    paths.serviceCategory(id),
     paths.catalog(id),
     ...services.map((service) => paths.catalog(service.id)),
   ]),
 ])
+/**
+ * Service categories are backend content too (GET /service-categories), so
+ * links to any well-formed /services/category/{slug}, with an optional
+ * #service anchor, are accepted.
+ */
+const serviceCategoryLink =
+  /^\/services\/category\/[a-z][a-z0-9-]*(?:#[a-z0-9-]+)?$/
 /**
  * Solution pages and groups are backend content, so links to any well-formed
  * /solutions/{slug} or /solutions#{anchor} are accepted.
@@ -83,7 +87,10 @@ const solutionLink = /^\/solutions(?:\/|#)[a-z][a-z0-9-]*$/
 const href = z
   .string()
   .refine(
-    (path) => implementedLinks.has(path) || solutionLink.test(path),
+    (path) =>
+      implementedLinks.has(path) ||
+      solutionLink.test(path) ||
+      serviceCategoryLink.test(path),
     "Expected a published route or homepage anchor",
   )
 const image = z
@@ -435,17 +442,11 @@ export const getLocation = cache(
 )
 
 // ───────── Work (projects) ─────────
-// Live (LIVE_CONTENT includes "work"):
-// - GET /work: published cards, for /work and the sitemap.
-// - GET /work?featured=true: the homepage "Selected work" cards.
-// - GET /work/categories: the filters on /work.
-// - GET /work/{slug}: one project page (404 when unpublished or without a
-//   page). A project published later renders on its first visit
-//   (dynamicParams), so it needs no rebuild.
-// Mock: src/mocks/projects.mock.ts. Everything goes through the project
-// schemas; a malformed card is skipped with a warning. Responses refresh
-// every 5 minutes, like the backend cache, or at once with the "work" tag
-// ("work:<slug>" for one page).
+// The site has no /work pages: only the homepage "Selected work" cards.
+// Live (LIVE_CONTENT includes "work"): GET /work?featured=true.
+// Mock: the featured cards in src/mocks/projects.mock.ts. A malformed card
+// is skipped with a warning. Responses refresh every 5 minutes, like the
+// backend cache, or at once with the "work" tag.
 
 const workRevalidate = 300
 
@@ -478,86 +479,14 @@ async function fetchProjects(endpoint: `/${string}`): Promise<Project[]> {
   }
 }
 
-/** Published project cards, for /work, project pages and the sitemap. */
-export const getProjects = cache(async (): Promise<readonly Project[]> =>
-  isLive("work")
-    ? fetchProjects("/work")
-    : parseProjects(projects, "src/mocks/projects.mock.ts"),
-)
-
 /** The homepage "Selected work" cards. */
 export const getFeaturedProjects = cache(
   async (): Promise<readonly Project[]> =>
     isLive("work")
       ? fetchProjects("/work?featured=true")
-      : (await getProjects()).filter(({ featured }) => featured),
-)
-
-/**
- * The filters on /work: the API categories, plus any category a card uses
- * that the list does not include.
- */
-export const getWorkCategories = cache(
-  async (): Promise<readonly WorkCategory[]> => {
-    let listed: WorkCategory[] = [...workCategories]
-    if (isLive("work")) {
-      const endpoint = "/work/categories"
-      listed = []
-      try {
-        const response = await apiClient<unknown>(endpoint, {
-          tags: ["work"],
-          revalidate: workRevalidate,
-        })
-        const data = unwrapApiData(response, endpoint)
-        if (Array.isArray(data))
-          for (const item of data as unknown[]) {
-            const parsed = workCategorySchema.safeParse(item)
-            if (parsed.success) listed.push(parsed.data)
-          }
-      } catch (error) {
-        console.error(`[work] Could not load ${endpoint}.`, error)
-      }
-    }
-    const known = new Set(listed.map(({ slug }) => slug))
-    for (const { categories } of await getProjects())
-      for (const category of categories)
-        if (!known.has(category.slug)) {
-          known.add(category.slug)
-          listed.push(category)
-        }
-    return listed
-  },
-)
-
-/** One published project page, or undefined when it does not exist. */
-export const getProject = cache(
-  async (slug: string): Promise<ProjectPage | undefined> => {
-    if (!/^[a-z][a-z0-9-]*$/.test(slug)) return undefined
-    let data: unknown
-    const source = isLive("work") ? `/work/${slug}` : `mock "${slug}"`
-    if (!isLive("work")) {
-      data = projects.find((project) => project.id === slug)
-      if (data === undefined) return undefined
-    } else {
-      const endpoint = `/work/${slug}` as const
-      try {
-        const response = await apiClient<unknown>(endpoint, {
-          tags: ["work", `work:${slug}`],
-          revalidate: workRevalidate,
-        })
-        data = unwrapApiData(response, endpoint)
-      } catch (error) {
-        if (error instanceof ApiError && error.status === 404) return undefined
-        throw error
-      }
-    }
-    const parsed = projectPageSchema.safeParse(data)
-    if (!parsed.success)
-      throw new Error(`Invalid project page from ${source}`, {
-        cause: z.prettifyError(parsed.error),
-      })
-    return parsed.data.hasPage ? parsed.data : undefined
-  },
+      : parseProjects(projects, "src/mocks/projects.mock.ts").filter(
+          ({ featured }) => featured,
+        ),
 )
 
 /**
@@ -951,8 +880,12 @@ export const getSolutionPage = cache(
 )
 
 // ───────── Reviews ─────────
-// Live: GET /reviews, in display order. Mock: src/mocks/reviews.mock.ts.
-// Revalidate with the "reviews" tag.
+// Live: GET /reviews (all, for /reviews), GET /reviews/featured (the "What
+// clients say" section) and GET /reviews/summary, in display order.
+// Mock: src/mocks/reviews.mock.ts. Revalidate with the "reviews" tag.
+
+/** The most reviews the "What clients say" section shows. */
+const featuredReviewLimit = 6
 
 const reviewTones = ["p", "s", "t"] as const
 
@@ -994,3 +927,58 @@ export const getReviews = cache(async (): Promise<readonly Review[]> => {
     return []
   }
 })
+
+/**
+ * The reviews for the "What clients say" section (home, company and work
+ * pages): the site's featured live reviews, in order, at most six. Picked in
+ * the dashboard (Mappings → Reviews → "On the home page"). If the API fails,
+ * none are shown, which hides the section, and the reason is logged.
+ */
+export const getFeaturedReviews = cache(
+  async (): Promise<readonly Review[]> => {
+    if (!isLive("reviews")) return reviews.slice(0, featuredReviewLimit)
+    const endpoint = "/reviews/featured"
+    try {
+      const response = await apiClient<unknown>(endpoint, {
+        tags: ["reviews"],
+      })
+      // The API sends at most six; the limit only guards the layout.
+      return parseReviews(unwrapApiData(response, endpoint), endpoint).slice(
+        0,
+        featuredReviewLimit,
+      )
+    } catch (error) {
+      console.error(
+        "[reviews] Could not load the featured reviews; none shown.",
+        error,
+      )
+      return []
+    }
+  },
+)
+
+/**
+ * The average rating and number of reviews, for the homepage lede and
+ * /reviews. Live: GET /reviews/summary (tag "reviews"), worked out by the API
+ * from the site's live reviews. Mock: the figures in reviews.mock.ts. Null
+ * hides the figures: no reviews yet, or the API failed (logged).
+ */
+export const getReviewSummary = cache(
+  async (): Promise<ReviewSummary | null> => {
+    if (!isLive("reviews"))
+      return { average: reviewSummary.average, count: reviewSummary.count }
+    const endpoint = "/reviews/summary"
+    try {
+      const response = await apiClient<unknown>(endpoint, {
+        tags: ["reviews"],
+      })
+      return toReviewSummary(unwrapApiData(response, endpoint))
+    } catch (error) {
+      console.error(
+        "[reviews] Could not load the summary; it is hidden.",
+        error,
+      )
+      return null
+    }
+  },
+)

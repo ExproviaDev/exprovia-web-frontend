@@ -87,8 +87,8 @@ export function CompanyPage({
                 <Link className="btn pri lg" href={anchors.contact}>
                   Work with us <Arrow />
                 </Link>
-                <Link className="btn ghost lg" href={pages.work}>
-                  See our work
+                <Link className="btn ghost lg" href={pages.caseStudies}>
+                  See case studies
                 </Link>
               </div>
             </div>
@@ -144,7 +144,7 @@ export function CompanyPage({
                 {pillars.map((pillar) => (
                   <li key={pillar.id}>
                     <Link
-                      href={paths.catalog(pillar.id)}
+                      href={paths.serviceCategory(pillar.id)}
                       className={`c-${pillar.tone}`}
                     >
                       <span className={styles.capIcon}>

@@ -110,12 +110,15 @@ export function ServiceDetailPage({
   service,
   demo,
   visual,
+  category,
 }: {
   service: ServiceDetail
   /** Interactive preview shown beside the hero copy. */
   demo?: ReactNode
   /** Illustration of the service's category, when it has no image or demo. */
   visual?: FeaturedService["visual"]
+  /** The service's category page, shown in the breadcrumb. */
+  category?: { name: string; path: string }
 }) {
   const {
     hero,
@@ -177,6 +180,7 @@ export function ServiceDetailPage({
             breadcrumbJsonLd([
               { name: "Home", path: "/" },
               { name: "Services", path: pages.services },
+              ...(category ? [category] : []),
               { name: service.name, path },
             ]),
             ...(faq ? [faqJsonLd(faq.items)] : []),
@@ -199,6 +203,14 @@ export function ServiceDetailPage({
                 <Link href={pages.services}>Services</Link>
               </li>
               <li aria-hidden="true">/</li>
+              {category && (
+                <>
+                  <li>
+                    <Link href={category.path}>{category.name}</Link>
+                  </li>
+                  <li aria-hidden="true">/</li>
+                </>
+              )}
               <li aria-current="page">{service.name}</li>
             </ol>
           </nav>

@@ -81,7 +81,7 @@ test.describe("service category card", () => {
       title: "AI Web & Product",
       description: "Longer card text.",
       features: ["AI Websites", "WordPress", "SaaS & MVP"],
-      href: "/services#ai-web-product",
+      href: "/services/category/ai-web-product",
       tone: "s",
       visual: "web",
     })
@@ -144,19 +144,19 @@ test.describe("services mega menu", () => {
       ],
       { servicePages: new Set(["ai-chatbots"]), catalog: serviceCatalog },
     )
-    // A known category gets its icon and its /services section tone.
+    // A known category gets its icon, its tone and its category page.
     expect(column).toMatchObject({
       category_title: "AI Agents & Automation",
-      href: "/services#ai-agents",
-      view_all: { label: "View all", href: "/services#ai-agents" },
+      href: "/services/category/ai-agents",
+      view_all: { label: "View all", href: "/services/category/ai-agents" },
       icon: serviceMenuIcons["ai-agents"],
       tone: "p",
     })
     // Only a service with a page the site can render links to it.
     expect(column?.items.map(({ label, href }) => [label, href])).toEqual([
       ["AI Chatbots", "/services/ai-chatbots"],
-      ["AI Automation", "/services#ai-agents"],
-      ["Voice Agents", "/services#ai-agents"],
+      ["AI Automation", "/services/category/ai-agents"],
+      ["Voice Agents", "/services/category/ai-agents"],
     ])
     // A new category links to /services and gets a fallback icon and tone.
     expect(unknown).toMatchObject({
@@ -277,7 +277,7 @@ test.describe("/services catalog from GET /service-categories", () => {
       name: categories[0]!.services[0]!.title,
       slug: published,
     })
-    // A service whose page the site cannot render stays on /services.
+    // A service whose page the site cannot render stays on its category page.
     for (const pillar of pillars.slice(1))
       for (const service of pillar.services)
         expect(service.slug).toBeUndefined()

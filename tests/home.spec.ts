@@ -549,7 +549,7 @@ test("Velora case study is linked, responsive, and interactive", async ({
   ).toHaveAttribute("href", "/#contact")
   await expect(
     main.getByRole("link", { name: "Explore More Case Studies" }),
-  ).toHaveAttribute("href", "/work")
+  ).toHaveAttribute("href", "/case-studies")
   await page.goto("/case-studies/velora#solution")
   await expect(roadmap.locator('[aria-current="location"]')).toHaveText(
     "Solution strategy",
@@ -851,4 +851,44 @@ test("dynamic routes and API route handlers", async ({ page, request }) => {
   })
   expect([401, 503]).toContain(revalidate.status())
   expect((await revalidate.json()).revalidated).toBe(false)
+})
+
+test("the header menu starts with Home and fits narrow desktops", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/company")
+  const nav = page.getByRole("navigation", { name: "Main" })
+  const items = nav.locator(":scope > ul > li > :is(a, button)")
+  await expect(items.first()).toHaveText("Home")
+  await expect(items.nth(1)).toHaveText(/Services/)
+  await nav.getByRole("link", { name: "Home", exact: true }).click()
+  await expect(page).toHaveURL(/\/$/, { timeout: 15_000 })
+
+  for (const width of [1280, 1180, 1100, 1024, 960, 901]) {
+    await page.setViewportSize({ width, height: 800 })
+    const layout = await page.evaluate(() => {
+      const box = (selector: string) =>
+        document.querySelector(selector)!.getBoundingClientRect()
+      const logo = box("header .logo img")
+      const menu = box("#nav > ul")
+      const actions = box("header .hcta")
+      return {
+        overflow: document.documentElement.scrollWidth > innerWidth,
+        logo: logo.width,
+        overlap: logo.right > menu.left || menu.right > actions.left,
+        // Every menu item stays on one line.
+        wrapped: [
+          ...document.querySelectorAll("#nav > ul > li > :is(a, button)"),
+        ].some((item) => item.getBoundingClientRect().height > 40),
+      }
+    })
+    expect(layout, `${width}px`).toEqual({
+      overflow: false,
+      logo: expect.any(Number),
+      overlap: false,
+      wrapped: false,
+    })
+    expect(layout.logo, `${width}px logo`).toBeGreaterThanOrEqual(120)
+  }
 })

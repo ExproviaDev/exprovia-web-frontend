@@ -45,7 +45,7 @@ const columns: FooterNavigation["columns"] = [
     title: "Services",
     links: serviceCatalog.map(({ id, title }) => ({
       label: title,
-      href: paths.catalog(id),
+      href: paths.serviceCategory(id),
     })),
   },
   {
@@ -59,7 +59,6 @@ const columns: FooterNavigation["columns"] = [
     title: "Company",
     links: [
       { label: "About Exprovia", href: pages.company },
-      { label: "Our work", href: pages.work },
       { label: "Case studies", href: pages.caseStudies },
       { label: "Client reviews", href: pages.reviews },
       { label: "Discovery Sprint", href: anchors.sprint },
@@ -81,7 +80,6 @@ const companies = [
 ]
 
 const quickLinks: NavigationItem[] = [
-  { id: "work", label: "Work", href: pages.work },
   { id: "case-studies", label: "Case Studies", href: pages.caseStudies },
   { id: "insights", label: "Insights", href: pages.insights },
   { id: "company", label: "Company", href: pages.company },

@@ -8,33 +8,43 @@ import {
   reviewSummary,
   reviewThemes,
 } from "@/mocks/reviews.mock"
-import { getReviews } from "@/services/contentService"
+import { getReviewSummary, getReviews } from "@/services/contentService"
 import { breadcrumbJsonLd } from "@/utils/jsonLd"
 
-const description =
-  "Read what clients say about working with Exprovia on AI chatbots, automation, websites and e-commerce: a 4.9 average from 593+ reviews."
 const canonical = site.url ? new URL(pages.reviews, site.url).href : undefined
 
-export const metadata: Metadata = {
-  title: "Client Reviews & Testimonials",
-  description,
-  alternates: canonical ? { canonical } : undefined,
-  openGraph: {
-    type: "website",
-    title: `Client Reviews | ${site.name}`,
+export async function generateMetadata(): Promise<Metadata> {
+  // The figures come from GET /reviews/summary; without them, leave them out.
+  const summary = await getReviewSummary()
+  const description = `Read what clients say about working with Exprovia on AI chatbots, automation, websites and e-commerce${
+    summary
+      ? `: a ${summary.average} average from ${summary.count} review${summary.count === "1" ? "" : "s"}.`
+      : "."
+  }`
+  return {
+    title: "Client Reviews & Testimonials",
     description,
-    url: canonical,
-    siteName: site.name,
-  },
-  twitter: {
-    card: "summary",
-    title: `Client Reviews | ${site.name}`,
-    description,
-  },
+    alternates: canonical ? { canonical } : undefined,
+    openGraph: {
+      type: "website",
+      title: `Client Reviews | ${site.name}`,
+      description,
+      url: canonical,
+      siteName: site.name,
+    },
+    twitter: {
+      card: "summary",
+      title: `Client Reviews | ${site.name}`,
+      description,
+    },
+  }
 }
 
 export default async function ReviewsRoute() {
-  const reviews = await getReviews()
+  const [reviews, summary] = await Promise.all([
+    getReviews(),
+    getReviewSummary(),
+  ])
 
   return (
     <>
@@ -50,7 +60,8 @@ export default async function ReviewsRoute() {
       )}
       <ReviewsPage
         reviews={reviews}
-        summary={reviewSummary}
+        summary={summary}
+        countries={reviewSummary.countries}
         themes={reviewThemes}
         clientMap={clientCountries}
       />

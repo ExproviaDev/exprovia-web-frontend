@@ -28,9 +28,9 @@ const destinations: readonly {
     tone: "p",
   },
   {
-    title: "Our work",
-    text: "Systems in production and the results they delivered.",
-    href: pages.work,
+    title: "Solutions",
+    text: "AI solutions by industry and by business goal.",
+    href: pages.solutions,
     icon: "chart",
     tone: "s",
   },

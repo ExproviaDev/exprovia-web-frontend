@@ -198,7 +198,7 @@
   transition: translate 0.2s;
 }
 .picks a:hover .pickArrow {
-  translate: 0 3px;
+  translate: 3px 0;
 }
 .note {
   margin-top: auto;

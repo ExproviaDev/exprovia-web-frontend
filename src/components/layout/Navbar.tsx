@@ -40,6 +40,10 @@ export function Navbar({
         </ScrollTopLink>
         <Nav>
           <ul>
+            <li>
+              {/* On the homepage it glides to the top, like the logo. */}
+              <ScrollTopLink>Home</ScrollTopLink>
+            </li>
             {menus.map((menu) => (
               <Dropdown name={menu.id} key={menu.id}>
                 <MenuTrigger name={menu.id} label={menu.label} />

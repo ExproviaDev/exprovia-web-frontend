@@ -8,7 +8,7 @@
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "Stable id, unique among reviews, e.g. a slug of the reviewer's name."
+      "description": "Stable id, unique among reviews: the review's uuid in the dashboard."
     },
     "name": {
       "type": "string",

@@ -1,0 +1,201 @@
+/* "Learn more" on a shortened review card, and the full review dialog. */
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  align-self: flex-start;
+  margin-top: calc(var(--space-8) * -1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--P);
+  font: 600 var(--text-size-14) / 1.4 var(--fb);
+  cursor: pointer;
+}
+
+.more svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.more:hover svg,
+.more:focus-visible svg {
+  translate: 3px 0;
+}
+
+.more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.more:focus-visible {
+  outline: 2px solid var(--P);
+  outline-offset: 4px;
+  border-radius: var(--radius-4, 4px);
+}
+
+/* The dialog: centred, never wider than the screen, its text scrolls
+   inside when the review is very long. */
+.dialog {
+  width: min(640px, calc(100vw - 2 * var(--space-16)));
+  max-width: none;
+  max-height: min(80vh, 720px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-28);
+  background: var(--palette-white);
+  color: var(--fg);
+  box-shadow: 0 40px 90px -40px var(--palette-ink-opacity-45);
+  overflow: hidden;
+}
+
+.dialog[open] {
+  display: flex;
+  animation: rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dialog::backdrop {
+  background: var(--palette-ink-opacity-45);
+  backdrop-filter: blur(6px);
+}
+
+.dialog[open]::backdrop {
+  animation: fade 0.32s ease;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-20) var(--space-20) var(--space-12)
+    clamp(var(--space-20), 4vw, var(--space-36));
+}
+
+.title {
+  color: var(--mut);
+  font-size: var(--text-size-13);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--palette-white);
+  color: var(--fg);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    rotate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.close:hover {
+  background: var(--G);
+  rotate: 90deg;
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--P);
+  outline-offset: 2px;
+}
+
+.close svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+/* The review itself; it keeps its wheel and touch scroll to itself. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-18);
+  min-height: 0;
+  padding: 0 clamp(var(--space-20), 4vw, var(--space-36))
+    clamp(var(--space-24), 4vw, var(--space-36));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.stars {
+  color: var(--S);
+  font-size: var(--text-size-18);
+  letter-spacing: 2px;
+}
+
+.quote {
+  margin: 0;
+  font-size: clamp(var(--text-size-17), 2vw, var(--text-size-20));
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+.by {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding-top: var(--space-18);
+  border-top: 1px solid var(--line);
+}
+
+.by > span:last-child {
+  display: flex;
+  flex-direction: column;
+  color: var(--mut);
+  font-size: var(--text-size-13);
+}
+
+.by b {
+  color: var(--fg);
+  font-size: var(--text-size-15);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open],
+  .dialog[open]::backdrop {
+    animation: none;
+  }
+
+  .more svg,
+  .close {
+    transition: none;
+  }
+}

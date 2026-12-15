@@ -448,6 +448,40 @@
   }
 }
 
+/* Narrow desktops: the logo keeps a legible size and the menu (Home,
+   Services, Solutions and the quick links) stays on one line. */
+@media (min-width: 901px) and (max-width: 1280px) {
+  .bar {
+    gap: var(--space-12);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .nav {
+    justify-self: center;
+  }
+  .logo img {
+    width: 144px;
+  }
+  .nav > ul > li > :is(a, button) {
+    padding-inline: var(--space-11);
+    white-space: nowrap;
+  }
+}
+/* "Talk to our AI" makes room here; the chat button still opens it. */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .hcta > .btn.ghost {
+    display: none;
+  }
+}
+@media (min-width: 901px) and (max-width: 1000px) {
+  .logo img {
+    width: 128px;
+  }
+  .nav > ul > li > :is(a, button) {
+    padding-inline: var(--space-8);
+    font-size: var(--text-size-14);
+  }
+}
+
 /* mobile drawer */
 @media (max-width: 900px) {
   .bar {

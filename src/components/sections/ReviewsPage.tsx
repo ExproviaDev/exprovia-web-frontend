@@ -1,26 +1,26 @@
 import Link from "next/link"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
 import { anchors, pages } from "@/config/routes"
-import type { reviewSummary as ReviewSummary } from "@/mocks/reviews.mock"
 import type {
   clientCountries as ClientCountries,
   reviewThemes as ReviewThemes,
 } from "@/mocks/reviews.mock"
 import { ClientMap } from "@/components/widgets/ClientMap"
-import type { Review } from "@/types/api.types"
+import type { Review, ReviewSummary } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import { ReviewAvatar } from "./ReviewAvatar"
 import { ReviewCard } from "./ReviewCard"
+import { ReviewWall } from "./ReviewWall"
 import { Arrow } from "./ServicePageParts"
 import styles from "./ReviewsPage.module.css"
 import shared from "./WorkPage.module.css"
 
 const proof = [
   {
-    title: "Our work",
-    text: "The systems behind these reviews, with the results each one delivered.",
-    href: pages.work,
-    icon: "chart",
+    title: "Our services",
+    text: "The AI agents, automation, websites and stores behind these reviews.",
+    href: pages.services,
+    icon: "spark",
     tone: "p",
   },
   {
@@ -42,11 +42,14 @@ const proof = [
 export function ReviewsPage({
   reviews,
   summary,
+  countries,
   themes,
   clientMap,
 }: {
   reviews: readonly Review[]
-  summary: typeof ReviewSummary
+  /** Average and count from GET /reviews/summary; null hides them. */
+  summary: ReviewSummary | null
+  countries: readonly string[]
   themes: typeof ReviewThemes
   clientMap: typeof ClientCountries
 }) {
@@ -80,21 +83,25 @@ export function ReviewsPage({
                 <span>Take theirs.</span>
               </h1>
               <p>
-                Business owners and teams across {summary.countries.length}{" "}
-                countries rate their work with us {summary.average} out of 5.
-                Here is what they say about working together.
+                {summary
+                  ? `Business owners and teams across ${countries.length} countries rate their work with us ${summary.average} out of 5. Here is what they say about working together.`
+                  : `Business owners and teams across ${countries.length} countries say what it is like to work with us.`}
               </p>
               <dl className={shared.heroStats}>
+                {summary && (
+                  <>
+                    <div>
+                      <dt>{summary.average}★</dt>
+                      <dd>average rating</dd>
+                    </div>
+                    <div>
+                      <dt>{summary.count}</dt>
+                      <dd>client review{summary.count === "1" ? "" : "s"}</dd>
+                    </div>
+                  </>
+                )}
                 <div>
-                  <dt>{summary.average}★</dt>
-                  <dd>average rating</dd>
-                </div>
-                <div>
-                  <dt>{summary.count}</dt>
-                  <dd>client reviews</dd>
-                </div>
-                <div>
-                  <dt>{summary.countries.length}</dt>
+                  <dt>{countries.length}</dt>
                   <dd>countries</dd>
                 </div>
               </dl>
@@ -110,28 +117,35 @@ export function ReviewsPage({
 
             <div className={styles.scoreWrap} data-reveal="fade">
               <div className={cn("glass", styles.score)}>
-                <div className={styles.scoreTop}>
-                  <b className={styles.scoreValue}>{summary.average}</b>
-                  <div>
-                    <span
-                      className={styles.scoreStars}
-                      aria-label={`${summary.average} out of 5 stars`}
-                    >
-                      ★★★★★
-                    </span>
-                    <span className={styles.scoreCount}>
-                      from {summary.count} client reviews
-                    </span>
+                {summary && (
+                  <div className={styles.scoreTop}>
+                    <b className={styles.scoreValue}>{summary.average}</b>
+                    <div>
+                      <span
+                        className={styles.scoreStars}
+                        aria-label={`${summary.average} out of 5 stars`}
+                      >
+                        ★★★★★
+                      </span>
+                      <span className={styles.scoreCount}>
+                        from {summary.count} client review
+                        {summary.count === "1" ? "" : "s"}
+                      </span>
+                    </div>
                   </div>
-                </div>
-                <div className={styles.faces} aria-hidden="true">
-                  {initials.map((review) => (
-                    <ReviewAvatar key={review.id} review={review} />
-                  ))}
-                  <span className={styles.facesMore}>{summary.count}</span>
-                </div>
+                )}
+                {(summary || initials.length > 0) && (
+                  <div className={styles.faces} aria-hidden="true">
+                    {initials.map((review) => (
+                      <ReviewAvatar key={review.id} review={review} />
+                    ))}
+                    {summary && (
+                      <span className={styles.facesMore}>{summary.count}</span>
+                    )}
+                  </div>
+                )}
                 <ul className={styles.countries} aria-label="Client countries">
-                  {summary.countries.map((country) => (
+                  {countries.map((country) => (
                     <li key={country}>{country}</li>
                   ))}
                 </ul>
@@ -237,18 +251,20 @@ export function ReviewsPage({
               Discovery Sprints.
             </p>
           </div>
-          <div className={styles.wall}>
+          {/* Long quotes are shortened, with "Learn more" for the full
+              review; five rows show first, then three more at a time. */}
+          <ReviewWall>
             {reviews.map((review) => (
               <ReviewCard
                 key={review.id}
                 review={review}
+                expandable
                 className={cn(
-                  styles.wallCard,
                   review.id === featured?.id && styles.wallFeatured,
                 )}
               />
             ))}
-          </div>
+          </ReviewWall>
         </div>
       </section>
 

@@ -297,3 +297,9 @@ export interface Review {
   tone: Tone
   featured?: boolean
 }
+
+/** The review headline figures, ready to show: "4.9" and "12" (or "593+"). */
+export interface ReviewSummary {
+  average: string
+  count: string
+}

@@ -83,79 +83,35 @@ test.describe("project page schema", () => {
   })
 })
 
-// The tests below work with whatever projects the API (or the mocks) has.
+// The site has no Work pages: the projects only fill the homepage
+// "Selected work" cards.
 
-test("work filters and cards open project pages", async ({ page }) => {
-  const errors: string[] = []
-  page.on("pageerror", (error) => errors.push(error.message))
+test("the site has no Work pages and links to none", async ({ page }) => {
+  for (const path of ["/work", "/work/not-a-project"])
+    expect((await page.goto(path))?.status(), path).toBe(404)
+
   await page.setViewportSize({ width: 1440, height: 900 })
-
-  await page.goto("/work")
-  const cards = page.locator("#projects article")
-  const count = await cards.count()
-  if (count === 0) {
-    await expect(
-      page.getByText("No projects have been published yet"),
-    ).toBeVisible()
-    expect(errors).toEqual([])
-    return
+  for (const path of ["/", "/company", "/reviews", "/case-studies"]) {
+    await page.goto(path)
+    const work = await page
+      .locator("a[href]")
+      .evaluateAll((links) =>
+        links
+          .map((link) => new URL((link as HTMLAnchorElement).href).pathname)
+          .filter((pathname) => /^\/work(\/|$)/.test(pathname)),
+      )
+    expect(work, path).toEqual([])
   }
 
-  // Each filter shows only its projects; "All projects" shows every card.
-  const chips = page.getByRole("group", { name: "Filter projects by category" })
-  const filters = chips.getByRole("button")
-  for (let index = 1; index < (await filters.count()); index++) {
-    const filter = filters.nth(index)
-    const expected = Number(await filter.locator("span").textContent())
-    await filter.click()
-    await expect(filter).toHaveAttribute("aria-pressed", "true")
-    await expect(
-      page.locator("#projects li:not([hidden]) > article"),
-    ).toHaveCount(expected)
-  }
-  await filters.first().click()
+  // The homepage cards stay, without links.
+  await page.goto("/")
+  const cards = page.locator("#work .case")
+  expect(await cards.count()).toBeGreaterThan(0)
+  await expect(page.locator("#work a")).toHaveCount(0)
   await expect(
-    page.locator("#projects li:not([hidden]) > article"),
-  ).toHaveCount(count)
-
-  const link = page
-    .locator("#projects article")
-    .getByRole("link", { name: "View project" })
-    .first()
-  test.skip((await link.count()) === 0, "No project has a page yet")
-  const href = await link.getAttribute("href")
-  await link.click()
-  await expect(page).toHaveURL(new RegExp(`${href}$`), { timeout: 15_000 })
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
-  await expect(
-    page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", {
+    page.getByRole("navigation", { name: "Main" }).getByRole("link", {
       name: "Work",
+      exact: true,
     }),
-  ).toHaveAttribute("href", "/work")
-
-  // Every link in the on-page navigation points at a section on the page.
-  const subnav = page.getByRole("navigation", { name: "On this page" })
-  for (const anchor of await subnav.locator("a[href^='#']").all()) {
-    const id = (await anchor.getAttribute("href"))?.slice(1)
-    await expect(page.locator(`[id="${id}"]`)).toHaveCount(1)
-  }
-
-  expect((await page.goto("/work/not-a-project"))?.status()).toBe(404)
-  expect(errors).toEqual([])
-})
-
-test("project page fits mobile, tablet and desktop widths", async ({
-  page,
-}) => {
-  await page.goto("/work")
-  const links = page.locator("#projects article a[href^='/work/']")
-  test.skip((await links.count()) === 0, "No project has a page yet")
-  await page.goto((await links.first().getAttribute("href")) ?? "/work")
-  for (const width of [360, 390, 768, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 900 })
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBe(width)
-  }
+  ).toHaveCount(0)
 })
