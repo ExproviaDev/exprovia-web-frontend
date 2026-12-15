@@ -1,0 +1,31 @@
+/* "See more" after a shortened excerpt: the card opens the full article. */
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--P);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.more svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:global(.post):hover .more svg,
+:global(.post):focus-visible .more svg {
+  translate: 3px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .more svg {
+    transition: none;
+  }
+}

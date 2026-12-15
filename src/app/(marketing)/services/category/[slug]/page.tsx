@@ -3,7 +3,10 @@ import { notFound } from "next/navigation"
 import { ServiceCategoryPage } from "@/components/sections/ServiceCategoryPage"
 import { paths } from "@/config/routes"
 import { site } from "@/config/site"
-import { getServiceCatalog } from "@/services/contentService"
+import {
+  getServiceCatalog,
+  getServiceCategoryDetails,
+} from "@/services/contentService"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -56,9 +59,14 @@ export default async function ServiceCategoryRoute({ params }: Props) {
   const found = await findCategory((await params).slug)
   if (!found) notFound()
   const { category, catalog } = found
+  // The Overview: GET /service-categories/{slug} when live, then the mock
+  // text for this slug, then what the catalog list sent.
+  const details =
+    (await getServiceCategoryDetails(category.id)) ?? category.details
   return (
     <ServiceCategoryPage
       category={category}
+      details={details}
       others={catalog.filter(({ id }) => id !== category.id)}
     />
   )

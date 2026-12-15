@@ -15,6 +15,7 @@ export const serviceCatalog: readonly ServicePillar[] = [
     tone: "p",
     icon: "chat",
     visual: "agents",
+    tags: ["Chatbots", "Voice agents", "Workflows", "Support"],
     services: [
       {
         id: "ai-chatbots",

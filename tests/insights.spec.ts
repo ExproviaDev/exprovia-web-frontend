@@ -96,3 +96,28 @@ test("insights pages fit mobile, tablet and desktop widths", async ({
     }
   }
 })
+
+test("long insight excerpts are shortened on cards, whole on the article", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/insights")
+  const card = page.locator("#articles .post", { hasText: "See more" }).first()
+  test.skip((await card.count()) === 0, "No excerpt long enough to shorten")
+  const shown = (await card.locator("p").innerText()).replace(
+    /\s*See more$/,
+    "",
+  )
+  expect(shown.endsWith("…")).toBe(true)
+  const href = (await card.getAttribute("href"))!
+  await page.goto(href)
+  // The article shows the excerpt whole, starting with the card's text.
+  const dek = (
+    await page
+      .locator("main p", { hasText: shown.slice(0, 40) })
+      .first()
+      .innerText()
+  ).trim()
+  expect(dek.startsWith(shown.slice(0, -1).trim())).toBe(true)
+  expect(dek.length).toBeGreaterThan(shown.length)
+})

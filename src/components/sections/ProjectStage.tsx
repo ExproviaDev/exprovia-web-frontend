@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { isRemote } from "@/utils/image"
 import { BackgroundVideo } from "@/components/ui/BackgroundVideo"
 import { media } from "@/config/media"
 import type { Project } from "@/types/api.types"
@@ -152,6 +153,7 @@ export function ProjectStage({ project }: { project: Project }) {
           src={visual.src}
           alt={visual.alt}
           loading={"lazy"}
+          unoptimized={isRemote(visual.src)}
         />
       ) : (
         <BackgroundVideo media={media.featuredWork} />

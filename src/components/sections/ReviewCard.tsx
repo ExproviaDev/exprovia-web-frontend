@@ -1,5 +1,5 @@
 import type { Review } from "@/types/api.types"
-import { shortenQuote } from "@/utils/shortenQuote"
+import { shortenText } from "@/utils/shortenText"
 import { ReviewAvatar } from "./ReviewAvatar"
 import { ReviewMore } from "./ReviewMore"
 import styles from "./ReviewMore.module.css"
@@ -20,7 +20,7 @@ export function ReviewCard({
   className?: string
   expandable?: boolean
 }) {
-  const short = expandable ? shortenQuote(review.quote, reviewQuoteLimit) : null
+  const short = expandable ? shortenText(review.quote, reviewQuoteLimit) : null
   return (
     <figure
       className={className ? `rev glass ${className}` : "rev glass"}

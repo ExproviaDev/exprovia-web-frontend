@@ -1,6 +1,7 @@
 import type { z } from "zod"
 import type { IconName } from "@/components/ui/iconNames"
 import type { integrationItemSchema } from "@/schemas/servicePage.schema"
+import type { ServiceCategoryDetails } from "@/schemas/serviceCategory.schema"
 
 export interface SeoMeta {
   meta_title: string
@@ -257,6 +258,10 @@ export type ServicePillar = {
   icon: IconName
   visual: NonNullable<FeaturedService["visual"]>
   services: readonly CatalogService[]
+  /** Topic chips for the category page Overview. */
+  tags?: readonly string[]
+  /** The category page Overview; without it the section is left out. */
+  details?: ServiceCategoryDetails
 }
 
 /** A business goal in the service finder, pointing at catalog services. */

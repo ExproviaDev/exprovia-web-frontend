@@ -1,0 +1,272 @@
+/* The Overview on /services/category/{slug}. Site tokens only: the brand
+   gradient (--P to --S) for the accent, and the category tone (--tc, --tt
+   from .c-p, .c-s or .c-t on <main>) for checks, numbers and lines. */
+
+.section {
+  isolation: isolate;
+  background:
+    radial-gradient(
+      900px 480px at 0% 0%,
+      var(--tt),
+      var(--palette-transparent) 65%
+    ),
+    var(--palette-white);
+}
+/* faint grid, faded towards the edges */
+.section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(var(--palette-ink-opacity-4) 1px, transparent 1px),
+    linear-gradient(90deg, var(--palette-ink-opacity-4) 1px, transparent 1px);
+  background-size: 50px 50px;
+  -webkit-mask-image: radial-gradient(
+    ellipse at 50% 35%,
+    black,
+    transparent 75%
+  );
+  mask-image: radial-gradient(ellipse at 50% 35%, black, transparent 75%);
+  pointer-events: none;
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-40);
+}
+@media (min-width: 1101px) {
+  /* overflow: hidden would stop the aside sticking; clip still trims */
+  :global(.sec).section {
+    overflow: clip;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    align-items: start;
+    gap: var(--space-64);
+  }
+  .aside {
+    position: sticky;
+    top: 120px;
+  }
+}
+
+/* ───────── aside ───────── */
+.eyebrow {
+  gap: var(--space-10);
+  font-size: var(--text-size-12);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: var(--radius-999);
+  background: var(--tc);
+  box-shadow: 0 0 0 4px var(--tt);
+}
+.heading {
+  margin-top: var(--space-20);
+  font-size: clamp(var(--text-size-34), 1.3rem + 2.2vw, var(--text-size-52));
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.accent {
+  background: linear-gradient(100deg, var(--P) 10%, var(--S) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: var(--space-26) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tags li {
+  padding: var(--space-6) var(--space-13);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-999);
+  background: var(--palette-white-opacity-70);
+  font-size: var(--text-size-13);
+  font-weight: 600;
+}
+
+/* glass cards on a white section: a hairline keeps their edges */
+.fit,
+.item {
+  border-color: var(--line);
+}
+.fit {
+  margin-top: var(--space-32);
+  padding: var(--space-24);
+  border-radius: var(--radius-20);
+}
+.label {
+  margin-bottom: var(--space-14);
+  color: var(--mut);
+  font-family: var(--fb);
+  font-size: var(--text-size-12);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.checks {
+  display: grid;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-10);
+  font-size: var(--text-size-14-5);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.checks li > span {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  place-items: center;
+  margin-top: 1px;
+  border-radius: var(--radius-999);
+  background: var(--tt);
+  color: var(--tc);
+}
+
+/* ───────── main column ───────── */
+.main {
+  display: grid;
+  gap: var(--space-48);
+}
+.prose {
+  display: grid;
+  gap: var(--space-18);
+}
+.prose p {
+  color: var(--mut);
+  font-size: var(--text-size-17);
+  line-height: 1.8;
+}
+.prose p:first-child {
+  color: var(--fg);
+  font-size: clamp(var(--text-size-18), 1.05rem + 0.3vw, var(--text-size-20));
+  font-weight: 500;
+  line-height: 1.7;
+}
+.subhead {
+  margin-bottom: var(--space-20);
+  font-size: clamp(var(--text-size-22), 1.3rem + 0.6vw, var(--text-size-28));
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* what the category helps with (hover changes colour, nothing moves) */
+.grid {
+  display: grid;
+  gap: var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.item {
+  padding: var(--space-26);
+  border-radius: var(--radius-22);
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .item:hover {
+    border-color: color-mix(in srgb, var(--tc) 40%, var(--palette-transparent));
+    box-shadow: 0 30px 54px -34px var(--palette-ink-opacity-45);
+  }
+}
+.title {
+  font-size: var(--text-size-18);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.text {
+  margin-top: var(--space-8);
+  color: var(--mut);
+  font-size: var(--text-size-15);
+  line-height: 1.7;
+}
+
+/* how a project runs: numbered steps joined by a line */
+.steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  position: relative;
+  display: flex;
+  gap: var(--space-18);
+  padding-bottom: var(--space-26);
+}
+.steps li:last-child {
+  padding-bottom: 0;
+}
+.steps li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 48px;
+  bottom: 6px;
+  left: 20px;
+  width: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--tc) 22%, var(--palette-transparent));
+}
+.stepBody {
+  min-width: 0;
+}
+.steps .title {
+  margin-top: var(--space-9);
+}
+.num {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-14);
+  background: linear-gradient(
+    140deg,
+    var(--tc),
+    color-mix(in srgb, var(--tc) 72%, var(--palette-ink))
+  );
+  box-shadow: 0 12px 24px -14px
+    color-mix(in srgb, var(--tc) 90%, var(--palette-transparent));
+  color: var(--palette-white);
+  font: 700 var(--text-size-14) / 1 var(--fd);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .item {
+    padding: var(--space-22) var(--space-20);
+  }
+  .fit {
+    padding: var(--space-20);
+  }
+}

@@ -4,7 +4,7 @@ import { reviewThemes, reviews } from "../src/mocks/reviews.mock"
 import { apiEnvelope } from "../src/schemas/apiEnvelope"
 import { reviewSchema } from "../src/schemas/review.schema"
 import { toReviewSummary } from "../src/utils/reviewSummary"
-import { shortenQuote } from "../src/utils/shortenQuote"
+import { shortenText } from "../src/utils/shortenText"
 
 test.describe("review summary from GET /reviews/summary", () => {
   test("shows the average to one decimal and the count", () => {
@@ -136,12 +136,12 @@ test.describe("shortened review quotes", () => {
     "Working with this team was an outstanding experience from start to finish. They exceeded my expectations in every aspect of the project, and communication was always clear."
 
   test("a short quote, or one only a little over, is shown whole", () => {
-    expect(shortenQuote("Great work.", 170)).toBeNull()
-    expect(shortenQuote("a".repeat(190), 170)).toBeNull()
+    expect(shortenText("Great work.", 170)).toBeNull()
+    expect(shortenText("a".repeat(190), 170)).toBeNull()
   })
 
   test("a long quote is cut at a word, with an ellipsis", () => {
-    const short = shortenQuote(long, 80)!
+    const short = shortenText(long, 80)!
     expect(short.endsWith("…")).toBe(true)
     expect(short.length).toBeLessThanOrEqual(81)
     // Whole words only, without trailing punctuation before the ellipsis.

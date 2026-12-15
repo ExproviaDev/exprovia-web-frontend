@@ -3,11 +3,15 @@ import Link from "next/link"
 import { InsightsFilter } from "@/components/widgets/InsightsFilter"
 import { anchors, paths } from "@/config/routes"
 import { isRemote } from "@/utils/image"
+import { shortenText } from "@/utils/shortenText"
 import type { Insight, InsightCategory } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import { InsightCard } from "./InsightCard"
 import styles from "./InsightsPage.module.css"
 import shared from "./WorkPage.module.css"
+
+/** About how many characters of the featured excerpt show. */
+const featuredExcerptLimit = 240
 
 export function Arrow() {
   return (
@@ -155,7 +159,11 @@ export function InsightsPage({
                       {featured.title}
                     </Link>
                   </h2>
-                  <p>{featured.excerpt}</p>
+                  {/* Shortened like the cards: "Read the guide" opens it. */}
+                  <p>
+                    {shortenText(featured.excerpt, featuredExcerptLimit) ??
+                      featured.excerpt}
+                  </p>
                   <span className={styles.readLink} aria-hidden="true">
                     Read the guide <Arrow />
                   </span>
