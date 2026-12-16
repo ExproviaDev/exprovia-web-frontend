@@ -657,13 +657,14 @@ test("service pictures and the Workwise dashboard stay legible", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/")
-  // The cards show the dashboard's category pictures whole, inside the card.
-  const pictures = page.locator("#services .media > img.art")
+  // The cards show the dashboard's category pictures edge to edge, in the
+  // 16:9 shape they are uploaded in.
+  const pictures = page.locator("#services .media > img")
   await expect(pictures).toHaveCount(
     await page.locator("#services .svc").count(),
   )
   await expect(pictures).not.toHaveCount(0)
-  await expect(pictures.first()).toHaveCSS("object-fit", "contain")
+  await expect(pictures.first()).toHaveCSS("object-fit", "cover")
   for (const picture of await pictures.all()) {
     await picture.scrollIntoViewIfNeeded()
     await expect
@@ -671,8 +672,9 @@ test("service pictures and the Workwise dashboard stay legible", async ({
         picture.evaluate((img) => (img as HTMLImageElement).naturalWidth),
       )
       .toBeGreaterThan(0)
-    const frame = await picture.locator("xpath=..").boundingBox()
+    const frame = (await picture.locator("xpath=..").boundingBox())!
     expect(await picture.boundingBox()).toEqual(frame)
+    expect(frame.width / frame.height).toBeCloseTo(16 / 9, 1)
   }
   const spotlight = page.locator("#spotlight")
   await expect(

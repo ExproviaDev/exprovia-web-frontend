@@ -136,16 +136,27 @@
 .heroImage img {
   object-fit: cover;
 }
-/* the category illustration, on a card */
+/* a video from the dashboard fills the same 4:3 frame */
+.heroImage video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* the category's picture, edge to edge in its 16:9 frame */
 .heroVisual {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 480 / 300;
+  margin: 0;
+  aspect-ratio: 16 / 9;
   border-radius: var(--radius-28);
+  background: var(--palette-shade-f1ecff);
+  box-shadow: 0 34px 60px -40px var(--palette-ink-opacity-55);
 }
-.heroImage {
-  object-fit: contain;
-  padding: var(--space-32);
+.heroVisualImage {
+  object-fit: cover;
 }
 /* no interactive preview: the copy takes the full row */
 .heroSolo {

@@ -82,7 +82,7 @@ anchor (`#features`), a site path (`/#contact`, `/case-studies/velora`) or an
 
 | Field | Shape | Shown when |
 | --- | --- | --- |
-| `hero` ✱ | `{ eyebrow?, heading ✱, intro ✱, primary?: Link, secondary?: Link, highlights?: string[], image?: { src ✱, alt } }` | Always. `primary` defaults to `cta`. `image.src` is a site path or an HTTPS URL (Cloudinary), shown beside the copy in a 4:3 frame; without it the hero shows the chat demo, or else the picture of the service's category from the dashboard |
+| `hero` ✱ | `{ eyebrow?, heading ✱, intro ✱, primary?: Link, secondary?: Link, highlights?: string[], imageUrl?, imageAlt?, videoUrl?, videoAlt?, videoPoster?, image?: { src ✱, alt } }` | Always. `primary` defaults to `cta`. Beside the copy, in a 4:3 frame: `videoUrl` (a muted, looping inline video with `videoPoster` and `videoAlt` as its label; with reduced motion it waits, with controls), else `imageUrl` with `imageAlt`, else the older `image` (`src` a site path or an HTTPS URL), else the chat demo, else the picture of the service's category from the dashboard. `imageUrl`, `videoUrl` and `videoPoster` must be `https://` links; a malformed value is dropped |
 | `facts` | `{ value, label }[]` (1–4 recommended) | Non-empty. Bar under the hero |
 | `problems` | Heading block + `labels?: { before, after }`, `items: { before, after }[]` | `items` non-empty. Labels default to "Today" / "With Exprovia" |
 | `useCases` | Heading block + `items: { icon, title, description, examples?: string[] }[]` | `items` non-empty |

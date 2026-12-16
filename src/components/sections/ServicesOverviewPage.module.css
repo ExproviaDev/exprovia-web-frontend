@@ -148,17 +148,17 @@
 .category:focus-within {
   border-color: var(--tc);
 }
+/* the dashboard picture fills the top of the card, edge to edge, in the
+   16:9 shape it is uploaded in */
 .categoryVisual {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-bottom: 1px solid var(--line);
-  /* a light wash of the card tone behind the dashboard picture */
   background: var(--tt, var(--palette-shade-e9e4f5));
 }
 .categoryImage {
-  object-fit: contain;
-  padding: var(--space-20);
+  object-fit: cover;
 }
 .categoryBody {
   display: flex;

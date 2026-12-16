@@ -53,17 +53,20 @@ export function ServiceCategoryOthers({
                 data-reveal="fade"
               >
                 <div className={styles.media} aria-hidden="true">
-                  {other.imageUrl && (
+                  {/* the picture, or the icon when there is none, so the
+                      icon never covers words on the picture */}
+                  {other.imageUrl ? (
                     <ContentImage
                       src={other.imageUrl}
                       sizes="(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 30vw"
                       maxWidth={900}
                       className={styles.image}
                     />
+                  ) : (
+                    <span className={styles.icon}>
+                      <ServiceIcon name={other.icon} size={20} />
+                    </span>
                   )}
-                  <span className={styles.icon}>
-                    <ServiceIcon name={other.icon} size={20} />
-                  </span>
                   <span className={styles.count}>
                     {plural(other.services.length, "service")}
                   </span>

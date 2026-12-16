@@ -42,6 +42,9 @@ export const hrefSchema = text.regex(
 
 const link = z.object({ label: text, href: hrefSchema })
 
+/** An absolute HTTPS URL, such as a Cloudinary image or video. */
+const httpsUrl = text.regex(/^https:\/\/\S+$/, "Expected an HTTPS URL")
+
 /**
  * An icon: a react-icons/lu (5.7.0) export name such as "LuShoppingCart".
  * Legacy names such as "cart" still parse. Any other name fails, so the
@@ -111,6 +114,17 @@ const hero = z.object({
       alt: z.preprocess((value) => value ?? "", z.string().trim()),
     }),
   ).catch(undefined),
+  /**
+   * The hero media chosen in the dashboard: a picture or a video, each with
+   * its alt text. The backend always sends all five, null when unset; a
+   * malformed value is dropped, so the page still renders.
+   */
+  imageUrl: optional(httpsUrl).catch(undefined),
+  imageAlt: optional(text).catch(undefined),
+  videoUrl: optional(httpsUrl).catch(undefined),
+  videoAlt: optional(text).catch(undefined),
+  /** Picture shown until the video plays; may be missing. */
+  videoPoster: optional(httpsUrl).catch(undefined),
 })
 
 const fact = z.object({ value: text, label: text })

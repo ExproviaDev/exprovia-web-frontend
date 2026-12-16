@@ -98,6 +98,50 @@ function caseStudyCards() {
   return [...saved, ...extra]
 }
 
+/**
+ * Services whose saved page is the AI Chatbots one with a dashboard picture
+ * or video in its hero, as the backend sends them: all five media keys, the
+ * unset ones null. The links are HTTPS (the browser requests them, so tests
+ * answer those requests); they skip the photo swap in fixture().
+ */
+const heroMedia = {
+  "ai-automation": {
+    name: "AI Automation",
+    hero: {
+      imageUrl: null,
+      imageAlt: null,
+      videoUrl: "https://res.cloudinary.com/fixture/video/upload/v1/hero.mp4",
+      videoAlt: "An automation moving a request between tools",
+      videoPoster:
+        "https://res.cloudinary.com/fixture/image/upload/v1/hero-poster.jpg",
+    },
+  },
+  "fixture-service-1": {
+    name: "Fixture service 1",
+    hero: {
+      imageUrl: "https://res.cloudinary.com/fixture/image/upload/v1/hero.jpg",
+      imageAlt: "A team reviewing an automation dashboard",
+      videoUrl: null,
+      videoAlt: null,
+      videoPoster: null,
+    },
+  },
+}
+
+/** GET /service-pages/{slug}: the saved page, or one with hero media. */
+function servicePage(slug) {
+  const media = heroMedia[slug]
+  if (!media) return fixture(`service-pages.${slug}`)
+  const page = fixture("service-pages.ai-chatbots")
+  return {
+    ...page,
+    slug,
+    name: media.name,
+    title: media.name,
+    hero: { ...page.hero, ...media.hero },
+  }
+}
+
 /** The category whose page has more than one page of services. */
 const PAGED_CATEGORY = "ai-strategy-ops"
 
@@ -241,10 +285,7 @@ const routes = [
     },
   ],
   [/^\/service-pages$/, () => fixture("service-pages.all")],
-  [
-    /^\/service-pages\/([a-z0-9-]+)$/,
-    ([, slug]) => fixture(`service-pages.${slug}`),
-  ],
+  [/^\/service-pages\/([a-z0-9-]+)$/, ([, slug]) => servicePage(slug)],
   [/^\/reviews$/, (_, url) => paginate(fixture("reviews.all"), url)],
   // The dashboard's homepage picks: here, the first six.
   [/^\/reviews\/featured$/, () => fixture("reviews.all").slice(0, 6)],

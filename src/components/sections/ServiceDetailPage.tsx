@@ -1,6 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { Fragment, type CSSProperties, type ReactNode } from "react"
+import { preload } from "react-dom"
 import { pages } from "@/config/routes"
 import { site } from "@/config/site"
 import { JsonLd } from "@/components/ui/JsonLd"
@@ -13,6 +14,8 @@ import type { IntegrationItem, ServiceDetail } from "@/types/api.types"
 import { isRemote, sizedImage } from "@/utils/image"
 import { ServiceExtraSection } from "./ServiceExtraSection"
 import { ContentImage } from "@/components/ui/ContentImage"
+import { HeroVideo } from "@/components/ui/HeroVideo"
+import { MediaFrame } from "@/components/ui/MediaFrame"
 import {
   Arrow,
   Check,
@@ -136,31 +139,46 @@ export function ServiceDetailPage({
   } = service
   const navigation = navigationFor(service)
   const primary = hero.primary ?? cta
-  // Beside the hero copy: the page's own picture, else its chat demo, else
-  // its category's picture.
-  const heroAside = hero.image ? (
-    <figure className={styles.heroImage}>
+  // Beside the hero copy: the page's own video or picture, else its chat
+  // demo, else its category's picture. `image` is the older picture field.
+  // Each frame takes the shape of its picture (a video, of its poster).
+  const heroPicture = hero.imageUrl
+    ? { src: hero.imageUrl, alt: hero.imageAlt ?? hero.heading }
+    : hero.image
+  const heroPoster = hero.videoPoster && sizedImage(hero.videoPoster, 1300)
+  // The poster is the first thing painted in the hero; fetch it early.
+  if (hero.videoUrl && heroPoster) preload(heroPoster, { as: "image" })
+  const heroAside = hero.videoUrl ? (
+    <MediaFrame className={styles.heroImage} shapeOf={hero.videoPoster}>
+      <HeroVideo
+        src={hero.videoUrl}
+        poster={heroPoster}
+        label={hero.videoAlt ?? hero.heading}
+      />
+    </MediaFrame>
+  ) : heroPicture ? (
+    <MediaFrame className={styles.heroImage} shapeOf={heroPicture.src}>
       <Image
         fill
         preload
         sizes="(max-width: 1100px) 92vw, 560px"
-        src={sizedImage(hero.image.src, 1300)}
-        alt={hero.image.alt}
-        unoptimized={isRemote(hero.image.src)}
+        src={sizedImage(heroPicture.src, 1300)}
+        alt={heroPicture.alt}
+        unoptimized={isRemote(heroPicture.src)}
       />
-    </figure>
+    </MediaFrame>
   ) : (
     (demo ??
     (categoryImage && (
-      <div className={cn("glass", styles.heroVisual)}>
+      <MediaFrame className={styles.heroVisual} shapeOf={categoryImage}>
         <ContentImage
-          className={styles.heroImage}
+          className={styles.heroVisualImage}
           src={categoryImage}
           sizes="(max-width: 1100px) 92vw, 560px"
           maxWidth={1300}
           preload
         />
-      </div>
+      </MediaFrame>
     )))
   )
 

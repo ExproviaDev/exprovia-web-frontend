@@ -34,7 +34,6 @@ export function ServicesGrid({ services }: { services: FeaturedService[] }) {
               {service.imageUrl && (
                 <div className={"media"}>
                   <ContentImage
-                    className={"art"}
                     src={service.imageUrl}
                     sizes="(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 30vw"
                     maxWidth={800}
