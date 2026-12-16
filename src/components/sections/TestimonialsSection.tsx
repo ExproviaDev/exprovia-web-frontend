@@ -20,11 +20,11 @@ export async function TestimonialsSection() {
         <div className={"sh"} data-reveal="rise">
           <div>
             <span className={"kick"}>{"Client reviews"}</span>
-            <h2 id={"h-rev"}>{"What clients say"}</h2>
+            <h2 id={"h-rev"}>{"Trusted by clients worldwide"}</h2>
           </div>
           {summary && (
             <p className={"lede"}>
-              {`${summary.average} average across ${summary.count} review${summary.count === "1" ? "" : "s"}.`}
+              {`A ${summary.average} average rating across ${summary.count} verified review${summary.count === "1" ? "" : "s"}.`}
             </p>
           )}
         </div>

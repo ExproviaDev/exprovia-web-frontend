@@ -17,6 +17,9 @@ export const anchors = {
 export const paths = {
   services: "/services",
   company: "/company",
+  careers: "/careers",
+  /** A job's page, under /careers. */
+  job: (slug: string) => `/careers/${slug}`,
   insights: "/insights",
   insight: (slug: string) => `/insights/${slug}`,
   caseStudies: "/case-studies",
@@ -39,6 +42,7 @@ export const paths = {
 export const pages = {
   services: paths.services,
   company: paths.company,
+  careers: paths.careers,
   insights: paths.insights,
   caseStudies: paths.caseStudies,
   solutions: paths.solutions,

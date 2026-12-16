@@ -38,6 +38,7 @@ export function BusinessGoalsSection({
                   <ContentImage
                     src={imageUrl}
                     sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
+                    maxWidth={800}
                   />
                 </div>
               )}

@@ -5,6 +5,7 @@ import type { CaseStudySummary, CursorPage } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import styles from "./CaseStudiesPage.module.css"
 import shared from "./WorkPage.module.css"
+import { StatTiles } from "@/components/ui/StatTiles"
 
 function Arrow() {
   return (
@@ -29,51 +30,51 @@ const tones = ["p", "s", "t"] as const
 /** How every case study is structured, in reading order. */
 const storyPhases = [
   {
-    title: "Discovery & requirements",
-    text: "The business problem, the people affected and what the system had to do.",
+    title: "Discovery and requirements",
+    text: "The business problem, the people affected and what the system needed to achieve.",
   },
   {
-    title: "Strategy & planning",
-    text: "Constraints, risks and the success criteria agreed before any build.",
+    title: "Strategy and planning",
+    text: "The constraints, risks and success criteria agreed before any build began.",
   },
   {
-    title: "Design & development",
-    text: "Architecture, stack choices, UX decisions and how the work was delivered.",
+    title: "Design and development",
+    text: "The architecture, technology choices, user experience decisions and how the work was delivered.",
   },
   {
-    title: "Quality & deployment",
-    text: "Security, testing, performance and the path to a controlled rollout.",
+    title: "Quality and deployment",
+    text: "Security, testing, performance and the path to a controlled launch.",
   },
   {
-    title: "Delivery & impact",
-    text: "The finished product and the measured results against the baseline.",
+    title: "Delivery and impact",
+    text: "The finished product and the measured results compared with the original baseline.",
   },
   {
-    title: "Lessons & roadmap",
+    title: "Lessons and roadmap",
     text: "What we learned and where the product goes next.",
   },
 ] as const
 
-/** What readers get from the library as a whole, shown in the hero. */
+/** The hero card: four of the six phases, in reading order. */
 const storyPillars = [
   {
-    title: "Challenge",
-    text: "The business problem and why it mattered",
+    title: "Discovery and requirements",
+    text: "The business problem and the people affected",
     icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-4a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0-4a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z",
   },
   {
-    title: "Approach",
-    text: "The decisions, trade-offs and plan",
+    title: "Strategy and planning",
+    text: "Constraints, risks and success criteria",
     icon: "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14",
   },
   {
-    title: "Build",
-    text: "Architecture, stack and delivery",
+    title: "Design and development",
+    text: "Architecture, technology and delivery",
     icon: "m8 8-4 4 4 4m8-8 4 4-4 4m-5 3 2-14",
   },
   {
-    title: "Results",
-    text: "Outcomes measured against a baseline",
+    title: "Delivery and impact",
+    text: "The results against the baseline",
     icon: "m3 17 6-6 4 4 8-8m0 0h-5m5 0v5",
   },
 ] as const
@@ -108,13 +109,13 @@ function StoryVisual() {
             <i />
             <i />
           </span>
-          <span>Case study · anatomy</span>
+          <span>Inside a blueprint</span>
         </div>
         <div className={styles.panelHead}>
           <span>Inside every story</span>
           <b>From problem to proof.</b>
         </div>
-        <ol className={styles.track} aria-label="What every case study covers">
+        <ol className={styles.track} aria-label="What every blueprint covers">
           {storyPillars.map(({ title, text, icon }, index) => (
             <li key={title}>
               <span className={styles.trackIcon}>
@@ -150,8 +151,8 @@ function StoryVisual() {
           <Icon path={storyPillars[3].icon} />
         </span>
         <span>
-          <b>Measured</b>
-          <small>against a baseline</small>
+          <b>Six phases</b>
+          <small>in every story</small>
         </span>
       </div>
     </div>
@@ -189,38 +190,44 @@ export function CaseStudiesPage({
           </nav>
           <div className={shared.heroGrid}>
             <div className={shared.heroCopy}>
-              <span className="kick">Case studies · projects in practice</span>
+              <span className="kick">
+                Solution blueprints, projects in practice
+              </span>
               <h1 id="case-studies-title">
                 Real challenges.
                 <br />
                 <span>Thoughtful solutions.</span>
               </h1>
               <p>
-                Go behind the build. Each story follows a project from the first
-                problem statement to architecture, delivery and the numbers we
-                measured at the end.
+                Go behind the build. Each blueprint follows a common business
+                problem from the first question through architecture and
+                delivery to the results it is designed to achieve.
               </p>
-              <dl className={shared.heroStats}>
-                <div>
-                  <dt>{studies.length}</dt>
-                  <dd>
-                    {studies.length === 1
-                      ? "published case study"
-                      : "published case studies"}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{resultCount}</dt>
-                  <dd>measured results</dd>
-                </div>
-                <div>
-                  <dt>{storyPhases.length}</dt>
-                  <dd>phases in every story</dd>
-                </div>
-              </dl>
+              <StatTiles
+                items={[
+                  {
+                    value: studies.length,
+                    label:
+                      studies.length === 1
+                        ? "published blueprint"
+                        : "published blueprints",
+                    icon: "LuBriefcaseBusiness",
+                  },
+                  {
+                    value: resultCount,
+                    label: "target outcomes",
+                    icon: "LuChartNoAxesColumnIncreasing",
+                  },
+                  {
+                    value: storyPhases.length,
+                    label: "phases in every blueprint",
+                    icon: "LuLayers",
+                  },
+                ]}
+              />
               <div className={shared.actions}>
                 <a className="btn pri lg" href="#case-studies">
-                  Browse case studies <Arrow />
+                  Browse blueprints <Arrow />
                 </a>
                 <Link className="btn ghost lg" href={anchors.contact}>
                   Start a project
@@ -241,19 +248,20 @@ export function CaseStudiesPage({
         <div className="wrap">
           <div className="sh" data-reveal="rise">
             <div>
-              <span className="kick">The project library</span>
-              <h2 id="all-case-studies-title">Browse all case studies.</h2>
+              <span className="kick">The blueprint library</span>
+              <h2 id="all-case-studies-title">Browse all blueprints.</h2>
             </div>
             <p className="lede">
-              Open a story to see the goals, the engineering decisions and the
-              results.
+              Open any blueprint to see the goals, the engineering decisions and
+              the results it is designed to deliver.
             </p>
           </div>
           {firstPage.items.length > 0 ? (
             <CaseStudyList initial={firstPage} total={studies.length} />
           ) : (
             <p className={styles.empty}>
-              No case studies have been published yet. Please check back soon.
+              New blueprints and client case studies are on the way. Book a call
+              and we will walk you through relevant projects.
             </p>
           )}
         </div>
@@ -267,12 +275,12 @@ export function CaseStudiesPage({
         <div className="wrap">
           <div className="sh" data-reveal="rise">
             <div>
-              <span className="kick">Inside every story</span>
+              <span className="kick">Inside every blueprint</span>
               <h2 id="anatomy-title">From first question to roadmap.</h2>
             </div>
             <p className="lede">
-              Every case study is written in the same six phases, so you can see
-              how we think, not only what we shipped.
+              Every blueprint and case study follows the same six phases, so you
+              can see how we think, not only what we shipped.
             </p>
           </div>
           <ol className={styles.phases} data-reveal-group>

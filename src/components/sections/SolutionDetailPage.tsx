@@ -11,7 +11,7 @@ import type {
   SolutionPageSummary,
 } from "@/schemas/solutionPage.schema"
 import { cn } from "@/utils/cn"
-import { isRemote } from "@/utils/image"
+import { isRemote, sizedImage } from "@/utils/image"
 import {
   Arrow,
   Check,
@@ -378,7 +378,7 @@ export function SolutionDetailPage({
                   {testimonial.avatar ? (
                     <Image
                       className={styles.avatar}
-                      src={testimonial.avatar.src}
+                      src={sizedImage(testimonial.avatar.src, 160)}
                       alt={testimonial.avatar.alt}
                       width={52}
                       height={52}

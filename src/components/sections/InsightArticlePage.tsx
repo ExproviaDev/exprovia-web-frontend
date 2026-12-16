@@ -2,7 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { anchors, pages } from "@/config/routes"
 import { InlineText } from "@/components/ui/InlineText"
-import { isRemote } from "@/utils/image"
+import { isRemote, sizedImage } from "@/utils/image"
 import type { Insight, InsightBlock } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import { InsightCard } from "./InsightCard"
@@ -49,7 +49,11 @@ function Block({ block }: { block: InsightBlock }) {
       return (
         <figure className={styles.bodyImage}>
           {/* eslint-disable-next-line @next/next/no-img-element -- dashboard pictures come from Cloudinary at any size */}
-          <img src={block.src} alt={block.alt} loading="lazy" />
+          <img
+            src={sizedImage(block.src, 1400)}
+            alt={block.alt}
+            loading="lazy"
+          />
           {block.caption && <figcaption>{block.caption}</figcaption>}
         </figure>
       )
@@ -188,7 +192,7 @@ export function InsightArticlePage({
                 height={900}
                 preload
                 sizes="(max-width: 1240px) 92vw, 1160px"
-                src={insight.cover.src}
+                src={sizedImage(insight.cover.src, 2400)}
                 unoptimized={isRemote(insight.cover.src)}
                 alt={insight.cover.alt}
               />

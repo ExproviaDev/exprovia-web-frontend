@@ -34,6 +34,23 @@
   font-weight: 600;
 }
 
+/* Where the company is, under the hero figures. */
+.heroFact {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  max-width: 560px;
+  margin: var(--space-14) 0 0;
+  color: var(--mut);
+  font-size: var(--text-size-14);
+  line-height: 1.5;
+}
+.heroFact svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--P);
+}
+
 /* ───────── mission ───────── */
 .mission {
   /* clip, not hidden: the sticky text below needs no scroll container here */
@@ -60,6 +77,19 @@
   max-width: 58ch;
   color: var(--mut);
   font-size: var(--text-size-17);
+}
+.missionCopy .missionLink a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--P);
+  font-size: var(--text-size-16);
+  font-weight: 600;
+}
+.missionLink a:focus-visible,
+.missionLink a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .capabilities {
   padding: clamp(var(--space-20), 2.6vw, var(--space-28));
@@ -252,27 +282,46 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-/* Client names as a logo wall: equal tiles in a grid. */
-.clientWall {
+/* The head office and the engineering hub, side by side. */
+.hubs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-10);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.clientWall li {
-  display: grid;
-  place-items: center;
-  min-height: 64px;
+.hubs li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
   padding: var(--space-14) var(--space-16);
   border: 1px solid var(--palette-white-opacity-10);
   border-radius: var(--radius-16);
   background: var(--palette-white-opacity-6);
-  font: 600 var(--text-size-17) / 1.3 var(--fd);
-  letter-spacing: -0.01em;
-  text-align: center;
-  opacity: 0.9;
+}
+.hubs li > span:last-child {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.hubs b {
+  font: 600 var(--text-size-16) / 1.3 var(--fd);
+}
+.hubs small {
+  color: var(--palette-shade-c9c3e3);
+  font-size: var(--text-size-13);
+  line-height: 1.45;
+}
+.hubIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-14);
+  background: var(--palette-white-opacity-10);
+  color: var(--palette-shade-9cf0c8);
 }
 .trustCountries {
   grid-template-columns: auto minmax(0, 1fr);
@@ -324,27 +373,6 @@
   text-underline-offset: 4px;
 }
 
-/* ───────── selected work ───────── */
-.work {
-  background: var(--palette-shade-f8f4ff);
-}
-.sectionLink {
-  margin-top: clamp(var(--space-24), 3vw, var(--space-36));
-  text-align: center;
-}
-.sectionLink a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-6);
-  color: var(--P);
-  font-weight: 600;
-}
-.sectionLink a:focus-visible,
-.sectionLink a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 /* ───────── security ───────── */
 .security {
   background: var(--palette-white);
@@ -390,6 +418,12 @@
 .protections > li > span:last-child {
   display: grid;
   gap: var(--space-6);
+}
+/* An odd card out spans the row, icon beside the text. */
+.protections > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
 }
 .protections b {
   font-size: var(--text-size-17);
@@ -496,8 +530,8 @@
   }
 }
 @media (max-width: 760px) {
-  .clientWall {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .hubs {
+    grid-template-columns: 1fr;
   }
 }
 @media (max-width: 560px) {

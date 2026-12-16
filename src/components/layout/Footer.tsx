@@ -54,10 +54,10 @@ export function Footer({
         <div className={styles.cta} data-reveal="rise">
           <div>
             <p className={styles.eyebrow}>Let&apos;s build together</p>
-            <h2>Have an idea worth automating?</h2>
+            <h2>Ready to build smarter software for your business?</h2>
             <p className={styles.lead}>
-              Tell us where your team loses time. We reply within one business
-              day with practical next steps, whether you hire us or not.
+              Share your goals with us. Within one business day, we will reply
+              with practical recommendations and a clear next step.
             </p>
           </div>
           {footer && (
@@ -87,8 +87,9 @@ export function Footer({
               />
             </ScrollTopLink>
             <p>
-              We design, build and run AI agents, automations and software that
-              do real work for growing businesses.
+              {site.name} is an AI software development company building AI
+              agents, business automation, websites and mobile apps for growing
+              businesses worldwide.
             </p>
             <ul className={styles.contact}>
               {footer?.contacts.map(({ href, label, detail, kind }) => (
@@ -136,6 +137,21 @@ export function Footer({
                       {site.address.city}, {site.address.region}{" "}
                       {site.address.postalCode}
                     </small>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.engineeringHub.full)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className={styles.icon} aria-hidden="true">
+                    <Icon d="M4 21V9l8-5 8 5v12M9 21v-6h6v6" />
+                  </span>
+                  <span>
+                    <b>Engineering hub</b>
+                    <small>{site.engineeringHub.full}</small>
                   </span>
                 </a>
               </li>

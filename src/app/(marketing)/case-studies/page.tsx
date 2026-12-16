@@ -7,24 +7,26 @@ import { getCaseStudies, getCaseStudiesPage } from "@/services/contentService"
 import { breadcrumbJsonLd } from "@/utils/jsonLd"
 
 const description =
-  "Explore Exprovia case studies to see the challenges, solutions and outcomes behind our AI, software and automation projects."
+  "Solution blueprints and case studies for AI agents, automation, websites and mobile apps by Exprovia, from the first problem statement to the target results."
+/** The share title. */
+const shareTitle = `${site.name} case studies | From problem to proof`
 
 export const metadata: Metadata = {
-  title: "Case Studies: AI, Software & Automation Projects",
+  title: { absolute: `AI Solution Blueprints and Case Studies | ${site.name}` },
   description,
   alternates: site.url
     ? { canonical: new URL(pages.caseStudies, site.url).href }
     : undefined,
   openGraph: {
     type: "website",
-    title: `Case Studies | ${site.name}`,
+    title: shareTitle,
     description,
     url: site.url ? new URL(pages.caseStudies, site.url).href : undefined,
     siteName: site.name,
   },
   twitter: {
     card: "summary",
-    title: `Case Studies | ${site.name}`,
+    title: shareTitle,
     description,
   },
 }

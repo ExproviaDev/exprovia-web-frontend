@@ -3,7 +3,7 @@
 import Image from "next/image"
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import type { CaseStudy } from "@/schemas/caseStudyPage.schema"
-import { isRemote } from "@/utils/image"
+import { isRemote, sizedImage } from "@/utils/image"
 import legacy from "../CaseStudyPage.module.css"
 import styles from "./ProductShowcase.module.css"
 
@@ -149,7 +149,7 @@ export function ProductShowcase({
               aria-hidden={index !== active || undefined}
             >
               <Image
-                src={src}
+                src={sizedImage(src, 1600)}
                 alt={alt}
                 fill
                 sizes="(max-width: 900px) 92vw, 62vw"

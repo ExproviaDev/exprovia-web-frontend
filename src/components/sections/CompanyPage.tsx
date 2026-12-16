@@ -1,6 +1,5 @@
 import Image from "next/image"
 import Link from "next/link"
-import { CaseStudyCard } from "@/components/sections/CaseStudyCard"
 import { TechnologyStackSection } from "@/components/sections/TechnologyStackSection"
 import { TestimonialsSection } from "@/components/sections/TestimonialsSection"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
@@ -13,15 +12,11 @@ import {
   dataProtections,
   engagementModels,
 } from "@/content/company"
-import type {
-  CaseStudySummary,
-  ReviewSummary,
-  ServicePillar,
-} from "@/types/api.types"
+import type { ReviewSummary, ServicePillar } from "@/types/api.types"
 import { cn } from "@/utils/cn"
-import caseStyles from "./CaseStudiesPage.module.css"
 import styles from "./CompanyPage.module.css"
 import shared from "./WorkPage.module.css"
+import { StatTiles } from "@/components/ui/StatTiles"
 
 function Arrow() {
   return (
@@ -41,26 +36,28 @@ function Arrow() {
   )
 }
 
-/** Case studies on /company: client work before demonstration projects. */
-const SELECTED_WORK = 3
+/** Where the company works: shown on /company. */
+const hubs = [
+  {
+    label: "Head office",
+    place: `${site.legalName}, ${site.address.full}, United States`,
+    icon: "LuBuilding2",
+  },
+  {
+    label: "Engineering hub",
+    place: site.engineeringHub.full,
+    icon: "LuCpu",
+  },
+] as const
 
 export function CompanyPage({
   pillars,
-  clients,
   summary,
-  studies,
 }: {
   pillars: readonly ServicePillar[]
-  clients: readonly string[]
   /** GET /reviews/summary; null leaves the review figures out. */
   summary: ReviewSummary | null
-  /** Published case studies; none leaves the section out. */
-  studies: readonly CaseStudySummary[]
 }) {
-  const work = [...studies]
-    .sort((a, b) => Number(Boolean(a.demo)) - Number(Boolean(b.demo)))
-    .slice(0, SELECTED_WORK)
-
   return (
     <main id="main" tabIndex={-1} className={shared.page}>
       <section className={shared.hero} aria-labelledby="company-title">
@@ -87,28 +84,42 @@ export function CompanyPage({
                 <span>real work.</span>
               </h1>
               <p>
-                Exprovia is an AI software development team. We design, build
-                and run AI agents, automation and software that take routine
-                work off growing businesses, and we stay to keep it working.
+                Exprovia is an AI software development company. We design, build
+                and support AI agents, business automation, websites and mobile
+                apps that take routine work off growing businesses, and we stay
+                on to keep them running well.
               </p>
-              <dl className={shared.heroStats}>
-                {summary && (
-                  <>
-                    <div>
-                      <dt>{summary.count}</dt>
-                      <dd>client review{summary.count === "1" ? "" : "s"}</dd>
-                    </div>
-                    <div>
-                      <dt>{summary.average}★</dt>
-                      <dd>average rating</dd>
-                    </div>
-                  </>
-                )}
-                <div>
-                  <dt>{clientCountries.length}</dt>
-                  <dd>countries served</dd>
-                </div>
-              </dl>
+              <StatTiles
+                items={[
+                  ...(summary
+                    ? [
+                        {
+                          value: summary.count,
+                          label: `client review${summary.count === "1" ? "" : "s"}`,
+                          icon: "LuMessageSquareQuote",
+                          tone: "p" as const,
+                        },
+                        {
+                          value: `${summary.average}★`,
+                          label: "average rating",
+                          icon: "LuStar",
+                          tone: "s" as const,
+                        },
+                      ]
+                    : []),
+                  {
+                    value: clientCountries.length,
+                    label: "countries served",
+                    icon: "LuGlobe",
+                    tone: "t",
+                  },
+                ]}
+              />
+              <p className={styles.heroFact}>
+                <ServiceIcon name="LuMapPin" size={16} />
+                Head office in Austin, Texas. Engineering hub in Rajshahi,
+                Bangladesh.
+              </p>
               <div className={shared.actions}>
                 <Link className="btn pri lg" href={anchors.contact}>
                   Work with us <Arrow />
@@ -127,9 +138,9 @@ export function CompanyPage({
                 alt="Three people working on laptops around a shared table"
               />
               <figcaption className={cn("ov glass", styles.heroCaption)}>
-                <b>Human in the loop, on every project</b>
+                <b>A person stays in charge on every project</b>
                 <span>
-                  AI handles the routine work. People approve what matters.
+                  AI handles the routine work. Your team approves what matters.
                 </span>
               </figcaption>
               <span className={cn("glass", styles.heroBadge)}>
@@ -154,14 +165,25 @@ export function CompanyPage({
                 AI demos are easy. Systems your business can run on are not.
               </h2>
               <p>
-                Most teams have already seen what AI can do in a demo. The hard
-                part is making it reliable inside real work: connected to your
-                tools, safe with your data, and still useful six months later.
+                Most business leaders have already seen what AI can do in a
+                demo. The real challenge is making it reliable inside daily
+                operations, connected to your tools, safe with your data and
+                still delivering value six months after launch.
               </p>
               <p>
-                That is the part we focus on. We start with the business
+                That is where Exprovia focuses. We start with the business
                 problem, design the system around the people who will use it,
-                and measure the result against how the work was done before.
+                and measure every result against how the work was done before.
+              </p>
+              <p>
+                {site.legalName} gives growing businesses one dependable partner
+                for AI, web and mobile development, with clients across the UK,
+                USA, Germany, Australia and Canada.
+              </p>
+              <p className={styles.missionLink}>
+                <Link href={pages.services}>
+                  See everything we build <Arrow />
+                </Link>
               </p>
             </div>
             <div className={styles.capabilities} data-reveal="fade">
@@ -203,8 +225,8 @@ export function CompanyPage({
               <h2 id="principles-title">How we build, every time.</h2>
             </div>
             <p className="lede">
-              Six principles that shape every project, from a 10-day sprint to a
-              dedicated team.
+              Six principles guide every engagement, from a 10 day Discovery
+              Sprint to a full time dedicated team.
             </p>
           </div>
           <ul className={cn("g3", styles.principleList)} data-reveal-group>
@@ -234,16 +256,18 @@ export function CompanyPage({
           <div className={styles.trustPanel} data-reveal="fade">
             <div className={styles.trustHead}>
               <div className={styles.trustCopy}>
-                <span className={shared.measureEyebrow}>
-                  Where our clients are
-                </span>
+                <span className={shared.measureEyebrow}>Where we work</span>
                 <h2 id="clients-title">
-                  Trusted by businesses in {clientCountries.length} countries.
+                  One team, two hubs, clients in {clientCountries.length}{" "}
+                  countries.
                 </h2>
                 <p>
-                  We work remotely with teams of every size, with clear
-                  communication, overlap with your working hours and one point
-                  of contact from kickoff to launch.
+                  {site.legalName} is registered in Austin, Texas, where our
+                  head office is based. Our engineers, designers and AI
+                  specialists work from our engineering hub at Rajshahi Hi-Tech
+                  Park in Bangladesh. Our hours overlap with the UK, Europe,
+                  North America and Australia, and every client has one
+                  dedicated point of contact.
                 </p>
               </div>
               <dl className={styles.trustStats}>
@@ -268,18 +292,22 @@ export function CompanyPage({
                 </div>
               </dl>
             </div>
-            {clients.length > 0 && (
-              <div className={styles.trustRow}>
-                <p className={styles.clientLabel}>
-                  Some of the teams we work with
-                </p>
-                <ul className={styles.clientWall}>
-                  {clients.map((name) => (
-                    <li key={name}>{name}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            <div className={styles.trustRow}>
+              <p className={styles.clientLabel}>Our locations</p>
+              <ul className={styles.hubs}>
+                {hubs.map(({ label, place, icon }) => (
+                  <li key={label}>
+                    <span className={styles.hubIcon}>
+                      <ServiceIcon name={icon} size={20} />
+                    </span>
+                    <span>
+                      <b>{label}</b>
+                      <small>{place}</small>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
             <div className={cn(styles.trustRow, styles.trustCountries)}>
               <p className={styles.clientLabel}>Clients in</p>
               <ul className={styles.countries} aria-label="Client countries">
@@ -295,39 +323,6 @@ export function CompanyPage({
         </div>
       </section>
 
-      {work.length > 0 && (
-        <section
-          className={cn("sec", styles.work)}
-          id="selected-work"
-          aria-labelledby="work-title"
-        >
-          <div className="wrap">
-            <div className="sh" data-reveal="rise">
-              <div>
-                <span className="kick">Selected work</span>
-                <h2 id="work-title">See what we have built.</h2>
-              </div>
-              <p className="lede">
-                Each case study shows the problem, what we built and what
-                changed for the client.
-              </p>
-            </div>
-            <ul className={caseStyles.grid} data-reveal-group>
-              {work.map((study, index) => (
-                <li key={study.slug}>
-                  <CaseStudyCard study={study} index={index} />
-                </li>
-              ))}
-            </ul>
-            <p className={styles.sectionLink}>
-              <Link href={pages.caseStudies}>
-                See all case studies <Arrow />
-              </Link>
-            </p>
-          </div>
-        </section>
-      )}
-
       <section
         className={cn("sec", styles.security)}
         id="security"
@@ -336,14 +331,11 @@ export function CompanyPage({
         <div className="wrap">
           <div className={styles.securityGrid}>
             <div className={styles.securityCopy} data-reveal="rise">
-              <span className="kick">Security and your data</span>
-              <h2 id="security-title">
-                Your data stays safe, and stays yours.
-              </h2>
+              <span className="kick">Security and ownership</span>
+              <h2 id="security-title">Your code, your data, your accounts.</h2>
               <p>
-                AI systems work with your customers, orders and documents. We
-                protect that data while we build, and you own the code, the data
-                and the accounts when the project ends.
+                Every project ends with you owning everything we built for you.
+                This is how we protect it along the way.
               </p>
             </div>
             <ul className={styles.protections} data-reveal-group>
@@ -412,15 +404,18 @@ export function CompanyPage({
         <div className="wrap">
           <div className={styles.contactCard} data-reveal="fade">
             <div className={styles.contactCopy}>
-              <span className="kick">Get in touch</span>
-              <h2 id="contact-title">Let’s talk about your project.</h2>
+              <span className="kick">Work with us</span>
+              <h2 id="contact-title">
+                Looking for a long term technology partner?
+              </h2>
               <p>
-                Tell us what takes your team the most time. Book a free
-                consultation, or ask our AI agent first.
+                Tell us about your business and goals. Within one business day,
+                we will reply with practical recommendations and a clear next
+                step.
               </p>
               <div className={shared.actions}>
                 <Link className="btn pri lg" href={anchors.contact}>
-                  Book a free consultation <Arrow />
+                  Book a consultation <Arrow />
                 </Link>
                 <ChatLink className="btn ghost lg">Talk to our AI</ChatLink>
               </div>

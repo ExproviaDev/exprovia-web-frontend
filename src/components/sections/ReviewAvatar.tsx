@@ -1,6 +1,6 @@
 import Image from "next/image"
 import type { Review } from "@/types/api.types"
-import { isRemote } from "@/utils/image"
+import { isRemote, sizedImage } from "@/utils/image"
 
 /**
  * A reviewer's round avatar: their photo or logo when the review has one,
@@ -16,7 +16,7 @@ export function ReviewAvatar({
     <span className={`av c-${review.tone}`}>
       {review.avatarUrl ? (
         <Image
-          src={review.avatarUrl}
+          src={sizedImage(review.avatarUrl, 160)}
           alt=""
           width={96}
           height={96}

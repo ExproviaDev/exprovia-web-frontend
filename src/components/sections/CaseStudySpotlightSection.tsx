@@ -14,9 +14,9 @@ export function CaseStudySpotlightSection() {
       <div className={"wrap"}>
         <div className={"sh"} data-reveal="rise">
           <div>
-            <span className={"kick"}>{"Case study spotlight"}</span>
+            <span className={"kick"}>{"Solution spotlight"}</span>
             <h2 id={"h-spot"}>
-              {"How Workwise replaced spreadsheets with an AI-ready HR system"}
+              {"How one AI enabled HR platform replaces five spreadsheets"}
             </h2>
           </div>
         </div>
@@ -64,17 +64,20 @@ export function CaseStudySpotlightSection() {
             </div>
           </div>
           <div className={"spot-t"} data-reveal="rise">
-            <h3>{"Workwise HR & workforce platform"}</h3>
+            <div className={"spot-h"}>
+              <span className={"pill c-p"}>{"Demonstration project"}</span>
+              <h3>{"HR and workforce management platform"}</h3>
+            </div>
             <div className={"blk glass"}>
               <h4>{"The challenge"}</h4>
               <p>
                 {
-                  "Attendance, leave and payroll lived in five separate spreadsheets. Every leave request and overtime claim went through email, and payroll took three full days of checking each month."
+                  "Attendance, leave and payroll were managed across five separate spreadsheets. Leave requests and overtime claims moved through email, and payroll required three full days of checks every month."
                 }
               </p>
             </div>
             <div className={"blk glass"}>
-              <h4>{"Our solution"}</h4>
+              <h4>{"The solution"}</h4>
               <p>
                 {
                   "One web platform for HR, managers and staff, with automated approval flows, live attendance tracking and an AI assistant that answers policy questions in plain language."
@@ -84,19 +87,19 @@ export function CaseStudySpotlightSection() {
             <div className={"res"}>
               <div className={"glass c-p"}>
                 <b>{"80%"}</b>
-                <span>{"less manual data entry"}</span>
+                <span>{"reduction in manual data entry"}</span>
               </div>
               <div className={"glass c-s"}>
                 <b>{"4 hrs"}</b>
-                <span>{"payroll prep, down from 3 days"}</span>
+                <span>{"payroll preparation, down from 3 days"}</span>
               </div>
               <div className={"glass c-t"}>
                 <b>{"100%"}</b>
-                <span>{"approvals tracked"}</span>
+                <span>{"of approvals tracked with an audit trail"}</span>
               </div>
             </div>
             <Link className={"btn pri"} href={pages.caseStudies}>
-              {"Browse case studies"}
+              {"Explore the blueprints"}
             </Link>
           </div>
         </div>

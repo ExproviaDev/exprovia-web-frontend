@@ -3,7 +3,7 @@ import Link from "next/link"
 import { paths } from "@/config/routes"
 import type { CaseStudySummary } from "@/types/api.types"
 import { cn } from "@/utils/cn"
-import { isRemote } from "@/utils/image"
+import { isRemote, sizedImage } from "@/utils/image"
 import styles from "./CaseStudiesPage.module.css"
 
 const tones = ["p", "s", "t"] as const
@@ -89,7 +89,7 @@ export function CaseStudyCard({
               <Image
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
-                src={study.cover.src}
+                src={sizedImage(study.cover.src, 800)}
                 alt=""
                 loading="lazy"
                 unoptimized={isRemote(study.cover.src)}

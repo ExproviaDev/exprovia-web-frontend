@@ -8,11 +8,11 @@ export function ContactSection() {
       <div className={"blob b-s"} />
       <div className={"wrap con"}>
         <div className={"con-t"} data-reveal="rise">
-          <span className={"kick"}>{"Let’s talk"}</span>
-          <h2 id={"h-con"}>{"Tell us what slows your business down."}</h2>
+          <span className={"kick"}>{"Contact us"}</span>
+          <h2 id={"h-con"}>{"Tell us what you want to build."}</h2>
           <p>
             {
-              "A free 30-minute call. You leave with ideas you can use, whether you hire us or not."
+              "Book a free 30 minute consultation. You leave with clear, practical next steps, whether you work with us or not."
             }
           </p>
           <ul className={"con-l"}>
@@ -28,7 +28,7 @@ export function ContactSection() {
               >
                 <path d={"M5 12l5 5L20 7"} />
               </svg>
-              {"Reply within one business day"}
+              {"Response within one business day"}
             </li>
             <li>
               <svg
@@ -42,7 +42,7 @@ export function ContactSection() {
               >
                 <path d={"M5 12l5 5L20 7"} />
               </svg>
-              {"Your idea stays confidential"}
+              {"NDA available on request"}
             </li>
             <li>
               <svg
@@ -56,7 +56,7 @@ export function ContactSection() {
               >
                 <path d={"M5 12l5 5L20 7"} />
               </svg>
-              {"No pressure, no hard sell"}
+              {"No obligation and no hard sell"}
             </li>
           </ul>
         </div>

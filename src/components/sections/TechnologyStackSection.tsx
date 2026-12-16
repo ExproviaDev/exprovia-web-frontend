@@ -14,8 +14,8 @@ const categories = [
     ],
   },
   {
-    name: "Frameworks",
-    description: "Libraries for building and scaling applications.",
+    name: "AI frameworks",
+    description: "Libraries for building and scaling AI applications.",
     icon: "m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16",
     tools: [
       ["LangChain", "langchain"],
@@ -26,7 +26,7 @@ const categories = [
   },
   {
     name: "Automation",
-    description: "Tools that connect systems and run workflows.",
+    description: "Platforms that connect systems and run workflows.",
     icon: "m13 2-9 12h7l-1 8 10-12h-7l1-8Z",
     tools: [
       ["n8n", "n8n"],
@@ -35,8 +35,8 @@ const categories = [
     ],
   },
   {
-    name: "Platforms",
-    description: "Platforms for websites, applications and online stores.",
+    name: "Web",
+    description: "Frameworks and platforms for websites and web apps.",
     icon: "m3 5 9-3 9 3v11l-9 4-9-4V5Zm0 0 9 4 9-4m-9 4v11",
     tools: [
       ["Next.js", "nextdotjs"],
@@ -48,8 +48,8 @@ const categories = [
     ],
   },
   {
-    name: "Data & Cloud",
-    description: "Databases, hosting and cloud infrastructure.",
+    name: "Data and cloud",
+    description: "Databases, hosting and infrastructure.",
     icon: "M6 18h12a4 4 0 0 0 .2-8 6 6 0 0 0-11.6 1A3.5 3.5 0 0 0 6 18Z",
     tools: [
       ["PostgreSQL", "postgresql"],
@@ -68,12 +68,12 @@ export function TechnologyStackSection() {
       <div className="wrap">
         <div className="sh" data-reveal="rise">
           <div>
-            <span className="kick">Stack</span>
-            <h2 id="h-stack">The AI &amp; tech stack behind our work</h2>
+            <span className="kick">Technology</span>
+            <h2 id="h-stack">The technology behind our work</h2>
           </div>
           <p className="lede">
-            We pick tools per project for quality, cost and privacy — never
-            one-size-fits-all.
+            We select tools for each project based on performance, cost and data
+            privacy, never by habit.
           </p>
         </div>
         <div className={styles.grid} data-reveal-group>

@@ -38,6 +38,7 @@ export function ServiceCategoryCardBody({
             className={styles.categoryImage}
             src={pillar.imageUrl}
             sizes="(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 30vw"
+            maxWidth={900}
           />
         </div>
       )}

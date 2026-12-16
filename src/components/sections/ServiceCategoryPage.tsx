@@ -14,6 +14,7 @@ import { Arrow } from "./ServicePageParts"
 import { ContentImage } from "@/components/ui/ContentImage"
 import overview from "./ServicesOverviewPage.module.css"
 import styles from "./ServiceCategoryPage.module.css"
+import { StatTiles } from "@/components/ui/StatTiles"
 
 const toneClass = { p: "c-p", s: "c-s", t: "c-t" } as const
 
@@ -91,22 +92,32 @@ export function ServiceCategoryPage({
                 {category.title}
               </h1>
               {category.description && <p>{category.description}</p>}
-              <dl className={overview.heroStats}>
-                <div>
-                  <dt>{total}</dt>
-                  <dd>{total === 1 ? "service" : "services"}</dd>
-                </div>
-                {guides > 0 && (
-                  <div>
-                    <dt>{guides}</dt>
-                    <dd>{guides === 1 ? "full guide" : "full guides"}</dd>
-                  </div>
-                )}
-                <div>
-                  <dt>10 days</dt>
-                  <dd>to a working prototype</dd>
-                </div>
-              </dl>
+              <StatTiles
+                items={[
+                  {
+                    value: total,
+                    label: total === 1 ? "service" : "services",
+                    icon: "LuLayoutGrid",
+                    tone: "p",
+                  },
+                  ...(guides > 0
+                    ? [
+                        {
+                          value: guides,
+                          label: guides === 1 ? "full guide" : "full guides",
+                          icon: "LuBookOpen",
+                          tone: "t" as const,
+                        },
+                      ]
+                    : []),
+                  {
+                    value: "10 days",
+                    label: "to a working prototype",
+                    icon: "LuTimer",
+                    tone: "s",
+                  },
+                ]}
+              />
               <div className={overview.actions}>
                 {total > 0 && (
                   <a className="btn pri lg" href="#category-services">
@@ -124,6 +135,7 @@ export function ServiceCategoryPage({
                   className={styles.image}
                   src={category.imageUrl}
                   sizes="(max-width: 1100px) 92vw, 560px"
+                  maxWidth={1300}
                   preload
                 />
               </div>

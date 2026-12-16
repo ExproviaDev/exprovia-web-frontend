@@ -38,7 +38,8 @@ test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
         .filter((id) => !document.getElementById(id)),
     )
   expect(dead).toEqual([])
-  await expect(page.locator("video")).toHaveCount(3)
+  // The hero and Why Exprovia films.
+  await expect(page.locator("video")).toHaveCount(2)
   // The cards come from the mocks or the live API, so check against the
   // rendered count rather than a fixed number.
   const serviceCards = await page.locator("#services .svc").count()
@@ -924,4 +925,27 @@ test("Services and Solutions open their pages; the arrow opens the menu", async 
     "false",
   )
   expect(errors).toEqual([])
+})
+
+test("the homepage has no portfolio section and answers buyers' questions", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/")
+  await expect(page.locator("#work")).toHaveCount(0)
+  await expect(page.getByText("Selected work", { exact: true })).toHaveCount(0)
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: "AI, web and mobile app development under one roof",
+    }),
+  ).toBeVisible()
+  await expect(page.locator(".faq-l details")).toHaveCount(11)
+  const data = await page
+    .locator("script[type='application/ld+json']")
+    .allTextContents()
+  const faq = data.find((text) => text.includes('"FAQPage"'))
+  if (faq) expect(faq).toContain("What services does Exprovia offer?")
+  // The footer names both locations.
+  await expect(page.locator("footer")).toContainText("Rajshahi Hi-Tech Park")
 })

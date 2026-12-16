@@ -60,8 +60,8 @@ export function IndustriesSection({
           >
             <b>Not listed?</b>
             <span>
-              Tell us about your business. If there is repetitive work, there is
-              usually a smart way to automate it.
+              Tell us about your business. If your team repeats the same task
+              every week, there is almost always a smarter way to handle it.
             </span>
             <ArrowIcon />
           </Link>

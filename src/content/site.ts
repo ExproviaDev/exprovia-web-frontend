@@ -20,7 +20,7 @@ const services = {
     alt: "Two colleagues planning on a laptop",
     eyebrow: "Start small",
     title: "AI Discovery Sprint",
-    text: "Use-case map, prototype and costed roadmap in 10 days.",
+    text: "Use case map, prototype and costed roadmap in 10 days.",
     cta: "Learn more",
   },
   footer: {
@@ -35,10 +35,10 @@ const solutions = {
     href: anchors.spotlight,
     image: "/images/home/photo-1629904853893-c2c8981a1dc5.jpg",
     alt: "Developers reviewing a dashboard",
-    eyebrow: "Featured case study",
-    title: "Workwise HR platform",
-    text: "How spreadsheets became an AI-ready system in 10 weeks.",
-    cta: "Read the story",
+    eyebrow: "Solution spotlight",
+    title: "HR platform blueprint",
+    text: "How one AI enabled HR platform replaces five spreadsheets.",
+    cta: "See the blueprint",
   },
   footer: {
     text: "Not sure which fits? Compare every solution in one place.",
@@ -54,7 +54,7 @@ const columns: FooterNavigation["columns"] = [
       { label: "About Exprovia", href: pages.company },
       { label: "Case studies", href: pages.caseStudies },
       { label: "Client reviews", href: pages.reviews },
-      { label: "Discovery Sprint", href: anchors.sprint },
+      { label: "Careers", href: pages.careers },
       { label: "Insights", href: pages.insights },
       { label: "Contact", href: anchors.contact },
     ],
@@ -76,6 +76,7 @@ const quickLinks: NavigationItem[] = [
   { id: "case-studies", label: "Case Studies", href: pages.caseStudies },
   { id: "insights", label: "Insights", href: pages.insights },
   { id: "company", label: "Company", href: pages.company },
+  { id: "careers", label: "Careers", href: pages.careers },
 ]
 
 export const siteContent: BootstrapResponse = {
@@ -100,9 +101,9 @@ export const siteContent: BootstrapResponse = {
   },
   homepage: {
     hero_title:
-      "AI agents, automation & web systems that do the work for your business.",
+      "AI agents, automation, websites and mobile apps that work for your business.",
     hero_subtitle:
-      "We design, build and run AI-powered websites, agents and integrations — from strategy to a live system your team trusts.",
+      "Exprovia designs, builds and supports AI agents, workflow automation, web platforms and iOS and Android apps for growing companies.",
     // Filled from GET /reviews/summary; see withReviewFigures.
     hero_stats: [],
     hero_actions: {
@@ -121,7 +122,7 @@ export const siteContent: BootstrapResponse = {
       height: 0,
     })),
     trust_label:
-      "Trusted by businesses in the UK, USA, Germany, Australia & Canada",
+      "Trusted by businesses in the UK, USA, Germany, Australia and Canada",
   },
 }
 
@@ -145,7 +146,7 @@ export function withReviewFigures(
         id: "reviews",
         label: `${summary.average} ★ rating`,
         value: summary.count,
-        description: `${reviewCountLabel(summary)} with a ${summary.average} ★ average, from projects across the UK, USA, Germany and Australia.`,
+        description: `${reviewCountLabel(summary)} with a ${summary.average} ★ average, from clients in the UK, USA, Germany, Australia and Canada.`,
       },
     ],
     hero_actions: homepage.hero_actions && {

@@ -8,38 +8,38 @@ export const engagementModels: readonly {
   tone: Tone
 }[] = [
   {
-    title: "Project team",
-    text: "We own delivery end to end, with a fixed scope, timeline and price agreed up front. Ideal when you know what you need and want one partner to take care of design, build and launch.",
+    title: "Fixed scope project",
+    text: "We own delivery end to end, with scope, timeline and budget agreed up front. Ideal when requirements are clear and you want one accountable partner for design, development and launch.",
     tone: "p",
   },
   {
-    title: "Dedicated team",
-    text: "Our engineers join your team and roadmap full-time. You get senior developers who already know AI, without the time and cost of hiring, and you can scale the team up or down each month.",
+    title: "Dedicated development team",
+    text: "A dedicated team of AI, web and mobile engineers works on your roadmap full time. Senior talent without the cost and delay of hiring, scalable month by month.",
     tone: "s",
   },
   {
-    title: "Managed support",
-    text: "Monthly care for your AI systems after launch: monitoring, model updates, bug fixes, cost tuning and small improvements, all with clear response times.",
+    title: "AI Discovery Sprint",
+    text: "A fixed 10 day engagement that identifies your highest value AI opportunities, delivers a working prototype and provides a costed roadmap. The lowest risk way to begin.",
     tone: "t",
   },
   {
-    title: "AI Discovery Sprint",
-    text: "A fixed 10-day engagement that maps your best AI opportunities, builds a working prototype and gives you a costed roadmap — the low-risk way to start.",
+    title: "Managed support and maintenance",
+    text: "Monthly care for your AI systems, websites and apps after launch, covering monitoring, updates, security patches, bug fixes and performance tuning, with agreed response times.",
     tone: "p",
   },
   {
     title: "Staff augmentation",
-    text: "Need one specialist rather than a team? Add an AI engineer, full-stack developer or WordPress expert to your project for a few weeks or a few months.",
+    text: "Add an AI engineer, full stack developer, mobile developer or WordPress specialist to your existing team for weeks or months.",
     tone: "s",
   },
   {
-    title: "White-label partnership",
-    text: "Agencies can resell our AI and development work under their own brand. We stay in the background, follow your process and deliver to your standards.",
+    title: "White label partnership",
+    text: "Agencies can offer our AI, web and mobile development under their own brand. We work in the background, follow your process and deliver to your standards.",
     tone: "t",
   },
 ]
 
-/** Principles on /company. */
+/** Principles on /company and /careers. */
 export const companyPrinciples: readonly {
   title: string
   text: string
@@ -47,48 +47,47 @@ export const companyPrinciples: readonly {
   tone: Tone
 }[] = [
   {
-    title: "System design first",
-    text: "Every project starts with architecture planned for scale, cost and security, so your system keeps working as usage grows.",
+    title: "Architecture first",
+    text: "Every project begins with an architecture planned for scale, cost and security, so your system keeps performing as usage grows.",
     icon: "code",
     tone: "p",
   },
   {
-    title: "Human in the loop",
-    text: "AI handles the routine work and people approve what matters. Guardrails and audit trails come as standard.",
+    title: "A person stays in charge",
+    text: "AI handles the routine work while your people approve what matters. Guardrails and full audit trails are standard.",
     icon: "users",
     tone: "s",
   },
   {
     title: "Works with your stack",
-    text: "WordPress, Shopify or custom code — we add AI to the tools you already use instead of forcing a rebuild.",
+    text: "WordPress, Shopify, custom web or mobile. We add AI to the tools you already use rather than forcing a rebuild.",
     icon: "connect",
     tone: "t",
   },
   {
-    title: "Numbers you can check",
+    title: "Results you can verify",
     text: "We agree a baseline before we build and measure results on real work, so you know exactly what changed.",
     icon: "chart",
     tone: "p",
   },
   {
-    title: "Yours to keep",
-    text: "You own the code, the data and the accounts. Every project ends with a handover your team can run with.",
+    title: "You own everything",
+    text: "You own the code, the data and every account. Each project ends with documentation and a handover your team can run with.",
     icon: "lock",
     tone: "s",
   },
   {
-    title: "We stay after launch",
-    text: "Monitoring, model updates and token-cost tuning keep your system accurate and affordable as AI changes.",
+    title: "Support after launch",
+    text: "Monitoring, model updates, app releases and cost tuning keep your systems accurate and affordable as technology changes.",
     icon: "refresh",
     tone: "t",
   },
 ]
 
-/** Countries our clients are based in. */
 /**
- * How client data is handled, on /company. The same promises as the homepage
- * FAQ ("Is our business data safe?") and the principles above: change them
- * together.
+ * How client code and data are handled, on /company. The same promises as
+ * the homepage FAQ ("Is our business data secure?") and the principles
+ * above: change them together.
  */
 export const dataProtections: readonly {
   title: string
@@ -97,31 +96,38 @@ export const dataProtections: readonly {
   tone: Tone
 }[] = [
   {
-    title: "Encrypted and access-controlled",
-    text: "Your business data is kept in encrypted storage, behind access controls.",
-    icon: "LuLockKeyhole",
+    title: "You own the code",
+    text: "All source code, designs and documentation transfer to you at handover, in your own repository.",
+    icon: "LuCodeXml",
     tone: "p",
   },
   {
-    title: "Never used to train AI",
-    text: "We use AI providers that don’t train on your data.",
+    title: "Your data stays yours",
+    text: "Data stays in your cloud or private model setup, and client data is never used to train AI models.",
     icon: "LuShieldCheck",
     tone: "s",
   },
   {
-    title: "Your own cloud, if you prefer",
-    text: "We can deploy the system inside your own cloud account.",
-    icon: "LuCloud",
+    title: "Access by role",
+    text: "Each team member gets only the access the work needs, and access ends when the project ends.",
+    icon: "LuKeyRound",
     tone: "t",
   },
   {
-    title: "Audit trails as standard",
-    text: "Guardrails and audit trails come with every system, and people approve what matters.",
-    icon: "LuScrollText",
+    title: "NDA and GDPR",
+    text: "We sign an NDA before any data is shared and follow GDPR requirements for UK and EU clients.",
+    icon: "LuFileLock",
     tone: "p",
+  },
+  {
+    title: "Every AI action logged",
+    text: "AI systems keep an audit trail, so you can see what happened and why.",
+    icon: "LuScrollText",
+    tone: "s",
   },
 ]
 
+/** Countries our clients are based in. */
 export const clientCountries = [
   "United Kingdom",
   "United States",

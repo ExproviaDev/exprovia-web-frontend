@@ -4,7 +4,6 @@ import { BusinessProblemsSection } from "@/components/sections/BusinessProblemsS
 import { ServicesGrid } from "@/components/sections/ServicesGrid"
 import { BusinessGoalsSection } from "@/components/sections/BusinessGoalsSection"
 import { AIWorkflowSection } from "@/components/sections/AIWorkflowSection"
-import { FeaturedWorkSection } from "@/components/sections/FeaturedWorkSection"
 import { CaseStudySpotlightSection } from "@/components/sections/CaseStudySpotlightSection"
 import { IndustriesSection } from "@/components/sections/IndustriesSection"
 import { ProcessSection } from "@/components/sections/ProcessSection"
@@ -19,7 +18,8 @@ import { HomeAnimation } from "@/components/widgets/HomeAnimation"
 import type { Metadata } from "next"
 import { site } from "@/config/site"
 import { JsonLd } from "@/components/ui/JsonLd"
-import { organization, website } from "@/utils/jsonLd"
+import { faqs } from "@/content/faqs"
+import { faqJsonLd, organization, website } from "@/utils/jsonLd"
 
 import { withReviewFigures } from "@/content/site"
 import {
@@ -30,18 +30,21 @@ import {
 } from "@/services/contentService"
 import { getHomeServiceCards } from "@/services/serviceCategoryService"
 
+/** The share title: the brand first, then what it builds. */
+const shareTitle = `${site.name} | AI Software, Web and Mobile App Development`
+
 export const metadata: Metadata = {
   alternates: site.url ? { canonical: site.url } : undefined,
   openGraph: {
     type: "website",
-    title: site.title,
+    title: shareTitle,
     description: site.description,
     siteName: site.name,
     url: site.url,
   },
   twitter: {
     card: "summary",
-    title: site.title,
+    title: shareTitle,
     description: site.description,
   },
 }
@@ -66,7 +69,7 @@ export default async function Home() {
     solutionGroups.find((group) => group.id === id)
   return (
     <main id="main" tabIndex={-1}>
-      <JsonLd data={[organization, website]} />
+      <JsonLd data={[organization, website, faqJsonLd(faqs)]} />
       <HomeAnimation />
       <HeroSection homepage={homepage} />
       <TrustSection
@@ -79,7 +82,6 @@ export default async function Home() {
         group={featuredGroup("business-goal") ?? featuredGroup("goal")}
       />
       <AIWorkflowSection />
-      <FeaturedWorkSection />
       <CaseStudySpotlightSection />
       <IndustriesSection group={featuredGroup("industry")} />
       <ProcessSection />

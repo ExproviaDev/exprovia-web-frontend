@@ -42,7 +42,7 @@ test("header Company link opens the company page", async ({ page }) => {
   expect(errors).toEqual([])
 })
 
-test("company page shows selected work, data protection and company details", async ({
+test("company page shows its locations, ownership and company details", async ({
   page,
 }) => {
   const errors: string[] = []
@@ -50,16 +50,24 @@ test("company page shows selected work, data protection and company details", as
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/company")
 
-  // Three case studies from the API, then a link to all of them.
-  const work = page.locator("#selected-work")
-  await expect(work.locator("li article")).toHaveCount(3)
-  await expect(
-    work.getByRole("link", { name: "See all case studies" }),
-  ).toHaveAttribute("href", "/case-studies")
+  // No portfolio section, and no client names until clients approve them.
+  await expect(page.locator("#selected-work")).toHaveCount(0)
+  await expect(page.locator("#clients")).not.toContainText("Northwind")
 
-  await expect(page.locator("#security li")).toHaveCount(4)
+  // The head office and the engineering hub.
+  const clients = page.locator("#clients")
+  await expect(clients).toContainText("Head office")
+  await expect(clients).toContainText("5900 Balcones Drive, Ste 100")
+  await expect(clients).toContainText(
+    "Rajshahi Hi-Tech Park, Rajshahi, Bangladesh",
+  )
+  await expect(
+    page.getByRole("link", { name: /See everything we build/ }),
+  ).toHaveAttribute("href", "/services")
+
+  await expect(page.locator("#security li")).toHaveCount(5)
   await expect(page.locator("#security")).toContainText(
-    "AI providers that don’t train on your data",
+    "client data is never used to train AI models",
   )
 
   const contact = page.locator("#get-in-touch")
@@ -71,7 +79,7 @@ test("company page shows selected work, data protection and company details", as
     contact.getByRole("link", { name: "info@exprovia.com" }),
   ).toHaveAttribute("href", "mailto:info@exprovia.com")
   await expect(
-    contact.getByRole("link", { name: /Book a free consultation/ }),
+    contact.getByRole("link", { name: /Book a consultation/ }),
   ).toHaveAttribute("href", "/#contact")
 
   // Talk to our AI opens the chat instead of leaving the page.
@@ -87,6 +95,7 @@ test("company page shows selected work, data protection and company details", as
   if (organization) {
     expect(organization).toContain('"legalName":"Exprovia LLC"')
     expect(organization).toContain("/brand/exprovia-logo.svg")
+    expect(organization).toContain('"areaServed":["GB","US","DE","AU","CA"]')
   }
   expect(errors).toEqual([])
 })

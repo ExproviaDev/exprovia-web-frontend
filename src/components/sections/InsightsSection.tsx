@@ -17,10 +17,12 @@ export function InsightsSection({
         <div className={"sh"} data-reveal="rise">
           <div>
             <span className={"kick"}>{"Insights"}</span>
-            <h2 id={"h-ins"}>{"Insights & AI guides"}</h2>
+            <h2 id={"h-ins"}>{"Guides for business leaders"}</h2>
           </div>
           <p className={"lede"}>
-            {"Practical guides for business owners — no jargon."}
+            {
+              "Practical insight on AI, web and mobile technology, written in plain English."
+            }
           </p>
         </div>
         <div className={"g3"} data-reveal-group>

@@ -3,28 +3,6 @@ import Link from "next/link"
 import { pages } from "@/config/routes"
 import type { FeaturedService } from "@/types/api.types"
 
-const numberWords = [
-  "",
-  "One",
-  "Two",
-  "Three",
-  "Four",
-  "Five",
-  "Six",
-  "Seven",
-  "Eight",
-  "Nine",
-  "Ten",
-]
-
-/** "Six ways…" for six cards; the heading follows however many there are. */
-function headingFor(count: number) {
-  const word = numberWords[count] ?? String(count)
-  return count === 1
-    ? "One way we put AI to work in your business"
-    : `${word} ways we put AI to work in your business`
-}
-
 export function ServicesGrid({ services }: { services: FeaturedService[] }) {
   if (!services.length) return null
   return (
@@ -34,12 +12,14 @@ export function ServicesGrid({ services }: { services: FeaturedService[] }) {
       <div className={"wrap"}>
         <div className={"sh"} data-reveal="rise">
           <div>
-            <span className={"kick"}>{"What we build"}</span>
-            <h2 id={"h-svc"}>{headingFor(services.length)}</h2>
+            <span className={"kick"}>{"Our services"}</span>
+            <h2 id={"h-svc"}>
+              {"AI, web and mobile app development under one roof"}
+            </h2>
           </div>
           <p className={"lede"}>
             {
-              "From a single chatbot to a full AI-ready platform — pick one pillar or combine them."
+              "Start with one service, or combine them into a single platform built around your data, your systems and your team."
             }
           </p>
         </div>
@@ -57,6 +37,7 @@ export function ServicesGrid({ services }: { services: FeaturedService[] }) {
                     className={"art"}
                     src={service.imageUrl}
                     sizes="(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 30vw"
+                    maxWidth={800}
                   />
                 </div>
               )}

@@ -13,7 +13,20 @@ export const organization = {
   legalName: site.legalName,
   url: site.url?.href,
   logo: absolute("/brand/exprovia-logo.svg"),
+  description:
+    "Exprovia is an AI software development company building AI agents, business automation, websites and mobile apps for growing businesses.",
   email: site.email,
+  areaServed: ["GB", "US", "DE", "AU", "CA"],
+  knowsAbout: [
+    "AI agent development",
+    "Business process automation",
+    "Web development",
+    "Mobile app development",
+    "Ecommerce development",
+    "Custom software development",
+    "LLM integration",
+    "Generative engine optimization",
+  ],
   address: {
     "@type": "PostalAddress",
     streetAddress: site.address.street,

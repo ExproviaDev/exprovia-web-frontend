@@ -11,11 +11,13 @@ export function CtaBanner() {
             <div>
               <span className={"kick"}>{"AI Discovery Sprint"}</span>
               <h2 id={"h-band"}>
-                {"Not sure where AI fits? Find out in 10 days."}
+                {
+                  "Not sure where AI fits in your business? Find out in 10 days."
+                }
               </h2>
               <p>
                 {
-                  "A use-case map, a working prototype and a costed roadmap. Fixed price from $1,500."
+                  "A prioritized use case map, a working prototype and a costed implementation roadmap. Fixed price from $1,500."
                 }
               </p>
               <ul className={"band-l"} data-reveal="fade">
@@ -31,7 +33,7 @@ export function CtaBanner() {
                   >
                     <path d={"M5 12l5 5L20 7"} />
                   </svg>
-                  {"Use-case map"}
+                  {"Use case map"}
                 </li>
                 <li>
                   <svg
