@@ -12,15 +12,18 @@
 .title {
   max-width: 14ch;
 }
+/* the dashboard picture, edge to edge in its 16:9 frame */
 .visual {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 480 / 300;
+  aspect-ratio: 16 / 9;
+  margin: 0;
   border-radius: var(--radius-28);
+  background: var(--tt, var(--palette-shade-f1ecff));
+  box-shadow: 0 34px 60px -40px var(--palette-ink-opacity-55);
 }
 .image {
-  object-fit: contain;
-  padding: var(--space-32);
+  object-fit: cover;
 }
 
 /* ───────── services ───────── */

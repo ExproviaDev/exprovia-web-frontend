@@ -5,7 +5,8 @@
   background: var(--bg);
 }
 
-/* Six tracks: three cards a row; a row of two splits it in half. */
+/* Six tracks: three cards a row; a row of two splits it in half. A card
+   left alone on the last row keeps its own width. */
 .cards {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -32,9 +33,6 @@
 .card:nth-child(3n + 1):nth-last-child(2) + .card {
   grid-column: span 3;
 }
-.card:nth-child(3n + 1):last-child {
-  grid-column: 1 / -1;
-}
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
     translate: 0 -4px;
@@ -53,9 +51,10 @@
 }
 
 /* ───────── picture ───────── */
+/* 16:9, the shape of the pictures uploaded in the dashboard */
 .media {
   position: relative;
-  height: 200px;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-bottom: 1px solid var(--line);
   background:
@@ -83,8 +82,7 @@
   mask-image: radial-gradient(ellipse at 50% 50%, black, transparent 80%);
 }
 .image {
-  object-fit: contain;
-  padding: var(--space-14) var(--space-20) var(--space-8);
+  object-fit: cover;
   transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .icon {
@@ -184,22 +182,14 @@
   }
   .card,
   .card:nth-child(3n + 1):nth-last-child(2),
-  .card:nth-child(3n + 1):nth-last-child(2) + .card,
-  .card:nth-child(3n + 1):last-child {
+  .card:nth-child(3n + 1):nth-last-child(2) + .card {
     grid-column: auto;
-  }
-  /* an odd card out spans the row (as specific as the rules above) */
-  .cards > .card:nth-child(odd):last-child {
-    grid-column: 1 / -1;
   }
 }
 @media (max-width: 640px) {
   .cards {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-16);
-  }
-  .media {
-    height: 180px;
   }
   .body {
     padding: var(--space-20);

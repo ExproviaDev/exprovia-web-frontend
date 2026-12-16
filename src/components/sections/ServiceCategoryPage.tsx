@@ -12,6 +12,7 @@ import { ServiceCategoryOthers } from "./ServiceCategoryOthers"
 import { ServiceCategoryOverview } from "./ServiceCategoryOverview"
 import { Arrow } from "./ServicePageParts"
 import { ContentImage } from "@/components/ui/ContentImage"
+import { MediaFrame } from "@/components/ui/MediaFrame"
 import overview from "./ServicesOverviewPage.module.css"
 import styles from "./ServiceCategoryPage.module.css"
 import { StatTiles } from "@/components/ui/StatTiles"
@@ -130,7 +131,7 @@ export function ServiceCategoryPage({
               </div>
             </div>
             {category.imageUrl && (
-              <div className={cn("glass", styles.visual)}>
+              <MediaFrame className={styles.visual} shapeOf={category.imageUrl}>
                 <ContentImage
                   className={styles.image}
                   src={category.imageUrl}
@@ -138,7 +139,7 @@ export function ServiceCategoryPage({
                   maxWidth={1300}
                   preload
                 />
-              </div>
+              </MediaFrame>
             )}
           </div>
         </div>
