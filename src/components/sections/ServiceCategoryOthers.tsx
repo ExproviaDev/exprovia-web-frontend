@@ -57,6 +57,7 @@ export function ServiceCategoryOthers({
                     <ContentImage
                       src={other.imageUrl}
                       sizes="(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 30vw"
+                      maxWidth={900}
                       className={styles.image}
                     />
                   )}

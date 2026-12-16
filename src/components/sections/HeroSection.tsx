@@ -22,9 +22,7 @@ export function HeroSection({
       <div className={"wrap"}>
         <div className={"bento"}>
           <div className={"bt glass bt-main"}>
-            <span className={"kick"}>
-              {"AI-Powered Software Development Agency"}
-            </span>
+            <span className={"kick"}>{"AI software development company"}</span>
             <h1>{homepage.hero_title}</h1>
             <p className={"sub"}>{homepage.hero_subtitle}</p>
             {actions && (
@@ -66,7 +64,7 @@ export function HeroSection({
               <div className={"ag-top"}>
                 <div>
                   <small>{"Example workflow"}</small>
-                  <b>{"Lead Qualifier Agent"}</b>
+                  <b>{"Lead qualification agent"}</b>
                 </div>
                 <span className={"live"}>{"Live"}</span>
               </div>
@@ -74,7 +72,7 @@ export function HeroSection({
                 {"“We need online booking for our 3 clinics. Can you help?”"}
               </div>
               <div className={"msg a st"}>
-                {"Asked about budget, timeline and tools. Lead marked "}
+                {"Budget, timeline and current tools confirmed. Lead marked "}
                 <strong>{"qualified"}</strong>
                 {"."}
               </div>
@@ -90,12 +88,12 @@ export function HeroSection({
                 >
                   <path d={"M5 12l5 5L20 7"} />
                 </svg>
-                {"Synced to CRM · 3 slots proposed"}
+                {"Synced to CRM with 3 meeting slots offered"}
               </div>
               <div className={"appr st"}>
                 <span>
-                  {"Send follow-up? "}
-                  <em>{"Needs approval"}</em>
+                  {"Follow up email ready. "}
+                  <em>{"Needs your approval"}</em>
                 </span>
                 <ApprovalButton />
               </div>
@@ -104,7 +102,7 @@ export function HeroSection({
           <StatsCounter stats={homepage.hero_stats} />
           <div className={"bt bt-sp"}>
             <small>{"Start small"}</small>
-            <b>{"AI Discovery Sprint in 10 days"}</b>
+            <b>{"A 10 day AI Discovery Sprint"}</b>
             <Link
               className={"round"}
               href={anchors.sprint}

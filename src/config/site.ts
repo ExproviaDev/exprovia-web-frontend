@@ -5,9 +5,9 @@ export const site = {
   name: "Exprovia",
   /** The registered company name, as on the logo. */
   legalName: "Exprovia LLC",
-  title: "AI Software Development Agency | AI Agents & Automation – Exprovia",
+  title: "AI, Web and Mobile App Development Company | Exprovia",
   description:
-    "Exprovia designs, builds and runs AI agents, automation, AI-powered websites and integrations.",
+    "Exprovia builds AI agents, business automation, websites and mobile apps for growing companies in the UK, USA and Europe. Book a free consultation.",
   url: origin ? new URL(origin) : undefined,
   /** Contact email. SITE_EMAIL overrides it, e.g. for a staging site. */
   email: process.env.SITE_EMAIL?.trim() || "info@exprovia.com",
@@ -20,6 +20,11 @@ export const site = {
     country: "US",
     /** The address on one line, as shown on the site. */
     full: "5900 Balcones Drive, Ste 100, Austin, TX 78731",
+  },
+  /** Where the engineering team works: shown in the footer and on /company. */
+  engineeringHub: {
+    name: "Rajshahi Hi-Tech Park",
+    full: "Rajshahi Hi-Tech Park, Rajshahi, Bangladesh",
   },
   indexable:
     Boolean(origin) &&

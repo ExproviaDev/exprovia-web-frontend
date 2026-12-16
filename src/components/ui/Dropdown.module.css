@@ -1,0 +1,107 @@
+/* The site's select: a button and a floating list of options. The caller
+   styles the button (buttonClassName); this file draws the list. */
+
+.dropdown {
+  position: relative;
+  min-width: 0;
+}
+.button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.chevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--mut);
+  transition:
+    rotate 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.25s ease;
+}
+.button:hover .chevron,
+.button[data-open] .chevron {
+  color: var(--P);
+}
+.button[data-open] .chevron {
+  rotate: 180deg;
+}
+
+.list {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + var(--space-10));
+  left: 0;
+  display: grid;
+  gap: var(--space-2);
+  width: max(100%, 220px);
+  max-height: 320px;
+  margin: 0;
+  padding: var(--space-6);
+  overflow-y: auto;
+  border: 1px solid var(--palette-brand-purple-opacity-12);
+  border-radius: var(--radius-18);
+  background: var(--palette-white);
+  box-shadow:
+    0 28px 60px -28px var(--palette-ink-opacity-35),
+    0 10px 24px -16px var(--palette-brand-purple-opacity-35);
+  list-style: none;
+  overscroll-behavior: contain;
+  animation: drop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.list[hidden] {
+  display: none;
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  min-height: 42px;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-12);
+  color: var(--fg);
+  font-size: var(--text-size-15);
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+.option[data-active] {
+  background: var(--palette-shade-f8f4ff);
+  color: var(--palette-ink);
+}
+.option[aria-selected="true"] {
+  color: var(--P);
+  font-weight: 600;
+}
+.check {
+  flex: none;
+  opacity: 0;
+}
+.option[aria-selected="true"] .check {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list {
+    animation: none;
+  }
+  .chevron {
+    transition: none;
+  }
+}

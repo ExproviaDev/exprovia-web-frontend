@@ -25,7 +25,9 @@ test("header Insights link opens the insights page", async ({ page }) => {
     .getByRole("link", { name: "Insights", exact: true })
     .click()
   await expect(page).toHaveURL(/\/insights$/, { timeout: 15_000 })
-  await expect(page).toHaveTitle(/Insights/)
+  await expect(page).toHaveTitle(
+    "AI, Web and App Guides for Business | Exprovia",
+  )
   await expect(
     page.getByRole("heading", { level: 1, name: /Clear thinking/ }),
   ).toBeVisible()

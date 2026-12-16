@@ -12,23 +12,25 @@ import {
 import { breadcrumbJsonLd } from "@/utils/jsonLd"
 
 const description =
-  "Practical guides on AI agents, chatbots, automation, AI search and data security for business owners, written by the Exprovia team."
+  "Practical guides on AI agents, automation, web and mobile app development for business owners, with real costs, timelines and trade offs. No jargon."
+/** The share title. */
+const shareTitle = `${site.name} Insights | Clear thinking on AI for real businesses`
 const canonical = site.url ? new URL(pages.insights, site.url).href : undefined
 
 export const metadata: Metadata = {
-  title: "Insights: Practical AI Guides for Business",
+  title: { absolute: `AI, Web and App Guides for Business | ${site.name}` },
   description,
   alternates: canonical ? { canonical } : undefined,
   openGraph: {
     type: "website",
-    title: `Insights & AI Guides | ${site.name}`,
+    title: shareTitle,
     description,
     url: canonical,
     siteName: site.name,
   },
   twitter: {
     card: "summary",
-    title: `Insights & AI Guides | ${site.name}`,
+    title: shareTitle,
     description,
   },
 }

@@ -9,10 +9,12 @@ export function FAQSection() {
           <div className={"sh"} data-reveal="rise">
             <div>
               <span className={"kick"}>{"FAQ"}</span>
-              <h2 id={"h-faq"}>{"Questions before you start"}</h2>
+              <h2 id={"h-faq"}>{"Frequently asked questions"}</h2>
             </div>
             <p className={"lede"}>
-              {"Can’t find your answer? Ask our AI assistant or book a call."}
+              {
+                "Can’t find your answer? Ask our AI assistant or book a free consultation."
+              }
             </p>
           </div>
         </div>

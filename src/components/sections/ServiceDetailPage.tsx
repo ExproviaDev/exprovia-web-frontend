@@ -10,7 +10,7 @@ import { ServiceIcon } from "@/components/ui/ServiceIcon"
 import { ServiceSubnav } from "@/components/widgets/ServiceSubnav"
 import type { SectionKey } from "@/schemas/servicePage.schema"
 import type { IntegrationItem, ServiceDetail } from "@/types/api.types"
-import { isRemote } from "@/utils/image"
+import { isRemote, sizedImage } from "@/utils/image"
 import { ServiceExtraSection } from "./ServiceExtraSection"
 import { ContentImage } from "@/components/ui/ContentImage"
 import {
@@ -144,7 +144,7 @@ export function ServiceDetailPage({
         fill
         preload
         sizes="(max-width: 1100px) 92vw, 560px"
-        src={hero.image.src}
+        src={sizedImage(hero.image.src, 1300)}
         alt={hero.image.alt}
         unoptimized={isRemote(hero.image.src)}
       />
@@ -157,6 +157,7 @@ export function ServiceDetailPage({
           className={styles.heroImage}
           src={categoryImage}
           sizes="(max-width: 1100px) 92vw, 560px"
+          maxWidth={1300}
           preload
         />
       </div>

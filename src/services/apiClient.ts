@@ -72,7 +72,9 @@ export async function apiClient<T>(
 
   const requestHeaders = new Headers(headers)
   requestHeaders.set("accept", "application/json")
-  requestHeaders.set("content-type", "application/json")
+  // A FormData body sets its own multipart content type and boundary.
+  if (!(options.body instanceof FormData))
+    requestHeaders.set("content-type", "application/json")
   requestHeaders.set("x-site-key", key)
   const response = await fetch(base.href.replace(/\/$/, "") + endpoint, {
     ...options,

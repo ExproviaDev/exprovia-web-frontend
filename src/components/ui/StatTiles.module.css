@@ -1,0 +1,76 @@
+/* Hero figures as glass tiles: icon, number, label. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-10);
+  width: min(100%, 560px);
+  margin: var(--space-4) 0 0;
+}
+.tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: var(--space-12);
+  min-width: 0;
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-20);
+  transition:
+    box-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover {
+    border-color: var(--palette-brand-purple-opacity-38);
+    box-shadow: 0 24px 40px -28px var(--palette-brand-purple-opacity-50);
+  }
+}
+.icon {
+  display: grid;
+  grid-row: 1 / span 2;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-14);
+  background: var(--tt);
+  color: var(--tc);
+}
+.tile dt {
+  align-self: end;
+  min-width: 0;
+  color: var(--palette-ink);
+  font: 700 var(--text-size-24) / 1.1 var(--fd);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.tile dd {
+  align-self: start;
+  min-width: 0;
+  margin: 0;
+  color: var(--mut);
+  font-size: var(--text-size-13);
+  line-height: 1.35;
+}
+
+/* On a phone the icon sits above the number, so three fit in a row. */
+@media (max-width: 560px) {
+  .tiles {
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: var(--space-8);
+  }
+  .tile {
+    grid-template-columns: 1fr;
+    align-content: start;
+    justify-items: start;
+    row-gap: var(--space-8);
+    padding: var(--space-12);
+  }
+  .icon {
+    grid-row: auto;
+    width: 36px;
+    height: 36px;
+  }
+  .tile dt {
+    font-size: var(--text-size-22);
+  }
+}

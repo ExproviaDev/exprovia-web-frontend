@@ -5,27 +5,27 @@ type StepIconName = "search" | "pen" | "code" | "rocket" | "chart"
 const processSteps: { title: string; text: string; icon: StepIconName }[] = [
   {
     title: "Discover",
-    text: "Map your process, data and the use case with the best return.",
+    text: "Map your processes, data and goals, and the use case with the strongest return.",
     icon: "search",
   },
   {
     title: "Design",
-    text: "Architecture, UX and guardrails agreed before any code.",
+    text: "Architecture, user experience and security guardrails agreed before development.",
     icon: "pen",
   },
   {
     title: "Build",
-    text: "Agile sprints with a working demo at every step.",
+    text: "Agile sprints with a working demo at the end of each one.",
     icon: "code",
   },
   {
-    title: "Deploy",
-    text: "Secure launch on your cloud, with your team trained.",
+    title: "Launch",
+    text: "Secure deployment to your cloud and the app stores, with your team trained.",
     icon: "rocket",
   },
   {
     title: "Improve",
-    text: "Monitoring, cost tuning and new features over time.",
+    text: "Monitoring, cost tuning and new features as your business evolves.",
     icon: "chart",
   },
 ]
@@ -64,11 +64,16 @@ export function ProcessSection() {
       <div className={"wrap"}>
         <div className={"sh"} data-reveal="rise">
           <div>
-            <span className={"kick"}>{"How we work"}</span>
+            <span className={"kick"}>{"Our process"}</span>
             <h2 id={"h-proc"}>
               {"A clear path from idea to a system that keeps improving"}
             </h2>
           </div>
+          <p className={"lede"}>
+            {
+              "Five structured stages, a working demo at every milestone, and transparent pricing from the start."
+            }
+          </p>
         </div>
         <ol className={"steps"} data-reveal-group>
           {processSteps.map((step, index) => (

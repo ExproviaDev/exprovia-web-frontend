@@ -10,6 +10,7 @@ import { cn } from "@/utils/cn"
 import { Arrow } from "./ServicePageParts"
 import styles from "./SolutionsPage.module.css"
 import shared from "./WorkPage.module.css"
+import { StatTiles } from "@/components/ui/StatTiles"
 
 const matchSteps = [
   {
@@ -126,18 +127,20 @@ export function SolutionsPage({
                 your sector works and the result you want. Pick a starting point
                 and see exactly what we would build.
               </p>
-              <dl className={shared.heroStats}>
-                <div>
-                  <dt>{shownCount}</dt>
-                  <dd>ready-to-scope solutions</dd>
-                </div>
-                {counters.map((group) => (
-                  <div key={group.id}>
-                    <dt>{byGroup(group.id).length}</dt>
-                    <dd>{group.statLabel}</dd>
-                  </div>
-                ))}
-              </dl>
+              <StatTiles
+                items={[
+                  {
+                    value: shownCount,
+                    label: "ready-to-scope solutions",
+                    icon: "LuPuzzle",
+                  },
+                  ...counters.map((group) => ({
+                    value: byGroup(group.id).length,
+                    label: group.statLabel,
+                    icon: group.icon ?? "LuSparkles",
+                  })),
+                ]}
+              />
               <div className={shared.actions}>
                 <a
                   className="btn pri lg"

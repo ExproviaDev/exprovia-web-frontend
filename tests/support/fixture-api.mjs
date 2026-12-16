@@ -7,7 +7,8 @@
  * It answers like the real API under /api/v1/public, from the saved
  * responses in tests/fixtures, and requires the fixture site key. Leads are
  * checked like the backend does and kept in memory, so tests can read what
- * the site sent: GET /__fixture/leads.
+ * the site sent: GET /__fixture/leads. Job applications (multipart, with a
+ * CV) are kept the same way: GET /__fixture/applications.
  */
 import { existsSync, readFileSync } from "node:fs"
 import { createServer } from "node:http"
@@ -248,7 +249,6 @@ const routes = [
   // The dashboard's homepage picks: here, the first six.
   [/^\/reviews\/featured$/, () => fixture("reviews.all").slice(0, 6)],
   [/^\/reviews\/summary$/, () => fixture("reviews.summary")],
-  [/^\/work$/, (_, url) => featuredOnly(fixture("work.all"), url)],
   [/^\/locations$/, () => []],
   [/^\/solutions\/menu$/, () => fixture("solutions.menu")],
   [/^\/solutions$/, (_, url) => featuredOnly(fixture("solutions.all"), url)],
@@ -352,11 +352,53 @@ function createLead(request, response, text) {
   })
 }
 
+/** Job applications the site sent, newest last (the CV's name and size only). */
+const applications = []
+
+/** POST /careers/applications: multipart fields and a CV file as `cv`. */
+async function createApplication(request, response, buffer) {
+  let form
+  try {
+    form = await new Request("http://fixture.local", {
+      method: "POST",
+      headers: { "content-type": request.headers["content-type"] ?? "" },
+      body: buffer,
+    }).formData()
+  } catch {
+    return fail(response, 400, "VALIDATION_ERROR", "Invalid multipart body")
+  }
+  const fields = {}
+  for (const [name, value] of form)
+    if (typeof value === "string") fields[name] = value
+  const cv = form.get("cv")
+  const valid =
+    (fields.fullName ?? "").trim().length >= 2 &&
+    /^[^@\s]+@[^@\s]+$/.test(fields.email ?? "") &&
+    Boolean(fields.job) &&
+    cv instanceof File &&
+    cv.size > 0
+  if (!valid)
+    return fail(response, 400, "VALIDATION_ERROR", "Validation failed")
+  const applicationId = `fixture-application-${applications.length + 1}`
+  applications.push({
+    applicationId,
+    fields,
+    cv: { name: cv.name, size: cv.size, type: cv.type },
+    headers: {
+      "x-forwarded-for": request.headers["x-forwarded-for"],
+      "user-agent": request.headers["user-agent"],
+    },
+  })
+  send(response, 201, { success: true, applicationId })
+}
+
 const server = createServer((request, response) => {
   const url = new URL(request.url ?? "/", "http://fixture.local")
   if (url.pathname === "/health") return send(response, 200, { status: "ok" })
   if (url.pathname === "/__fixture/leads")
     return send(response, 200, { data: leads })
+  if (url.pathname === "/__fixture/applications")
+    return send(response, 200, { data: applications })
 
   if (!url.pathname.startsWith(prefix))
     return fail(response, 404, "NOT_FOUND", "Route not found")
@@ -374,6 +416,15 @@ const server = createServer((request, response) => {
     request.setEncoding("utf8")
     request.on("data", (chunk) => (text += chunk))
     request.on("end", () => createLead(request, response, text))
+    return
+  }
+  if (request.method === "POST" && path === "/careers/applications") {
+    const chunks = []
+    request.on("data", (chunk) => chunks.push(chunk))
+    request.on(
+      "end",
+      () => void createApplication(request, response, Buffer.concat(chunks)),
+    )
     return
   }
   if (request.method === "GET")

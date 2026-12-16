@@ -13,6 +13,7 @@ import { ReviewWall } from "./ReviewWall"
 import { Arrow } from "./ServicePageParts"
 import styles from "./ReviewsPage.module.css"
 import shared from "./WorkPage.module.css"
+import { StatTiles } from "@/components/ui/StatTiles"
 
 const proof = [
   {
@@ -91,24 +92,32 @@ export function ReviewsPage({
                   ? `Business owners and teams across ${countries.length} countries rate their work with us ${summary.average} out of 5. Here is what they say about working together.`
                   : `Business owners and teams across ${countries.length} countries say what it is like to work with us.`}
               </p>
-              <dl className={shared.heroStats}>
-                {summary && (
-                  <>
-                    <div>
-                      <dt>{summary.average}★</dt>
-                      <dd>average rating</dd>
-                    </div>
-                    <div>
-                      <dt>{summary.count}</dt>
-                      <dd>client review{summary.count === "1" ? "" : "s"}</dd>
-                    </div>
-                  </>
-                )}
-                <div>
-                  <dt>{countries.length}</dt>
-                  <dd>countries</dd>
-                </div>
-              </dl>
+              <StatTiles
+                items={[
+                  ...(summary
+                    ? [
+                        {
+                          value: `${summary.average}★`,
+                          label: "average rating",
+                          icon: "LuStar",
+                          tone: "s" as const,
+                        },
+                        {
+                          value: summary.count,
+                          label: `client review${summary.count === "1" ? "" : "s"}`,
+                          icon: "LuMessageSquareQuote",
+                          tone: "p" as const,
+                        },
+                      ]
+                    : []),
+                  {
+                    value: countries.length,
+                    label: "countries",
+                    icon: "LuGlobe",
+                    tone: "t",
+                  },
+                ]}
+              />
               <div className={shared.actions}>
                 <a className="btn pri lg" href="#all-reviews">
                   Read the reviews <Arrow />

@@ -5,14 +5,14 @@ export function BusinessProblemsSection() {
       <div className={"wrap"}>
         <div className={"sh"} data-reveal="rise">
           <div>
-            <span className={"kick"}>{"Sound familiar?"}</span>
+            <span className={"kick"}>{"Common challenges"}</span>
             <h2 id={"h-prob"}>
               {"Your business is growing. Your manual work is growing faster."}
             </h2>
           </div>
           <p className={"lede"}>
             {
-              "These are the problems we hear most — and the ones AI now solves reliably."
+              "These are the challenges we hear most often from business owners and operations leaders, and each one now has a proven solution."
             }
           </p>
         </div>
@@ -22,34 +22,34 @@ export function BusinessProblemsSection() {
             <h3>{"Leads go cold after hours"}</h3>
             <p>
               {
-                "Most inquiries arrive in the evening or at the weekend, when nobody is at the desk. By the time your team replies the next morning, the buyer has already booked a call with a competitor who answered first. Every missed hour quietly costs you revenue."
+                "Most inquiries arrive in the evening or at the weekend, when no one is available to respond. By the next morning, the prospect has often booked a call with a competitor who replied first."
               }
             </p>
           </div>
           <div className={"card glass c-s"} data-reveal="fade">
             <span className={"n"}>{"02"}</span>
-            <h3>{"Your team copies data by hand"}</h3>
+            <h3>{"Teams spend hours on data entry"}</h3>
             <p>
               {
-                "Invoices, order forms and customer details get retyped from email into spreadsheets, then into your CRM or accounting tool. It eats hours every week, creates small errors that grow into big ones, and keeps skilled people stuck on admin."
+                "Invoices, orders and customer records are copied by hand between email, spreadsheets, the CRM and the accounting system. It slows the business down, creates costly errors and keeps skilled people on admin."
               }
             </p>
           </div>
           <div className={"card glass c-t"} data-reveal="fade">
             <span className={"n"}>{"03"}</span>
-            <h3>{"Support answers the same questions"}</h3>
+            <h3>{"Outdated websites and apps hold growth back"}</h3>
             <p>
               {
-                "Order status, pricing, opening hours, refund policy — the same ten questions arrive all day across chat, email and WhatsApp. Your support team spends its time repeating answers instead of solving the cases that genuinely need a person."
+                "Slow websites, clunky customer portals and the lack of a mobile app cost you sales and make your brand look smaller than it is. Customers expect a fast, modern experience on every device."
               }
             </p>
           </div>
           <div className={"card glass c-p"} data-reveal="fade">
             <span className={"n"}>{"04"}</span>
-            <h3>{"Invisible in AI search"}</h3>
+            <h3>{"Your competitors appear in AI search, and you do not"}</h3>
             <p>
               {
-                "Buyers now ask ChatGPT, Perplexity and Google’s AI which company to hire. If your website is old, slow or thin on real content, those answers name your competitors instead — and you never even see the lost lead."
+                "Buyers now ask ChatGPT, Perplexity and Google’s AI answers which company to hire. Without a fast, well structured website, those answers recommend someone else, and the lost lead never shows up in your reports."
               }
             </p>
           </div>

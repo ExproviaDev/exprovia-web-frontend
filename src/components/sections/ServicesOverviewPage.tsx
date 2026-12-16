@@ -17,6 +17,7 @@ import type {
 } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import styles from "./ServicesOverviewPage.module.css"
+import { StatTiles } from "@/components/ui/StatTiles"
 
 const steps: readonly [ProcessStep, ...ProcessStep[]] = [
   {
@@ -226,20 +227,25 @@ export function ServicesOverviewPage({
                 deliver practical technology that helps your business do its
                 best work.
               </p>
-              <dl className={styles.heroStats}>
-                <div>
-                  <dt>{pillars.length}</dt>
-                  <dd>capabilities</dd>
-                </div>
-                <div>
-                  <dt>{serviceCount}</dt>
-                  <dd>specialist services</dd>
-                </div>
-                <div>
-                  <dt>10 days</dt>
-                  <dd>to a working prototype</dd>
-                </div>
-              </dl>
+              <StatTiles
+                items={[
+                  {
+                    value: pillars.length,
+                    label: "capabilities",
+                    icon: "LuLayers",
+                  },
+                  {
+                    value: serviceCount,
+                    label: "specialist services",
+                    icon: "LuLayoutGrid",
+                  },
+                  {
+                    value: "10 days",
+                    label: "to a working prototype",
+                    icon: "LuTimer",
+                  },
+                ]}
+              />
               <div className={styles.actions}>
                 <a className="btn pri lg" href="#capabilities">
                   Explore all {serviceCount} services <Arrow />

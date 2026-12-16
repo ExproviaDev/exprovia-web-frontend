@@ -223,17 +223,6 @@ export type {
   CaseStudySummary,
 } from "@/schemas/caseStudyPage.schema"
 
-/**
- * Projects on /work, the homepage and /work/{slug}. The types come from the
- * content contract in src/schemas/projectPage.schema.ts.
- */
-export type {
-  Project,
-  ProjectPage,
-  ProjectVisual,
-  WorkCategory,
-} from "@/schemas/projectPage.schema"
-
 /** One service in the /services catalog and the Services mega menu. */
 export type CatalogService = {
   /** Anchor on /services, for example "custom-ai-agents". */

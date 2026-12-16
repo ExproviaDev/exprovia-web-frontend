@@ -79,7 +79,7 @@ test("the homepage and /reviews show the review summary", async ({ page }) => {
   // The figures in tests/fixtures/reviews.summary.json.
   await page.goto("/")
   await expect(page.locator("#reviews .lede")).toHaveText(
-    "4.9 average across 593 reviews.",
+    "A 4.9 average rating across 593 verified reviews.",
   )
   // The hero and the footer use them too.
   await expect(

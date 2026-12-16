@@ -1,7 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { paths } from "@/config/routes"
-import { isRemote } from "@/utils/image"
+import { isRemote, sizedImage } from "@/utils/image"
 import { shortenText } from "@/utils/shortenText"
 import type { Insight } from "@/types/api.types"
 import styles from "./InsightCard.module.css"
@@ -33,7 +33,7 @@ export function InsightCard({
           <Image
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
-            src={insight.cover.src}
+            src={sizedImage(insight.cover.src, 800)}
             unoptimized={isRemote(insight.cover.src)}
             alt=""
             loading="lazy"

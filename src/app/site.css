@@ -904,6 +904,12 @@ img {
 .spot-t h3 {
   font-size: clamp(var(--text-size-26), 2.4vw, var(--text-size-36));
 }
+/* The demonstration badge sits just above the heading, at its own width. */
+.spot-h {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-10);
+}
 .blk h4 {
   font-size: var(--text-size-16);
   margin-bottom: var(--space-6);
@@ -1674,7 +1680,6 @@ h3 {
   border-color: var(--line);
 }
 .s-prob,
-.s-work,
 .s-why,
 .s-stack,
 .s-faq {

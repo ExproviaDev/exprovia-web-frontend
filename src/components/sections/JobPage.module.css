@@ -1,0 +1,407 @@
+/* A job's page under /careers. The hero and breadcrumb reuse
+   WorkPage.module.css; the page's tone (.c-p/.c-s/.c-t on <main>) is the
+   job's team colour. */
+
+/* ───────── hero ───────── */
+.heroBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-18);
+  max-width: 920px;
+  padding-top: clamp(var(--space-32), 4.4vw, var(--space-64));
+}
+.heroBody h1 {
+  font-size: clamp(var(--text-size-36), 5vw, var(--text-size-64));
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+}
+.summary {
+  max-width: 62ch;
+  color: var(--mut);
+  font-size: clamp(var(--text-size-16), 1.35vw, var(--text-size-18));
+}
+.team {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--tc);
+  font-size: var(--text-size-13);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tc);
+}
+.urgent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-left: var(--space-4);
+  padding: var(--space-2) var(--space-10);
+  border-radius: var(--radius-999);
+  background: var(--palette-brand-orange-opacity-12);
+  color: var(--palette-brand-orange);
+  font-size: var(--text-size-12);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-14);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-999);
+  background: var(--palette-white);
+  font-size: var(--text-size-14);
+  font-weight: 600;
+}
+.chips svg {
+  color: var(--tc);
+}
+
+/* ───────── description and overview ───────── */
+.details {
+  background: var(--palette-white);
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  align-items: start;
+  gap: clamp(var(--space-32), 5vw, var(--space-72));
+}
+.article {
+  display: grid;
+  gap: clamp(var(--space-32), 3.6vw, var(--space-48));
+  min-width: 0;
+}
+.article > section {
+  display: grid;
+  gap: var(--space-16);
+}
+.article h2 {
+  font-size: clamp(var(--text-size-24), 2.4vw, var(--text-size-30));
+  letter-spacing: -0.025em;
+}
+.article p {
+  max-width: 70ch;
+  color: var(--mut);
+  font-size: var(--text-size-17);
+  line-height: 1.7;
+}
+.checks {
+  display: grid;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  font-size: var(--text-size-16);
+  line-height: 1.6;
+}
+.checks svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--tc);
+}
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.skills li {
+  padding: var(--space-8) var(--space-14);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--palette-shade-faf9fd);
+  font-size: var(--text-size-14);
+  font-weight: 600;
+}
+.offer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* .card.glass items; a hairline keeps the edge visible on white */
+.offer li,
+.include li {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-14);
+  padding: var(--space-16);
+  border-color: var(--line);
+  border-radius: var(--radius-18);
+}
+.offer li > span:last-child,
+.include li > span:last-child {
+  display: grid;
+  gap: var(--space-2);
+}
+.offer b,
+.include b {
+  font: 600 var(--text-size-16) / 1.3 var(--fd);
+}
+.offer small,
+.include small {
+  color: var(--mut);
+  font-size: var(--text-size-14);
+}
+.offerIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-12);
+  background: var(--tt);
+  color: var(--tc);
+}
+
+.aside {
+  position: sticky;
+  top: 110px;
+  display: grid;
+  gap: var(--space-16);
+}
+.aside .panel {
+  display: grid;
+  gap: var(--space-18);
+  padding: clamp(var(--space-22), 2.2vw, var(--space-28));
+  border-color: var(--line);
+}
+.panel h2 {
+  font-size: var(--text-size-20);
+  letter-spacing: -0.01em;
+}
+.panel :global(.btn) {
+  justify-content: center;
+}
+.facts {
+  display: grid;
+  margin: 0;
+}
+.facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-12) 0;
+  border-bottom: 1px dashed var(--line2);
+}
+.facts > div:first-child {
+  padding-top: 0;
+}
+.facts dt {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--space-8);
+  color: var(--mut);
+  font-size: var(--text-size-14);
+}
+.facts dt svg {
+  color: var(--tc);
+}
+.facts dd {
+  margin: 0;
+  font-size: var(--text-size-14);
+  font-weight: 600;
+  text-align: right;
+}
+/* .panel: beats the global .card p */
+.ask,
+.panel .ask {
+  color: var(--mut);
+  font-size: var(--text-size-14);
+}
+.ask a {
+  color: var(--P);
+  font-weight: 600;
+}
+.ask a:hover,
+.ask a:focus-visible {
+  text-decoration: underline;
+}
+.steps ol {
+  display: grid;
+  gap: var(--space-14);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+.steps li > span:first-child {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--tt);
+  color: var(--tc);
+  font-size: var(--text-size-13);
+  font-weight: 700;
+}
+.steps li > span:last-child {
+  display: grid;
+  gap: var(--space-2);
+}
+.steps b {
+  font-size: var(--text-size-15);
+}
+.steps small {
+  color: var(--mut);
+  font-size: var(--text-size-13);
+}
+
+/* ───────── apply ───────── */
+.apply {
+  position: relative;
+  overflow: hidden;
+  background: var(--palette-shade-f8f4ff);
+}
+.applyGrid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: clamp(var(--space-32), 5vw, var(--space-72));
+}
+.applyCopy {
+  position: sticky;
+  top: 110px;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-18);
+}
+.applyCopy :global(.kick) {
+  margin: 0;
+}
+.applyCopy h2 {
+  font-size: clamp(var(--text-size-30), 3.4vw, var(--text-size-44));
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.applyCopy > p:not(.ask) {
+  color: var(--mut);
+  font-size: var(--text-size-17);
+}
+.include {
+  display: grid;
+  gap: var(--space-10);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.include li {
+  border-color: var(--palette-white-opacity-80);
+}
+.include .offerIcon {
+  background: var(--palette-brand-purple-opacity-10);
+  color: var(--P);
+}
+
+/* ───────── other positions ───────── */
+.others {
+  background: var(--palette-white);
+}
+.otherList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.otherList .other {
+  gap: var(--space-10);
+  height: 100%;
+  padding: clamp(var(--space-20), 2vw, var(--space-26));
+  border-color: var(--line);
+}
+.other b {
+  font: 600 var(--text-size-18) / 1.3 var(--fd);
+}
+.other small {
+  color: var(--mut);
+  font-size: var(--text-size-14);
+}
+.otherGo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin-top: auto;
+  padding-top: var(--space-8);
+  color: var(--tc);
+  font-size: var(--text-size-14);
+  font-weight: 600;
+}
+.otherGo svg {
+  transition: translate 0.3s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .other:hover .otherGo svg {
+    translate: 3px 0;
+  }
+}
+
+/* ───────── responsive ───────── */
+@media (max-width: 1100px) {
+  .layout,
+  .applyGrid {
+    grid-template-columns: 1fr;
+  }
+  .aside,
+  .applyCopy {
+    position: static;
+  }
+  .aside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .otherList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .aside,
+  .offer,
+  .otherList {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .otherGo svg {
+    transition: none;
+  }
+}

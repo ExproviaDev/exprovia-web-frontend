@@ -7,31 +7,31 @@ export function AIWorkflowSection() {
           <div>
             <span className={"kick"}>{"See AI in action"}</span>
             <h2 id={"h-ai"}>
-              {"From inquiry to booked meeting — while your team sleeps"}
+              {"From first inquiry to booked meeting, around the clock"}
             </h2>
           </div>
           <p className={"lede"}>
             {
-              "AI does the routine steps. A person approves anything that matters."
+              "AI handles the routine steps. Your team approves every decision that matters."
             }
           </p>
         </div>
         <ol className={"flow"} data-reveal="fade">
           <li className={"fstep glass-d"}>
             <small>{"Step 1"}</small>
-            <b>{"Lead arrives"}</b>
+            <b>{"Inquiry received"}</b>
             <span>
               {
-                "A message comes in through chat, a web form, WhatsApp or a phone call — at any hour."
+                "A prospect reaches out through website chat, a web form, WhatsApp or a phone call, at any hour."
               }
             </span>
           </li>
           <li className={"fstep glass-d"}>
             <small>{"Step 2"}</small>
-            <b>{"AI qualifies"}</b>
+            <b>{"Lead qualified"}</b>
             <span>
               {
-                "The agent asks about budget, timeline and needs, and scores the lead against your rules."
+                "The AI agent confirms budget, timeline and requirements, then scores the lead against your criteria."
               }
             </span>
           </li>
@@ -40,16 +40,16 @@ export function AIWorkflowSection() {
             <b>{"CRM updated"}</b>
             <span>
               {
-                "Contact details, a short summary and the score are saved to your CRM automatically."
+                "Contact details, a concise summary and the lead score are recorded in your CRM automatically."
               }
             </span>
           </li>
           <li className={"fstep glass-d on"}>
             <small>{"Step 4"}</small>
-            <b>{"You approve"}</b>
+            <b>{"Follow up approved"}</b>
             <span>
               {
-                "You get one notification. Approve the follow-up with a tap, or edit it first."
+                "You receive one notification and approve the follow up with a single tap, or adjust it first."
               }
             </span>
           </li>
@@ -58,7 +58,7 @@ export function AIWorkflowSection() {
             <b>{"Meeting booked"}</b>
             <span>
               {
-                "The buyer picks a slot that suits both of you and receives a calendar invite."
+                "The prospect selects a time that suits both sides and receives a calendar invitation immediately."
               }
             </span>
           </li>

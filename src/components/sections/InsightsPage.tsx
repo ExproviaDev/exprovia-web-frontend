@@ -2,12 +2,13 @@ import Image from "next/image"
 import Link from "next/link"
 import { InsightsFilter } from "@/components/widgets/InsightsFilter"
 import { anchors, paths } from "@/config/routes"
-import { isRemote } from "@/utils/image"
+import { isRemote, sizedImage } from "@/utils/image"
 import { shortenText } from "@/utils/shortenText"
 import type { CursorPage, Insight, InsightCategory } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import styles from "./InsightsPage.module.css"
 import shared from "./WorkPage.module.css"
+import { StatTiles } from "@/components/ui/StatTiles"
 
 /** About how many characters of the featured excerpt show. */
 const featuredExcerptLimit = 240
@@ -48,7 +49,7 @@ const promises = [
   },
   {
     title: "Plain English, real numbers",
-    text: "No hype and no jargon: what it does, what it costs and how long it takes.",
+    text: "No hype and no jargon. Just what it does, what it costs and how long it takes.",
   },
   {
     title: "Useful on Monday morning",
@@ -90,7 +91,7 @@ export function InsightsPage({
           </nav>
           <div className={shared.heroGrid}>
             <div className={shared.heroCopy}>
-              <span className="kick">Insights · AI guides</span>
+              <span className="kick">Insights and AI guides</span>
               <h1 id="insights-title">
                 Clear thinking
                 <br />
@@ -100,23 +101,24 @@ export function InsightsPage({
               </h1>
               <p>
                 Practical guides, playbooks and project stories for business
-                owners who want results from AI, automation and software,
-                without the jargon.
+                leaders who want results from AI, automation, web and mobile
+                software, explained without the jargon.
               </p>
-              <dl className={shared.heroStats}>
-                <div>
-                  <dt>{total}</dt>
-                  <dd>in-depth articles</dd>
-                </div>
-                <div>
-                  <dt>{topics}</dt>
-                  <dd>topics covered</dd>
-                </div>
-                <div>
-                  <dt>0</dt>
-                  <dd>jargon or paywalls</dd>
-                </div>
-              </dl>
+              <StatTiles
+                items={[
+                  {
+                    value: total,
+                    label: "in depth articles",
+                    icon: "LuBookOpen",
+                  },
+                  { value: topics, label: "topics covered", icon: "LuTags" },
+                  {
+                    value: 0,
+                    label: "jargon or paywalls",
+                    icon: "LuBadgeCheck",
+                  },
+                ]}
+              />
               <div className={shared.actions}>
                 <a className="btn pri lg" href="#articles">
                   Browse articles <Arrow />
@@ -138,7 +140,7 @@ export function InsightsPage({
                       fill
                       preload
                       sizes="(max-width: 1100px) 92vw, 44vw"
-                      src={featured.cover.src}
+                      src={sizedImage(featured.cover.src, 1200)}
                       unoptimized={isRemote(featured.cover.src)}
                       alt=""
                     />
@@ -193,8 +195,8 @@ export function InsightsPage({
               <h2 id="articles-title">Guides you can act on.</h2>
             </div>
             <p className="lede">
-              Filter by topic. Each article explains one decision clearly, with
-              the costs, timelines and trade-offs involved.
+              Filter by topic. Each article explains one business decision
+              clearly, with the costs, timelines and trade offs involved.
             </p>
           </div>
           {firstPage.items.length > 0 ? (
@@ -224,13 +226,13 @@ export function InsightsPage({
           >
             <div className={shared.measureCopy}>
               <span className={shared.measureEyebrow}>
-                Have a question we haven’t covered?
+                Have a question we have not covered?
               </span>
               <h2 id="ask-title">Get a straight answer from an engineer.</h2>
               <p>
                 Tell us what you are trying to achieve. We will reply with an
-                honest view of what AI can do for it, what it would cost and
-                where to start.
+                honest view of what AI, automation or a new app can do for you,
+                what it would cost and where to start.
               </p>
               <Link className="btn pri" href={anchors.contact}>
                 Ask our team <Arrow />

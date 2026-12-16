@@ -13,7 +13,6 @@ import type {
   FooterNavigation,
   LocationPageResponse,
   MegaMenu,
-  Project,
   Review,
   ReviewSummary,
   ServiceDetail,
@@ -37,7 +36,6 @@ import {
   type SolutionPage,
   type SolutionPageSummary,
 } from "@/schemas/solutionPage.schema"
-import { projectSchema } from "@/schemas/projectPage.schema"
 import { unwrapApiData } from "@/schemas/apiEnvelope"
 import { reviewSchema } from "@/schemas/review.schema"
 import {
@@ -425,48 +423,6 @@ export const getLocations = cache(
 export const getLocation = cache(
   async (slug: string): Promise<LocationPageResponse | undefined> =>
     locations.find((location) => location.slug === slug),
-)
-
-// ───────── Work (projects) ─────────
-// The site has no /work pages: only the homepage "Selected work" cards.
-// GET /work?featured=true. A malformed card is skipped with a warning. Responses refresh every 5 minutes, like the
-// backend cache, or at once with the "work" tag.
-
-const workRevalidate = 300
-
-/** Parses a list of cards, skipping (and logging) malformed ones. */
-function parseProjects(data: unknown, source: string): Project[] {
-  if (!Array.isArray(data))
-    throw new Error(`Invalid Work list from ${source}: expected an array`)
-  return data.flatMap((item: unknown, index) => {
-    const parsed = projectSchema.safeParse(item)
-    if (parsed.success) return [parsed.data]
-    console.warn(
-      `[work] Skipped card ${index} from ${source}.`,
-      z.prettifyError(parsed.error),
-    )
-    return []
-  })
-}
-
-/** Fetches a card list; on failure logs and shows no cards. */
-async function fetchProjects(endpoint: `/${string}`): Promise<Project[]> {
-  try {
-    const response = await apiClient<unknown>(endpoint, {
-      tags: ["work"],
-      revalidate: workRevalidate,
-    })
-    return parseProjects(unwrapApiData(response, endpoint), endpoint)
-  } catch (error) {
-    console.error(`[work] Could not load ${endpoint}; none shown.`, error)
-    return []
-  }
-}
-
-/** The homepage "Selected work" cards. */
-export const getFeaturedProjects = cache(
-  async (): Promise<readonly Project[]> =>
-    isApiConfigured() ? fetchProjects("/work?featured=true") : [],
 )
 
 // ───────── Service categories ─────────
@@ -1171,6 +1127,9 @@ export const getFeaturedReviews = cache(
   },
 )
 
+/** How long the review figures are cached, in seconds. */
+const REVIEW_SUMMARY_SECONDS = 300
+
 /**
  * The average rating and number of reviews, for the homepage lede and
  * /reviews. Live: GET /reviews/summary (tag "reviews"), worked out by the API
@@ -1184,6 +1143,10 @@ export const getReviewSummary = cache(
     try {
       const response = await apiClient<unknown>(endpoint, {
         tags: ["reviews"],
+        // Every page shows these figures (the footer too), and pages are
+        // cached at different times: a short life keeps them all at the
+        // live count. The "reviews" webhook tag updates them at once.
+        revalidate: REVIEW_SUMMARY_SECONDS,
       })
       return toReviewSummary(unwrapApiData(response, endpoint))
     } catch (error) {

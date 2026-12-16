@@ -17,9 +17,14 @@ export function WhyChooseUsSection({
           <div>
             <span className="kick">Why Exprovia</span>
             <h2 id={"h-why"}>
-              {"More than an AI demo — a system you can rely on"}
+              {"More than a demo. Software your business can rely on."}
             </h2>
           </div>
+          <p className={"lede"}>
+            {
+              "Exprovia LLC is an AI software development company headquartered in Austin, Texas, with an engineering hub in Rajshahi, Bangladesh."
+            }
+          </p>
         </div>
         <div className={"why"}>
           <figure className={"why-img"} data-reveal="fade">
@@ -39,34 +44,34 @@ export function WhyChooseUsSection({
           </figure>
           <div className={"why-pts"}>
             <div className={"glass"}>
-              <h3>{"System design first"}</h3>
+              <h3>{"Architecture first"}</h3>
               <p>
                 {
-                  "Every project starts with architecture planned for scale, cost and security, so your system keeps working as usage grows."
+                  "Every project begins with an architecture designed for scale, security and cost control, so your software keeps performing as usage grows."
                 }
               </p>
             </div>
             <div className={"glass"}>
-              <h3>{"Human in the loop"}</h3>
+              <h3>{"One team for AI, web and mobile"}</h3>
               <p>
                 {
-                  "AI handles the routine work and people approve what matters. Guardrails and audit trails come as standard."
+                  "Strategy, design, AI engineering, web and mobile development sit in one team. No handovers between vendors and one point of accountability."
                 }
               </p>
             </div>
             <div className={"glass"}>
-              <h3>{"Works with your stack"}</h3>
+              <h3>{"Human oversight built in"}</h3>
               <p>
                 {
-                  "WordPress, Shopify or custom code — we add AI to the tools you already use instead of forcing a rebuild."
+                  "AI handles routine work while your people approve what matters. Guardrails, permissions and audit trails are standard on every system."
                 }
               </p>
             </div>
             <div className={"glass"}>
-              <h3>{"We stay after launch"}</h3>
+              <h3>{"Long term partnership"}</h3>
               <p>
                 {
-                  "Monitoring, model updates and token-cost tuning keep your system accurate and affordable as AI changes."
+                  "Monitoring, model updates, app releases and performance tuning keep your systems accurate, secure and cost efficient long after launch."
                 }
               </p>
             </div>
