@@ -1,41 +1,65 @@
 import type { IconName } from "@/components/ui/iconNames"
 import type { Tone } from "@/types/api.types"
 
+/** Pictures for the homepage's ways to work with us. */
+export type EngagementIcon =
+  | "target"
+  | "team"
+  | "sparkle"
+  | "shield"
+  | "addPerson"
+  | "layers"
+
 /** Ways to work with us, shown on the homepage and /company. */
 export const engagementModels: readonly {
   title: string
   text: string
   tone: Tone
+  /** Who the model suits, shown as a chip on the homepage. */
+  best: string
+  icon: EngagementIcon
 }[] = [
   {
     title: "Fixed scope project",
     text: "We own delivery end to end, with scope, timeline and budget agreed up front. Ideal when requirements are clear and you want one accountable partner for design, development and launch.",
     tone: "p",
+    best: "Clear requirements",
+    icon: "target",
   },
   {
     title: "Dedicated development team",
     text: "A dedicated team of AI, web and mobile engineers works on your roadmap full time. Senior talent without the cost and delay of hiring, scalable month by month.",
     tone: "s",
+    best: "Long-term roadmap",
+    icon: "team",
   },
   {
     title: "AI Discovery Sprint",
     text: "A fixed 10-day engagement that identifies your highest-value AI opportunities, delivers a working prototype and provides a priced roadmap. The lowest-risk way to begin.",
     tone: "t",
+    best: "Low-risk start",
+    icon: "sparkle",
   },
   {
     title: "Managed support and maintenance",
     text: "Monthly care for your AI systems, websites and apps after launch, covering monitoring, updates, security patches, bug fixes and performance tuning, with agreed response times.",
     tone: "p",
+    best: "Live products",
+    icon: "shield",
   },
   {
     title: "Staff augmentation",
     text: "Add an AI engineer, full stack developer, mobile developer or WordPress specialist to your existing team for weeks or months.",
     tone: "s",
+    best: "Fill skill gaps",
+    icon: "addPerson",
   },
   {
     title: "White label partnership",
     text: "Agencies can offer our AI, web and mobile development under their own brand. We work in the background, follow your process and deliver to your standards.",
     tone: "t",
+    best: "Agencies",
+    icon: "layers",
   },
 ]
 

@@ -33,7 +33,7 @@ const services = {
 
 const solutions = {
   feature: {
-    href: anchors.spotlight,
+    href: pages.caseStudies,
     image: "/images/home/photo-1629904853893-c2c8981a1dc5.jpg",
     alt: "Developers reviewing a dashboard",
     eyebrow: "Solution spotlight",
@@ -80,7 +80,7 @@ export const siteContent: BootstrapResponse = {
     menu_footers: { services: services.footer, solutions: solutions.footer },
     header_actions: {
       consultation: { label: "Book a call", href: anchors.contact },
-      chat: { label: "Talk to our AI", href: anchors.ai },
+      chat: { label: "Talk to our AI", href: anchors.contact },
     },
     footer: {
       columns,
@@ -88,7 +88,7 @@ export const siteContent: BootstrapResponse = {
         label: "Book a free consultation",
         href: anchors.contact,
       },
-      chat: { label: "Talk to our AI", href: anchors.ai },
+      chat: { label: "Talk to our AI", href: anchors.contact },
       contacts: [],
     },
   },
@@ -104,13 +104,12 @@ export const siteContent: BootstrapResponse = {
         label: "Book a free consultation",
         href: anchors.contact,
       },
-      secondary: { label: "See our AI in action", href: anchors.ai },
+      secondary: { label: "See how we work", href: anchors.process },
       reviews: { label: "Read client reviews", href: pages.reviews },
     },
     // Real client logos only; the section stays hidden while this is empty.
     trusted_logos: clientLogos,
-    trust_label:
-      "Trusted by businesses in the UK, USA, Germany, Australia and Canada",
+    trust_label: "Trusted by global clients in over 24 countries worldwide",
   },
 }
 

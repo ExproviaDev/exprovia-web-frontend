@@ -6,6 +6,10 @@
 .hero {
   position: relative;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--hero-min-height);
   padding: var(--space-20) 0 clamp(var(--space-56), 7vw, var(--space-104));
   background:
     radial-gradient(
@@ -21,9 +25,17 @@
     var(--bg);
   border-bottom: 1px solid var(--line);
 }
+/* On desktop the hero fills the screen with its content centred, so it
+   needs no extra room below. */
+@media (min-width: 901px) {
+  .hero {
+    padding-bottom: var(--space-20);
+  }
+}
 .hero > :global(.wrap) {
   position: relative;
   z-index: 1;
+  width: 100%;
 }
 .breadcrumb ol {
   display: flex;
@@ -256,8 +268,8 @@
   margin-top: auto;
   padding: var(--space-8) var(--space-16);
   border-radius: var(--radius-999);
-  background: var(--G);
-  color: var(--G-ink);
+  background: var(--Pr);
+  color: var(--Pr-fg);
   font-size: var(--text-size-14);
   font-weight: 600;
 }
@@ -593,9 +605,9 @@
   text-align: center;
 }
 .approvalActions span:last-child {
-  border-color: var(--G);
-  background: var(--G);
-  color: var(--G-ink);
+  border-color: var(--Pr);
+  background: var(--Pr);
+  color: var(--Pr-fg);
 }
 .approval small {
   display: inline-flex;

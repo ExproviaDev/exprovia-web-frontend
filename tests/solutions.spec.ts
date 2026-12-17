@@ -126,20 +126,6 @@ test("solution page demo plays and switches conversations", async ({
   ).toHaveCount(0)
 })
 
-test("homepage industry and goal cards open solution pages", async ({
-  page,
-}) => {
-  await page.goto("/")
-  await expect(page.locator("#industries .ind").first()).toHaveAttribute(
-    "href",
-    "/solutions/ecommerce-retail",
-  )
-  await expect(page.locator("#goals .goal").first()).toHaveAttribute(
-    "href",
-    "/solutions/lead-generation",
-  )
-})
-
 test("solution pages fit mobile, tablet and desktop widths", async ({
   page,
 }) => {

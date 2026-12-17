@@ -5,6 +5,9 @@
   --content-max-width: 1680px;
   --gut: clamp(20px, 4vw, 72px);
   --section-padding: clamp(80px, 9vw, 140px);
+  /* Every page hero fills the screen under the sticky header. */
+  --header-height: 77px;
+  --hero-min-height: calc(100svh - var(--header-height));
 
   /* Font sizes */
   --text-size-8-5: 8.5px;
@@ -38,6 +41,7 @@
   --text-size-40: 40px;
   --text-size-44: 44px;
   --text-size-52: 52px;
+  --text-size-54: 54px;
   --text-size-58: 58px;
   --text-size-64: 64px;
   --text-size-68: 68px;
@@ -128,6 +132,12 @@
   --radius-34: 34px;
   --radius-36: 36px;
   --radius-999: 999px;
+}
+
+@media (max-width: 900px) {
+  :root {
+    --header-height: 73px;
+  }
 }
 
 body {

@@ -72,7 +72,7 @@ img {
   margin-bottom: clamp(var(--space-36), 4vw, var(--space-60));
 }
 .sh h2 {
-  font-size: clamp(var(--text-size-34), 4.4vw, var(--text-size-64));
+  font-size: clamp(var(--text-size-34), 4.4vw, var(--text-size-54));
   max-width: 900px;
   letter-spacing: -0.02em;
 }
@@ -182,10 +182,17 @@ img {
   color: var(--hfg, var(--fg));
   font: 500 15px var(--fb);
 }
-/* hero shared */
+/* hero shared: every page hero fills the screen under the header */
 .hero {
   position: relative;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--hero-min-height);
+}
+.hero > .wrap {
+  width: 100%;
 }
 .hero h1 {
   font-size: clamp(var(--text-size-44), 6vw, var(--text-size-92));
@@ -358,27 +365,90 @@ img {
     transform: none;
   }
 }
-/* trust */
+/* trust: ivory band, gold hairlines, centred caption, grey logos that
+   come into colour on hover */
 .trust {
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  position: relative;
   overflow: hidden;
+  padding: var(--space-56) 0 var(--space-50);
 }
-.trust .wrap {
+.trust::before,
+.trust::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--palette-transparent),
+    var(--palette-gold-soft) 20%,
+    var(--palette-gold) 50%,
+    var(--palette-gold-soft) 80%,
+    var(--palette-transparent)
+  );
+}
+.trust::before {
+  top: 0;
+}
+.trust::after {
+  bottom: 0;
+}
+.trust-cap {
   display: flex;
   align-items: center;
-  gap: var(--space-40);
-  padding-top: var(--space-24);
-  padding-bottom: var(--space-24);
+  justify-content: center;
+  gap: 22px;
+  padding: 0 var(--space-24);
+  margin-bottom: var(--space-24);
 }
-.trust p {
-  flex: 0 0 auto;
-  font-size: var(--text-size-14);
-  color: var(--mut);
+.trust-cap::before,
+.trust-cap::after {
+  content: "";
+  flex: 1;
+  max-width: 240px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--palette-transparent),
+    var(--palette-gold-soft)
+  );
+}
+.trust-cap::after {
+  background: linear-gradient(
+    270deg,
+    var(--palette-transparent),
+    var(--palette-gold-soft)
+  );
+}
+.trust-cap p {
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  line-height: 1.7;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--palette-warm);
+}
+.trust-cap b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.trust-cap svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: var(--palette-gold);
+  stroke-width: 1.3;
 }
 .mq {
-  flex: 1;
   overflow: hidden;
+  padding: 18px 0;
   -webkit-mask-image: linear-gradient(
     90deg,
     var(--palette-transparent),
@@ -397,29 +467,54 @@ img {
 .logos {
   display: flex;
   align-items: center;
-  gap: var(--space-56);
   width: max-content;
   animation: mq var(--mq-duration, 30s) linear infinite;
 }
 /* Pauses while a visitor looks at a logo. */
-.mq:hover .logos {
+.mq:hover .logos,
+.mq:focus-within .logos {
   animation-play-state: paused;
 }
 .logos span {
+  position: relative;
+  flex: none;
   display: flex;
   align-items: center;
+  padding: 0 var(--space-56);
   font-weight: 700;
   font-size: var(--text-size-15);
-  opacity: 0.55;
+  color: var(--palette-warm);
   white-space: nowrap;
 }
-/* Logos keep their colours, a little quiet until hovered. */
-.logos span:has(img) {
-  opacity: 0.85;
-  transition: opacity 0.2s ease;
+/* A small gold diamond between logos. */
+.logos span::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  background: var(--palette-gold);
+  opacity: 0.65;
+  transform: translateY(-50%) rotate(45deg);
 }
-.logos span:has(img):hover {
+/* Logos sit in quiet grey and come into full colour, a little larger,
+   when hovered. */
+.logos span > * {
+  filter: grayscale(1) contrast(1.08);
+  opacity: 0.62;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.35s,
+    opacity 0.35s;
+}
+.logos span:hover > *,
+.logos span:hover {
+  filter: none;
   opacity: 1;
+}
+.logos span:hover > * {
+  transform: scale(1.1);
 }
 .logos img {
   display: block;
@@ -1360,16 +1455,28 @@ details p {
   }
 }
 @media (max-width: 900px) {
-  .trust .wrap {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-14);
+  .trust {
+    padding: var(--space-40) 0 38px;
   }
-  .mq {
-    width: 100%;
+  .trust-cap {
+    gap: var(--space-12);
+    margin-bottom: var(--space-14);
   }
-  .logos {
-    gap: var(--space-40);
+  .trust-cap::before,
+  .trust-cap::after {
+    max-width: 40px;
+  }
+  .trust-cap p {
+    gap: 10px;
+    font-size: 11.5px;
+    letter-spacing: 0.16em;
+  }
+  .trust-cap svg {
+    width: 22px;
+    height: 22px;
+  }
+  .logos span {
+    padding: 0 42px;
   }
   .logos img {
     width: calc(var(--w) * 0.88);
@@ -1548,6 +1655,13 @@ h3 {
   background: var(--bg);
   padding: var(--space-26) 0 var(--space-60);
 }
+/* On desktop the hero fills the screen with its content centred, so it
+   needs no extra room below. */
+@media (min-width: 901px) {
+  .hero {
+    padding-bottom: var(--space-26);
+  }
+}
 .bento {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1678,8 +1792,8 @@ h3 {
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background: var(--palette-ink);
-  color: var(--palette-white);
+  background: var(--Pr);
+  color: var(--Pr-fg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1705,8 +1819,7 @@ h3 {
 }
 /* section bgs */
 .trust {
-  background: var(--palette-white);
-  border-color: var(--line);
+  background: var(--palette-ivory);
 }
 .s-prob,
 .s-why,
@@ -2655,5 +2768,30 @@ summary::after {
   .bt-vid {
     min-height: 300px;
     aspect-ratio: auto;
+  }
+}
+
+/* Phone slider: on phones, a list of long cards becomes one row that swipes
+   sideways, each card snapping into place with the next one peeking in. */
+@media (max-width: 660px) {
+  /* Doubled so a section's own grid margins and padding do not undo it. */
+  .m-slide.m-slide {
+    display: flex;
+    gap: var(--space-14);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gut);
+    margin-inline: calc(-1 * var(--gut));
+    padding-inline: var(--gut);
+    padding-bottom: var(--space-14);
+    scrollbar-width: none;
+  }
+  .m-slide.m-slide::-webkit-scrollbar {
+    display: none;
+  }
+  .m-slide.m-slide > * {
+    flex: 0 0 min(84%, 340px);
+    scroll-snap-align: start;
   }
 }

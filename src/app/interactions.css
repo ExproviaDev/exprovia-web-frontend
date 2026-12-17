@@ -29,12 +29,12 @@
   transform: translateY(0) scale(0.98);
 }
 .btn.pri {
-  color: var(--G-ink);
-  background: var(--G);
+  color: var(--Pr-fg);
+  background: var(--Pr);
   border-color: var(--palette-transparent);
   box-shadow:
     0 1px 2px var(--palette-ink-opacity-14),
-    0 14px 28px -14px var(--palette-shade-05c86c-alpha-0-85);
+    0 14px 28px -14px rgba(var(--rgb-primary), 0.7);
 }
 .btn.pri::before,
 .btn.inv::before {
@@ -77,16 +77,16 @@
   transform: translateY(-1px);
 }
 .btn.pri:focus-visible {
-  background: var(--G-deep);
+  background: var(--Pr-hover);
 }
 .btn.pri:focus-visible::before,
 .btn.inv:focus-visible::before {
   translate: 110% 0;
 }
 .btn.ghost:focus-visible {
-  background-color: var(--palette-shade-f3fff9);
-  border-color: var(--palette-brand-green-hover-opacity-55);
-  color: var(--G-ink);
+  background-color: var(--palette-white);
+  border-color: rgba(var(--rgb-primary), 0.45);
+  color: var(--Pr);
 }
 @media (hover: hover) and (pointer: fine) {
   .btn:is(.pri, .inv, .ghost):hover {
@@ -96,21 +96,21 @@
     translate: 3px 0;
   }
   .btn.pri:hover {
-    background: var(--G-deep);
+    background: var(--Pr-hover);
     box-shadow:
       0 2px 4px var(--palette-ink-opacity-14),
-      0 18px 34px -14px var(--palette-shade-05c86c-alpha-0-95);
+      0 18px 34px -14px rgba(var(--rgb-primary), 0.8);
   }
   .btn.pri:hover::before,
   .btn.inv:hover::before {
     translate: 110% 0;
   }
-  /* pairs with the green primary: green edge and glow, dark text */
+  /* pairs with the primary: primary edge and glow */
   .btn.ghost:hover {
-    background-color: var(--palette-shade-f3fff9);
-    border-color: var(--palette-brand-green-hover-opacity-55);
-    color: var(--G-ink);
-    box-shadow: 0 14px 30px -18px var(--palette-shade-05c86c-alpha-0-6);
+    background-color: var(--palette-white);
+    border-color: rgba(var(--rgb-primary), 0.45);
+    color: var(--Pr);
+    box-shadow: 0 14px 30px -18px rgba(var(--rgb-primary), 0.45);
   }
   .btn.inv:hover {
     box-shadow: 0 20px 40px -16px var(--palette-ink-opacity-70);

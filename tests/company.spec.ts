@@ -22,7 +22,11 @@ test("header Company link opens the company page", async ({ page }) => {
   ).toHaveText("Company")
 
   await expect(page.locator("#principles li")).toHaveCount(6)
-  await expect(page.locator("#engagement .model")).toHaveCount(6)
+  await expect(page.locator("#engagement ul > li")).toHaveCount(6)
+  // A table of contents leads to each part of the page.
+  await expect(
+    page.getByRole("navigation", { name: "On this page" }).getByRole("link"),
+  ).toHaveCount(8)
   await expect(
     page.getByRole("list", { name: "Client countries" }).getByRole("listitem"),
   ).toHaveCount(5)

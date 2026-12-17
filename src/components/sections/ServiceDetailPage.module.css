@@ -21,6 +21,10 @@
 .hero {
   position: relative;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--hero-min-height);
   padding: var(--space-24) 0 clamp(var(--space-40), 5vw, var(--space-72));
   background:
     radial-gradient(
@@ -39,6 +43,7 @@
 .hero > :global(.wrap) {
   position: relative;
   z-index: 1;
+  width: 100%;
 }
 
 .breadcrumb ol {

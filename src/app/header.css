@@ -43,16 +43,16 @@
 }
 .nav > ul > li > :is(a, button):focus-visible,
 .nav > ul > li > .mt > :is(a, button):focus-visible {
-  background: var(--palette-brand-purple-opacity-10);
-  color: var(--P);
+  background: rgba(var(--rgb-primary), 0.1);
+  color: var(--Pr);
 }
 .nav > ul > .dd.open > .mt > :is(a, button) {
-  color: var(--P);
+  color: var(--Pr);
 }
 .nav > ul > li[data-on] > :is(a, button),
 .nav > ul > li[data-on] > .mt > :is(a, button),
 .nav > ul > .dd.open[data-on] > .mt > :is(a, button) {
-  color: var(--G-ink);
+  color: var(--Pr-fg);
 }
 /* sliding highlight (positioned by Nav) */
 .nav-pill {
@@ -63,8 +63,9 @@
   width: 0;
   height: 0;
   border-radius: var(--radius-999);
-  background: var(--G);
-  box-shadow: 0 8px 18px -8px var(--palette-shade-05c86c-alpha-0-75);
+  /* The menu's hover and current-page highlight, in the primary colour. */
+  background: var(--Pr);
+  box-shadow: 0 8px 18px -8px rgba(var(--rgb-primary), 0.75);
   opacity: 0;
   pointer-events: none;
   transition:
@@ -557,12 +558,12 @@
   /* the current page's item, without the sliding highlight */
   .nav > ul > li[data-current] > :is(a, button),
   .nav > ul > li[data-current] > .mt > a {
-    background: color-mix(in srgb, var(--G) 18%, var(--palette-transparent));
-    color: var(--G-ink);
+    background: rgba(var(--rgb-primary), 0.1);
+    color: var(--Pr);
   }
   .nav > ul > .dd.open > .mt > button {
-    background: var(--G);
-    color: var(--G-ink);
+    background: var(--Pr);
+    color: var(--Pr-fg);
   }
   /* The name fills the row and opens the page; the arrow is its own
      square button that opens the list. */

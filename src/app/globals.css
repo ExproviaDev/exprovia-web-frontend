@@ -8,6 +8,20 @@
 
 /* Edit site colors here. RGB channels also drive the translucent variants. */
 :root {
+  /* Primary action colour: buttons such as "Book a call" and "Book a free
+     consultation". Change these channels to recolour them site-wide; the
+     previous primary was the brand green (15, 254, 139) with ink text. */
+  --rgb-primary: 13, 34, 82;
+  --palette-primary: rgb(var(--rgb-primary));
+  --palette-primary-hover: color-mix(in srgb, var(--palette-primary) 84%, white);
+  --palette-primary-text: var(--palette-white);
+
+  /* Trust strip: warm ivory band with gold hairlines. */
+  --palette-gold: #b8954f;
+  --palette-gold-soft: #d9c396;
+  --palette-ivory: #fbf8f2;
+  --palette-warm: #6d6454;
+
   /* Main palette */
   --rgb-brand-purple: 91, 61, 245;
   --palette-brand-purple: rgb(var(--rgb-brand-purple));
@@ -364,6 +378,10 @@ body {
   --G-deep: var(--palette-brand-green-hover);
   --G-ink: var(--palette-ink);
   --G-text: var(--palette-brand-green-text);
+  /* primary action role (see --rgb-primary) */
+  --Pr: var(--palette-primary);
+  --Pr-hover: var(--palette-primary-hover);
+  --Pr-fg: var(--palette-primary-text);
 }
 
 @theme inline {

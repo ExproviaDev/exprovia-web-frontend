@@ -8,6 +8,10 @@
 .hero {
   position: relative;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--hero-min-height);
   padding: clamp(var(--space-48), 7vw, var(--space-104)) 0
     clamp(var(--space-56), 7vw, var(--space-96));
   background:
@@ -27,6 +31,7 @@
 .hero > :global(.wrap) {
   position: relative;
   z-index: 1;
+  width: 100%;
 }
 .grid {
   display: grid;

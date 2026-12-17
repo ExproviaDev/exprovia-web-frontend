@@ -1,13 +1,9 @@
 export const anchors = {
   top: "/#top",
   services: "/#services",
+  /** The AI Discovery Sprint offer in the footer's call to action. */
   sprint: "/#sprint",
-  industries: "/#industries",
-  goals: "/#goals",
-  ai: "/#ai",
-  spotlight: "/#spotlight",
-  insights: "/#insights",
-  company: "/#company",
+  process: "/#process",
   contact: "/#contact",
   reviews: "/#reviews",
 } as const
