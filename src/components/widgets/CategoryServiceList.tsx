@@ -55,7 +55,7 @@ export function CategoryServiceList({
     <>
       <ul
         ref={grid}
-        className={styles.services}
+        className={cn(styles.services, "m-slide")}
         aria-busy={loading || undefined}
       >
         {items.map((service, index) => {
@@ -65,7 +65,7 @@ export function CategoryServiceList({
               key={service.id}
               id={service.id}
               {...arrival}
-              className={cn(serviceCardClass(service), arrival.className)}
+              className={cn(serviceCardClass(service, index), arrival.className)}
             >
               <CategoryServiceCardBody
                 service={service}

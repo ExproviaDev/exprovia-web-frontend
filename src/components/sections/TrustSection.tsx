@@ -23,6 +23,12 @@ function logoSize({ width, height }: TrustedLogo) {
   return { width: Math.round(w), height: Math.round(w / ratio) }
 }
 
+/** Sets a figure such as "24 countries" in bold within the caption. */
+function emphasiseCount(label: string) {
+  const parts = label.split(/(\d+\+?\s+countries)/i)
+  return parts.map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))
+}
+
 export function TrustSection({
   logos,
   label,
@@ -33,8 +39,19 @@ export function TrustSection({
   if (!logos.length) return null
   return (
     <section className={"trust"} aria-label={"Trusted by"}>
+      {label && (
+        <div className={"trust-cap"}>
+          <p>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5" />
+              <ellipse cx="12" cy="12" rx="3.6" ry="8.5" />
+              <path d="M3.5 12h17" />
+            </svg>
+            <span>{emphasiseCount(label)}</span>
+          </p>
+        </div>
+      )}
       <div className={"wrap"}>
-        {label && <p>{label}</p>}
         <div className={"mq"}>
           <div
             className={"logos"}

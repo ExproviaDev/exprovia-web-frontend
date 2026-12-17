@@ -351,39 +351,79 @@
   color: var(--palette-shade-9cf0c8);
 }
 
-/* ───────── engagement ───────── */
-.engagement {
-  background: var(--bg);
+/* ───────── chapters ───────── */
+/* The page's table of contents, which stays under the header while the
+   visitor reads. */
+.chapters {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 20;
+  background: var(--palette-white-opacity-85);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(14px);
 }
-.engagementNote {
-  margin-top: clamp(var(--space-24), 3vw, var(--space-36));
-  color: var(--mut);
-  text-align: center;
-}
-.engagementNote a {
-  display: inline-flex;
-  align-items: center;
+.chapters ul {
+  display: flex;
+  justify-content: center;
   gap: var(--space-6);
-  color: var(--P);
-  font-weight: 600;
+  margin: 0;
+  padding: var(--space-10) 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.engagementNote a:focus-visible,
-.engagementNote a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.chapters ul::-webkit-scrollbar {
+  display: none;
+}
+.chapters a {
+  display: block;
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-999);
+  font-size: var(--text-size-14);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.chapters a:focus-visible {
+  background: var(--Pr);
+  color: var(--Pr-fg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .chapters a:hover {
+    background: var(--Pr);
+    color: var(--Pr-fg);
+  }
+}
+@media (max-width: 1100px) {
+  .chapters ul {
+    justify-content: flex-start;
+  }
+}
+/* Chapters land below the header and this bar. */
+.chapters ~ :global(section[id]) {
+  scroll-margin-top: calc(var(--header-height) + 64px);
 }
 
 /* ───────── security ───────── */
 .security {
   background: var(--palette-white);
+  /* Clips like the other sections without becoming a scroll box, so the
+     heading below can stay in view. */
+  overflow: clip;
 }
 .securityGrid {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  align-items: center;
+  align-items: start;
   gap: clamp(var(--space-32), 5vw, var(--space-80));
 }
+/* The heading stays in view beside the cards as they scroll past. */
 .securityCopy {
+  position: sticky;
+  top: calc(var(--header-height) + 96px);
   display: flex;
   flex-direction: column;
   gap: var(--space-18);

@@ -82,6 +82,84 @@
   flex-wrap: wrap;
   gap: var(--space-12);
 }
+/* AI Discovery Sprint: the offer that used to be its own homepage band. */
+.sprint {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-24) var(--space-40);
+  padding-top: clamp(var(--space-24), 3vw, var(--space-36));
+  border-top: 1px solid var(--palette-white-opacity-14);
+  scroll-margin-top: calc(var(--header-height) + var(--space-24));
+}
+.sprintKick {
+  margin-bottom: var(--space-8);
+  font-size: var(--text-size-14);
+  font-weight: 600;
+  color: var(--palette-brand-green);
+}
+.sprint h3 {
+  max-width: 30ch;
+  font-size: clamp(var(--text-size-20), 2vw, var(--text-size-26));
+  letter-spacing: -0.02em;
+}
+.sprint h3 + p {
+  margin-top: var(--space-8);
+  max-width: 60ch;
+  color: var(--footer-text);
+  font-size: var(--text-size-15);
+}
+.sprintList {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-size-15);
+  font-weight: 500;
+}
+.sprintList li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  white-space: nowrap;
+}
+.sprintList svg {
+  flex: none;
+  color: var(--palette-brand-green);
+}
+@media (max-width: 1100px) {
+  .sprint {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sprint > div {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
+  .sprint {
+    grid-template-columns: 1fr;
+  }
+  .sprintList li {
+    white-space: normal;
+  }
+}
+
+/* the primary button, light on the dark footer */
+.footer :global(.btn.pri) {
+  background: var(--palette-white);
+  color: var(--Pr);
+  box-shadow: 0 14px 30px -16px var(--palette-black-opacity-80);
+}
+.footer :global(.btn.pri:focus-visible) {
+  background: var(--palette-shade-eef3ff);
+}
+@media (hover: hover) and (pointer: fine) {
+  .footer :global(.btn.pri:hover) {
+    background: var(--palette-shade-eef3ff);
+  }
+}
 .ghost {
   color: var(--palette-white);
   background: var(--palette-white-opacity-6);

@@ -1,17 +1,22 @@
 import Image from "next/image"
 import Link from "next/link"
+import { EngagementModelsSection } from "@/components/sections/EngagementModelsSection"
+import { ProcessSection } from "@/components/sections/ProcessSection"
 import { TechnologyStackSection } from "@/components/sections/TechnologyStackSection"
 import { TestimonialsSection } from "@/components/sections/TestimonialsSection"
+import { TrustSection } from "@/components/sections/TrustSection"
+import { WhyChooseUsSection } from "@/components/sections/WhyChooseUsSection"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
 import { ChatLink } from "@/components/widgets/ChatLink"
 import { anchors, pages, paths } from "@/config/routes"
 import { site } from "@/config/site"
+import { clientLogos } from "@/content/clients"
 import {
   clientCountries,
   companyPrinciples,
   dataProtections,
-  engagementModels,
 } from "@/content/company"
+import { siteContent } from "@/content/site"
 import type { ReviewSummary, ServicePillar } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import styles from "./CompanyPage.module.css"
@@ -35,6 +40,18 @@ function Arrow() {
     </svg>
   )
 }
+
+/** The page's chapters, in the order they appear. */
+const chapters = [
+  { id: "mission", label: "Our story" },
+  { id: "why", label: "Why Exprovia" },
+  { id: "process", label: "How we work" },
+  { id: "principles", label: "Principles" },
+  { id: "clients", label: "Locations" },
+  { id: "security", label: "Security" },
+  { id: "engagement", label: "Ways to work" },
+  { id: "reviews", label: "Reviews" },
+] as const
 
 /** Where the company works: shown on /company. */
 const hubs = [
@@ -152,6 +169,23 @@ export function CompanyPage({
         </div>
       </section>
 
+      <TrustSection
+        logos={clientLogos}
+        label={siteContent.homepage.trust_label}
+      />
+
+      <nav className={styles.chapters} aria-label="On this page">
+        <div className="wrap">
+          <ul>
+            {chapters.map(({ id, label }) => (
+              <li key={id}>
+                <a href={`#${id}`}>{label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+
       <section
         className={cn("sec", styles.mission)}
         id="mission"
@@ -211,6 +245,9 @@ export function CompanyPage({
           </div>
         </div>
       </section>
+
+      <WhyChooseUsSection />
+      <ProcessSection />
 
       <section
         className={cn("sec", styles.principles)}
@@ -355,43 +392,7 @@ export function CompanyPage({
         </div>
       </section>
 
-      <section
-        className={cn("sec", styles.engagement)}
-        id="engagement"
-        aria-labelledby="engagement-title"
-      >
-        <div className="blob b-p" aria-hidden="true" />
-        <div className="wrap">
-          <div className="sh" data-reveal="rise">
-            <div>
-              <span className="kick">Ways to work with us</span>
-              <h2 id="engagement-title">Pick the model that fits.</h2>
-            </div>
-            <p className="lede">
-              Start small with a sprint, hand us the whole project, or add our
-              engineers to your own team.
-            </p>
-          </div>
-          <div className="g3" data-reveal-group>
-            {engagementModels.map(({ title, text, tone }) => (
-              <div
-                className={`model glass c-${tone}`}
-                data-reveal="fade"
-                key={title}
-              >
-                <b>{title}</b>
-                <span>{text}</span>
-              </div>
-            ))}
-          </div>
-          <p className={styles.engagementNote}>
-            Not sure which model fits?{" "}
-            <Link href={anchors.contact}>
-              Book a free consultation <Arrow />
-            </Link>
-          </p>
-        </div>
-      </section>
+      <EngagementModelsSection />
 
       <TechnologyStackSection />
       <TestimonialsSection />

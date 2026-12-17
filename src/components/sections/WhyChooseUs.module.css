@@ -1,0 +1,321 @@
+/* Why Exprovia: a dark trust panel beside four strength cards. */
+.section {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      560px 420px at 100% 0%,
+      color-mix(in srgb, var(--palette-brand-purple) 30%, transparent),
+      transparent 70%
+    ),
+    var(--bg);
+}
+
+.em {
+  font-style: normal;
+  background: linear-gradient(
+    90deg,
+    var(--P),
+    color-mix(in srgb, var(--P) 60%, white)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.3fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+/* Trust panel */
+.panel {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 34px;
+  border-radius: 30px;
+  color: var(--palette-white);
+  background:
+    radial-gradient(
+      420px 300px at 90% 0%,
+      rgba(150, 120, 255, 0.35),
+      transparent 70%
+    ),
+    radial-gradient(
+      500px 360px at 0% 100%,
+      rgba(120, 90, 255, 0.55),
+      transparent 70%
+    ),
+    linear-gradient(160deg, #2e2078, #1a1245 70%);
+  box-shadow: 0 36px 70px -30px rgba(40, 25, 130, 0.7);
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--palette-white-opacity-6) 1px, transparent 1px),
+    linear-gradient(90deg, var(--palette-white-opacity-6) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    var(--palette-black),
+    transparent 70%
+  );
+  mask-image: linear-gradient(180deg, var(--palette-black), transparent 70%);
+}
+.panel > * {
+  position: relative;
+}
+.badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 10px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 600;
+  background: var(--palette-white-opacity-10);
+  border: 1px solid var(--palette-white-opacity-30);
+}
+.badge > span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #4b31d6;
+  background: var(--palette-white);
+}
+.badge svg {
+  width: 16px;
+  height: 16px;
+}
+.panel h3 {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--palette-white);
+}
+.panel h3 em {
+  font-style: normal;
+  color: #c9bbff;
+}
+.promises {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The line that joins the four promises. */
+.promises::before {
+  content: "";
+  position: absolute;
+  left: 39px;
+  top: 30px;
+  bottom: 30px;
+  width: 2px;
+  background: var(--palette-white-opacity-25);
+}
+.promises li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 18px 14px 14px;
+  border-radius: 20px;
+  background: var(--palette-white-opacity-7);
+  border: 1px solid var(--palette-white-opacity-14);
+  backdrop-filter: blur(6px);
+  transition:
+    transform 0.3s,
+    background 0.3s,
+    border-color 0.3s;
+}
+.promises li:hover {
+  transform: translateX(6px);
+  background: var(--palette-white-opacity-12);
+  border-color: rgba(201, 187, 255, 0.6);
+}
+/* White tile with a soft purple wash behind a two-tone icon. */
+.pi {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  color: var(--P);
+  background:
+    radial-gradient(
+      circle at 30% 25%,
+      var(--palette-white) 40%,
+      color-mix(in srgb, var(--P) 14%, white)
+    ),
+    var(--palette-white);
+  box-shadow:
+    0 8px 18px -8px rgba(0, 0, 0, 0.5),
+    inset 0 -2px 0 color-mix(in srgb, var(--P) 14%, white);
+}
+.pi svg {
+  width: 25px;
+  height: 25px;
+  stroke-width: 1.9;
+}
+.promises h4 {
+  margin: 0 0 3px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--palette-white);
+}
+.promises p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #cfc7f5;
+}
+.loc {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 14px;
+  color: #cfc7f5;
+}
+.loc svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: #c9bbff;
+}
+
+/* Strength cards */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  --a2: color-mix(in srgb, var(--a) 60%, white);
+  --abg: color-mix(in srgb, var(--a) 10%, white);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 26px 26px;
+  border-radius: 26px;
+  background: linear-gradient(
+    180deg,
+    var(--palette-white),
+    var(--palette-white-opacity-85)
+  );
+  border: 1px solid var(--palette-white-opacity-95);
+  box-shadow:
+    0 14px 34px -16px rgba(60, 40, 140, 0.22),
+    0 2px 6px rgba(60, 40, 140, 0.04);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s,
+    border-color 0.35s;
+}
+.card:hover {
+  transform: translateY(-6px);
+  border-color: color-mix(in srgb, var(--a) 35%, white);
+  box-shadow: 0 26px 50px -20px color-mix(in srgb, var(--a) 40%, transparent);
+}
+/* A gradient tile with a soft ring in the card's colour. */
+.ico {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 20px;
+  border-radius: 16px;
+  color: var(--palette-white);
+  background: linear-gradient(135deg, var(--a), var(--a2));
+  box-shadow:
+    0 0 0 6px var(--abg),
+    0 10px 20px -8px color-mix(in srgb, var(--a) 70%, transparent);
+  transition: transform 0.35s;
+}
+.card:hover .ico {
+  transform: rotate(-6deg) scale(1.06);
+}
+.ico svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.8;
+}
+.card h3 {
+  margin: 0 0 10px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.card p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.62;
+  color: var(--mut);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  margin-top: auto;
+  padding: 18px 0 0;
+  list-style: none;
+}
+.chips li {
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--a) 80%, black);
+  background: var(--abg);
+}
+
+@media (max-width: 1060px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 660px) {
+  .panel {
+    padding: 24px 20px;
+  }
+  .promises::before {
+    left: 39px;
+  }
+  .cards {
+    padding-top: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .promises li,
+  .card,
+  .ico {
+    transition: none;
+  }
+}

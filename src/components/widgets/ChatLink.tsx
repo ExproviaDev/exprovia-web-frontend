@@ -7,7 +7,7 @@ import { openChatEvent } from "@/services/chatService"
 
 export function ChatLink({
   className,
-  href = anchors.ai,
+  href = anchors.contact,
   children,
 }: {
   className?: string

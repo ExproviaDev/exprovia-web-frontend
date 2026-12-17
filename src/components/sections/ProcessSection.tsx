@@ -1,123 +1,152 @@
-import { engagementModels } from "@/content/company"
+import type { ReactNode } from "react"
+import styles from "./ProcessSection.module.css"
 
-type StepIconName = "search" | "pen" | "code" | "rocket" | "chart"
-
-const processSteps: { title: string; text: string; icon: StepIconName }[] = [
+/** How a project runs, from the first message to long-term support. */
+const processSteps: {
+  title: string
+  text: string
+  tag: string
+  icon: ReactNode
+  /** The launch step stands out in brand green. */
+  highlight?: boolean
+}[] = [
   {
-    title: "Discover",
-    text: "Map your processes, data and goals, and the use case with the strongest return.",
-    icon: "search",
+    title: "You reach out",
+    text: "You get in touch and tell us what you need: your requirements, your ideas and what you want to achieve.",
+    tag: "Requirements",
+    icon: (
+      <>
+        <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z" />
+        <path d="M8.5 11h7M8.5 14h4" />
+      </>
+    ),
   },
   {
-    title: "Design",
-    text: "Architecture, user experience and security guardrails agreed before development.",
-    icon: "pen",
+    title: "We understand your goals",
+    text: "We start with your business goals, then prepare an initial plan with a clear budget and timeline.",
+    tag: "Plan, budget, timeline",
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="4.5" />
+        <circle cx="12" cy="12" r=".9" />
+      </>
+    ),
   },
   {
-    title: "Build",
-    text: "Agile sprints with a working demo at the end of each one.",
-    icon: "code",
+    title: "Meetings and proposal",
+    text: "We talk it through in a few meetings, refine the plan together and send you a detailed job proposal.",
+    tag: "Discovery meetings",
+    icon: (
+      <>
+        <rect x="3" y="5" width="18" height="16" rx="3" />
+        <path d="M3 10h18M8 3v4M16 3v4" />
+        <path d="M8.5 15h3M13.5 15h2" />
+      </>
+    ),
   },
   {
-    title: "Launch",
-    text: "Secure deployment to your cloud and the app stores, with your team trained.",
-    icon: "rocket",
+    title: "Agreement and approval",
+    text: "The project is confirmed through a signed agreement. We begin work only after your final approval.",
+    tag: "Project confirmed",
+    icon: (
+      <>
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+        <path d="M14 3v5h5" />
+        <path d="m8.5 15 2 2 4-4" />
+      </>
+    ),
   },
   {
-    title: "Improve",
-    text: "Monitoring, cost tuning and new features as your business evolves.",
-    icon: "chart",
+    title: "We build it",
+    text: "Our team designs and develops your project to the agreed deadline, with quality checks along the way.",
+    tag: "Design and development",
+    icon: <path d="m8 8-5 4 5 4M16 8l5 4-5 4M13.5 5l-3 14" />,
+  },
+  {
+    title: "You review",
+    text: "When our internal QA is complete, we send the work to you. You review it and share your feedback.",
+    tag: "Feedback and revisions",
+    icon: (
+      <>
+        <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+        <circle cx="12" cy="12" r="3" />
+      </>
+    ),
+  },
+  {
+    title: "Final QA and launch",
+    text: "After your review and every change is done, we run final QA testing and take your project live.",
+    tag: "Go live",
+    highlight: true,
+    icon: (
+      <>
+        <path d="M5 21V3.5" />
+        <path d="M5 4h12.5L15 8.5l2.5 4.5H5" />
+      </>
+    ),
+  },
+  {
+    title: "Grow with long-term support",
+    text: "We analyze your business health, support you for the long run and help your business keep growing.",
+    tag: "Support and growth",
+    icon: (
+      <>
+        <path d="M3 17 9.5 10.5l4 4L21 7" />
+        <path d="M15 7h6v6" />
+      </>
+    ),
   },
 ]
 
-const iconPaths: Record<StepIconName, string> = {
-  search: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Zm4.6-1.9L20 20",
-  pen: "M4 20h7M14.5 5.5l4 4M16.6 3.4a2 2 0 0 1 2.9 0l1.1 1.1a2 2 0 0 1 0 2.9L9.5 18.5 4 20l1.5-5.5L16.6 3.4Z",
-  code: "m8 8-4 4 4 4m8-8 4 4-4 4M13.5 5l-3 14",
-  rocket:
-    "M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1ZM12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2ZM9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0m1 7v5s3-.6 4-2c1.1-1.6 0-5 0-5",
-  chart: "M4 20h16M7 16v-3m5 3v-6m5 6V8m-12-.5L10 4l3.5 3L20 2.5M16 2.5h4v4",
-}
-
-function StepIcon({ name }: { name: StepIconName }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="30"
-      height="30"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={iconPaths[name]} />
-    </svg>
-  )
-}
-
 export function ProcessSection() {
   return (
-    <section className={"sec s-proc"} id={"company"} aria-labelledby={"h-proc"}>
-      <div className={"blob b-s"} />
-      <div className={"blob b-t"} />
-      <div className={"wrap"}>
-        <div className={"sh"} data-reveal="rise">
-          <div>
-            <span className={"kick"}>{"Our process"}</span>
-            <h2 id={"h-proc"}>
-              {"A clear path from idea to a system that keeps improving"}
-            </h2>
-          </div>
-          <p className={"lede"}>
+    <section
+      className={`sec ${styles.section}`}
+      id={"process"}
+      aria-labelledby={"h-proc"}
+    >
+      <div className={`wrap ${styles.inner}`}>
+        <span className={styles.pill} data-reveal="rise">
+          <i aria-hidden="true" />
+          {"How we work"}
+        </span>
+        <div className={styles.head} data-reveal="rise">
+          <h2 id={"h-proc"}>
+            {"From first conversation to launch, "}
+            <em>{"and long after"}</em>
+          </h2>
+          <p>
             {
-              "Five structured stages, a working demo at every milestone, and transparent pricing from the start."
+              "A people-led process. We listen first, plan with you, build to the deadline and stay with you as your business grows."
             }
           </p>
         </div>
-        <ol className={"steps"} data-reveal-group>
+        <ol className={`${styles.grid} m-slide`} data-reveal-group>
           {processSteps.map((step, index) => (
-            <li className={"glass"} key={step.title} data-reveal="fade">
-              {index > 0 && (
-                <span className={"step-arrow"} aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="16"
-                    height="16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M5 12h14m-6-6 6 6-6 6" />
-                  </svg>
+            <li
+              key={step.title}
+              className={[
+                styles.step,
+                step.highlight && styles.hl,
+                index === processSteps.length - 1 && styles.last,
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              data-reveal="fade"
+            >
+              <div className={styles.top}>
+                <span className={styles.lbl}>{`Step ${index + 1}`}</span>
+                <span className={styles.ico} aria-hidden="true">
+                  <svg viewBox="0 0 24 24">{step.icon}</svg>
                 </span>
-              )}
-              <div className={"step-top"}>
-                <span className={"step-icon"} aria-hidden="true">
-                  <StepIcon name={step.icon} />
-                </span>
-                <small>{`Step ${index + 1}`}</small>
               </div>
-              <b>{step.title}</b>
-              <span>{step.text}</span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+              <span className={styles.tag}>{step.tag}</span>
             </li>
           ))}
         </ol>
-        <h3 className={"sub-h"}>{"Ways to work with us"}</h3>
-        <div className={"g3"} data-reveal-group>
-          {engagementModels.map(({ title, text, tone }) => (
-            <div
-              className={`model glass c-${tone}`}
-              data-reveal="fade"
-              key={title}
-            >
-              <b>{title}</b>
-              <span>{text}</span>
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   )

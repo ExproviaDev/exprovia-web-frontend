@@ -29,7 +29,7 @@ export function TechnologyStackSection() {
             privacy, never by habit.
           </p>
         </div>
-        <div className={styles.grid} data-reveal-group>
+        <div className={`${styles.grid} m-slide`} data-reveal-group>
           {techGroups.map(
             ({ id, name, description, icon, accent, art, tools }) => (
               <article

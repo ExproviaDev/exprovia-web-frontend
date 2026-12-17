@@ -15,6 +15,10 @@
 }
 
 .hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--hero-min-height);
   padding-block: clamp(var(--space-30), 4vw, var(--space-56))
     clamp(var(--space-50), 6vw, var(--space-88));
   background:
@@ -29,6 +33,9 @@
       var(--palette-shade-f7f1ff)
     );
   border-bottom: 1px solid var(--case-line);
+}
+.hero > :global(.wrap) {
+  width: 100%;
 }
 
 .breadcrumb {

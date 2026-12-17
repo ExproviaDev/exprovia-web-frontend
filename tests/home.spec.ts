@@ -12,9 +12,22 @@ test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
   })
 
   await page.goto("/")
-  // 16 sections, plus Insights once the API has featured articles.
-  const sections = await page.locator("main > section").count()
-  expect([16, 17]).toContain(sections)
+  // Hero, trust, services, process, technology, ways to work, why
+  // Exprovia, reviews, contact and FAQ, in that order.
+  await expect(page.locator("main > section")).toHaveCount(10)
+  expect(
+    await page
+      .locator("main > section[id]")
+      .evaluateAll((sections) => sections.map((section) => section.id)),
+  ).toEqual([
+    "top",
+    "services",
+    "process",
+    "engagement",
+    "why",
+    "reviews",
+    "contact",
+  ])
   await expect(page.locator("h1")).toHaveCount(1)
   await expect(page).toHaveTitle(/Exprovia/)
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
@@ -38,14 +51,19 @@ test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
         .filter((id) => !document.getElementById(id)),
     )
   expect(dead).toEqual([])
-  // The hero and Why Exprovia films.
-  await expect(page.locator("video")).toHaveCount(2)
+  // The hero film.
+  await expect(page.locator("video")).toHaveCount(1)
   // The cards come from the mocks or the live API, so check against the
   // rendered count rather than a fixed number.
-  const serviceCards = await page.locator("#services .svc").count()
+  const serviceCards = await page.locator("#services article").count()
   expect(serviceCards).toBeGreaterThan(0)
-  // Each card shows its category's picture from the dashboard.
-  await expect(page.locator("#services .media img")).toHaveCount(serviceCards)
+  // Each panel shows its illustration and links to its category.
+  await expect(
+    page.locator('#services article svg[viewBox="0 0 480 280"]'),
+  ).toHaveCount(serviceCards)
+  await expect(
+    page.getByRole("link", { name: /^Explore service: / }),
+  ).toHaveCount(serviceCards)
   expect(
     await page
       .locator("video")
@@ -134,7 +152,7 @@ test("mobile navigation, FAQ and approval", async ({ page }) => {
   const faq = page.locator(".faq-l details").nth(1)
   await faq.locator("summary").click()
   await expect(faq).toHaveAttribute("open", "")
-  await page.goto("/#ai")
+  await page.goto("/")
   await page.getByRole("button", { name: "Approve", exact: true }).click()
   await expect(
     page.getByRole("button", { name: "Approved", exact: true }),
@@ -196,22 +214,6 @@ test("desktop hover survives the header gap and clears when leaving", async ({
   await page.clock.runFor(200)
   await expect(services).toHaveAttribute("aria-expanded", "false")
   await page.clock.resume()
-
-  const card = page.locator(".svc").first()
-  await card.scrollIntoViewIfNeeded()
-  const bounds = await card.boundingBox()
-  const restingShadow = await card.evaluate(
-    (element) => getComputedStyle(element).boxShadow,
-  )
-  await card.hover({ position: { x: 24, y: bounds!.height - 2 } })
-  await expect
-    .poll(() => card.evaluate((element) => getComputedStyle(element).boxShadow))
-    .toContain("48px")
-  expect(await card.boundingBox()).toEqual(bounds)
-  await page.mouse.move(5, 500)
-  await expect
-    .poll(() => card.evaluate((element) => getComputedStyle(element).boxShadow))
-    .toBe(restingShadow)
 })
 
 test("mobile submenu scrolls and resets across the desktop breakpoint", async ({
@@ -256,62 +258,6 @@ test("homepage stays within the viewport at mobile, tablet and desktop widths", 
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width)
   }
-})
-
-test("solution photos stay clipped to their cards during reveal and hover", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.emulateMedia({ reducedMotion: "no-preference" })
-  await page.addInitScript(() => {
-    const nativeAnimate = Element.prototype.animate
-    Element.prototype.animate = function (frames, options) {
-      if (this.matches("#goals .goal")) {
-        const runs = Number(this.getAttribute("data-test-reveal-runs") ?? 0)
-        this.setAttribute("data-test-reveal-runs", String(runs + 1))
-      }
-      return nativeAnimate.call(this, frames, options)
-    }
-  })
-  await page.goto("/")
-  const services = page.getByRole("button", { name: "Services" })
-  await expect(async () => {
-    await page.mouse.move(5, 5)
-    await services.hover()
-    await expect(services).toHaveAttribute("aria-expanded", "true", {
-      timeout: 300,
-    })
-  }).toPass()
-  await page.mouse.move(5, 5)
-  const card = page.locator("#goals .goal").first()
-  const frame = card.locator(".gimg")
-  const image = frame.locator("img")
-  await card.scrollIntoViewIfNeeded()
-  await expect(card).toHaveAttribute("data-test-reveal-runs", "1")
-  await expect
-    .poll(() =>
-      image.evaluate((element) => (element as HTMLImageElement).naturalWidth),
-    )
-    .toBeGreaterThan(0)
-  const bounds = await frame.boundingBox()
-  expect(bounds!.width).toBeLessThan(500)
-  expect(bounds!.height).toBeCloseTo(bounds!.width / 2, 0)
-  expect(await image.boundingBox()).toEqual(bounds)
-  await card.hover()
-  expect(await image.boundingBox()).toEqual(bounds)
-  await expect
-    .poll(() => card.evaluate((element) => element.getAnimations().length))
-    .toBe(0)
-  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }))
-  await card.scrollIntoViewIfNeeded()
-  expect(
-    await card.evaluate(
-      (element) =>
-        element
-          .getAnimations()
-          .filter((animation) => !(animation instanceof CSSTransition)).length,
-    ),
-  ).toBe(0)
 })
 
 test("header remains visible while scrolling and footer is reachable", async ({
@@ -652,42 +598,92 @@ test("site chat answers suggested and typed questions and restores focus", async
   ).toBeVisible()
 })
 
-test("service pictures and the Workwise dashboard stay legible", async ({
+test("services stack on desktop and swipe sideways on phones", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/")
+  const panels = page.locator("#services article")
+  const count = await panels.count()
+  expect(count).toBeGreaterThan(1)
+  // Desktop: each panel sticks below the header as the next one covers it.
+  await expect(panels.first()).toHaveCSS("position", "sticky")
+  await expect(page.getByRole("button", { name: "Next service" })).toBeHidden()
+  // While the second panel covers the first, the first shrinks and darkens
+  // (not with reduced motion, which the suite uses by default).
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.evaluate(() => {
+    const second = document.querySelectorAll("#services article")[1]
+    window.scrollTo(0, second.getBoundingClientRect().top + window.scrollY - 400)
+  })
+  await expect
+    .poll(() =>
+      panels.first().evaluate((panel) => getComputedStyle(panel).transform),
+    )
+    .not.toBe("none")
+  await expect
+    .poll(() =>
+      panels
+        .first()
+        .locator("[data-shade]")
+        .evaluate((shade) => Number(getComputedStyle(shade).opacity)),
+    )
+    .toBeGreaterThan(0)
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await expect
+    .poll(() =>
+      panels.first().evaluate((panel) => getComputedStyle(panel).transform),
+    )
+    .toBe("none")
+
+  // Phones: one row of panels with arrows and a dot per service.
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/")
-  // The cards show the dashboard's category pictures edge to edge, in the
-  // 16:9 shape they are uploaded in.
-  const pictures = page.locator("#services .media > img")
-  await expect(pictures).toHaveCount(
-    await page.locator("#services .svc").count(),
-  )
-  await expect(pictures).not.toHaveCount(0)
-  await expect(pictures.first()).toHaveCSS("object-fit", "cover")
-  for (const picture of await pictures.all()) {
-    await picture.scrollIntoViewIfNeeded()
-    await expect
-      .poll(() =>
-        picture.evaluate((img) => (img as HTMLImageElement).naturalWidth),
-      )
-      .toBeGreaterThan(0)
-    const frame = (await picture.locator("xpath=..").boundingBox())!
-    expect(await picture.boundingBox()).toEqual(frame)
-    expect(frame.width / frame.height).toBeCloseTo(16 / 9, 1)
+  const row = page.getByRole("region", { name: "Our services" })
+  await row.scrollIntoViewIfNeeded()
+  expect(
+    await row.evaluate((element) => element.scrollWidth > element.clientWidth),
+  ).toBe(true)
+  await expect(page.getByRole("button", { name: /^Go to / })).toHaveCount(count)
+  await page.getByRole("button", { name: "Next service" }).click()
+  await expect(
+    page.getByRole("button", { name: /^Go to / }).nth(1),
+  ).toHaveAttribute("aria-current", "true")
+})
+
+test("long card sections swipe sideways on phones", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/")
+  for (const list of [
+    "#process ol",
+    "#engagement ul",
+    "#why ul.m-slide",
+    ".s-stack .m-slide",
+  ]) {
+    const row = page.locator(list).first()
+    await row.scrollIntoViewIfNeeded()
+    expect(
+      await row.evaluate(
+        (element) => element.scrollWidth > element.clientWidth,
+      ),
+      list,
+    ).toBe(true)
   }
-  const spotlight = page.locator("#spotlight")
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  )
+})
+
+test("the AI Discovery Sprint offer sits in the footer's call to action", async ({
+  page,
+}) => {
+  await page.goto("/")
+  await expect(page.locator(".s-band")).toHaveCount(0)
+  const sprint = page.locator("footer #sprint")
+  await expect(sprint).toContainText("Fixed price from $1,500")
   await expect(
-    spotlight.getByRole("heading", { name: "Workforce overview" }),
-  ).toBeVisible()
-  await expect(
-    spotlight.getByText(/Workwise dashboard preview.*sample data/),
-  ).toBeVisible()
-  await expect(spotlight.locator("video")).toHaveCount(0)
-  const overflows = await spotlight
-    .locator("figure")
-    .evaluate((element) => element.scrollWidth > element.clientWidth)
-  expect(overflows).toBe(false)
+    sprint.getByRole("link", { name: /Book a Discovery Sprint/ }),
+  ).toHaveAttribute("href", "/#contact")
 })
 
 test("mobile reviews show one card at a time with carousel controls", async ({

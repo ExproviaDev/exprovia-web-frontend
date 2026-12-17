@@ -12,7 +12,7 @@
   padding-top: clamp(var(--space-32), 4.4vw, var(--space-64));
 }
 .heroBody h1 {
-  font-size: clamp(var(--text-size-36), 5vw, var(--text-size-64));
+  font-size: clamp(var(--text-size-36), 5vw, var(--text-size-54));
   letter-spacing: -0.04em;
   line-height: 1.04;
 }
