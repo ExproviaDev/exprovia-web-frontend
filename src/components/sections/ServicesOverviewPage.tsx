@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { toolsNamed, type Tool } from "@/content/technology"
 import Link from "next/link"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
 import { CapabilityMap } from "@/components/widgets/CapabilityMap"
@@ -86,35 +87,19 @@ const steps: readonly [ProcessStep, ...ProcessStep[]] = [
   },
 ]
 
-/** Technology layers shown in the "Engineering first" tile. */
-const stackLayers: readonly {
-  name: string
-  tools: readonly { name: string; logo?: string }[]
-}[] = [
+/** Technology layers shown in the "Engineering first" tile (see technology.ts). */
+const stackLayers: readonly { name: string; tools: readonly Tool[] }[] = [
   {
-    name: "Web & commerce",
-    tools: [
-      { name: "Next.js", logo: "nextdotjs" },
-      { name: "React", logo: "react" },
-      { name: "WordPress", logo: "wordpress" },
-      { name: "Shopify", logo: "shopify" },
-    ],
+    name: "Web & mobile",
+    tools: toolsNamed("Next.js", "React", "React Native", "Flutter"),
   },
   {
     name: "Intelligence",
-    tools: [
-      { name: "OpenAI" },
-      { name: "Claude", logo: "anthropic" },
-      { name: "Gemini", logo: "googlegemini" },
-      { name: "MCP", logo: "modelcontextprotocol" },
-    ],
+    tools: toolsNamed("OpenAI API", "Claude API", "Gemini", "LangChain"),
   },
   {
-    name: "Data & infrastructure",
-    tools: [
-      { name: "PostgreSQL", logo: "postgresql" },
-      { name: "Docker", logo: "docker" },
-    ],
+    name: "Back-end & cloud",
+    tools: toolsNamed("Node.js", "PostgreSQL", "AWS", "Docker"),
   },
 ]
 
@@ -455,6 +440,8 @@ export function ServicesOverviewPage({
                               height={16}
                               unoptimized
                             />
+                          ) : tool.icon ? (
+                            <ServiceIcon name={tool.icon} size={16} />
                           ) : (
                             <i aria-hidden="true">{tool.name.charAt(0)}</i>
                           )}

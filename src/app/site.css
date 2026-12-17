@@ -1177,14 +1177,15 @@ img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* A slow, gentle zoom: it eases in as well as out. */
+  transition: transform 0.9s cubic-bezier(0.33, 0, 0.2, 1);
 }
 .post:focus-visible .pimg img {
-  transform: scale(1.06);
+  transform: scale(1.04);
 }
 @media (hover: hover) and (pointer: fine) {
   .post:hover .pimg img {
-    transform: scale(1.06);
+    transform: scale(1.04);
   }
 }
 .pt {
