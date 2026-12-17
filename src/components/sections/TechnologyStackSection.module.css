@@ -12,7 +12,7 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  grid-column: span 4;
+  grid-column: span 5;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -53,26 +53,10 @@
     box-shadow 180ms ease;
 }
 
-.card:first-child {
-  --accent: var(--T);
-}
-.card:nth-child(2) {
-  --art-x: 50%;
-}
-.card:nth-child(3) {
-  --accent: var(--palette-shade-bc4e24);
-  --art-x: 100%;
-}
-.card:nth-child(4) {
+/* Wide and narrow cards take turns, two to a row. The accent and the
+   picture come from the card's style (see TechnologyStackSection). */
+.card[data-wide] {
   grid-column: span 7;
-  --art-y: 100%;
-  --art-size: clamp(130px, 13vw, 205px);
-}
-.card:nth-child(5) {
-  grid-column: span 5;
-  --accent: var(--T);
-  --art-x: 50%;
-  --art-y: 100%;
 }
 
 .heading {
@@ -136,10 +120,6 @@
   margin: 0;
 }
 
-.card:nth-child(4) .chips {
-  max-width: 460px;
-}
-
 .chip {
   display: inline-flex;
   align-items: center;
@@ -161,6 +141,13 @@
   object-fit: contain;
 }
 
+/* A practice rather than a brand: a line icon in the card's accent. */
+.toolIcon {
+  display: inline-flex;
+  flex: none;
+  color: var(--accent);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
     border-color: color-mix(
@@ -177,12 +164,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .card,
-  .card:nth-child(4),
-  .card:nth-child(5) {
+  .card[data-wide] {
     grid-column: auto;
-  }
-  .card:nth-child(5) {
-    grid-column: 1 / -1;
   }
 }
 
@@ -190,8 +173,7 @@
   .grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .card,
-  .card:nth-child(4) {
+  .card {
     --art-size: clamp(96px, 26vw, 138px);
     min-height: auto;
     gap: var(--space-18);

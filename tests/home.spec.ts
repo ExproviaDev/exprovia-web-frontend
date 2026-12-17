@@ -1005,3 +1005,35 @@ test("the trust row shows client logos at an even, readable size", async ({
       .toBe(true)
   }
 })
+
+test("the technology section shows every group with working logos", async ({
+  page,
+}) => {
+  await page.goto("/")
+  const section = page.getByRole("region", {
+    name: "The technology behind our work",
+  })
+  await section.scrollIntoViewIfNeeded()
+  await expect(section.getByRole("heading", { level: 3 })).toHaveText([
+    "AI and automation",
+    "Web and design",
+    "Back-end",
+    "Databases",
+    "Cloud and DevOps",
+    "Mobile and desktop",
+  ])
+  await expect(section.getByRole("listitem")).toHaveCount(53)
+  // Every brand logo is a real file that loads.
+  const logos = section.locator("li img")
+  await expect(logos).toHaveCount(47)
+  await expect
+    .poll(() =>
+      logos.evaluateAll(
+        (images) =>
+          (images as HTMLImageElement[]).filter(
+            (image) => !image.complete || image.naturalWidth === 0,
+          ).length,
+      ),
+    )
+    .toBe(0)
+})
