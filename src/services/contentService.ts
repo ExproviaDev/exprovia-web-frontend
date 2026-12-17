@@ -60,6 +60,7 @@ import {
   type InsightCategoryItem,
 } from "@/schemas/insight.schema"
 import { ApiError, apiClient, isApiConfigured } from "./apiClient"
+import { repairNameInHeading } from "@/utils/sentenceName"
 
 /**
  * The site's own header, footer and homepage copy (src/content/site.ts). The
@@ -111,12 +112,9 @@ export function getMegaMenus(
   return menus.filter((menu) => menu.columns.length > 0)
 }
 
-/** How many industries the footer lists. */
-const FOOTER_INDUSTRIES = 6
-
 /**
  * The footer columns: the service categories of the Services menu and the
- * first industries of GET /solutions (both from the API), then the site's
+ * industries of GET /solutions (both from the API), then the site's
  * own columns. An empty column is left out.
  */
 export async function getFooterColumns(
@@ -133,9 +131,7 @@ export async function getFooterColumns(
   })
   const industries = (
     groups.find((group) => group.id === "industry")?.solutions ?? []
-  )
-    .slice(0, FOOTER_INDUSTRIES)
-    .map(({ name, slug }) => ({ label: name, href: paths.solution(slug) }))
+  ).map(({ name, slug }) => ({ label: name, href: paths.solution(slug) }))
   return [
     { title: "Services", links: services },
     { title: "Industries", links: industries },
@@ -258,7 +254,86 @@ function parseServicePage(data: unknown, source: string): ServiceDetail {
     throw new Error(`Invalid service page from ${source}`, {
       cause: z.prettifyError(parsed.error),
     })
-  return parsed.data
+  return withWorkingLinks(withoutEmptyPricing(withProperName(parsed.data)))
+}
+
+/** Anchors the dashboard uses for sections that have another id here. */
+const anchorAliases: Readonly<Record<string, string>> = {
+  "#whats-included": "#features",
+  "#what-s-included": "#features",
+  "#how-we-work": "#process",
+  "#faqs": "#faq",
+}
+
+/**
+ * In-page links that reach their section: an alias anchor points at the
+ * section's id, and a "Try the chat demo" link opens the site's AI chat.
+ */
+function withWorkingLinks(page: ServiceDetail): ServiceDetail {
+  const fix = (link?: { label: string; href: string }) => {
+    if (!link) return link
+    if (
+      link.href.startsWith("#") &&
+      /\bchat\s*(?:demo|bot)\b|\btry (?:the |our )?chat/i.test(link.label)
+    )
+      return { ...link, href: "#chat" }
+    const alias = anchorAliases[link.href]
+    return alias ? { ...link, href: alias } : link
+  }
+  return {
+    ...page,
+    hero: {
+      ...page.hero,
+      primary: fix(page.hero.primary),
+      secondary: fix(page.hero.secondary),
+    },
+    cta: fix(page.cta) ?? page.cta,
+  }
+}
+
+/** A price a visitor can read, such as "From $1,500". */
+const statesPrice = (price: string) =>
+  /[$€£]\s?\d|\d\s?(?:USD|EUR|GBP)\b/i.test(price)
+
+/**
+ * Ways to work with us that name no price are not labelled "Pricing": the
+ * on-page link and the section label then read "Engagement options".
+ */
+function withoutEmptyPricing(page: ServiceDetail): ServiceDetail {
+  const engagements = page.engagements
+  if (!engagements || engagements.plans.some(({ price }) => statesPrice(price)))
+    return page
+  const relabel = (label?: string) =>
+    !label || /^pricing$/i.test(label) ? "Engagement options" : label
+  return {
+    ...page,
+    engagements: {
+      ...engagements,
+      navLabel: relabel(engagements.navLabel),
+      eyebrow: engagements.eyebrow && relabel(engagements.eyebrow),
+    },
+  }
+}
+
+/**
+ * The page with its section headings repaired where they carry the service
+ * name in lower case ("Questions about crm and erp software").
+ */
+function withProperName(page: ServiceDetail): ServiceDetail {
+  const repair = <T>(section: T): T =>
+    section &&
+    typeof section === "object" &&
+    "heading" in section &&
+    typeof section.heading === "string"
+      ? { ...section, heading: repairNameInHeading(section.heading, page.name) }
+      : section
+  const repaired = Object.fromEntries(
+    Object.entries(page).map(([key, value]) => [
+      key,
+      Array.isArray(value) ? value.map(repair) : repair(value),
+    ]),
+  )
+  return repaired as ServiceDetail
 }
 
 /**

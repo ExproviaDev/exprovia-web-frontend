@@ -31,9 +31,9 @@ export function Arrow() {
   )
 }
 
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
+const dateFormat = new Intl.DateTimeFormat("en-US", {
   month: "short",
+  day: "numeric",
   year: "numeric",
   timeZone: "UTC",
 })
@@ -44,8 +44,8 @@ export function formatDate(iso: string) {
 
 const promises = [
   {
-    title: "Written by practitioners",
-    text: "Every guide comes from the engineers and consultants who build these systems for clients.",
+    title: "Grounded in delivery",
+    text: "Every guide draws on the projects we build and run for clients.",
   },
   {
     title: "Plain English, real numbers",
@@ -114,7 +114,7 @@ export function InsightsPage({
                   { value: topics, label: "topics covered", icon: "LuTags" },
                   {
                     value: 0,
-                    label: "jargon or paywalls",
+                    label: "paywalls",
                     icon: "LuBadgeCheck",
                   },
                 ]}
@@ -204,6 +204,7 @@ export function InsightsPage({
               filters={categories}
               total={total}
               initial={firstPage}
+              featured={total > 1 ? featured?.slug : undefined}
               cardClassName={styles.card}
             />
           ) : (

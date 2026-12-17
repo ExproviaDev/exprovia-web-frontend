@@ -44,8 +44,7 @@ export function ServiceCategoryOthers({
         </div>
         <ul className={styles.cards} data-reveal-group>
           {others.map((other) => {
-            const names = other.services.map(({ name }) => name)
-            const more = names.length - shownServices
+            const more = other.services.length - shownServices
             return (
               <li
                 key={other.id}
@@ -85,13 +84,19 @@ export function ServiceCategoryOthers({
                       {other.tagline || other.description}
                     </p>
                   )}
-                  {names.length > 0 && (
+                  {other.services.length > 0 && (
                     <ul
                       className={styles.chips}
                       aria-label={`${other.title} services`}
                     >
-                      {names.slice(0, shownServices).map((name) => (
-                        <li key={name}>{name}</li>
+                      {other.services.slice(0, shownServices).map((service) => (
+                        <li
+                          key={service.id}
+                          className={service.slug ? undefined : styles.soon}
+                        >
+                          {service.name}
+                          {!service.slug && <small>Soon</small>}
+                        </li>
                       ))}
                       {more > 0 && (
                         <li className={styles.more}>+{more} more</li>

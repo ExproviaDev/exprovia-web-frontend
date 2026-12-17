@@ -6,7 +6,6 @@ export const anchors = {
   goals: "/#goals",
   ai: "/#ai",
   spotlight: "/#spotlight",
-  work: "/#work",
   insights: "/#insights",
   company: "/#company",
   contact: "/#contact",

@@ -34,7 +34,7 @@ export const reviewThemes: readonly {
   },
   {
     title: "Honest, practical advice",
-    text: "We tell you what will pay off, and what won’t, before you spend a penny.",
+    text: "We tell you what will pay off, and what won’t, before you spend a dollar.",
     icon: "target",
     reviewId: "priya-m",
     excerpt: "honest advice and a working prototype in under two weeks",
@@ -45,7 +45,7 @@ export type ClientCountryId = "gb" | "us" | "de" | "au" | "ca"
 
 /**
  * Clients by country, for the map on /reviews. Set `sample: false` once the
- * figures are confirmed; until then the map labels them as sample figures.
+ * figures are confirmed; until then the map is not shown.
  */
 export const clientCountries: {
   sample: boolean

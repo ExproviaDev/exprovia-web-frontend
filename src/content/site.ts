@@ -1,4 +1,5 @@
 import { anchors, pages } from "@/config/routes"
+import { clientLogos } from "@/content/clients"
 import type {
   BootstrapResponse,
   FooterNavigation,
@@ -20,7 +21,7 @@ const services = {
     alt: "Two colleagues planning on a laptop",
     eyebrow: "Start small",
     title: "AI Discovery Sprint",
-    text: "Use case map, prototype and costed roadmap in 10 days.",
+    text: "Use case map, prototype and priced roadmap in 10 days.",
     cta: "Learn more",
   },
   footer: {
@@ -61,17 +62,6 @@ const columns: FooterNavigation["columns"] = [
   },
 ]
 
-const companies = [
-  "Northwind",
-  "Bluepeak",
-  "Lumora",
-  "Kestrel Labs",
-  "Verdant Health",
-  "Orbitly",
-  "Harbor & Co",
-  "Novaline",
-]
-
 const quickLinks: NavigationItem[] = [
   { id: "case-studies", label: "Case Studies", href: pages.caseStudies },
   { id: "insights", label: "Insights", href: pages.insights },
@@ -94,7 +84,10 @@ export const siteContent: BootstrapResponse = {
     },
     footer: {
       columns,
-      consultation: { label: "Book a consultation", href: anchors.contact },
+      consultation: {
+        label: "Book a free consultation",
+        href: anchors.contact,
+      },
       chat: { label: "Talk to our AI", href: anchors.ai },
       contacts: [],
     },
@@ -114,13 +107,8 @@ export const siteContent: BootstrapResponse = {
       secondary: { label: "See our AI in action", href: anchors.ai },
       reviews: { label: "Read client reviews", href: pages.reviews },
     },
-    trusted_logos: companies.map((company_name, index) => ({
-      id: "company-" + index,
-      company_name,
-      logo_url: "",
-      width: 0,
-      height: 0,
-    })),
+    // Real client logos only; the section stays hidden while this is empty.
+    trusted_logos: clientLogos,
     trust_label:
       "Trusted by businesses in the UK, USA, Germany, Australia and Canada",
   },

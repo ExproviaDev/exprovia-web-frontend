@@ -184,6 +184,11 @@ test("the insights list loads a page at a time, and topics start over", async ({
   await expect(status).toContainText(
     `Showing ${Math.min(12, total)} of ${total}`,
   )
+  // The article the hero features is not listed a second time.
+  const featured = await page.locator("#featured-title a").getAttribute("href")
+  await expect(page.locator(`#articles .post[href="${featured}"]`)).toHaveCount(
+    0,
+  )
 
   const more = page.getByRole("button", { name: "Load more articles" })
   if (total > 12) {

@@ -53,7 +53,7 @@ export function Footer({
       <div className="wrap">
         <div className={styles.cta} data-reveal="rise">
           <div>
-            <p className={styles.eyebrow}>Let&apos;s build together</p>
+            <p className={styles.eyebrow}>Let&rsquo;s build together</p>
             <h2>Ready to build smarter software for your business?</h2>
             <p className={styles.lead}>
               Share your goals with us. Within one business day, we will reply

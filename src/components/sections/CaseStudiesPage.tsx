@@ -6,6 +6,7 @@ import { cn } from "@/utils/cn"
 import styles from "./CaseStudiesPage.module.css"
 import shared from "./WorkPage.module.css"
 import { StatTiles } from "@/components/ui/StatTiles"
+import { CARD_METRICS } from "./CaseStudyCard"
 
 function Arrow() {
   return (
@@ -151,7 +152,7 @@ function StoryVisual() {
           <Icon path={storyPillars[3].icon} />
         </span>
         <span>
-          <b>Six phases</b>
+          <b>Challenge to results</b>
           <small>in every story</small>
         </span>
       </div>
@@ -168,8 +169,9 @@ export function CaseStudiesPage({
   /** The first page of cards; "Load more" brings the rest. */
   firstPage: CursorPage<CaseStudySummary>
 }) {
+  // The outcomes the cards show.
   const resultCount = studies.reduce(
-    (total, study) => total + study.metrics.length,
+    (total, study) => total + Math.min(study.metrics.length, CARD_METRICS),
     0,
   )
 

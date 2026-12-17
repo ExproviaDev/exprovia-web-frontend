@@ -235,6 +235,19 @@
   font-size: var(--text-size-13);
   font-weight: 500;
 }
+/* a service whose page is coming soon */
+.categoryServices .categorySoon {
+  background: var(--palette-transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--mut);
+}
+.categoryServices small {
+  margin-left: var(--space-6);
+  font-size: var(--text-size-11);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 .categoryAction {
   display: inline-flex;
   align-items: center;

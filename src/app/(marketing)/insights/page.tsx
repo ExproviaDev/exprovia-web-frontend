@@ -5,6 +5,7 @@ import { pages } from "@/config/routes"
 import { site } from "@/config/site"
 import { topicLabel } from "@/config/insights"
 import {
+  INSIGHTS_PAGE_SIZE,
   getInsightCategories,
   getInsights,
   getInsightsPage,
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
 }
 
 export default async function InsightsRoute() {
-  const [firstPage, picks, all, topics] = await Promise.all([
+  const [page, picks, all, topics] = await Promise.all([
     // The cards: the first page; "Load more" fetches the rest.
     getInsightsPage(),
     // The Editor's pick may be on any page, so it is asked for on its own.
@@ -62,7 +63,16 @@ export default async function InsightsRoute() {
       .map(([id, count]) => ({ id, label: topicLabel(id), count })),
   ]
   const featured =
-    picks.items.find((insight) => insight.featured) ?? firstPage.items[0]
+    picks.items.find((insight) => insight.featured) ?? page.items[0]
+  // "All articles" leaves out the article the hero features. When it is on
+  // the first page, that page is asked for with one more, so the grid stays
+  // full.
+  const firstPage =
+    featured &&
+    page.nextCursor &&
+    page.items.some(({ slug }) => slug === featured.slug)
+      ? await getInsightsPage({ limit: INSIGHTS_PAGE_SIZE + 1 })
+      : page
 
   return (
     <>

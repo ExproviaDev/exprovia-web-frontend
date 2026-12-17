@@ -101,19 +101,20 @@ export function ServiceCategoryPage({
                     icon: "LuLayoutGrid",
                     tone: "p",
                   },
-                  ...(guides > 0
+                  // Services without a page yet are counted as coming soon.
+                  ...(total > guides
                     ? [
                         {
-                          value: guides,
-                          label: guides === 1 ? "full guide" : "full guides",
-                          icon: "LuBookOpen",
+                          value: total - guides,
+                          label: "coming soon",
+                          icon: "LuClock",
                           tone: "t" as const,
                         },
                       ]
                     : []),
                   {
                     value: "10 days",
-                    label: "to a working prototype",
+                    label: "AI Discovery Sprint",
                     icon: "LuTimer",
                     tone: "s",
                   },

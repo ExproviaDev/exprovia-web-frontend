@@ -156,8 +156,9 @@ test("every-item lists are not cut at the API default of twelve", async ({
 }) => {
   // GET /insights sends twelve without a limit; the site asks for all of
   // them (the fixture has fourteen) for its counts, the sitemap and 404.
+  // "All articles" lists them less the one the hero features.
   await page.goto("/insights")
   await expect(
     page.getByRole("button", { name: /All articles/ }),
-  ).toContainText("14")
+  ).toContainText("13")
 })

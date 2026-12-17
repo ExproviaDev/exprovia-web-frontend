@@ -4,6 +4,7 @@ import { InsightArticlePage } from "@/components/sections/InsightArticlePage"
 import { JsonLd } from "@/components/ui/JsonLd"
 import { pages, paths } from "@/config/routes"
 import { site } from "@/config/site"
+import { pageTitle } from "@/utils/title"
 import { getInsight, getInsights } from "@/services/contentService"
 import { plainText } from "@/components/ui/InlineText"
 import { articleJsonLd, breadcrumbJsonLd, faqJsonLd } from "@/utils/jsonLd"
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ]
       : undefined
   // SEO fields from the dashboard, else the title and excerpt.
-  const title = insight.seo?.title ?? insight.title
+  const title = pageTitle(insight.seo?.title ?? insight.title)
   const description = insight.seo?.description ?? insight.excerpt
   return {
     title,

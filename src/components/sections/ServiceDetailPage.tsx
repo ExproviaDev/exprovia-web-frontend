@@ -12,6 +12,7 @@ import { ServiceSubnav } from "@/components/widgets/ServiceSubnav"
 import type { SectionKey } from "@/schemas/servicePage.schema"
 import type { IntegrationItem, ServiceDetail } from "@/types/api.types"
 import { isRemote, sizedImage } from "@/utils/image"
+import { sentenceName } from "@/utils/sentenceName"
 import { ServiceExtraSection } from "./ServiceExtraSection"
 import { ContentImage } from "@/components/ui/ContentImage"
 import { HeroVideo } from "@/components/ui/HeroVideo"
@@ -663,7 +664,7 @@ export function ServiceDetailPage({
               id="service-faq-title"
               eyebrow={faq.eyebrow ?? "FAQ"}
               heading={
-                faq.heading ?? `Questions about ${service.name.toLowerCase()}`
+                faq.heading ?? `Questions about ${sentenceName(service.name)}`
               }
               intro={
                 faq.intro ??

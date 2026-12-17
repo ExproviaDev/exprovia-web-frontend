@@ -22,7 +22,7 @@ export function BusinessProblemsSection() {
             <h3>{"Leads go cold after hours"}</h3>
             <p>
               {
-                "Most inquiries arrive in the evening or at the weekend, when no one is available to respond. By the next morning, the prospect has often booked a call with a competitor who replied first."
+                "Most inquiries arrive in the evening or on the weekend, when no one is available to respond. By the next morning, the prospect has often booked a call with a competitor who replied first."
               }
             </p>
           </div>

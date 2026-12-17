@@ -37,11 +37,6 @@ export function HeroSection({
             )}
             {mainStat && (
               <div className={"proof"}>
-                <div className={"avs"} aria-hidden={"true"}>
-                  <span>{"M"}</span>
-                  <span>{"C"}</span>
-                  <span>{"A"}</span>
-                </div>
                 <div>
                   <strong>{mainStat.label}</strong>
                   {actions && (
@@ -66,7 +61,7 @@ export function HeroSection({
                   <small>{"Example workflow"}</small>
                   <b>{"Lead qualification agent"}</b>
                 </div>
-                <span className={"live"}>{"Live"}</span>
+                <span className={"live"}>{"Demo"}</span>
               </div>
               <div className={"msg u st"}>
                 {"“We need online booking for our 3 clinics. Can you help?”"}
@@ -92,7 +87,7 @@ export function HeroSection({
               </div>
               <div className={"appr st"}>
                 <span>
-                  {"Follow up email ready. "}
+                  {"Follow-up email ready. "}
                   <em>{"Needs your approval"}</em>
                 </span>
                 <ApprovalButton />
@@ -102,7 +97,7 @@ export function HeroSection({
           <StatsCounter stats={homepage.hero_stats} />
           <div className={"bt bt-sp"}>
             <small>{"Start small"}</small>
-            <b>{"A 10 day AI Discovery Sprint"}</b>
+            <b>{"A 10-day AI Discovery Sprint"}</b>
             <Link
               className={"round"}
               href={anchors.sprint}
