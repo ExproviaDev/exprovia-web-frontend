@@ -7,6 +7,7 @@ import {
 import { JsonLd } from "@/components/ui/JsonLd"
 import { pages, paths } from "@/config/routes"
 import { site } from "@/config/site"
+import { pageTitle } from "@/utils/title"
 import {
   getServiceCatalog,
   getSolutionGroups,
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonical = site.url
     ? new URL(paths.solution(solution.slug), site.url).href
     : undefined
-  const title = solution.seo?.title ?? `${solution.name} Solutions`
+  const title = pageTitle(solution.seo?.title ?? `${solution.name} Solutions`)
   const description = solution.seo?.description ?? solution.summary
   return {
     title,

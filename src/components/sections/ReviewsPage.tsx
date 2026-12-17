@@ -89,7 +89,7 @@ export function ReviewsPage({
               </h1>
               <p>
                 {summary
-                  ? `Business owners and teams across ${countries.length} countries rate their work with us ${summary.average} out of 5. Here is what they say about working together.`
+                  ? `Business owners and teams across ${countries.length} countries rate working with us ${summary.average} out of 5. Here is what they say about working together.`
                   : `Business owners and teams across ${countries.length} countries say what it is like to work with us.`}
               </p>
               <StatTiles
@@ -180,30 +180,33 @@ export function ReviewsPage({
         </div>
       </section>
 
-      <section
-        id="clients-map"
-        className={cn("sec", styles.mapSection)}
-        aria-labelledby="clients-map-title"
-      >
-        <div className="blob b-p" aria-hidden="true" />
-        <div className="wrap">
-          <div className="sh" data-reveal="rise">
-            <div>
-              <span className="kick">Clients worldwide</span>
-              <h2 id="clients-map-title">
-                Trusted in {clientMap.countries.length} countries.
-              </h2>
+      {/* Shown once the figures are confirmed (clientCountries.sample). */}
+      {!clientMap.sample && (
+        <section
+          id="clients-map"
+          className={cn("sec", styles.mapSection)}
+          aria-labelledby="clients-map-title"
+        >
+          <div className="blob b-p" aria-hidden="true" />
+          <div className="wrap">
+            <div className="sh" data-reveal="rise">
+              <div>
+                <span className="kick">Clients worldwide</span>
+                <h2 id="clients-map-title">
+                  Trusted in {clientMap.countries.length} countries.
+                </h2>
+              </div>
+              <p className="lede">
+                Hover or tap a country to see how many clients we have worked
+                with there, and what we usually build for them.
+              </p>
             </div>
-            <p className="lede">
-              Hover or tap a country to see how many clients we have worked with
-              there, and what we usually build for them.
-            </p>
+            <div data-reveal="fade">
+              <ClientMap data={clientMap} />
+            </div>
           </div>
-          <div data-reveal="fade">
-            <ClientMap data={clientMap} />
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section
         className={cn("sec", styles.themesSection)}
@@ -260,8 +263,7 @@ export function ReviewsPage({
               <h2 id="all-reviews-title">What clients say.</h2>
             </div>
             <p className="lede">
-              Selected reviews from WordPress builds to AI chatbots and
-              Discovery Sprints.
+              Reviews from our clients, in their own words.
             </p>
           </div>
           {/* Long quotes are shortened, with "Learn more" for the full

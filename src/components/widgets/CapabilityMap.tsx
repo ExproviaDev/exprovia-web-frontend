@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type CSSProperties,
   type ReactNode,
 } from "react"
 import Link from "next/link"
@@ -23,15 +24,25 @@ const shortLabels: Record<string, string> = {
   "ai-strategy-ops": "Strategy & ops",
 }
 
-/** Node positions: left column top to bottom, then right column. */
-const slots = [
-  { area: "1 / 1", x: 33, y: 17 },
-  { area: "1 / 3", x: 67, y: 17 },
-  { area: "2 / 1", x: 33, y: 50 },
-  { area: "2 / 3", x: 67, y: 50 },
-  { area: "3 / 1", x: 33, y: 83 },
-  { area: "3 / 3", x: 67, y: 83 },
-] as const
+/** The most capabilities the map places around its hub. */
+const MAX_NODES = 12
+
+/**
+ * Node positions for `count` capabilities, in two columns around the hub
+ * (row by row, left then right), and where each link meets its node.
+ */
+function slotsFor(count: number) {
+  const rows = Math.max(1, Math.ceil(count / 2))
+  return Array.from({ length: count }, (_, index) => {
+    const row = Math.floor(index / 2) + 1
+    const left = index % 2 === 0
+    return {
+      area: `${row} / ${left ? 1 : 3}`,
+      x: left ? 33 : 67,
+      y: ((row - 0.5) / rows) * 100,
+    }
+  })
+}
 
 const tones = { p: "c-p", s: "c-s", t: "c-t" } as const
 const CYCLE_MS = 3200
@@ -51,7 +62,7 @@ function useReducedMotion() {
 }
 
 /**
- * Hero map of the six capabilities. Hovering, focusing or tapping a node shows
+ * Hero map of every capability (up to MAX_NODES). Hovering, focusing or tapping a node shows
  * that capability's services; until then it cycles through them on its own.
  */
 export function CapabilityMap({
@@ -65,7 +76,8 @@ export function CapabilityMap({
   /** The large icon in the hub, by capability id. */
   hubIcons: Readonly<Record<string, ReactNode>>
 }) {
-  const nodes = pillars.slice(0, slots.length)
+  const nodes = pillars.slice(0, MAX_NODES)
+  const slots = slotsFor(nodes.length)
   const [activeId, setActiveId] = useState(nodes[0]?.id)
   const [interacted, setInteracted] = useState(false)
   const [paused, setPaused] = useState(false)
@@ -123,7 +135,10 @@ export function CapabilityMap({
         </span>
       </div>
 
-      <div className={styles.network}>
+      <div
+        className={styles.network}
+        style={{ "--rows": Math.ceil(nodes.length / 2) } as CSSProperties}
+      >
         <svg
           className={styles.links}
           viewBox="0 0 100 100"

@@ -29,7 +29,7 @@ const steps: readonly [ProcessStep, ...ProcessStep[]] = [
     description:
       "We review your goals, current tools, data and the work your team repeats every day, then agree on the first use case, scope and how we will measure results.",
     deliverables: [
-      "Prioritised use cases",
+      "Prioritized use cases",
       "Success metrics",
       "Scope and estimate",
     ],
@@ -92,7 +92,7 @@ const stackLayers: readonly {
   tools: readonly { name: string; logo?: string }[]
 }[] = [
   {
-    name: "Experience",
+    name: "Web & commerce",
     tools: [
       { name: "Next.js", logo: "nextdotjs" },
       { name: "React", logo: "react" },
@@ -213,7 +213,7 @@ export function ServicesOverviewPage({
           <div className={styles.heroGrid}>
             <div className={styles.heroCopy}>
               <span className="kick">
-                AI services · built around your business
+                Software and AI services · built around your business
               </span>
               <h1 id="services-title">
                 Build smarter.
@@ -241,7 +241,7 @@ export function ServicesOverviewPage({
                   },
                   {
                     value: "10 days",
-                    label: "to a working prototype",
+                    label: "AI Discovery Sprint",
                     icon: "LuTimer",
                   },
                 ]}
@@ -293,7 +293,7 @@ export function ServicesOverviewPage({
             <div className="sh">
               <div>
                 <span className="kick">Service finder</span>
-                <h2 id="finder-title">What do you want to improve?</h2>
+                <h2 id="finder-title">What do you want to build?</h2>
               </div>
               <p className="lede">
                 Pick a goal and we&rsquo;ll show the services that usually help
@@ -352,13 +352,13 @@ export function ServicesOverviewPage({
             </div>
             <ol className={styles.sprintList}>
               <li>
-                <span>01</span> Prioritised use-case map
+                <span>01</span> Prioritized use case map
               </li>
               <li>
                 <span>02</span> Working prototype
               </li>
               <li>
-                <span>03</span> Costed implementation roadmap
+                <span>03</span> Priced implementation roadmap
               </li>
             </ol>
           </aside>
@@ -481,7 +481,7 @@ export function ServicesOverviewPage({
               <div className={styles.approval} aria-hidden="true">
                 <div className={styles.approvalHead}>
                   <span>Refund request</span>
-                  <b>£120.00</b>
+                  <b>$120.00</b>
                 </div>
                 <p>AI recommends approval · item arrived damaged</p>
                 <div className={styles.approvalActions}>
@@ -555,7 +555,7 @@ export function ServicesOverviewPage({
                     [
                       "database",
                       "Data and accounts",
-                      "Under your organisation",
+                      "Under your organization",
                     ],
                     ["book", "Documentation", "With team training"],
                   ] as const

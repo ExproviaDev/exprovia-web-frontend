@@ -22,6 +22,10 @@
 }
 
 /* CTA card */
+/* A page that ends with its own call to action does not get a second one. */
+:global(body:has([data-closing-cta])) .cta {
+  display: none;
+}
 .cta {
   position: relative;
   display: grid;

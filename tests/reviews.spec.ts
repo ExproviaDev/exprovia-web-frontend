@@ -271,39 +271,14 @@ test("reviews page fits mobile, tablet and desktop widths", async ({
   }
 })
 
-test("client map highlights a country from its pin or the list", async ({
+test("the client map stays hidden while its figures are samples", async ({
   page,
 }) => {
-  const errors: string[] = []
-  page.on("pageerror", (error) => errors.push(error.message))
-  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/reviews")
-  const map = page.locator("#clients-map")
-  await expect(
-    map.getByRole("heading", { name: "Trusted in 5 countries." }),
-  ).toBeVisible()
-
-  const list = map.getByRole("list", { name: "Clients by country" })
-  await expect(list.getByRole("button")).toHaveCount(5)
-  await expect(
-    list.getByRole("button", { name: /United Kingdom/ }),
-  ).toHaveAttribute("aria-pressed", "true")
-
-  // A pin selects its country in the list.
-  await map.getByRole("button", { name: /^Germany: \d+ clients$/ }).click()
-  await expect(list.getByRole("button", { name: /Germany/ })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  )
-  await expect(map.getByText(/^Germany: \d+ clients/)).toBeAttached()
-
-  // Keyboard focus on a list entry selects its pin.
-  await list.getByRole("button", { name: /Australia/ }).focus()
-  await expect(
-    map.getByRole("button", { name: /^Australia: \d+ clients$/ }),
-  ).toHaveAttribute("aria-pressed", "true")
-  await expect(map.getByText("Sample figures")).toBeVisible()
-  expect(errors).toEqual([])
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+  // clientCountries.sample: the figures are not confirmed yet.
+  await expect(page.locator("#clients-map")).toHaveCount(0)
+  await expect(page.getByText(/sample/i)).toHaveCount(0)
 })
 
 test("the reviews page route serves pages and starts over on a bad cursor", async ({

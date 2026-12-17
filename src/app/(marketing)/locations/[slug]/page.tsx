@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { LocationPage } from "@/components/sections/LocationPage"
 import { paths } from "@/config/routes"
 import { site } from "@/config/site"
+import { pageTitle } from "@/utils/title"
 import {
   getCaseStudy,
   getLocation,
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? new URL(paths.location(location.slug), site.url).href
     : undefined
   return {
-    title: seo.meta_title,
+    title: pageTitle(seo.meta_title),
     description: seo.meta_description,
     alternates: canonical ? { canonical } : undefined,
     openGraph: {

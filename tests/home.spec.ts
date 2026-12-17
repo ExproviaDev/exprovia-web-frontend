@@ -929,6 +929,18 @@ test("Services and Solutions open their pages; the arrow opens the menu", async 
   expect(errors).toEqual([])
 })
 
+test("old Work URLs move to the case studies", async ({ request }) => {
+  for (const from of ["/work", "/work/qa-store"]) {
+    const response = await request.get(from, { maxRedirects: 0 })
+    expect(response.status(), from).toBe(308)
+    const locations = response
+      .headersArray()
+      .filter(({ name }) => name.toLowerCase() === "location")
+      .map(({ value }) => new URL(value, "http://site.test").pathname)
+    expect(new Set(locations), from).toEqual(new Set(["/case-studies"]))
+  }
+})
+
 test("the homepage has no portfolio section and answers buyers' questions", async ({
   page,
 }) => {
@@ -950,4 +962,46 @@ test("the homepage has no portfolio section and answers buyers' questions", asyn
   if (faq) expect(faq).toContain("What services does Exprovia offer?")
   // The footer names both locations.
   await expect(page.locator("footer")).toContainText("Rajshahi Hi-Tech Park")
+})
+
+test("the trust row shows client logos at an even, readable size", async ({
+  page,
+}) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto("/")
+    const row = page.getByRole("region", { name: "Trusted by", exact: true })
+    // Each logo once for screen readers; the copy that loops is hidden.
+    const named = row.locator("span:not([aria-hidden]) img")
+    const count = await named.count()
+    expect(count).toBeGreaterThan(0)
+    await expect(row.locator("span[aria-hidden] img")).toHaveCount(count)
+    for (const alt of await named.evaluateAll((images) =>
+      images.map((image) => image.getAttribute("alt")),
+    ))
+      expect(alt?.trim()).toBeTruthy()
+    // Every picture loads, and none is too large or too small to read.
+    const sizes = await named.evaluateAll((images) =>
+      (images as HTMLImageElement[]).map((image) => ({
+        loaded: image.complete && image.naturalWidth > 0,
+        width: image.getBoundingClientRect().width,
+        height: image.getBoundingClientRect().height,
+      })),
+    )
+    for (const size of sizes) {
+      expect(size.height).toBeGreaterThanOrEqual(11)
+      expect(size.height).toBeLessThanOrEqual(42)
+      expect(size.width).toBeLessThanOrEqual(240)
+    }
+    await named.last().scrollIntoViewIfNeeded()
+    await expect
+      .poll(() =>
+        named.evaluateAll((images) =>
+          (images as HTMLImageElement[]).every(
+            (image) => image.complete && image.naturalWidth > 0,
+          ),
+        ),
+      )
+      .toBe(true)
+  }
 })

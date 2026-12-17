@@ -4,6 +4,7 @@ import { ServiceDetailPage } from "@/components/sections/ServiceDetailPage"
 import { ChatbotPreview } from "@/components/widgets/ChatbotPreview"
 import { paths } from "@/config/routes"
 import { site } from "@/config/site"
+import { pageTitle } from "@/utils/title"
 import {
   getServiceCatalog,
   getServiceDetail,
@@ -52,9 +53,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonical = site.url
     ? new URL(paths.service(category.id, service.slug), site.url).href
     : undefined
-  const title = `${service.title} | ${site.name}`
+  const name = pageTitle(service.title)
+  const title = `${name} | ${site.name}`
   return {
-    title: service.title,
+    title: name,
     description: service.description,
     alternates: canonical ? { canonical } : undefined,
     openGraph: {

@@ -49,6 +49,9 @@ function DiagonalArrow() {
  * a browser frame on a tinted stage, above the client, delivery time,
  * headline, project tags and two headline results. No excerpt, so it reads as a portfolio piece, not a blog post.
  */
+/** How many outcomes a card shows. */
+export const CARD_METRICS = 2
+
 export function CaseStudyCard({
   study,
   index,
@@ -56,7 +59,7 @@ export function CaseStudyCard({
   study: CaseStudySummary
   index: number
 }) {
-  const metrics = study.metrics.slice(0, 2)
+  const metrics = study.metrics.slice(0, CARD_METRICS)
   const tone = tones[index % tones.length]
   const services = study.services.slice(0, 2)
 

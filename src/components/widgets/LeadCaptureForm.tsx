@@ -331,7 +331,7 @@ export function LeadCaptureForm({ email }: { email?: string }) {
         type="submit"
         disabled={status.state === "sending"}
       >
-        {status.state === "sending" ? "Sending…" : "Book my free consultation"}
+        {status.state === "sending" ? "Sending…" : "Book a free consultation"}
       </button>
       {status.state === "failed" && (
         <p className="full" role="status">

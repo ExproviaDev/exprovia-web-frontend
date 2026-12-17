@@ -36,7 +36,8 @@ export function HomeAnimation() {
         let frame: number
         function tick(now: number) {
           counters.delete(frame)
-          const progress = Math.min((now - start) / 1400, 1)
+          // The first frame can be stamped before `start`: never count below 0.
+          const progress = Math.min(Math.max((now - start) / 1400, 0), 1)
           target.textContent = String(
             Math.round(total * (1 - (1 - progress) ** 3)),
           )

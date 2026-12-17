@@ -47,7 +47,7 @@ test("loads the choices, validates, and sends the lead through /api/leads", asyn
   )
 
   // Required fields are checked before anything is sent.
-  const submit = form.getByRole("button", { name: "Book my free consultation" })
+  const submit = form.getByRole("button", { name: "Book a free consultation" })
   await submit.click()
   await expect(form.getByText("Enter your full name.")).toBeVisible()
   await expect(form.getByText("Enter a valid email address.")).toBeVisible()
@@ -140,7 +140,7 @@ test("reloads the choices when the backend rejects a stale one", async ({
   await form.getByLabel("Full name").fill("Alex Morgan")
   await form.getByLabel("Business email").fill(email)
   await form.getByLabel("Message").fill("Hello there, let us talk.")
-  await form.getByRole("button", { name: "Book my free consultation" }).click()
+  await form.getByRole("button", { name: "Book a free consultation" }).click()
 
   await expect(form.getByRole("status")).toContainText(
     "Select a service from the available options. Please check your choices",

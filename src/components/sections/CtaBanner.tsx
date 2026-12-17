@@ -17,7 +17,7 @@ export function CtaBanner() {
               </h2>
               <p>
                 {
-                  "A prioritized use case map, a working prototype and a costed implementation roadmap. Fixed price from $1,500."
+                  "A prioritized use case map, a working prototype and a priced implementation roadmap. Fixed price from $1,500."
                 }
               </p>
               <ul className={"band-l"} data-reveal="fade">

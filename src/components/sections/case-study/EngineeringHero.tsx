@@ -36,7 +36,7 @@ export function EngineeringHero({ study }: { study: CaseStudy }) {
             </div>
             {study.metrics.length > 0 && (
               <div className={styles.heroStats}>
-                <p>Modeled pilot results</p>
+                <p>At a glance</p>
                 <dl>
                   {study.metrics.slice(0, 3).map(({ value, label }) => (
                     <div key={label}>

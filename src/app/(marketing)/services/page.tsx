@@ -17,7 +17,7 @@ import { breadcrumbJsonLd, faqJsonLd } from "@/utils/jsonLd"
 export const metadata: Metadata = {
   title: "AI Services & Software Development",
   description:
-    "Explore Exprovia's AI agents, web products, commerce, integrations, growth and AI operations services—built around the way your business works.",
+    "Explore Exprovia’s AI agents, web products, commerce, integrations, growth and AI operations services, built around the way your business works.",
   alternates: site.url
     ? { canonical: new URL(pages.services, site.url).href }
     : undefined,

@@ -169,10 +169,10 @@ export const jobs: readonly Job[] = [
       "Automate the busywork of growing businesses: connect their tools, add AI where it helps and keep every workflow observable.",
     about: [
       "You will turn manual processes into reliable automations: lead routing, document processing, reporting and the follow-ups nobody has time for.",
-      "You will use workflow tools where they fit and write code where they don't, always with logging and alerts so clients can trust what runs.",
+      "You will use workflow tools where they fit and write code where they don’t, always with logging and alerts so clients can trust what runs.",
     ],
     responsibilities: [
-      "Map a client's process with them and design the automation.",
+      "Map a client’s process with them and design the automation.",
       "Build workflows in n8n or Make, and custom steps in code.",
       "Add AI steps for extraction, classification and drafting.",
       "Monitor runs, fix failures and report the time saved.",
@@ -180,7 +180,7 @@ export const jobs: readonly Job[] = [
     requirements: [
       "2+ years building integrations or automations.",
       "Working knowledge of REST APIs, webhooks and JSON.",
-      "JavaScript or Python for the steps tools can't do.",
+      "JavaScript or Python for the steps tools can’t do.",
       "A habit of documenting what you build.",
     ],
     niceToHave: [
@@ -368,7 +368,7 @@ export const careerBenefits: readonly {
   },
   {
     title: "Performance bonus",
-    text: "A bonus tied to your results and the company's.",
+    text: "A bonus tied to your results and the company’s.",
     icon: "LuTrophy",
     tone: "p",
   },

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { ChatLink } from "@/components/widgets/ChatLink"
 import type { ReactNode } from "react"
 
 /** Card accent tones, cycled through a grid. */
@@ -52,6 +53,9 @@ export function Check() {
 }
 
 /** Renders `href` as a same-page anchor, external link or Next.js link. */
+/** A link that opens the site's AI chat instead of going anywhere. */
+export const chatHref = "#chat"
+
 export function SmartLink({
   href,
   className,
@@ -61,6 +65,9 @@ export function SmartLink({
   className?: string
   children: ReactNode
 }) {
+  // "#chat" opens the site's AI chat.
+  if (href === chatHref)
+    return <ChatLink className={className}>{children}</ChatLink>
   if (href.startsWith("#"))
     return (
       <a href={href} className={className}>

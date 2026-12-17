@@ -19,7 +19,7 @@ export const engagementModels: readonly {
   },
   {
     title: "AI Discovery Sprint",
-    text: "A fixed 10 day engagement that identifies your highest value AI opportunities, delivers a working prototype and provides a costed roadmap. The lowest risk way to begin.",
+    text: "A fixed 10-day engagement that identifies your highest-value AI opportunities, delivers a working prototype and provides a priced roadmap. The lowest-risk way to begin.",
     tone: "t",
   },
   {

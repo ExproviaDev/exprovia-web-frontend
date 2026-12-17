@@ -396,15 +396,36 @@ img {
 }
 .logos {
   display: flex;
+  align-items: center;
   gap: var(--space-56);
   width: max-content;
-  animation: mq 30s linear infinite;
+  animation: mq var(--mq-duration, 30s) linear infinite;
+}
+/* Pauses while a visitor looks at a logo. */
+.mq:hover .logos {
+  animation-play-state: paused;
 }
 .logos span {
+  display: flex;
+  align-items: center;
   font-weight: 700;
   font-size: var(--text-size-15);
   opacity: 0.55;
   white-space: nowrap;
+}
+/* Logos keep their colours, a little quiet until hovered. */
+.logos span:has(img) {
+  opacity: 0.85;
+  transition: opacity 0.2s ease;
+}
+.logos span:has(img):hover {
+  opacity: 1;
+}
+.logos img {
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  object-fit: contain;
 }
 @keyframes mq {
   to {
@@ -1345,6 +1366,13 @@ details p {
   }
   .mq {
     width: 100%;
+  }
+  .logos {
+    gap: var(--space-40);
+  }
+  .logos img {
+    width: calc(var(--w) * 0.88);
+    height: calc(var(--h) * 0.88);
   }
   .res {
     grid-template-columns: 1fr;

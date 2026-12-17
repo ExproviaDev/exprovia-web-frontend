@@ -79,7 +79,7 @@ test("company page shows its locations, ownership and company details", async ({
     contact.getByRole("link", { name: "info@exprovia.com" }),
   ).toHaveAttribute("href", "mailto:info@exprovia.com")
   await expect(
-    contact.getByRole("link", { name: /Book a consultation/ }),
+    contact.getByRole("link", { name: /Book a free consultation/ }),
   ).toHaveAttribute("href", "/#contact")
 
   // Talk to our AI opens the chat instead of leaving the page.

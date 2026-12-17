@@ -33,12 +33,14 @@ const FIRST_PLACEHOLDERS = 6
  * articles" comes from the server; a topic, or "Load more", fetches its next
  * page through /api/insights (the site key stays on the server). Each topic
  * keeps its own list and cursor, so switching back costs nothing. While a
- * page loads, placeholder cards hold its place; new cards rise in.
+ * page loads, placeholder cards hold its place; new cards rise in. "All
+ * articles" leaves out the featured article the hero already shows.
  */
 export function InsightsFilter({
   filters,
   total,
   initial,
+  featured,
   cardClassName,
 }: {
   /** Topics with their article counts, in admin order. */
@@ -47,11 +49,16 @@ export function InsightsFilter({
   total: number
   /** The first page of all articles. */
   initial: List
+  /** The slug of the article featured above the list, if any. */
+  featured?: string
   cardClassName?: string
 }) {
   const [active, setActive] = useState<Filter>("all")
   const [lists, setLists] = useState<Partial<Record<Filter, List>>>({
-    all: initial,
+    all: {
+      ...initial,
+      items: initial.items.filter(({ slug }) => slug !== featured),
+    },
   })
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -60,7 +67,11 @@ export function InsightsFilter({
   const grid = useRef<HTMLUListElement>(null)
 
   const options = [
-    { id: "all" as const, label: "All articles", count: total },
+    {
+      id: "all" as const,
+      label: "All articles",
+      count: featured ? Math.max(total - 1, 0) : total,
+    },
     ...filters.filter(({ count }) => count > 0),
   ]
   const current = options.find(({ id }) => id === active) ?? options[0]
@@ -78,6 +89,7 @@ export function InsightsFilter({
       const appending = Boolean(cursor) && !page.reset
       const kept = appending ? (lists[filter]?.items ?? []) : []
       const seen = new Set(kept.map(({ slug }) => slug))
+      if (filter === "all" && featured) seen.add(featured)
       const added = page.items.filter(({ slug }) => !seen.has(slug))
       setLists((previous) => ({
         ...previous,

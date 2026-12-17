@@ -14,7 +14,7 @@ export const faqs: readonly LocationFaq[] = [
   {
     question: "How much does an AI project cost?",
     answer:
-      "Most AI projects begin with a 10 day Discovery Sprint, priced from 1,500 USD. After the sprint you receive a fixed quote for the full build, based on its scope.",
+      "Most AI projects begin with a 10-day AI Discovery Sprint, priced from $1,500. After the sprint you receive a fixed quote for the full build, based on its scope.",
   },
   {
     question: "How long does development take?",

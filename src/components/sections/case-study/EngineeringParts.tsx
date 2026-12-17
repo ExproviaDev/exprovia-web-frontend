@@ -202,7 +202,17 @@ export function Workflow({
 }) {
   return (
     <figure className={styles.flow} data-tone={tone}>
-      <figcaption>{label}</figcaption>
+      <figcaption>
+        {label}
+        {tone && (
+          <>
+            {" "}
+            <span className={styles.flowTag}>
+              {tone === "before" ? "Today" : "Pilot"}
+            </span>
+          </>
+        )}
+      </figcaption>
       <ol>
         {steps.map((step) => (
           <li key={step}>{step}</li>

@@ -225,7 +225,7 @@ export function CompanyPage({
               <h2 id="principles-title">How we build, every time.</h2>
             </div>
             <p className="lede">
-              Six principles guide every engagement, from a 10 day Discovery
+              Six principles guide every engagement, from a 10-day Discovery
               Sprint to a full time dedicated team.
             </p>
           </div>
@@ -400,13 +400,15 @@ export function CompanyPage({
         className={cn("sec", styles.contact)}
         id="get-in-touch"
         aria-labelledby="contact-title"
+        // The page ends with its own call to action: the footer leaves out its own.
+        data-closing-cta
       >
         <div className="wrap">
           <div className={styles.contactCard} data-reveal="fade">
             <div className={styles.contactCopy}>
               <span className="kick">Work with us</span>
               <h2 id="contact-title">
-                Looking for a long term technology partner?
+                Looking for a long-term technology partner?
               </h2>
               <p>
                 Tell us about your business and goals. Within one business day,
@@ -415,7 +417,7 @@ export function CompanyPage({
               </p>
               <div className={shared.actions}>
                 <Link className="btn pri lg" href={anchors.contact}>
-                  Book a consultation <Arrow />
+                  Book a free consultation <Arrow />
                 </Link>
                 <ChatLink className="btn ghost lg">Talk to our AI</ChatLink>
               </div>

@@ -70,7 +70,13 @@ export function ServiceCategoryCardBody({
             aria-label={`${pillar.title} services`}
           >
             {shown.map((service) => (
-              <li key={service.id}>{service.name}</li>
+              <li
+                key={service.id}
+                className={service.slug ? undefined : styles.categorySoon}
+              >
+                {service.name}
+                {!service.slug && <small>Soon</small>}
+              </li>
             ))}
             {more > 0 && <li>+{more} more</li>}
           </ul>
