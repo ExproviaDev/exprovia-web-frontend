@@ -1,10 +1,13 @@
-import type { CSSProperties } from "react"
 import Link from "next/link"
+import type { CSSProperties } from "react"
 import { ContentImage } from "@/components/ui/ContentImage"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
-import { anchors, pages } from "@/config/routes"
+import { ServiceStack } from "@/components/widgets/ServiceStack"
+import { pages } from "@/config/routes"
 import type { FeaturedService, Tone } from "@/types/api.types"
 import styles from "./ServicesGrid.module.css"
+
+const pad = (n: number) => String(n).padStart(2, "0")
 
 /** The brand colour for a category without a colour of its own. */
 const toneColor: Record<Tone, string> = {
@@ -12,15 +15,16 @@ const toneColor: Record<Tone, string> = {
   s: "var(--S)",
   t: "var(--T)",
 }
-/** The most points a service card lists. */
+/** The most points and chips that fit a panel. */
 const MAX_POINTS = 3
+const MAX_CHIPS = 5
 
-function Arrow({ size = 16 }: { size?: number }) {
+function Arrow() {
   return (
     <svg
       viewBox="0 0 16 16"
-      width={size}
-      height={size}
+      width="16"
+      height="16"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
@@ -33,23 +37,16 @@ function Arrow({ size = 16 }: { size?: number }) {
   )
 }
 
-function Check() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M20 6 9 17l-5-5" />
-    </svg>
-  )
-}
-
 /**
  * Homepage "Our services": the featured service categories from the API as
- * wide cards, two to a row. Everything comes from the dashboard: the picture
- * (shown whole), colour, icon, text and the category's services as points.
- * The whole card links to the category.
+ * large panels that stack over each other while scrolling (a swipeable row
+ * on phones). Everything in a panel comes from the dashboard: the picture,
+ * colour, text, the category's services as points and its tags as chips.
+ * The picture is shown whole on a dotted tint in the category's colour.
  */
 export function ServicesGrid({ services }: { services: FeaturedService[] }) {
   if (!services.length) return null
-
+  const total = pad(services.length)
   return (
     <section
       className={`sec ${styles.section}`}
@@ -70,84 +67,84 @@ export function ServicesGrid({ services }: { services: FeaturedService[] }) {
           </p>
         </div>
 
-        <ul className={`${styles.grid} m-slide`} data-reveal-group>
-          {services.map((service) => {
+        <ServiceStack names={services.map(({ title }) => title)}>
+          {services.map((service, i) => {
             const points = (
               service.services.length ? service.services : service.features
             ).slice(0, MAX_POINTS)
+            const chips = service.tags.slice(0, MAX_CHIPS)
             return (
-              <li
+              <article
                 key={service.id}
-                data-reveal="fade"
+                className={styles.panel}
                 style={
                   {
+                    "--i": i,
                     "--a": service.color ?? toneColor[service.tone],
                   } as CSSProperties
                 }
               >
-                <article className={styles.card} data-spotlight>
-                  <div className={styles.media} aria-hidden="true">
+                <div className={styles.art}>
+                  {service.imageUrl ? (
                     <div className={styles.shot}>
-                      {service.imageUrl ? (
-                        <ContentImage
-                          src={service.imageUrl}
-                          className={styles.photo}
-                          sizes="(max-width: 660px) 84vw, (max-width: 1100px) 44vw, 300px"
-                          maxWidth={900}
-                        />
-                      ) : (
-                        <span className={styles.art}>
-                          <ServiceIcon name={service.icon} size={64} />
-                        </span>
-                      )}
+                      <ContentImage
+                        src={service.imageUrl}
+                        className={styles.photo}
+                        sizes="(max-width: 900px) 86vw, 620px"
+                        maxWidth={1240}
+                      />
                     </div>
-                  </div>
-
-                  <div className={styles.body}>
-                    <div className={styles.top}>
-                      <span className={styles.icon}>
-                        <ServiceIcon name={service.icon} size={22} />
-                      </span>
-                      <h3 className={styles.title}>
-                        <Link className={styles.link} href={service.href}>
-                          {service.title}
-                        </Link>
-                      </h3>
-                      <span className={styles.go} aria-hidden="true">
-                        <Arrow size={17} />
-                      </span>
-                    </div>
-                    <p className={styles.text}>{service.description}</p>
-                    {points.length > 0 && (
-                      <ul className={styles.points}>
-                        {points.map((point) => (
-                          <li key={point}>
-                            <Check />
-                            {point}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    <span className={styles.more} aria-hidden="true">
-                      View details
-                      <Arrow size={14} />
+                  ) : (
+                    <span className={styles.icon} aria-hidden="true">
+                      <ServiceIcon name={service.icon} size={56} />
+                    </span>
+                  )}
+                </div>
+                <div className={styles.info}>
+                  <div className={styles.meta}>
+                    <span className={styles.count}>
+                      {pad(i + 1)} <i>/ {total}</i>
                     </span>
                   </div>
-                </article>
-              </li>
+                  <h3>{service.title}</h3>
+                  <p>{service.description}</p>
+                  {points.length > 0 && (
+                    <ul className={styles.points}>
+                      {points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {chips.length > 0 && (
+                    <div className={styles.tech}>
+                      <span className={styles.label}>Expertise</span>
+                      <ul className={styles.chips}>
+                        {chips.map((tag) => (
+                          <li key={tag}>{tag}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  <Link
+                    className={styles.go}
+                    href={service.href}
+                    aria-label={`Explore service: ${service.title}`}
+                  >
+                    Explore service
+                    <span className={styles.arr}>
+                      <Arrow />
+                    </span>
+                  </Link>
+                </div>
+                <span className={styles.shade} data-shade aria-hidden="true" />
+              </article>
             )
           })}
-        </ul>
+        </ServiceStack>
 
-        <div className={styles.cta} data-reveal="rise">
+        <div className={styles.cta}>
           <Link className="btn pri lg" href={pages.services}>
             Explore all services
-            <Arrow />
-          </Link>
-          <span className={styles.rule} aria-hidden="true" />
-          <Link className={styles.talk} href={anchors.contact}>
-            Talk to our team
-            <Arrow size={14} />
           </Link>
         </div>
       </div>

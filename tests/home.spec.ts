@@ -58,9 +58,21 @@ test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
   // rendered count rather than a fixed number.
   const serviceCards = await page.locator("#services article").count()
   expect(serviceCards).toBeGreaterThan(0)
-  // Each card links to its category, with its services from the API.
-  await expect(page.locator("#services article h3 a")).toHaveCount(serviceCards)
+  // Each panel shows its dashboard picture (or its icon without one), its
+  // services from the API, and links to its category.
+  expect(
+    await page
+      .locator("#services article")
+      .evaluateAll((panels) =>
+        panels.every((panel) =>
+          panel.firstElementChild?.querySelector("img, svg"),
+        ),
+      ),
+  ).toBe(true)
   await expect(page.locator("#services article ul").first()).not.toBeEmpty()
+  await expect(
+    page.getByRole("link", { name: /^Explore service: / }),
+  ).toHaveCount(serviceCards)
 
   // Featured case studies link to their pages and to all of them.
   const cases = page.locator("#case-studies article")
@@ -607,66 +619,66 @@ test("site chat answers suggested and typed questions and restores focus", async
   ).toBeVisible()
 })
 
-test("services are wide cards, two to a row, as wide as the page", async ({
+test("services stack on desktop and swipe sideways on phones", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/")
-  const section = page.locator("#services")
-  const cards = section.locator("article")
-  expect(await cards.count()).toBeGreaterThan(1)
+  const panels = page.locator("#services article")
+  const count = await panels.count()
+  expect(count).toBeGreaterThan(1)
+  // Desktop: each panel sticks below the header as the next one covers it.
+  await expect(panels.first()).toHaveCSS("position", "sticky")
+  await expect(page.getByRole("button", { name: "Next service" })).toBeHidden()
+  // While the second panel covers the first, the first shrinks and darkens
+  // (not with reduced motion, which the suite uses by default).
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.evaluate(() => {
+    const second = document.querySelectorAll("#services article")[1]
+    window.scrollTo(
+      0,
+      second.getBoundingClientRect().top + window.scrollY - 400,
+    )
+  })
+  await expect
+    .poll(() =>
+      panels.first().evaluate((panel) => getComputedStyle(panel).transform),
+    )
+    .not.toBe("none")
+  await expect
+    .poll(() =>
+      panels
+        .first()
+        .locator("[data-shade]")
+        .evaluate((shade) => Number(getComputedStyle(shade).opacity)),
+    )
+    .toBeGreaterThan(0)
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await expect
+    .poll(() =>
+      panels.first().evaluate((panel) => getComputedStyle(panel).transform),
+    )
+    .toBe("none")
 
-  // The cards fill the width of the heading row, two to a row.
-  const [head, grid, first, second] = await Promise.all([
-    section.locator(".sh").boundingBox(),
-    cards.first().locator("xpath=../..").boundingBox(),
-    cards.nth(0).boundingBox(),
-    cards.nth(1).boundingBox(),
-  ])
-  expect(Math.abs(head!.x - grid!.x)).toBeLessThanOrEqual(1)
-  expect(Math.abs(head!.width - grid!.width)).toBeLessThanOrEqual(1)
-  expect(Math.abs(first!.y - second!.y)).toBeLessThanOrEqual(1)
-  expect(second!.x).toBeGreaterThan(first!.x + first!.width)
-
-  // Each card has its picture (or icon), its points and one link, to its
-  // category; clicking anywhere on the card follows it.
-  await expect(cards.first().locator("img, svg").first()).toBeVisible()
-  await expect(cards.first().locator("ul li").first()).toBeVisible()
-  await expect(cards.first().getByRole("link")).toHaveCount(1)
-  const href = await cards.first().getByRole("link").getAttribute("href")
-  expect(href).toMatch(/^\/services\//)
-  await cards.first().scrollIntoViewIfNeeded()
-  const box = (await cards.first().boundingBox())!
-  await page.mouse.click(box.x + 30, box.y + box.height / 2)
-  await expect(page).toHaveURL(new RegExp(`${href}$`))
-  await page.goBack()
-
-  await expect(
-    section.getByRole("link", { name: "Explore all services" }),
-  ).toHaveAttribute("href", "/services")
-  await expect(
-    section.getByRole("link", { name: "Talk to our team" }),
-  ).toHaveAttribute("href", "/#contact")
-
-  // Phones: one card at a time, the picture on top, nothing wider than the
-  // screen.
+  // Phones: one row of panels with arrows and a dot per service.
   await page.setViewportSize({ width: 390, height: 844 })
-  await cards.first().scrollIntoViewIfNeeded()
-  const [picture, title] = await Promise.all([
-    cards.first().locator("[aria-hidden]").first().boundingBox(),
-    cards.first().locator("h3").boundingBox(),
-  ])
-  expect(picture!.y + picture!.height).toBeLessThanOrEqual(title!.y)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-    390,
-  )
+  await page.goto("/")
+  const row = page.getByRole("region", { name: "Our services" })
+  await row.scrollIntoViewIfNeeded()
+  expect(
+    await row.evaluate((element) => element.scrollWidth > element.clientWidth),
+  ).toBe(true)
+  await expect(page.getByRole("button", { name: /^Go to / })).toHaveCount(count)
+  await page.getByRole("button", { name: "Next service" }).click()
+  await expect(
+    page.getByRole("button", { name: /^Go to / }).nth(1),
+  ).toHaveAttribute("aria-current", "true")
 })
 
 test("long card sections swipe sideways on phones", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/")
   for (const list of [
-    "#services ul.m-slide",
     "#process ol",
     "#engagement ul",
     "#why ul.m-slide",
