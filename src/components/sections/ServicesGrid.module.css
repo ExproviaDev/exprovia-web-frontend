@@ -78,11 +78,39 @@
   display: grid;
   place-items: center;
   min-height: 0;
+  padding: var(--space-20);
   border-radius: var(--radius-24);
   overflow: hidden;
+  isolation: isolate;
   background: linear-gradient(150deg, var(--as), var(--palette-white) 140%);
 }
-/* the category's picture from the dashboard, filling the box */
+/* the picture again, blurred and faded, behind the framed one */
+.backdrop {
+  position: absolute;
+  inset: -40px;
+  z-index: -1;
+  filter: blur(28px) saturate(1.15);
+  opacity: 0.55;
+}
+.backdrop img {
+  object-fit: cover;
+}
+/* the category's picture from the dashboard, whole: the frame takes the
+   picture's own shape (MediaFrame), so nothing is cut off */
+.frame {
+  position: relative;
+  width: 100%;
+  max-height: 100%;
+  margin: 0;
+  /* until the picture's size is known */
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-16);
+  overflow: hidden;
+  background: var(--palette-white);
+  box-shadow:
+    0 0 0 1px var(--palette-white-opacity-55),
+    0 24px 44px -22px var(--palette-ink-opacity-35);
+}
 .photo {
   object-fit: cover;
   transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -321,6 +349,8 @@
     min-width: 0;
     height: auto;
     grid-template-columns: minmax(0, 1fr);
+    /* picture at its own height; the text takes the rest of the card */
+    grid-template-rows: auto 1fr;
     padding: var(--space-10);
     border-radius: var(--radius-28);
     scroll-snap-align: center;
@@ -330,8 +360,11 @@
     display: none;
   }
   .art {
-    aspect-ratio: 16 / 9;
+    padding: var(--space-12);
     border-radius: var(--radius-20);
+  }
+  .frame {
+    border-radius: var(--radius-12);
   }
   .info {
     flex: 1;

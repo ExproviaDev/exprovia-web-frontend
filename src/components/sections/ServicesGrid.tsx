@@ -1,6 +1,7 @@
 import Link from "next/link"
 import type { CSSProperties } from "react"
 import { ContentImage } from "@/components/ui/ContentImage"
+import { MediaFrame } from "@/components/ui/MediaFrame"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
 import { ServiceStack } from "@/components/widgets/ServiceStack"
 import { pages } from "@/config/routes"
@@ -83,12 +84,30 @@ export function ServicesGrid({ services }: { services: FeaturedService[] }) {
               >
                 <div className={styles.art}>
                   {service.imageUrl ? (
-                    <ContentImage
-                      src={service.imageUrl}
-                      className={styles.photo}
-                      sizes="(max-width: 900px) 86vw, 620px"
-                      maxWidth={1240}
-                    />
+                    <>
+                      {/* a soft, blurred copy fills the space around it */}
+                      <span className={styles.backdrop} aria-hidden="true">
+                        <ContentImage
+                          src={service.imageUrl}
+                          sizes="160px"
+                          maxWidth={320}
+                        />
+                      </span>
+                      {/* the whole picture, in a frame of its own shape */}
+                      <MediaFrame
+                        shapeOf={service.imageUrl}
+                        className={styles.frame}
+                        maxHeight={540}
+                      >
+                        <ContentImage
+                          src={service.imageUrl}
+                          alt={service.title}
+                          className={styles.photo}
+                          sizes="(max-width: 900px) 86vw, 620px"
+                          maxWidth={1240}
+                        />
+                      </MediaFrame>
+                    </>
                   ) : (
                     <span className={styles.icon} aria-hidden="true">
                       <ServiceIcon name={service.icon} size={56} />
