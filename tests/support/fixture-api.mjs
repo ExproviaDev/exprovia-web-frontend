@@ -346,10 +346,27 @@ function careerJobList(url) {
   const params = url.searchParams
   const sort = params.get("sort") ?? "newest"
   if (!(sort in careerSorts)) return new Invalid("sort")
-  const limit = Number(params.get("limit") ?? 20)
+  const limit = Number(params.get("limit") ?? DEFAULT_LIMIT)
   if (!Number.isInteger(limit) || limit < 1 || limit > 100)
     return new Invalid("limit")
-  const q = params.get("q")?.toLowerCase()
+  const q = params.get("q")?.trim().toLowerCase()
+  // The backend searches from 2 to 100 characters, every word in any field
+  // of the card.
+  if (q !== undefined && (q.length < 2 || q.length > 100))
+    return new Invalid("q")
+  const words = q ? q.split(/\s+/) : []
+  const cardText = (job) =>
+    [
+      job.title,
+      ...job.skills,
+      departmentLabel(job.department),
+      job.location,
+      job.workplace,
+      job.employment,
+      job.level,
+    ]
+      .join(" ")
+      .toLowerCase()
   const jobs = careerJobs()
     .filter(
       (job) =>
@@ -360,8 +377,7 @@ function careerJobList(url) {
         (!params.get("employment") ||
           job.employment === params.get("employment")) &&
         job.slug !== params.get("exclude") &&
-        (!q ||
-          [job.title, ...job.skills].join(" ").toLowerCase().includes(q)) &&
+        words.every((word) => cardText(job).includes(word)) &&
         (job.status === "open" || params.get("closed") === "true"),
     )
     // Closed jobs always after the open ones.
@@ -382,6 +398,40 @@ function careerJobList(url) {
   }
 }
 
+/** GET /careers/stats: open jobs, the teams and remote roles among them, and
+ * the four skills the most open jobs ask for. */
+function careerStats() {
+  const open = careerJobs().filter((job) => job.status === "open")
+  const skills = new Map()
+  for (const job of open)
+    for (const skill of job.skills)
+      skills.set(skill, (skills.get(skill) ?? 0) + 1)
+  return {
+    openJobs: open.length,
+    hiringTeams: new Set(open.map((job) => job.department)).size,
+    remoteJobs: open.filter((job) => job.workplace === "Remote").length,
+    topSkills: [...skills]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 4)
+      .map(([skill]) => skill),
+  }
+}
+
+/** GET /careers/departments: each team with its open jobs. */
+function careerDepartments() {
+  const open = careerJobs().filter((job) => job.status === "open")
+  return {
+    items: fixture("careers.departments").items.map((team) => ({
+      ...team,
+      openJobs: open.filter((job) => job.department === team.id).length,
+    })),
+  }
+}
+
+const departmentLabel = (id) =>
+  fixture("careers.departments").items.find((team) => team.id === id)?.label ??
+  id
+
 /** GET routes: path pattern → data, or undefined for a 404. */
 const routes = [
   [/^\/careers\/jobs$/, (_, url) => careerJobList(url)],
@@ -389,7 +439,8 @@ const routes = [
     /^\/careers\/jobs\/([a-z0-9-]+)$/,
     ([, slug]) => careerJobs().find((job) => job.slug === slug),
   ],
-  [/^\/careers\/departments$/, () => fixture("careers.departments")],
+  [/^\/careers\/departments$/, () => careerDepartments()],
+  [/^\/careers\/stats$/, () => careerStats()],
   [/^\/service-categories\/menu$/, () => serviceMenu()],
   [/^\/service-categories$/, (_, url) => serviceCategoryList(url)],
   [

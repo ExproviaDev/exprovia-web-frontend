@@ -200,6 +200,7 @@ export function departmentOf(
       label: job.department,
       tone: "p",
       order: Number.MAX_SAFE_INTEGER,
+      openJobs: 0,
     }
   )
 }

@@ -369,6 +369,19 @@
   cursor: pointer;
 }
 
+/* The next page from the API, under the list. */
+.more {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-10);
+  margin-top: var(--space-24);
+}
+.more p {
+  margin: 0;
+  color: var(--mut);
+  font-size: var(--text-size-14);
+}
+
 /* ───────── job rows ───────── */
 .list {
   display: grid;

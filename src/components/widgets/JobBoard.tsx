@@ -26,33 +26,14 @@ import {
 } from "react-icons/lu"
 import { Dropdown, type DropdownOption } from "@/components/ui/Dropdown"
 import { paths } from "@/config/routes"
-import type { Department, JobSummary } from "@/schemas/career.schema"
+import type { Department } from "@/schemas/career.schema"
+import type { BoardJob } from "@/utils/careerBoard"
 import { cn } from "@/utils/cn"
 import styles from "./JobBoard.module.css"
 
-/**
- * What the board shows of a job: `posted` is the formatted date, and
- * `closes` the days left to apply (0 on the last day) and the closing date.
- * A closed job (`status`) stays listed, marked "Closed", without Apply.
- */
-export type BoardJob = Pick<
-  JobSummary,
-  | "slug"
-  | "title"
-  | "department"
-  | "location"
-  | "workplace"
-  | "employment"
-  | "level"
-  | "salary"
-  | "urgent"
-  | "skills"
-  | "postedAt"
-  | "closesAt"
-  | "status"
-> & { posted: string; closes?: { days: number; date: string } }
+export type { BoardJob }
 
-/** The board's order; "" is the newest first. */
+/** The board's order (the API's `sort`); "" is the newest first. */
 const sorts = [
   { value: "", label: "Newest" },
   { value: "oldest", label: "Oldest" },
@@ -70,24 +51,56 @@ type Filters = {
 
 const empty: Filters = { q: "", team: "", place: "", type: "", sort: "" }
 
-/** Jobs in the chosen order, closed ones last; ties keep the newest first. */
-function sortJobs(jobs: readonly BoardJob[], sort: string): BoardJob[] {
-  const newest = (a: BoardJob, b: BoardJob) =>
-    b.postedAt.localeCompare(a.postedAt)
-  const order: Record<string, (a: BoardJob, b: BoardJob) => number> = {
-    oldest: (a, b) => -newest(a, b),
-    // Jobs without a closing date last.
-    closing: (a, b) =>
-      (a.closesAt ?? "9999").localeCompare(b.closesAt ?? "9999") ||
-      newest(a, b),
-    title: (a, b) =>
-      a.title.localeCompare(b.title, "en", { sensitivity: "base" }),
+/** The API searches from two characters; a shorter query searches nothing. */
+const MIN_QUERY = 2
+/** Wait this long after the last change before asking the API. */
+const SEARCH_DELAY = 250
+
+/**
+ * The query for GET /api/careers/jobs (the backend's /careers/jobs), or ""
+ * when nothing is chosen and the board shows the page it was given.
+ */
+function searchQuery(filters: Filters): string {
+  const params = new URLSearchParams()
+  const q = filters.q.trim()
+  if (q.length >= MIN_QUERY) params.set("q", q)
+  if (filters.team) params.set("department", filters.team)
+  if (filters.place) params.set("workplace", filters.place)
+  if (filters.type) params.set("employment", filters.type)
+  if (filters.sort) params.set("sort", filters.sort)
+  return params.toString()
+}
+
+/** A page of the board, as the API answered it. */
+export type BoardPage = {
+  items: readonly BoardJob[]
+  /** The next page's cursor, or null on the last page. */
+  nextCursor: string | null
+  /** Every job that matches, on all pages. */
+  total: number
+}
+
+/** One page from GET /api/careers/jobs; throws when it fails. */
+async function fetchBoardPage(
+  query: string,
+  cursor: string | null,
+  signal?: AbortSignal,
+): Promise<BoardPage> {
+  const params = new URLSearchParams(query)
+  if (cursor) params.set("cursor", cursor)
+  const response = await fetch(`/api/careers/jobs?${params}`, {
+    headers: { accept: "application/json" },
+    signal,
+  })
+  const body = (await response.json()) as { data?: Partial<BoardPage> }
+  const data = body.data
+  if (!response.ok || !data || !Array.isArray(data.items))
+    throw new Error(`Job search failed (HTTP ${response.status})`)
+  return {
+    items: data.items,
+    nextCursor: typeof data.nextCursor === "string" ? data.nextCursor : null,
+    total: typeof data.total === "number" ? data.total : data.items.length,
   }
-  const closedLast = (a: BoardJob, b: BoardJob) =>
-    Number(a.status === "closed") - Number(b.status === "closed")
-  return [...jobs].sort(
-    (a, b) => closedLast(a, b) || (order[sort] ?? newest)(a, b),
-  )
 }
 
 /** The hero search tells the board what to show through this event. */
@@ -118,26 +131,6 @@ function writeUrl(filters: Filters) {
     "",
     `${window.location.pathname}${query ? `?${query}` : ""}#${BOARD_ID}`,
   )
-}
-
-function matches(job: BoardJob, filters: Filters, teamLabel: string) {
-  if (filters.team && job.department !== filters.team) return false
-  if (filters.place && job.workplace !== filters.place) return false
-  if (filters.type && job.employment !== filters.type) return false
-  const words = filters.q.toLowerCase().split(/\s+/).filter(Boolean)
-  if (!words.length) return true
-  const text = [
-    job.title,
-    teamLabel,
-    job.location,
-    job.workplace,
-    job.employment,
-    job.level,
-    ...job.skills,
-  ]
-    .join(" ")
-    .toLowerCase()
-  return words.every((word) => text.includes(word))
 }
 
 /** Show these filters on the board and scroll to it. */
@@ -305,21 +298,63 @@ function FilterPicker(props: PickerProps) {
 }
 
 /**
- * The open positions on /careers: search, team chips, workplace and type,
- * and one row per job linking to its page.
+ * The open positions on /careers: search, team chips, workplace, type and
+ * order, and one row per job linking to its page. The API does every search,
+ * filter, sort and page (through /api/careers/jobs); the board shows its
+ * answer, 12 at a time, and asks it for the next page on "Show more".
  */
 export function JobBoard({
-  jobs,
+  initial,
+  openCount,
   departments,
   workplaces,
   employmentTypes,
 }: {
-  jobs: readonly BoardJob[]
+  /** The first page, as the API lists it with nothing chosen. */
+  initial: BoardPage
+  /** Open positions (GET /careers/stats). */
+  openCount: number
+  /** GET /careers/departments: the chips are those with open jobs. */
   departments: readonly Department[]
   workplaces: readonly string[]
   employmentTypes: readonly string[]
 }) {
   const [filters, setFilters] = useState<Filters>(empty)
+  /** The pages loaded so far, and the query they answer. */
+  const [page, setPage] = useState<BoardPage & { query: string }>({
+    query: "",
+    ...initial,
+  })
+  const [failedQuery, setFailedQuery] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  /** Loading the next page, or the query whose next page failed. */
+  const [more, setMore] = useState<{ loading: boolean; failed?: string }>({
+    loading: false,
+  })
+  const query = searchQuery(filters)
+  const latestQuery = useRef(query)
+  useEffect(() => {
+    latestQuery.current = query
+  }, [query])
+
+  useEffect(() => {
+    if (!query) return
+    const controller = new AbortController()
+    const timer = window.setTimeout(async () => {
+      try {
+        const answer = await fetchBoardPage(query, null, controller.signal)
+        setPage({ query, ...answer })
+        setFailedQuery(null)
+      } catch (error) {
+        if (!controller.signal.aborted) setFailedQuery(query)
+        void error
+      }
+    }, SEARCH_DELAY)
+    return () => {
+      controller.abort()
+      window.clearTimeout(timer)
+    }
+  }, [query, attempt])
 
   useEffect(() => {
     // Open with the filters in the URL (a shared link, or the hero search
@@ -342,21 +377,45 @@ export function JobBoard({
     departments.find((team) => team.id === id)?.label ?? id
   const tone = (id: string) =>
     departments.find((team) => team.id === id)?.tone ?? "p"
-  const shown = sortJobs(
-    jobs.filter((job) => matches(job, filters, label(job.department))),
-    filters.sort,
-  )
-  // Only open positions count; closed ones are listed after them.
-  const open = jobs.filter((job) => job.status === "open")
-  const counts = new Map<string, number>()
-  for (const job of open)
-    counts.set(job.department, (counts.get(job.department) ?? 0) + 1)
-  const filtered = Boolean(
-    filters.q || filters.team || filters.place || filters.type,
-  )
+  // The pages for this query; with nothing chosen, the page it came with
+  // (and any pages loaded after it). While a search loads, the last answer
+  // stays.
+  const failed = Boolean(query) && failedQuery === query
+  const loading = Boolean(query) && page.query !== query && !failed
+  const current = query || !page.query ? page : { query: "", ...initial }
+  const shown = current.items
+  const filtered = /(^|&)(q|department|workplace|employment)=/.test(query)
+  const moreFailed = more.failed === query
 
-  // No job open at all: nothing to search, so say so plainly.
-  if (jobs.length === 0)
+  /** Ask the API for the next page of this query and add it to the list. */
+  async function loadMore() {
+    if (!current.nextCursor || more.loading) return
+    const asked = query
+    setMore({ loading: true })
+    try {
+      const answer = await fetchBoardPage(asked, current.nextCursor)
+      if (latestQuery.current !== asked) return
+      const seen = new Set(current.items.map(({ slug }) => slug))
+      setPage({
+        query: asked,
+        items: [
+          ...current.items,
+          ...answer.items.filter(({ slug }) => !seen.has(slug)),
+        ],
+        nextCursor: answer.nextCursor,
+        total: answer.total,
+      })
+    } catch (error) {
+      if (latestQuery.current === asked)
+        setMore({ loading: false, failed: asked })
+      void error
+      return
+    }
+    setMore({ loading: false })
+  }
+
+  // No job at all: nothing to search, so say so plainly.
+  if (initial.items.length === 0)
     return (
       <div className={cn(styles.board, styles.empty)} role="status">
         <span aria-hidden="true">
@@ -381,7 +440,7 @@ export function JobBoard({
             <span className="sr-only">Search positions</span>
             <input
               type="search"
-              placeholder="Search by title, skill or location"
+              placeholder="Search by title or skill"
               value={filters.q}
               maxLength={80}
               onChange={(event) => update({ q: event.target.value })}
@@ -441,11 +500,11 @@ export function JobBoard({
             aria-pressed={!filters.team}
             onClick={() => update({ team: "" })}
           >
-            All teams <span>{open.length}</span>
+            All teams <span>{openCount}</span>
           </button>
           {departments
-            .filter(({ id }) => jobs.some((job) => job.department === id))
-            .map(({ id, label: name, tone: teamTone }) => (
+            .filter(({ openJobs }) => openJobs > 0)
+            .map(({ id, label: name, tone: teamTone, openJobs }) => (
               <button
                 key={id}
                 type="button"
@@ -453,15 +512,24 @@ export function JobBoard({
                 aria-pressed={filters.team === id}
                 onClick={() => update({ team: filters.team === id ? "" : id })}
               >
-                {name} <span>{counts.get(id) ?? 0}</span>
+                {name} <span>{openJobs}</span>
               </button>
             ))}
         </div>
         <p className={styles.count} role="status">
-          {filtered
-            ? `Showing ${shown.length} of ${jobs.length} positions`
-            : `${open.length} open position${open.length === 1 ? "" : "s"}`}
-          {filtered && (
+          {loading
+            ? "Searching…"
+            : failed
+              ? "We couldn’t load the positions."
+              : filtered
+                ? `Showing ${shown.length} of ${current.total} position${current.total === 1 ? "" : "s"}`
+                : `${openCount} open position${openCount === 1 ? "" : "s"}`}
+          {failed && (
+            <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+              Try again
+            </button>
+          )}
+          {filtered && !failed && (
             <button
               type="button"
               onClick={() => update({ ...empty, sort: filters.sort })}
@@ -472,8 +540,8 @@ export function JobBoard({
         </p>
       </div>
 
-      {shown.length > 0 ? (
-        <ul className={styles.list}>
+      {shown.length > 0 || loading ? (
+        <ul className={styles.list} aria-busy={loading}>
           {shown.map((job) => (
             <li
               key={job.slug}
@@ -587,6 +655,25 @@ export function JobBoard({
             onClick={() => update({ ...empty, sort: filters.sort })}
           >
             Show all positions
+          </button>
+        </div>
+      )}
+
+      {current.nextCursor && !loading && !failed && (
+        <div className={styles.more}>
+          {moreFailed && <p role="status">We couldn’t load more positions.</p>}
+          <button
+            className="btn ghost"
+            type="button"
+            disabled={more.loading}
+            aria-busy={more.loading}
+            onClick={loadMore}
+          >
+            {more.loading
+              ? "Loading…"
+              : moreFailed
+                ? "Try again"
+                : `Show more positions (${current.total - shown.length} more)`}
           </button>
         </div>
       )}
