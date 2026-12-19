@@ -55,6 +55,7 @@
     0 2px 6px rgba(60, 40, 140, 0.04);
   transition:
     transform 0.7s var(--soft),
+    border-color 0.7s var(--soft),
     box-shadow 0.7s var(--soft);
 }
 .card::before {
@@ -70,53 +71,17 @@
   );
   transition: opacity 0.7s var(--soft);
 }
-/* The edge: a light in the model's colour that runs along the rounded
-   border after the cursor (--mx/--my from ScrollReveal), over a soft ring of
-   the same colour. Touch and keyboard light the top. */
-.card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  /* a fine ring, so the colour reads as light on the edge, not a frame */
-  padding: 1.5px;
-  border-radius: inherit;
-  background:
-    radial-gradient(
-      300px circle at var(--mx, 50%) var(--my, 0%),
-      color-mix(in srgb, var(--a) 85%, transparent),
-      color-mix(in srgb, var(--a2) 45%, transparent) 40%,
-      transparent 80%
-    ),
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--a) 26%, transparent),
-      color-mix(in srgb, var(--a2) 10%, transparent) 55%,
-      color-mix(in srgb, var(--a) 18%, transparent)
-    );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.7s var(--soft);
-}
 .card:hover,
 .card:focus-within {
   transform: translateY(-5px);
+  /* a plain border in the model's colour, as on the other cards */
+  border-color: color-mix(in srgb, var(--a) 35%, white);
   box-shadow:
     0 26px 50px -18px color-mix(in srgb, var(--a) 38%, transparent),
     0 4px 10px rgba(60, 40, 140, 0.05);
 }
 .card:hover::before,
-.card:hover::after,
-.card:focus-within::before,
-.card:focus-within::after {
+.card:focus-within::before {
   opacity: 1;
 }
 

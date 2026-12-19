@@ -535,6 +535,18 @@
   letter-spacing: -0.02em;
 }
 
+/* The story in two lines; the full summary is on the case study. */
+.summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--mut);
+  font-size: var(--text-size-15);
+  line-height: 1.6;
+}
+
 .cardFoot {
   display: flex;
   align-items: flex-end;

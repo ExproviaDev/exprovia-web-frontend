@@ -30,6 +30,14 @@ a {
   color: inherit;
   text-decoration: none;
 }
+/* Links and buttons change colour smoothly on hover. :where() keeps this a
+   default, so a component's own transition always wins. */
+:where(a, button, summary) {
+  transition-property:
+    color, background-color, border-color, text-decoration-color, box-shadow;
+  transition-duration: 0.25s;
+  transition-timing-function: ease;
+}
 img {
   max-width: 100%;
   display: block;

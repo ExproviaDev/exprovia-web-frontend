@@ -47,8 +47,7 @@ function DiagonalArrow() {
 /**
  * A project showcase: the cover fills the top of the card edge to edge, at
  * its own shape so all of it shows, above the client, delivery time,
- * headline, project tags and two headline results. No excerpt, so it reads
- * as a portfolio piece, not a blog post.
+ * headline, a two-line summary, project tags and two headline results.
  */
 /** How many outcomes a card shows. */
 export const CARD_METRICS = 2
@@ -107,6 +106,7 @@ export function CaseStudyCard({
             </span>
           </div>
           <h3>{study.headline}</h3>
+          {study.summary && <p className={styles.summary}>{study.summary}</p>}
           {(study.industry || services.length > 0) && (
             <ul className={styles.tags} aria-label="Project details">
               {study.industry && (

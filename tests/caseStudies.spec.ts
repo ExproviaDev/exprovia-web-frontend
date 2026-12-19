@@ -48,6 +48,9 @@ test("case studies are listed dynamically and link to their detail pages", async
     "WooCommerce",
   ])
   await expect(cards.first()).toContainText("10 weeks")
+  await expect(cards.first()).toContainText(
+    "A fictional WooCommerce retailer explores",
+  )
   await expect(cards.first().locator("dt")).toHaveCount(2)
   await expect(cards.first().getByRole("link")).toHaveAttribute(
     "href",
