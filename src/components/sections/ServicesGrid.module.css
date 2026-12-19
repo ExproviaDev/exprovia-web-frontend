@@ -2,7 +2,8 @@
    panel slides over the one before. Illustration left, text and tech stack
    right. Phones and tablets: a swipeable row with dots and arrows
    (widgets/ServiceStack.tsx). Each panel sets --i (position) and its accent
-   --a, soft tint --as and deep shade --ad. */
+   --a, the category's colour from the dashboard; the soft tint --as and
+   deep shade --ad are mixed from it. */
 
 .section {
   overflow: clip;
@@ -45,6 +46,8 @@
   top: calc(var(--header-height) + var(--space-16) + var(--i) * 10px);
   display: grid;
   grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  /* one row as tall as the panel, so the picture never spills out */
+  grid-template-rows: minmax(0, 1fr);
   height: clamp(520px, calc(100svh - 160px), 620px);
   padding: var(--space-14);
   border: 1px solid var(--line);
@@ -55,6 +58,8 @@
     0 30px 60px -28px var(--palette-ink-opacity-35);
   transform-origin: 50% 0;
   will-change: transform;
+  --as: color-mix(in srgb, var(--a) 14%, var(--palette-white));
+  --ad: color-mix(in srgb, var(--a) 72%, #10122e);
 }
 /* darkens the panel a little as the next one covers it (ServiceStack) */
 .shade {
@@ -72,79 +77,31 @@
   position: relative;
   display: grid;
   place-items: center;
-  padding: var(--space-28);
+  min-height: 0;
   border-radius: var(--radius-24);
   overflow: hidden;
-  background:
-    radial-gradient(
-        circle at 1px 1px,
-        var(--palette-ink-opacity-8) 1px,
-        transparent 1.6px
-      )
-      0 0 / 18px 18px,
-    linear-gradient(150deg, var(--as), var(--palette-white) 140%);
+  background: linear-gradient(150deg, var(--as), var(--palette-white) 140%);
 }
-.art::before {
-  content: "";
-  position: absolute;
-  width: 70%;
-  aspect-ratio: 1;
-  right: -18%;
-  bottom: -30%;
-  border-radius: 50%;
-  background: var(--a);
-  opacity: 0.12;
-  filter: blur(40px);
+/* the category's picture from the dashboard, filling the box */
+.photo {
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.art svg {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 100%;
-  overflow: visible;
-}
-.art svg :global(text) {
-  font-family: var(--fd);
-}
-.art :global(.w) {
-  fill: var(--palette-white);
-}
-.art :global(.l) {
-  fill: #f1f2fa;
-}
-.art :global(.ink) {
-  fill: #1a1c3d;
-}
-.art :global(.mut) {
-  fill: #cdd0e6;
-}
-.art :global(.ac) {
-  fill: var(--a);
-}
-.art :global(.as) {
-  fill: var(--as);
-}
-.art :global(.ad) {
-  fill: var(--ad);
-}
-.art :global(.am) {
-  fill: var(--a);
-  opacity: 0.3;
-}
-.art :global(.sh) {
-  filter: drop-shadow(0 6px 10px rgba(20, 22, 58, 0.13));
-}
-.art :global(.fl) {
-  animation: float 6s ease-in-out infinite;
-}
-.art :global(.fl2) {
-  animation-delay: -3s;
-}
-@keyframes float {
-  50% {
-    transform: translateY(-5px);
+@media (hover: hover) and (pointer: fine) {
+  .panel:hover .photo {
+    transform: scale(1.03);
   }
+}
+/* no picture: the category's icon on its tint */
+.icon {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  border-radius: var(--radius-32);
+  background: var(--palette-white);
+  color: var(--ad);
+  box-shadow: 0 20px 40px -20px var(--palette-ink-opacity-35);
 }
 
 .info {
@@ -193,8 +150,8 @@
   line-height: 1.6;
   /* the panel has a fixed height; the full text is on the service page */
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 .points {
   display: grid;
@@ -246,7 +203,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-9);
-  padding: var(--space-7) var(--space-14) var(--space-7) var(--space-10);
+  padding: var(--space-7) var(--space-14) var(--space-7) var(--space-12);
   border: 1px solid var(--line);
   border-radius: var(--radius-14);
   background: var(--palette-white);
@@ -258,13 +215,13 @@
     border-color 0.2s,
     box-shadow 0.2s;
 }
-.chips img {
-  width: 20px;
-  height: 20px;
-}
-.toolIcon {
-  display: inline-grid;
-  color: var(--ad);
+.chips li::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--a);
 }
 @media (hover: hover) and (pointer: fine) {
   .chips li:hover {
@@ -334,9 +291,6 @@
   .info {
     padding: var(--space-20) var(--space-24) var(--space-18) var(--space-30);
   }
-  .art {
-    padding: var(--space-18);
-  }
 }
 
 /* ───────── phones and tablets: swipe sideways ───────── */
@@ -376,7 +330,7 @@
     display: none;
   }
   .art {
-    padding: var(--space-16);
+    aspect-ratio: 16 / 9;
     border-radius: var(--radius-20);
   }
   .info {
@@ -451,7 +405,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .art :global(.fl) {
-    animation: none;
+  .photo {
+    transition: none;
   }
 }
