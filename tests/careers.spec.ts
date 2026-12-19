@@ -48,6 +48,21 @@ test("job board searches and filters the open positions", async ({ page }) => {
   const openRows = board.locator('li[data-status="open"] article')
   const total = await rows.count()
   const open = await openRows.count()
+  // The API's answer to a search with this in its query, shown on the board.
+  const answered = (part: string) => {
+    const response = page.waitForResponse(
+      (answer) =>
+        answer.url().includes("/api/careers/jobs?") &&
+        answer.url().includes(part),
+    )
+    return async () => {
+      await response
+      await expect(board.locator("ul[aria-busy]").first()).toHaveAttribute(
+        "aria-busy",
+        "false",
+      )
+    }
+  }
   expect(open).toBeGreaterThan(3)
   // A job closed in the last 30 days is listed after the open ones.
   await expect(board.locator('li[data-status="closed"]')).toHaveCount(1)
@@ -98,7 +113,14 @@ test("job board searches and filters the open positions", async ({ page }) => {
   await expect(rows).toHaveCount(total)
 
   // The search matches skills too; no match offers a way back.
+  // The search runs on the API, not in the browser.
+  const asked = page.waitForRequest(
+    (request) =>
+      request.url().includes("/api/careers/jobs?") &&
+      request.url().includes("q=react+native"),
+  )
   await board.getByRole("searchbox").fill("react native")
+  await asked
   await expect(rows).toHaveCount(1)
   await board.getByRole("searchbox").fill("cobol")
   await expect(rows).toHaveCount(0)
@@ -109,8 +131,10 @@ test("job board searches and filters the open positions", async ({ page }) => {
   // The hero search filters the board and keeps the query in the URL.
   const hero = page.getByRole("search", { name: "Search jobs" })
   await hero.getByRole("searchbox").fill("python")
+  const python = answered("q=python")
   await hero.getByRole("button", { name: /Search jobs/ }).click()
   await expect(page).toHaveURL(/\?q=python#open-positions$/)
+  await python()
   await expect(board.getByRole("searchbox")).toHaveValue("python")
   expect(await rows.count()).toBeLessThan(total)
   for (const row of await rows.all()) await expect(row).toContainText(/python/i)
@@ -145,9 +169,11 @@ test("job board searches and filters the open positions", async ({ page }) => {
   await expect(place).toHaveAttribute("aria-expanded", "true")
   await page.keyboard.press("ArrowDown")
   await page.keyboard.press("ArrowDown")
+  const hybrid = answered("workplace=Hybrid")
   await page.keyboard.press("Enter")
   await expect(place).toHaveAttribute("aria-expanded", "false")
   await expect(place).toHaveAccessibleName("Workplace: Hybrid")
+  await hybrid()
   expect(await rows.count()).toBeLessThan(total)
   for (const row of await rows.all()) await expect(row).toContainText("Hybrid")
   await page.keyboard.press("ArrowDown")
@@ -167,8 +193,10 @@ test("job board searches and filters the open positions", async ({ page }) => {
   const sortBy = board.getByRole("combobox", { name: /^Sort by:/ })
   await expect(sortBy).toHaveAccessibleName("Sort by: Newest")
   await sortBy.click()
+  const byTitle = answered("sort=title")
   await page.getByRole("option", { name: "A–Z" }).click()
   await expect(page).toHaveURL(/\?sort=title#open-positions$/)
+  await byTitle()
   const sorted = await titles()
   expect(sorted).toEqual(
     [...sorted].sort((a, b) =>
@@ -176,7 +204,9 @@ test("job board searches and filters the open positions", async ({ page }) => {
     ),
   )
   await sortBy.click()
+  const closing = answered("sort=closing")
   await page.getByRole("option", { name: "Closing soon" }).click()
+  await closing()
   await expect(rows.last()).toContainText("Closed")
   const left = (
     await openRows
@@ -222,6 +252,128 @@ test("job board searches and filters the open positions", async ({ page }) => {
     .getAttribute("href")
   await first.getByRole("link", { name: /^Apply for / }).click()
   await expect(page).toHaveURL(new RegExp(`${target}$`))
+})
+
+test("the board shows the API's answer for every search", async ({
+  page,
+  request,
+}) => {
+  // The site's search route passes the query to the backend's own search.
+  const search = async (query: string) => {
+    const response = await request.get(`/api/careers/jobs?${query}`)
+    return {
+      status: response.status(),
+      body: (await response.json()) as {
+        data: {
+          items: {
+            slug: string
+            title: string
+            status: string
+            skills: string[]
+          }[]
+          nextCursor: string | null
+          total: number
+        }
+      },
+    }
+  }
+  const design = await search("department=design")
+  expect(design.status).toBe(200)
+  expect(design.body.data.items.map(({ slug }) => slug)).toEqual([
+    "product-designer",
+  ])
+  expect(design.body.data.total).toBe(1)
+  expect(design.body.data.nextCursor).toBeNull()
+  const python = await search("q=python")
+  expect(python.body.data.items.length).toBeGreaterThan(0)
+  for (const job of python.body.data.items)
+    expect([job.title, ...job.skills].join(" ")).toMatch(/python/i)
+  // Every word, in any field of the card: a skill and a team here.
+  const words = await search("q=python+design")
+  expect(words.status).toBe(200)
+  expect(words.body.data.total).toBe(0)
+  const byTitle = (await search("sort=title")).body.data.items
+  const open = byTitle.filter((job) => job.status === "open")
+  expect(byTitle.slice(0, open.length)).toEqual(open)
+  expect(open.map(({ title }) => title)).toEqual(
+    open.map(({ title }) => title).sort((a, b) => a.localeCompare(b)),
+  )
+  expect((await search("q=a")).status).toBe(400)
+  expect((await search("sort=random")).status).toBe(400)
+  expect((await search("cursor=not%20a%20cursor")).status).toBe(400)
+
+  // Whatever the API answers is what the board lists: it filters nothing
+  // itself, and asks the API for the next page with its cursor.
+  const apiJob = (slug: string, title: string) => ({
+    slug,
+    title,
+    department: "design",
+    location: "Anywhere",
+    workplace: "Remote",
+    employment: "Contract",
+    level: "Senior",
+    salary: null,
+    urgent: false,
+    skills: [],
+    status: "open",
+    posted: "Dec 1, 2026",
+  })
+  await page.route("**/api/careers/jobs?*", (route) => {
+    const cursor = new URL(route.request().url()).searchParams.get("cursor")
+    return route.fulfill({
+      json: {
+        success: true,
+        data: cursor
+          ? {
+              total: 2,
+              nextCursor: null,
+              items: [apiJob("next-from-the-api", "Next Page From The API")],
+            }
+          : {
+              total: 2,
+              nextCursor: "page-2",
+              items: [apiJob("from-the-api", "Only From The API")],
+            },
+      },
+    })
+  })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/careers")
+  const board = page.locator("#open-positions")
+  await board.getByRole("searchbox").fill("zz-no-such-words")
+  await expect(board.locator("article")).toHaveCount(1)
+  await expect(board.locator("article")).toContainText("Only From The API")
+  await expect(board.getByRole("status").first()).toHaveText(
+    /^Showing 1 of 2 positions/,
+  )
+  const nextPage = page.waitForRequest((request) =>
+    request.url().includes("cursor=page-2"),
+  )
+  await board
+    .getByRole("button", { name: "Show more positions (1 more)" })
+    .click()
+  expect(new URL((await nextPage).url()).searchParams.get("q")).toBe(
+    "zz-no-such-words",
+  )
+  await expect(board.locator("article")).toHaveCount(2)
+  await expect(board.locator("article").last()).toContainText(
+    "Next Page From The API",
+  )
+  await expect(board.getByRole("status").first()).toHaveText(
+    /^Showing 2 of 2 positions/,
+  )
+  await expect(board.getByRole("button", { name: /^Show more/ })).toHaveCount(0)
+
+  // When the API fails, the board says so and can ask again.
+  await page.unroute("**/api/careers/jobs?*")
+  await page.route("**/api/careers/jobs?*", (route) =>
+    route.fulfill({ status: 502, json: { success: false } }),
+  )
+  await board.getByRole("searchbox").fill("other words")
+  await expect(board.getByRole("status").first()).toContainText(
+    "We couldn’t load the positions.",
+  )
+  await expect(board.getByRole("button", { name: "Try again" })).toBeVisible()
 })
 
 test("a closed job keeps its page for 30 days, without the form", async ({

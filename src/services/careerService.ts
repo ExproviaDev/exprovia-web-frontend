@@ -5,14 +5,18 @@ import { z } from "zod"
 import { unwrapApiData } from "@/schemas/apiEnvelope"
 import {
   departmentListSchema,
+  careerStatsSchema,
   departmentSchema,
-  isOpenJob,
   jobPageSchema,
   jobSchema,
   jobSummarySchema,
+  type CareerStats,
   type Department,
+  type EmploymentType,
   type Job,
+  type JobSort,
   type JobSummary,
+  type Workplace,
 } from "@/schemas/career.schema"
 import type { JobApplication } from "@/schemas/jobApplication.schema"
 import { ApiError, apiClient, isApiConfigured } from "./apiClient"
@@ -21,13 +25,14 @@ import type { Visitor } from "./leadService"
 /**
  * Jobs, teams and applications for /careers, from the backend. HR publishes
  * and closes jobs in the dashboard; the backend then revalidates these tags:
- * - "careers": the departments
+ * - "careers": the departments and the numbers (/careers/stats)
  * - "career-jobs": every fetch of jobs, job pages included
  * - "career-job:<slug>": one job page
  *
  * Without a site key, or while the API is down, the board is empty and job
- * pages are 404s: the page itself never breaks. Only open jobs count:
- * the numbers, the sitemap, static params and JobPosting data.
+ * pages are 404s: the page itself never breaks. Every search, filter and
+ * order is the API's own; the site only shows what it answers. Only open
+ * jobs count: the numbers, the sitemap, static params and JobPosting data.
  */
 
 const REVALIDATE = 3600
@@ -52,51 +57,188 @@ function parseEach<T>(
   })
 }
 
+/** What GET /careers/jobs can be asked for. */
+export type JobQuery = {
+  /** Words to find in any field of the card, 2–100 characters. */
+  q?: string
+  department?: string
+  workplace?: Workplace
+  employment?: EmploymentType
+  /** The board's order; closed jobs always come after the open ones. */
+  sort?: JobSort
+  /** Also the jobs closed in the last 30 days. */
+  closed?: boolean
+  /** Leave this job out ("Other open positions"). */
+  exclude?: string
+}
+
+/** One page of GET /careers/jobs. */
+export type JobPage = {
+  items: readonly JobSummary[]
+  /** The next page's cursor, or null on the last page. */
+  nextCursor: string | null
+  /** Every job that matches, on all pages. */
+  total: number
+}
+
+/** Jobs a page of the board shows. */
+export const BOARD_PAGE_SIZE = 12
+
+/** A cursor is opaque: only checked for size and characters, then sent back. */
+export const isJobCursor = (value: string) => /^[\w.~:=+/-]{1,512}$/.test(value)
+
 /**
- * The board's jobs: the open ones, newest first, then those closed in the
- * last 30 days. GET /careers/jobs?closed=true, every page.
+ * One page of GET /careers/jobs with these filters, in the API's order. The
+ * API does the searching, filtering, sorting and paging. Throws when the
+ * API fails or refuses the query.
  */
-export const getJobs = cache(async (): Promise<readonly JobSummary[]> => {
-  if (!isApiConfigured()) return []
+async function fetchJobPage(
+  query: JobQuery,
+  { limit, cursor }: { limit: number; cursor?: string },
+): Promise<JobPage> {
+  const search = new URLSearchParams({
+    limit: String(limit),
+    sort: query.sort ?? "newest",
+  })
+  if (query.closed) search.set("closed", "true")
+  if (query.q) search.set("q", query.q)
+  if (query.department) search.set("department", query.department)
+  if (query.workplace) search.set("workplace", query.workplace)
+  if (query.employment) search.set("employment", query.employment)
+  if (query.exclude) search.set("exclude", query.exclude)
+  if (cursor) search.set("cursor", cursor)
+  const endpoint = `/careers/jobs?${search}` as const
+  const data = jobPageSchema.parse(
+    unwrapApiData(
+      await apiClient<unknown>(endpoint, {
+        tags: ["career-jobs"],
+        revalidate: REVALIDATE,
+      }),
+      endpoint,
+    ),
+  )
+  const items = parseEach(data.items, jobSummarySchema, endpoint)
+  return {
+    items,
+    nextCursor: data.nextCursor,
+    total: data.total ?? items.length,
+  }
+}
+
+/** Every page of GET /careers/jobs, or the first `limit` jobs. */
+async function fetchJobs(
+  query: JobQuery,
+  limit = Number.POSITIVE_INFINITY,
+): Promise<readonly JobSummary[]> {
+  const jobs: JobSummary[] = []
+  let cursor: string | undefined
+  for (let page = 0; page < MAX_PAGES && jobs.length < limit; page++) {
+    const answer = await fetchJobPage(query, {
+      limit: Math.min(PAGE_LIMIT, limit - jobs.length),
+      cursor,
+    })
+    jobs.push(...answer.items)
+    if (!answer.nextCursor) break
+    cursor = answer.nextCursor
+  }
+  return jobs
+}
+
+const emptyPage: JobPage = { items: [], nextCursor: null, total: 0 }
+
+/**
+ * The board as the page first shows it: the first page of jobs, open ones
+ * newest first, then those closed in the last 30 days. GET
+ * /careers/jobs?closed=true&limit=12.
+ */
+export const getJobBoard = cache(async (): Promise<JobPage> => {
+  if (!isApiConfigured()) return emptyPage
   try {
-    const jobs: JobSummary[] = []
-    let cursor: string | null = null
-    for (let page = 0; page < MAX_PAGES; page++) {
-      const search = new URLSearchParams({
-        limit: String(PAGE_LIMIT),
-        sort: "newest",
-        closed: "true",
-      })
-      if (cursor) search.set("cursor", cursor)
-      const endpoint = `/careers/jobs?${search}` as const
-      const data = jobPageSchema.parse(
-        unwrapApiData(
-          await apiClient<unknown>(endpoint, {
-            tags: ["career-jobs"],
-            revalidate: REVALIDATE,
-          }),
-          endpoint,
-        ),
-      )
-      jobs.push(...parseEach(data.items, jobSummarySchema, endpoint))
-      cursor = data.nextCursor
-      if (!cursor) break
-    }
-    return jobs.sort(
-      (a, b) =>
-        Number(isOpenJob(b)) - Number(isOpenJob(a)) ||
-        b.postedAt.localeCompare(a.postedAt),
-    )
+    return await fetchJobPage({ closed: true }, { limit: BOARD_PAGE_SIZE })
   } catch (error) {
     console.error("[careers] Could not load the jobs; none shown.", error)
+    return emptyPage
+  }
+})
+
+/**
+ * Every job people can still apply for, newest first: GET /careers/jobs
+ * without `closed`, every page (the sitemap and static params).
+ */
+export const getOpenJobs = cache(async (): Promise<readonly JobSummary[]> => {
+  if (!isApiConfigured()) return []
+  try {
+    return await fetchJobs({})
+  } catch (error) {
+    console.error("[careers] Could not load the open jobs.", error)
     return []
   }
 })
 
-/** Only the jobs people can still apply for, newest first. */
-export async function getOpenJobs(): Promise<readonly JobSummary[]> {
-  return (await getJobs()).filter(isOpenJob)
+/**
+ * A page of the board's search: the API searches, filters, sorts and pages,
+ * closed jobs included (after the open ones). Throws when the API fails or
+ * refuses the query.
+ */
+export async function searchJobs(
+  query: Omit<JobQuery, "closed" | "exclude">,
+  cursor?: string,
+): Promise<JobPage> {
+  if (!isApiConfigured()) return emptyPage
+  return fetchJobPage(
+    { ...query, closed: true },
+    { limit: BOARD_PAGE_SIZE, cursor },
+  )
 }
+
+/**
+ * Up to three other open jobs for a job page: the same team first, then
+ * the newest. Both lists come from the API (`exclude`, `department`).
+ */
+export async function getOtherJobs(
+  job: Pick<JobSummary, "slug" | "department">,
+  count = 3,
+): Promise<readonly JobSummary[]> {
+  if (!isApiConfigured()) return []
+  try {
+    const sameTeam = await fetchJobs(
+      { exclude: job.slug, department: job.department },
+      count,
+    )
+    if (sameTeam.length >= count) return sameTeam
+    const newest = await fetchJobs({ exclude: job.slug }, count * 2)
+    const seen = new Set(sameTeam.map(({ slug }) => slug))
+    return [...sameTeam, ...newest.filter(({ slug }) => !seen.has(slug))].slice(
+      0,
+      count,
+    )
+  } catch (error) {
+    console.error("[careers] Could not load the other jobs.", error)
+    return []
+  }
+}
+
+/**
+ * The hero's numbers: GET /careers/stats. null when the API cannot say.
+ */
+export const getCareerStats = cache(async (): Promise<CareerStats | null> => {
+  if (!isApiConfigured()) return null
+  const endpoint = "/careers/stats"
+  try {
+    return careerStatsSchema.parse(
+      unwrapApiData(
+        await apiClient<unknown>(endpoint, {
+          tags: ["careers", "career-jobs"],
+          revalidate: REVALIDATE,
+        }),
+        endpoint,
+      ),
+    )
+  } catch (error) {
+    console.error("[careers] Could not load /careers/stats.", error)
+    return null
+  }
+})
 
 /**
  * One job with its full description, open or closed in the last 30 days
