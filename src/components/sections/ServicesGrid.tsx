@@ -1,15 +1,23 @@
-import Image from "next/image"
 import Link from "next/link"
 import type { CSSProperties } from "react"
+import { ContentImage } from "@/components/ui/ContentImage"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
 import { ServiceStack } from "@/components/widgets/ServiceStack"
 import { pages } from "@/config/routes"
-import { fallbackHomeService, homeServiceLooks } from "@/content/homeServices"
-import type { FeaturedService } from "@/types/api.types"
-import { fallbackServiceArt, serviceArt } from "./serviceArt"
+import type { FeaturedService, Tone } from "@/types/api.types"
 import styles from "./ServicesGrid.module.css"
 
 const pad = (n: number) => String(n).padStart(2, "0")
+
+/** The brand colour for a category without a colour of its own. */
+const toneColor: Record<Tone, string> = {
+  p: "var(--P)",
+  s: "var(--S)",
+  t: "var(--T)",
+}
+/** The most points and chips that fit a panel. */
+const MAX_POINTS = 4
+const MAX_CHIPS = 5
 
 function Arrow() {
   return (
@@ -32,8 +40,8 @@ function Arrow() {
 /**
  * Homepage "Our services": the featured service categories from the API as
  * large panels that stack over each other while scrolling (a swipeable row
- * on phones). Each shows an illustration, the API's text and points, and
- * the tech stack from src/content/homeServices.ts.
+ * on phones). Everything in a panel comes from the dashboard: the picture,
+ * colour, text, the category's services as points and its tags as chips.
  */
 export function ServicesGrid({ services }: { services: FeaturedService[] }) {
   if (!services.length) return null
@@ -58,7 +66,10 @@ export function ServicesGrid({ services }: { services: FeaturedService[] }) {
 
         <ServiceStack names={services.map(({ title }) => title)}>
           {services.map((service, i) => {
-            const look = homeServiceLooks[service.id] ?? fallbackHomeService
+            const points = (
+              service.services.length ? service.services : service.features
+            ).slice(0, MAX_POINTS)
+            const chips = service.tags.slice(0, MAX_CHIPS)
             return (
               <article
                 key={service.id}
@@ -66,20 +77,23 @@ export function ServicesGrid({ services }: { services: FeaturedService[] }) {
                 style={
                   {
                     "--i": i,
-                    "--a": look.accent.main,
-                    "--as": look.accent.soft,
-                    "--ad": look.accent.deep,
+                    "--a": service.color ?? toneColor[service.tone],
                   } as CSSProperties
                 }
               >
-                <div className={styles.art} aria-hidden="true">
-                  <svg
-                    viewBox="0 0 480 280"
-                    focusable="false"
-                    dangerouslySetInnerHTML={{
-                      __html: serviceArt[service.id] ?? fallbackServiceArt,
-                    }}
-                  />
+                <div className={styles.art}>
+                  {service.imageUrl ? (
+                    <ContentImage
+                      src={service.imageUrl}
+                      className={styles.photo}
+                      sizes="(max-width: 900px) 86vw, 620px"
+                      maxWidth={1240}
+                    />
+                  ) : (
+                    <span className={styles.icon} aria-hidden="true">
+                      <ServiceIcon name={service.icon} size={56} />
+                    </span>
+                  )}
                 </div>
                 <div className={styles.info}>
                   <div className={styles.meta}>
@@ -89,34 +103,19 @@ export function ServicesGrid({ services }: { services: FeaturedService[] }) {
                   </div>
                   <h3>{service.title}</h3>
                   <p>{service.description}</p>
-                  {service.features.length > 0 && (
+                  {points.length > 0 && (
                     <ul className={styles.points}>
-                      {service.features.map((feature) => (
-                        <li key={feature}>{feature}</li>
+                      {points.map((point) => (
+                        <li key={point}>{point}</li>
                       ))}
                     </ul>
                   )}
-                  {look.tools.length > 0 && (
+                  {chips.length > 0 && (
                     <div className={styles.tech}>
-                      <span className={styles.label}>Tech stack</span>
+                      <span className={styles.label}>Expertise</span>
                       <ul className={styles.chips}>
-                        {look.tools.map((tool) => (
-                          <li key={tool.name}>
-                            {tool.logo ? (
-                              <Image
-                                src={`/icons/${tool.logo}.svg`}
-                                alt=""
-                                width={20}
-                                height={20}
-                                unoptimized
-                              />
-                            ) : (
-                              <span className={styles.toolIcon} aria-hidden="true">
-                                <ServiceIcon name={tool.icon} size={18} />
-                              </span>
-                            )}
-                            {tool.name}
-                          </li>
+                        {chips.map((tag) => (
+                          <li key={tag}>{tag}</li>
                         ))}
                       </ul>
                     </div>

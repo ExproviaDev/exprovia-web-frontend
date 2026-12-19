@@ -57,10 +57,16 @@ test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
   // rendered count rather than a fixed number.
   const serviceCards = await page.locator("#services article").count()
   expect(serviceCards).toBeGreaterThan(0)
-  // Each panel shows its illustration and links to its category.
-  await expect(
-    page.locator('#services article svg[viewBox="0 0 480 280"]'),
-  ).toHaveCount(serviceCards)
+  // Each panel shows its dashboard picture (or its icon without one), its
+  // services from the API, and links to its category.
+  expect(
+    await page
+      .locator("#services article")
+      .evaluateAll((panels) =>
+        panels.every((panel) => panel.firstElementChild?.querySelector("img, svg")),
+      ),
+  ).toBe(true)
+  await expect(page.locator("#services article ul").first()).not.toBeEmpty()
   await expect(
     page.getByRole("link", { name: /^Explore service: / }),
   ).toHaveCount(serviceCards)
