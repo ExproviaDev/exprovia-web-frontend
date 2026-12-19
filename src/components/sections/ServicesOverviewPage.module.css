@@ -366,8 +366,23 @@
   background: var(--palette-shade-f6f6f3);
 }
 
+/* A soft tint and a faint dot grid set the approach apart from the plain
+   sections around it. */
 .approach {
-  background: var(--palette-white);
+  background:
+    radial-gradient(
+      60% 50% at 0% 0%,
+      var(--palette-brand-purple-opacity-10),
+      var(--palette-transparent) 70%
+    ),
+    radial-gradient(
+      50% 45% at 100% 100%,
+      var(--palette-brand-green-opacity-12),
+      var(--palette-transparent) 70%
+    ),
+    radial-gradient(var(--palette-ink-opacity-6) 1px, transparent 1.5px) 0 0 /
+      20px 20px,
+    var(--palette-white);
 }
 
 .faqSection {
@@ -455,6 +470,10 @@
   gap: var(--space-16);
 }
 .tile {
+  --soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ring: var(--palette-brand-green);
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: var(--space-20);
@@ -462,8 +481,65 @@
   padding: clamp(var(--space-22), 2.6vw, var(--space-32));
   border-radius: var(--radius-28);
   border: 1px solid var(--line);
-  background: var(--palette-shade-faf9fd);
-  box-shadow: 0 20px 40px -36px var(--palette-ink-opacity-45);
+  background: linear-gradient(
+    160deg,
+    var(--palette-white),
+    var(--palette-shade-faf9fd) 60%
+  );
+  box-shadow:
+    inset 0 1px 0 var(--palette-white),
+    0 20px 40px -36px var(--palette-ink-opacity-45);
+  transition:
+    transform 0.7s var(--soft),
+    box-shadow 0.7s var(--soft);
+}
+/* On hover the tile rises and a fine light follows the pointer round its
+   edge (--mx/--my from ui/ScrollReveal.tsx), as on the engagement cards. */
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  padding: 1.5px;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      320px circle at var(--mx, 50%) var(--my, 0%),
+      color-mix(in srgb, var(--ring) 85%, transparent),
+      color-mix(in srgb, var(--ring) 35%, transparent) 40%,
+      transparent 80%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--ring) 22%, transparent),
+      transparent 55%,
+      color-mix(in srgb, var(--ring) 14%, transparent)
+    );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s var(--soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 1px 0 var(--palette-white),
+      0 34px 60px -38px var(--palette-ink-opacity-55);
+  }
+  .tile:hover::after {
+    opacity: 1;
+  }
+  .tile:hover .tileIcon {
+    transform: rotate(-6deg) scale(1.06);
+  }
 }
 .tileEngineering,
 .tileOwn {
@@ -487,6 +563,7 @@
   border-radius: var(--radius-12);
   background: var(--palette-brand-green-opacity-18);
   color: var(--G-text);
+  transition: transform 0.6s var(--soft, ease);
 }
 
 /* engineering: dark tile with the technology layers */
@@ -673,16 +750,18 @@
   color: var(--G-text);
 }
 
-/* engineering copy runs top to bottom, with practices at the foot */
+/* engineering copy runs top to bottom; the practices follow it, set off by
+   a fine rule */
 .tileEngineering .tileCopy {
   display: flex;
   flex-direction: column;
 }
 .engPoints {
   display: grid;
-  gap: var(--space-8);
-  margin: auto 0 0;
+  gap: var(--space-10);
+  margin: var(--space-24) 0 0;
   padding: var(--space-20) 0 0;
+  border-top: 1px solid var(--palette-white-opacity-10);
   list-style: none;
   font-size: var(--text-size-14);
   font-weight: 500;

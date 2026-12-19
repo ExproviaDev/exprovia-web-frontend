@@ -397,7 +397,6 @@
   display: flex;
   height: 100%;
   flex-direction: column;
-  padding: var(--space-10);
   border-radius: inherit;
   color: inherit;
   text-decoration: none;
@@ -408,28 +407,27 @@
   outline-offset: 3px;
 }
 
-/* Tinted stage with a faint dot grid, in the card's tone. */
+/* The cover, edge to edge across the top of the card; the tint shows only
+   while it loads. */
 .stage {
   position: relative;
   overflow: hidden;
-  padding: var(--space-16) var(--space-16) var(--space-16);
-  border-radius: var(--radius-20);
-  background:
-    radial-gradient(var(--palette-ink-opacity-8) 1px, transparent 1.5px) 0 0 /
-      16px 16px,
-    radial-gradient(circle at 15% 0%, var(--tt), transparent 70%),
-    linear-gradient(160deg, var(--tt), var(--palette-ink-opacity-3));
-  /* Keeps the rounded clip crisp while the frame moves inside it. */
+  /* Flush with the card: its top corners follow the card, inside the border. */
+  border-radius: calc(var(--radius-28) - 1px) calc(var(--radius-28) - 1px) 0 0;
+  background: linear-gradient(160deg, var(--tt), var(--palette-ink-opacity-3));
+  /* Keeps the rounded clip crisp while the cover moves inside it. */
   transform: translateZ(0);
 }
 
-.stageTop {
-  display: flex;
+/* Beside the client: delivery time, demo label and case number (kept off
+   the cover so they never hide what is in it). */
+.metaEnd {
+  display: inline-flex;
+  flex: none;
   flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-8);
-  margin-bottom: var(--space-14);
 }
 
 .caseNo,
@@ -442,76 +440,23 @@
 }
 
 .caseNo {
-  background: var(--palette-white);
-  box-shadow: 0 1px 2px var(--palette-ink-opacity-10);
+  background: var(--tt);
   color: var(--tc);
   text-transform: uppercase;
 }
 
 .demoTag {
   border: 1px dashed var(--line2);
-  background: var(--palette-white-opacity-70);
-  color: var(--mut);
-}
-
-/* A complete browser window with even space around it on the stage. */
-.browser {
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-12);
   background: var(--palette-white);
-  box-shadow: 0 18px 36px -22px var(--palette-ink-opacity-35);
-  transition: transform 0.7s var(--ease);
-  will-change: transform;
-}
-
-.browserBar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-10);
-  height: 30px;
-  padding: 0 var(--space-12);
-  border-bottom: 1px solid var(--line);
-}
-
-.browserDots {
-  display: flex;
-  flex: none;
-  gap: var(--space-5);
-}
-
-.browserDots i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--line2);
-}
-
-.browserUrl {
-  flex: 1;
-  max-width: 60%;
-  overflow: hidden;
-  padding: var(--space-2) var(--space-10);
-  border-radius: var(--radius-999);
-  background: var(--palette-ink-opacity-5);
   color: var(--mut);
-  font-size: var(--text-size-11);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-/* 16:10 like a laptop screenshot; the top of the page stays in view. */
+/* Full width, its height from its own shape: the whole cover shows. */
 .shot {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: var(--palette-ink-opacity-4);
-}
-
-/* The screenshot never zooms, so the site in it stays crisp and true. */
-.shot img {
-  object-fit: cover;
-  object-position: top center;
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.9s var(--ease);
 }
 
 .body {
@@ -519,12 +464,11 @@
   flex: 1;
   flex-direction: column;
   gap: var(--space-10);
-  padding: var(--space-22) var(--space-14) var(--space-12);
+  padding: var(--space-22) var(--space-24) var(--space-22);
 }
 
 .meta {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-6) var(--space-12);
@@ -567,6 +511,7 @@
 
 .client {
   display: inline-flex;
+  min-width: 0;
   align-items: center;
   gap: var(--space-8);
   color: var(--tc);
@@ -577,6 +522,7 @@
 }
 
 .client i {
+  flex: none;
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -741,8 +687,8 @@
     opacity: 1;
   }
 
-  .grid > li:hover .browser {
-    transform: translateY(-6px);
+  .grid > li:hover .shot {
+    transform: scale(1.025);
   }
 
   .grid > li:hover .go {
@@ -764,8 +710,8 @@
   opacity: 1;
 }
 
-.grid > li:focus-within .browser {
-  transform: translateY(-6px);
+.grid > li:focus-within .shot {
+  transform: scale(1.025);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -776,7 +722,7 @@
   .card,
   .card::before,
   .card::after,
-  .browser,
+  .shot,
   .go,
   .go svg {
     transition: none;
@@ -860,12 +806,11 @@
   }
 
   .stage {
-    padding: var(--space-12);
-    border-radius: var(--radius-18);
+    border-radius: calc(var(--radius-24) - 1px) calc(var(--radius-24) - 1px) 0 0;
   }
 
   .body {
-    padding: var(--space-18) var(--space-10) var(--space-10);
+    padding: var(--space-18) var(--space-18) var(--space-18);
   }
 
   .body h3 {

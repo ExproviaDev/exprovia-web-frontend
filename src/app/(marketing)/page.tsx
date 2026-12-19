@@ -6,6 +6,7 @@ import { ProcessSection } from "@/components/sections/ProcessSection"
 import { EngagementModelsSection } from "@/components/sections/EngagementModelsSection"
 import { WhyChooseUsSection } from "@/components/sections/WhyChooseUsSection"
 import { TestimonialsSection } from "@/components/sections/TestimonialsSection"
+import { InsightsSection } from "@/components/sections/InsightsSection"
 import { TechnologyStackSection } from "@/components/sections/TechnologyStackSection"
 import { FAQSection } from "@/components/sections/FAQSection"
 import { ContactSection } from "@/components/sections/ContactSection"
@@ -20,6 +21,7 @@ import { withReviewFigures } from "@/content/site"
 import {
   getBootstrapData,
   getFeaturedCaseStudies,
+  getFeaturedInsights,
   getReviewSummary,
 } from "@/services/contentService"
 import { getHomeServiceCards } from "@/services/serviceCategoryService"
@@ -43,13 +45,19 @@ export const metadata: Metadata = {
   },
 }
 export default async function Home() {
-  const [{ homepage: content }, featuredServices, summary, caseStudies] =
-    await Promise.all([
-      getBootstrapData(),
-      getHomeServiceCards(),
-      getReviewSummary(),
-      getFeaturedCaseStudies(),
-    ])
+  const [
+    { homepage: content },
+    featuredServices,
+    summary,
+    caseStudies,
+    insights,
+  ] = await Promise.all([
+    getBootstrapData(),
+    getHomeServiceCards(),
+    getReviewSummary(),
+    getFeaturedCaseStudies(),
+    getFeaturedInsights(),
+  ])
   // The hero's review figures come from GET /reviews/summary.
   const homepage = withReviewFigures(content, summary)
   return (
@@ -68,6 +76,7 @@ export default async function Home() {
       <EngagementModelsSection />
       <WhyChooseUsSection />
       <TestimonialsSection />
+      <InsightsSection insights={insights} />
       <ContactSection />
       <FAQSection />
     </main>

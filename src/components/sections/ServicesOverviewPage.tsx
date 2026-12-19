@@ -387,7 +387,10 @@ export function ServicesOverviewPage({
             </p>
           </div>
           <div className={styles.bento}>
-            <article className={cn(styles.tile, styles.tileEngineering)}>
+            <article
+              className={cn(styles.tile, styles.tileEngineering)}
+              data-spotlight
+            >
               <div className={styles.tileCopy}>
                 <span className={styles.tileIcon}>
                   <ServiceIcon name="code" size={20} />
@@ -454,7 +457,10 @@ export function ServicesOverviewPage({
               </ul>
             </article>
 
-            <article className={cn(styles.tile, styles.tileControl)}>
+            <article
+              className={cn(styles.tile, styles.tileControl)}
+              data-spotlight
+            >
               <div className={styles.tileCopy}>
                 <span className={styles.tileIcon}>
                   <ServiceIcon name="users" size={20} />
@@ -481,7 +487,10 @@ export function ServicesOverviewPage({
               </div>
             </article>
 
-            <article className={cn(styles.tile, styles.tileLaunch)}>
+            <article
+              className={cn(styles.tile, styles.tileLaunch)}
+              data-spotlight
+            >
               <div className={styles.tileCopy}>
                 <span className={styles.tileIcon}>
                   <ServiceIcon name="chart" size={20} />
@@ -518,7 +527,7 @@ export function ServicesOverviewPage({
               </div>
             </article>
 
-            <article className={cn(styles.tile, styles.tileOwn)}>
+            <article className={cn(styles.tile, styles.tileOwn)} data-spotlight>
               <div className={styles.ownHead}>
                 <div className={styles.tileCopy}>
                   <span className={styles.tileIcon}>

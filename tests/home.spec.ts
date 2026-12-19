@@ -13,8 +13,8 @@ test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
 
   await page.goto("/")
   // Hero, trust, services, case studies, process, technology, ways to
-  // work, why Exprovia, reviews, contact and FAQ, in that order.
-  await expect(page.locator("main > section")).toHaveCount(11)
+  // work, why Exprovia, reviews, insights, contact and FAQ, in that order.
+  await expect(page.locator("main > section")).toHaveCount(12)
   expect(
     await page
       .locator("main > section[id]")
@@ -27,6 +27,7 @@ test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
     "engagement",
     "why",
     "reviews",
+    "insights",
     "contact",
   ])
   await expect(page.locator("h1")).toHaveCount(1)
@@ -698,16 +699,15 @@ test("long card sections swipe sideways on phones", async ({ page }) => {
   )
 })
 
-test("the AI Discovery Sprint offer sits in the footer's call to action", async ({
+test("/#sprint leads to the AI Discovery Sprint in the ways to work with us", async ({
   page,
 }) => {
   await page.goto("/")
   await expect(page.locator(".s-band")).toHaveCount(0)
-  const sprint = page.locator("footer #sprint")
-  await expect(sprint).toContainText("Fixed price from $1,500")
-  await expect(
-    sprint.getByRole("link", { name: /Book a Discovery Sprint/ }),
-  ).toHaveAttribute("href", "/#contact")
+  await expect(page.locator("footer #sprint")).toHaveCount(0)
+  await expect(page.locator("#engagement #sprint")).toContainText(
+    "AI Discovery Sprint",
+  )
 })
 
 test("mobile reviews show one card at a time with carousel controls", async ({

@@ -117,7 +117,7 @@
 /* ───────── article hero ───────── */
 .articleHero {
   /* Room below the cover, so it does not sit on the edge of the hero. */
-  padding-bottom: clamp(var(--space-32), 4vw, var(--space-56));
+  padding-bottom: clamp(var(--space-56), 6vw, var(--space-96));
   border-bottom: 0;
 }
 .crumbCurrent {
@@ -210,11 +210,27 @@
   display: grid;
   gap: var(--space-20);
 }
+/* The line beside the list fills as the article is read (--read, 0 to 1,
+   from widgets/ArticleToc.tsx). */
 .toc {
+  position: relative;
   display: grid;
-  gap: var(--space-12);
-  padding-left: var(--space-16);
-  border-left: 2px solid var(--palette-brand-purple-opacity-18);
+  gap: var(--space-14);
+  padding: var(--space-2) 0 var(--space-2) var(--space-20);
+  border-left: 2px solid var(--line);
+}
+.toc::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(var(--P), var(--palette-brand-teal));
+  transform: scaleY(var(--read, 0));
+  transform-origin: top;
+  transition: transform 0.2s linear;
 }
 .toc b {
   color: var(--mut);
@@ -225,7 +241,7 @@
 }
 .toc ol {
   display: grid;
-  gap: var(--space-10);
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -233,26 +249,36 @@
 }
 .toc li {
   counter-increment: toc;
-  display: flex;
-  gap: var(--space-8);
   font-size: var(--text-size-14);
-  line-height: 1.4;
-}
-.toc li::before {
-  content: counter(toc, decimal-leading-zero);
-  color: var(--P);
-  font-size: var(--text-size-12);
-  font-weight: 700;
-  padding-top: var(--space-1);
+  line-height: 1.45;
 }
 .toc a {
-  color: var(--fg);
-  opacity: 0.8;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: var(--space-8);
+  padding: var(--space-5) 0;
+  color: var(--mut);
+  transition: color 0.25s ease;
+}
+.toc a::before {
+  content: counter(toc, decimal-leading-zero);
+  padding-top: var(--space-1);
+  color: var(--palette-ink-opacity-35);
+  font-size: var(--text-size-12);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.25s ease;
 }
 .toc a:hover,
 .toc a:focus-visible {
+  color: var(--fg);
+}
+/* the section being read */
+.toc a[aria-current] {
   color: var(--P);
-  opacity: 1;
+}
+.toc a[aria-current]::before {
+  color: var(--P);
 }
 .asideCta {
   justify-self: start;

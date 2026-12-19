@@ -31,8 +31,12 @@
 }
 
 .card {
+  /* the AI Discovery Sprint card is a link target (/#sprint) */
+  scroll-margin-top: calc(var(--header-height) + var(--space-24));
   --a2: color-mix(in srgb, var(--a) 62%, white);
   --abg: color-mix(in srgb, var(--a) 10%, white);
+  /* one slow, soft curve for everything that changes on hover */
+  --soft: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -50,9 +54,8 @@
     0 14px 34px -14px rgba(60, 40, 140, 0.2),
     0 2px 6px rgba(60, 40, 140, 0.04);
   transition:
-    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 0.35s,
-    border-color 0.35s;
+    transform 0.7s var(--soft),
+    box-shadow 0.7s var(--soft);
 }
 .card::before {
   content: "";
@@ -65,7 +68,7 @@
     var(--abg),
     transparent 70%
   );
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.7s var(--soft);
 }
 /* The edge: a light in the model's colour that runs along the rounded
    border after the cursor (--mx/--my from ScrollReveal), over a soft ring of
@@ -75,20 +78,21 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  padding: 2px;
+  /* a fine ring, so the colour reads as light on the edge, not a frame */
+  padding: 1.5px;
   border-radius: inherit;
   background:
     radial-gradient(
-      240px circle at var(--mx, 50%) var(--my, 0%),
-      var(--a),
-      var(--a2) 35%,
-      transparent 75%
+      300px circle at var(--mx, 50%) var(--my, 0%),
+      color-mix(in srgb, var(--a) 85%, transparent),
+      color-mix(in srgb, var(--a2) 45%, transparent) 40%,
+      transparent 80%
     ),
     linear-gradient(
       135deg,
-      color-mix(in srgb, var(--a) 45%, transparent),
-      color-mix(in srgb, var(--a2) 20%, transparent) 55%,
-      color-mix(in srgb, var(--a) 30%, transparent)
+      color-mix(in srgb, var(--a) 26%, transparent),
+      color-mix(in srgb, var(--a2) 10%, transparent) 55%,
+      color-mix(in srgb, var(--a) 18%, transparent)
     );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -100,12 +104,11 @@
   mask-composite: exclude;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.7s var(--soft);
 }
 .card:hover,
 .card:focus-within {
-  transform: translateY(-6px);
-  border-color: color-mix(in srgb, var(--a) 35%, white);
+  transform: translateY(-5px);
   box-shadow:
     0 26px 50px -18px color-mix(in srgb, var(--a) 38%, transparent),
     0 4px 10px rgba(60, 40, 140, 0.05);
@@ -126,7 +129,7 @@
   letter-spacing: -0.04em;
   line-height: 1;
   color: color-mix(in srgb, var(--a) 14%, transparent);
-  transition: color 0.35s;
+  transition: color 0.7s var(--soft);
 }
 .card:hover .num {
   color: color-mix(in srgb, var(--a) 28%, transparent);
@@ -142,7 +145,7 @@
   color: var(--palette-white);
   background: linear-gradient(135deg, var(--a), var(--a2));
   box-shadow: 0 10px 20px -8px color-mix(in srgb, var(--a) 70%, transparent);
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.7s var(--soft);
 }
 .card:hover .ico {
   transform: rotate(-6deg) scale(1.06);
@@ -230,7 +233,7 @@
   border: 1px solid color-mix(in srgb, var(--a) 28%, transparent);
   color: var(--a);
   background: var(--palette-white);
-  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: all 0.6s var(--soft);
 }
 .go svg {
   width: 17px;
@@ -240,7 +243,7 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: transform 0.3s;
+  transition: transform 0.6s var(--soft);
 }
 .card:hover .go,
 .card:focus-within .go {

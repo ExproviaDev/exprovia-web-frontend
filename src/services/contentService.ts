@@ -971,6 +971,29 @@ export const getHomeInsights = cache(async (): Promise<readonly Insight[]> => {
   }
 })
 
+/** Articles the homepage shows: one row of three. */
+export const HOME_FEATURED_INSIGHTS = 3
+
+/**
+ * The homepage's insights: the articles chosen for the homepage
+ * (GET /home-insights), then the Editor's picks (GET /insights?featured=true),
+ * filled up to three with the newest articles. Empty (the section hides)
+ * only when the API has no articles or every call fails.
+ */
+export const getFeaturedInsights = cache(
+  async (): Promise<readonly Insight[]> => {
+    const [chosen, featured, newest] = await Promise.all([
+      getHomeInsights(),
+      getInsightsPage({ featured: true, limit: HOME_FEATURED_INSIGHTS }),
+      getInsightsPage({ limit: HOME_FEATURED_INSIGHTS * 2 }),
+    ])
+    const seen = new Set<string>()
+    return [...chosen, ...featured.items, ...newest.items]
+      .filter(({ slug }) => !seen.has(slug) && seen.add(slug))
+      .slice(0, HOME_FEATURED_INSIGHTS)
+  },
+)
+
 /** One published article, or undefined when it does not exist. */
 export const getInsight = cache(
   async (slug: string): Promise<Insight | undefined> => {
