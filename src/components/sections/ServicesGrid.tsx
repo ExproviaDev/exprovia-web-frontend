@@ -42,7 +42,7 @@ function Arrow() {
  * large panels that stack over each other while scrolling (a swipeable row
  * on phones). Everything in a panel comes from the dashboard: the picture,
  * colour, text, the category's services as points and its tags as chips.
- * The picture is shown whole on a dotted tint in the category's colour.
+ * The picture fills its side of the panel, edge to edge.
  */
 export function ServicesGrid({ services }: { services: FeaturedService[] }) {
   if (!services.length) return null
@@ -90,8 +90,8 @@ export function ServicesGrid({ services }: { services: FeaturedService[] }) {
                       <ContentImage
                         src={service.imageUrl}
                         className={styles.photo}
-                        sizes="(max-width: 900px) 86vw, 620px"
-                        maxWidth={1240}
+                        sizes="(max-width: 1100px) 86vw, 56vw"
+                        maxWidth={1800}
                       />
                     </div>
                   ) : (
@@ -101,17 +101,14 @@ export function ServicesGrid({ services }: { services: FeaturedService[] }) {
                   )}
                 </div>
                 <div className={styles.info}>
-                  <div className={styles.meta}>
-                    <span className={styles.count}>
-                      {pad(i + 1)} <i>/ {total}</i>
-                    </span>
-                  </div>
                   <h3>{service.title}</h3>
                   <p>{service.description}</p>
                   {points.length > 0 && (
                     <ul className={styles.points}>
                       {points.map((point) => (
-                        <li key={point}>{point}</li>
+                        <li key={point}>
+                          <span>{point}</span>
+                        </li>
                       ))}
                     </ul>
                   )}
@@ -125,16 +122,26 @@ export function ServicesGrid({ services }: { services: FeaturedService[] }) {
                       </ul>
                     </div>
                   )}
-                  <Link
-                    className={styles.go}
-                    href={service.href}
-                    aria-label={`Explore service: ${service.title}`}
-                  >
-                    Explore service
-                    <span className={styles.arr}>
-                      <Arrow />
+                  <div className={styles.foot}>
+                    <Link
+                      className={styles.go}
+                      href={service.href}
+                      aria-label={`Explore service: ${service.title}`}
+                    >
+                      Explore service
+                      <span className={styles.arr}>
+                        <Arrow />
+                      </span>
+                    </Link>
+                    <span className={styles.badge}>
+                      <span className={styles.badgeIcon} aria-hidden="true">
+                        <ServiceIcon name={service.icon} size={18} />
+                      </span>
+                      <span className={styles.count}>
+                        {pad(i + 1)} <i>/ {total}</i>
+                      </span>
                     </span>
-                  </Link>
+                  </div>
                 </div>
                 <span className={styles.shade} data-shade aria-hidden="true" />
               </article>

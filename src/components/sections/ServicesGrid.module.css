@@ -38,18 +38,15 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-32);
-  max-width: 1240px;
-  margin: 0 auto;
 }
 .panel {
   position: sticky;
   top: calc(var(--header-height) + var(--space-16) + var(--i) * 10px);
   display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
-  /* one row as tall as the panel, so the picture never spills out */
-  grid-template-rows: minmax(0, 1fr);
-  height: clamp(520px, calc(100svh - 160px), 620px);
-  padding: var(--space-14);
+  /* the picture takes the larger side; its 16:9 shape sets the height */
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: stretch;
+  padding: var(--space-12);
   border: 1px solid var(--line);
   border-radius: var(--radius-34);
   background: var(--palette-white);
@@ -78,7 +75,10 @@
   isolation: isolate;
   display: grid;
   place-items: center;
-  min-height: 0;
+  /* as wide as its column; 16:9 unless the text beside it is taller */
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
   border-radius: var(--radius-24);
   overflow: hidden;
   background:
@@ -104,19 +104,66 @@
   opacity: 0.14;
   filter: blur(40px);
 }
-/* the category's picture from the dashboard, whole: never cropped */
+/* the category's picture from the dashboard, edge to edge. The box has
+   the pictures' own 16:9 shape; it only grows taller (trimming the sides a
+   little) when the text beside it is longer. */
 .shot {
   position: absolute;
-  inset: var(--space-28);
-  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  inset: 0;
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .photo {
-  object-fit: contain;
-  filter: drop-shadow(0 18px 28px var(--palette-ink-opacity-35));
+  object-fit: cover;
+}
+/* a thin light edge and a soft shade at the bottom, over the picture */
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    transparent 62%,
+    color-mix(in srgb, #0d1233 22%, transparent)
+  );
+  box-shadow: inset 0 0 0 1px var(--palette-white-opacity-14);
+  pointer-events: none;
+}
+/* the button, and the category's icon with its place in the list */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-10);
+  padding: var(--space-5) var(--space-14) var(--space-5) var(--space-5);
+  border-radius: var(--radius-999);
+  border: 1px solid var(--line);
+  background: var(--as);
+  color: var(--ad);
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.badgeIcon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--a);
+  color: var(--palette-white);
 }
 @media (hover: hover) and (pointer: fine) {
   .panel:hover .shot {
-    transform: scale(1.03);
+    transform: scale(1.04);
+  }
+  .panel:hover .badge {
+    transform: rotate(-3deg);
   }
 }
 /* no picture: the category's icon on its tint */
@@ -131,28 +178,30 @@
   box-shadow: 0 20px 40px -20px var(--palette-ink-opacity-35);
 }
 
+/* Beside the picture the text never sets the height: the picture's 16:9
+   shape does, and the text fits itself to it (the container queries below
+   drop the chips, then the points, when there is not room for them). */
 .info {
+  container: info / size;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   min-width: 0;
-  padding: var(--space-16) var(--space-36) var(--space-16) var(--space-44);
+  overflow: hidden;
+  padding: var(--space-20) var(--space-36) var(--space-20) var(--space-40);
 }
-/* the panel has a fixed height: nothing in it is squeezed */
 .info > * {
   flex-shrink: 0;
 }
-.meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-14);
-  margin-bottom: var(--space-16);
+@container info (height < 390px) {
+  .tech {
+    display: none;
+  }
 }
-.meta::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--line);
+@container info (height < 306px) {
+  .points {
+    display: none;
+  }
 }
 .count {
   color: var(--ad);
@@ -167,28 +216,29 @@
   font-weight: 500;
 }
 .info h3 {
-  margin-bottom: var(--space-14);
-  font-size: clamp(var(--text-size-30), 3.1vw, var(--text-size-40));
+  margin-bottom: var(--space-12);
+  font-size: clamp(var(--text-size-26), 2.4vw, var(--text-size-36));
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
 .info > p {
   display: -webkit-box;
   max-width: 54ch;
-  margin-bottom: var(--space-18);
+  margin-bottom: var(--space-16);
   overflow: hidden;
   color: var(--mut);
   font-size: var(--text-size-16);
   line-height: 1.6;
-  /* the panel has a fixed height; the full text is on the service page */
+  /* the text stays within the picture's height; the full text is on the
+     service page */
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 .points {
   display: grid;
-  gap: var(--space-9);
-  margin: 0 0 var(--space-22);
+  gap: var(--space-8);
+  margin: 0 0 var(--space-18);
   padding: 0;
   list-style: none;
 }
@@ -199,6 +249,18 @@
   font-size: var(--text-size-15-5);
   font-weight: 500;
   line-height: 1.4;
+}
+.points span {
+  min-width: 0;
+}
+/* beside the picture each point keeps to one line, so the panel keeps the
+   picture's shape */
+@media (min-width: 1101px) {
+  .points span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 .points li::before {
   content: "";
@@ -212,7 +274,7 @@
     center / 20px no-repeat;
 }
 .tech {
-  margin-bottom: var(--space-20);
+  margin-bottom: var(--space-18);
 }
 .label {
   display: block;
@@ -228,8 +290,12 @@
   flex-wrap: wrap;
   gap: var(--space-8);
   /* two rows at most, so the panel always fits; room above for the lift */
+  /* one row beside the picture (two on phones), so the panel keeps the
+     picture's shape */
+  --rows: 1;
   max-height: calc(
-    2 * (2 * var(--space-7) + 1.45em + 2px) + var(--space-8) + 3px
+    var(--rows) * (2 * var(--space-7) + 1.45em + 2px) + (var(--rows) - 1) *
+      var(--space-8) + 3px
   );
   margin: -3px 0 0;
   padding: 3px 0 0;
@@ -318,15 +384,9 @@
   margin-top: var(--space-64);
 }
 
-/* short screens: drop the points so the panel still fits */
-@media (max-height: 760px) and (min-width: 901px) {
-  .points {
-    display: none;
-  }
-}
-@media (max-width: 1100px) and (min-width: 901px) {
+@media (max-width: 1300px) and (min-width: 1101px) {
   .panel {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   }
   .info {
     padding: var(--space-20) var(--space-24) var(--space-18) var(--space-30);
@@ -334,7 +394,23 @@
 }
 
 /* ───────── phones and tablets: swipe sideways ───────── */
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
+  /* the picture keeps its shape; the text takes any extra height */
+  .panel {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  /* below the picture the text takes the room it needs */
+  .info {
+    container-type: normal;
+    overflow: visible;
+  }
+  .chips {
+    --rows: 2;
+  }
+  .info > p {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
   .stack {
     flex-direction: row;
     gap: var(--space-14);
@@ -373,9 +449,6 @@
     aspect-ratio: 16 / 9;
     border-radius: var(--radius-20);
   }
-  .shot {
-    inset: var(--space-12);
-  }
   .info {
     flex: 1;
     justify-content: flex-start;
@@ -394,7 +467,7 @@
   .tech {
     margin-bottom: var(--space-22);
   }
-  .go {
+  .foot {
     margin-top: auto;
   }
   .nav {
@@ -448,6 +521,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .badge,
   .shot {
     transition: none;
   }
