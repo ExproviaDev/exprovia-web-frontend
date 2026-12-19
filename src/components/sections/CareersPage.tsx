@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
@@ -191,7 +192,17 @@ export function CareersPage({
                   <span>{label}</span>
                 </li>
               ))}
-              <li>
+              {/* The last tile fills the rest of its row, so no cell is
+                  left empty whichever numbers the API has. */}
+              <li
+                className={styles.statCta}
+                style={
+                  {
+                    "--span3": 3 - (stats.length % 3),
+                    "--span2": 2 - (stats.length % 2),
+                  } as CSSProperties
+                }
+              >
                 <a className={styles.statLink} href="#open-positions">
                   <small>Ready when you are</small>
                   <span>
