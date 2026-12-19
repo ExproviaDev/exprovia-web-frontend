@@ -3,12 +3,7 @@ import type { Tone } from "@/types/api.types"
 
 /** Pictures for the homepage's ways to work with us. */
 export type EngagementIcon =
-  | "target"
-  | "team"
-  | "sparkle"
-  | "shield"
-  | "addPerson"
-  | "layers"
+  "target" | "team" | "sparkle" | "shield" | "addPerson" | "layers"
 
 /** Ways to work with us, shown on the homepage and /company. */
 export const engagementModels: readonly {
@@ -18,6 +13,8 @@ export const engagementModels: readonly {
   /** Who the model suits, shown as a chip on the homepage. */
   best: string
   icon: EngagementIcon
+  /** The card's id on the homepage, for links such as anchors.sprint. */
+  anchor?: string
 }[] = [
   {
     title: "Fixed scope project",
@@ -39,6 +36,7 @@ export const engagementModels: readonly {
     tone: "t",
     best: "Low-risk start",
     icon: "sparkle",
+    anchor: "sprint",
   },
   {
     title: "Managed support and maintenance",

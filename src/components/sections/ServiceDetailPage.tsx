@@ -594,13 +594,13 @@ export function ServiceDetailPage({
       {(trust || proof) && (
         <section
           id="security"
-          className="sec"
+          className={cn("sec", styles.security)}
           aria-labelledby={trust ? "trust-title" : "proof-title"}
         >
           <div className="wrap">
             {trust && (
               <div className={styles.trust}>
-                <div data-reveal="rise">
+                <div className={styles.trustIntro} data-reveal="rise">
                   {trust.eyebrow && (
                     <span className="kick">{trust.eyebrow}</span>
                   )}
@@ -608,10 +608,19 @@ export function ServiceDetailPage({
                   {trust.intro && <p className="lede">{trust.intro}</p>}
                 </div>
                 <div className={styles.trustGrid} data-reveal-group>
-                  {trust.items.map(({ icon, title, description }) => (
-                    <div key={title} data-reveal="fade">
-                      <span className={styles.icon}>
-                        <ServiceIcon name={icon} />
+                  {trust.items.map(({ icon, title, description }, i) => (
+                    <div
+                      key={title}
+                      className={styles.trustCard}
+                      data-reveal="fade"
+                    >
+                      <span className={styles.trustTop}>
+                        <span className={styles.icon}>
+                          <ServiceIcon name={icon} />
+                        </span>
+                        <span className={styles.trustNo} aria-hidden="true">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
                       </span>
                       <h3>{title}</h3>
                       <p>{description}</p>

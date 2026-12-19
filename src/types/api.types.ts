@@ -79,6 +79,14 @@ export interface FeaturedService {
   tone: Tone
   /** The category's picture from the dashboard, when it has one. */
   imageUrl?: string
+  /** The category's brand colour from the dashboard, as a hex value. */
+  color?: string
+  /** The category's icon from the dashboard (a react-icons/lu name). */
+  icon?: string
+  /** All of the category's tags, in dashboard order. */
+  tags: string[]
+  /** The titles of the category's first services, from the API. */
+  services: string[]
 }
 
 export interface BootstrapResponse {

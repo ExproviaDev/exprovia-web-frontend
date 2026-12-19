@@ -84,7 +84,7 @@ export function LocationPage({
         <div className="wrap grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <span className="kick">Local market</span>
-            <h2 id="market-title" className="text-[clamp(1.9rem,3.6vw,3.2rem)]">
+            <h2 id="market-title" className="section-title">
               {service.title} for businesses in {location.city_name}
             </h2>
           </div>

@@ -68,19 +68,17 @@
   box-shadow: 0 0 0 4px var(--tt);
 }
 .heading {
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
   margin-top: var(--space-20);
-  font-size: clamp(var(--text-size-34), 1.3rem + 2.2vw, var(--text-size-52));
-  line-height: 1.12;
-  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 .accent {
-  background: linear-gradient(100deg, var(--P) 10%, var(--S) 90%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  font-style: normal;
+  color: inherit;
 }
 
 .tags {

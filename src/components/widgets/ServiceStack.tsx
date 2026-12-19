@@ -10,7 +10,7 @@ import {
 } from "react"
 import styles from "@/components/sections/ServicesGrid.module.css"
 
-const DESKTOP = "(min-width: 901px)"
+const DESKTOP = "(min-width: 1101px)"
 const CALM = "(prefers-reduced-motion: reduce)"
 
 function subscribeDesktop(change: () => void) {

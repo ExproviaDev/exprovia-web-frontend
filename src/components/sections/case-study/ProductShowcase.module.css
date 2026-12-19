@@ -16,9 +16,11 @@
 }
 
 .copy h2 {
-  font-size: clamp(var(--text-size-26), 3vw, var(--text-size-44));
-  line-height: 1.05;
-  letter-spacing: -0.04em;
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
   text-wrap: balance;
 }
 
