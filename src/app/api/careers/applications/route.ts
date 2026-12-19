@@ -5,7 +5,7 @@ import {
   jobApplicationSchema,
 } from "@/schemas/jobApplication.schema"
 import { ApiError, isApiConfigured } from "@/services/apiClient"
-import { getJob, submitApplication } from "@/services/careerService"
+import { submitApplication } from "@/services/careerService"
 import type { Visitor } from "@/services/leadService"
 
 /**
@@ -13,12 +13,14 @@ import type { Visitor } from "@/services/leadService"
  *
  * POST /api/careers/applications  (multipart/form-data: the fields in
  * src/schemas/jobApplication.schema.ts and the CV as `cv`)
- * → 201 { success: true }
+ * → 201 { success: true, reference? }
  * → 4xx/5xx { success: false, error: { code, message, fields? } }
  *
  * The form posts here so SITE_API_KEY stays on the server. This route checks
  * the fields and the CV again, then sends them to the backend's
- * POST /careers/applications with the visitor's IP and user agent.
+ * POST /careers/applications with the visitor's IP and user agent. The
+ * backend's refusals (closed job, a second application, a refused file,
+ * too many requests) reach the form with their own status and message.
  */
 
 /** The CV plus the text fields. */
@@ -76,6 +78,67 @@ function isSameOrigin(request: Request) {
   }
 }
 
+/** Backend refusals the form explains as they are. */
+const defaultMessages: Readonly<Record<number, string>> = {
+  400: "Check your application and try again.",
+  404: "This position is no longer open.",
+  409: "You have already applied for this job.",
+  413: "Use a CV of 5 MB or less.",
+  415: "Use a PDF or Word file for your CV.",
+  429: "Too many requests. Please try again later.",
+  503: "Online applications are not available right now.",
+}
+const defaultCodes: Readonly<Record<number, string>> = {
+  400: "VALIDATION_ERROR",
+  404: "JOB_CLOSED",
+  409: "DUPLICATE_APPLICATION",
+  413: "INVALID_FILE",
+  415: "INVALID_FILE",
+  429: "RATE_LIMITED",
+  503: "SERVICE_UNAVAILABLE",
+}
+
+const backendError = z.object({
+  error: z.object({
+    code: z
+      .string()
+      .regex(/^[A-Z_]{2,64}$/)
+      .optional()
+      .catch(undefined),
+    /** One message per field: { "email": "Enter a valid email address" }. */
+    fields: z.record(z.string(), z.string()).optional().catch(undefined),
+  }),
+})
+
+function errorCode(error: ApiError) {
+  const parsed = backendError.safeParse(error.body)
+  return parsed.success ? parsed.data.error.code : undefined
+}
+
+/**
+ * Whether the form should show this refusal as it is. A 404 only when it is
+ * about the job: a missing route is the site's problem, not the applicant's.
+ */
+function isPassedOn(error: unknown): error is ApiError {
+  if (!(error instanceof ApiError) || !(error.status in defaultMessages))
+    return false
+  return (
+    error.status !== 404 ||
+    ["JOB_CLOSED", "JOB_NOT_FOUND"].includes(errorCode(error) ?? "")
+  )
+}
+
+/** The backend's field messages, shaped like this route's own. */
+function fieldErrors(error: ApiError) {
+  const parsed = backendError.safeParse(error.body)
+  const fields = parsed.success ? parsed.data.error.fields : undefined
+  return fields
+    ? Object.fromEntries(
+        Object.entries(fields).map(([name, message]) => [name, [message]]),
+      )
+    : undefined
+}
+
 export async function POST(request: Request) {
   if (!isSameOrigin(request))
     return failure(403, "FORBIDDEN", "Apply from the job page.")
@@ -123,10 +186,6 @@ export async function POST(request: Request) {
       },
     })
 
-  const job = await getJob(parsed.data.job)
-  if (!job)
-    return failure(404, "JOB_CLOSED", "This position is no longer open.")
-
   // A bot filled the hidden field: answer as if it worked, send nothing.
   if (parsed.data.website)
     return Response.json({ success: true }, { status: 201 })
@@ -139,21 +198,25 @@ export async function POST(request: Request) {
     )
 
   try {
-    await submitApplication(parsed.data, job, cvFile!, visitorOf(request))
-    return Response.json({ success: true }, { status: 201 })
+    const { reference } = await submitApplication(
+      parsed.data,
+      cvFile!,
+      visitorOf(request),
+    )
+    return Response.json(
+      { success: true, ...(reference && { reference }) },
+      { status: 201 },
+    )
   } catch (error) {
-    if (error instanceof ApiError && error.status === 429)
+    if (isPassedOn(error))
       return failure(
-        429,
-        "RATE_LIMITED",
-        error.detail ?? "Too many requests. Please try again later.",
-        { retryAfter: error.retryAfter },
-      )
-    if (error instanceof ApiError && error.status === 400)
-      return failure(
-        400,
-        "REJECTED",
-        error.detail ?? "Check your application and try again.",
+        error.status,
+        errorCode(error) ?? defaultCodes[error.status],
+        error.detail ?? defaultMessages[error.status],
+        {
+          fields: error.status === 400 ? fieldErrors(error) : undefined,
+          retryAfter: error.retryAfter,
+        },
       )
     console.error(
       "[careers] Could not send an application to the backend.",

@@ -268,8 +268,92 @@ function insightsList(url) {
   return paginate(items, url)
 }
 
+// ───────── Careers ─────────
+// The saved jobs were written on JOBS_SAVED_ON. Their dates move with today,
+// so they stay open (and "N days left" stays true) whenever the suite runs.
+const JOBS_SAVED_ON = Date.UTC(2026, 11, 19)
+
+function shiftDate(iso) {
+  if (!iso) return iso
+  const today = new Date()
+  const offset =
+    Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()) -
+    JOBS_SAVED_ON
+  return new Date(Date.parse(`${iso}T00:00:00Z`) + offset)
+    .toISOString()
+    .slice(0, 10)
+}
+
+/** Every open job, full detail. */
+function careerJobs() {
+  return fixture("careers.jobs").map((job) => ({
+    ...job,
+    postedAt: shiftDate(job.postedAt),
+    closesAt: shiftDate(job.closesAt),
+  }))
+}
+
+const detailOnly = [
+  "about",
+  "responsibilities",
+  "requirements",
+  "niceToHave",
+  "seo",
+]
+const careerSummary = (job) =>
+  Object.fromEntries(
+    Object.entries(job).filter(([key]) => !detailOnly.includes(key)),
+  )
+
+const careerSorts = {
+  newest: (a, b) => b.postedAt.localeCompare(a.postedAt),
+  oldest: (a, b) => a.postedAt.localeCompare(b.postedAt),
+  closing: (a, b) => (a.closesAt ?? "9999").localeCompare(b.closesAt ?? "9999"),
+  title: (a, b) => a.title.localeCompare(b.title),
+}
+
+/** GET /careers/jobs: { items, nextCursor, total }, as the backend sends it. */
+function careerJobList(url) {
+  const params = url.searchParams
+  const sort = params.get("sort") ?? "newest"
+  if (!(sort in careerSorts)) return new Invalid("sort")
+  const limit = Number(params.get("limit") ?? 20)
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100)
+    return new Invalid("limit")
+  const q = params.get("q")?.toLowerCase()
+  const jobs = careerJobs()
+    .filter(
+      (job) =>
+        (!params.get("department") ||
+          job.department === params.get("department")) &&
+        (!params.get("workplace") ||
+          job.workplace === params.get("workplace")) &&
+        (!params.get("employment") ||
+          job.employment === params.get("employment")) &&
+        job.slug !== params.get("exclude") &&
+        (!q || [job.title, ...job.skills].join(" ").toLowerCase().includes(q)),
+    )
+    .sort(careerSorts[sort])
+  const cursor = params.get("cursor")
+  const start = cursor ? Number(Buffer.from(cursor, "base64url").toString()) : 0
+  if (!Number.isInteger(start) || start < 0 || start > jobs.length)
+    return new Invalid("cursor")
+  const end = start + limit
+  return {
+    items: jobs.slice(start, end).map(careerSummary),
+    nextCursor: end < jobs.length ? encodeCursor(end) : null,
+    total: jobs.length,
+  }
+}
+
 /** GET routes: path pattern → data, or undefined for a 404. */
 const routes = [
+  [/^\/careers\/jobs$/, (_, url) => careerJobList(url)],
+  [
+    /^\/careers\/jobs\/([a-z0-9-]+)$/,
+    ([, slug]) => careerJobs().find((job) => job.slug === slug),
+  ],
+  [/^\/careers\/departments$/, () => fixture("careers.departments")],
   [/^\/service-categories\/menu$/, () => serviceMenu()],
   [/^\/service-categories$/, (_, url) => serviceCategoryList(url)],
   [
@@ -415,12 +499,54 @@ async function createApplication(request, response, buffer) {
   const valid =
     (fields.fullName ?? "").trim().length >= 2 &&
     /^[^@\s]+@[^@\s]+$/.test(fields.email ?? "") &&
-    Boolean(fields.job) &&
     cv instanceof File &&
     cv.size > 0
   if (!valid)
     return fail(response, 400, "VALIDATION_ERROR", "Validation failed")
+  if (fields.consent !== "true")
+    return send(response, 400, {
+      success: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Validation failed",
+        fields: { consent: "Consent is required" },
+      },
+    })
+  if (!/\.(pdf|docx?)$/i.test(cv.name))
+    return fail(
+      response,
+      415,
+      "INVALID_FILE",
+      "Upload your CV as a PDF, DOC or DOCX file.",
+    )
+  const job = fields.job || "open-application"
+  if (
+    job !== "open-application" &&
+    !careerJobs().some(({ slug }) => slug === job)
+  )
+    return fail(
+      response,
+      404,
+      "JOB_CLOSED",
+      "This job is no longer accepting applications.",
+    )
+  // One application per email and job (the backend: within 30 days).
+  const email = fields.email.toLowerCase()
+  if (
+    applications.some(
+      (sent) =>
+        (sent.fields.job || "open-application") === job &&
+        sent.fields.email.toLowerCase() === email,
+    )
+  )
+    return fail(
+      response,
+      409,
+      "DUPLICATE_APPLICATION",
+      "You have already applied for this job.",
+    )
   const applicationId = `fixture-application-${applications.length + 1}`
+  const reference = `EXP-2026-${String(applications.length + 1).padStart(5, "0")}`
   applications.push({
     applicationId,
     fields,
@@ -430,7 +556,7 @@ async function createApplication(request, response, buffer) {
       "user-agent": request.headers["user-agent"],
     },
   })
-  send(response, 201, { success: true, applicationId })
+  send(response, 201, { success: true, data: { id: applicationId, reference } })
 }
 
 const server = createServer((request, response) => {

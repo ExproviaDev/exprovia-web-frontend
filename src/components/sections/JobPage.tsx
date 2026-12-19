@@ -9,8 +9,8 @@ import {
   departmentOf,
   formatJobDate,
   hiringSteps,
-  type Job,
 } from "@/content/careers"
+import type { Department, Job, JobSummary } from "@/schemas/career.schema"
 import { cn } from "@/utils/cn"
 import styles from "./JobPage.module.css"
 import shared from "./WorkPage.module.css"
@@ -50,12 +50,15 @@ function Checklist({ items }: { items: readonly string[] }) {
 export function JobPage({
   job,
   others,
+  departments,
 }: {
   job: Job
   /** Other open positions, for the links at the end. */
-  others: readonly Job[]
+  others: readonly JobSummary[]
+  /** GET /careers/departments: each job's team name and colour. */
+  departments: readonly Department[]
 }) {
-  const team = departmentOf(job)
+  const team = departmentOf(job, departments)
   const overview = [
     { icon: "LuUsers", label: "Team", value: team.label },
     { icon: "LuMapPin", label: "Location", value: job.location },
@@ -66,7 +69,15 @@ export function JobPage({
       label: "Level",
       value: job.level,
     },
-    { icon: "LuGraduationCap", label: "Experience", value: job.experience },
+    ...(job.experience
+      ? [
+          {
+            icon: "LuGraduationCap",
+            label: "Experience",
+            value: job.experience,
+          },
+        ]
+      : []),
     ...(job.salary
       ? [{ icon: "LuWallet", label: "Salary", value: job.salary }]
       : []),
@@ -163,34 +174,42 @@ export function JobPage({
       <section className={cn("sec", styles.details)}>
         <div className={cn("wrap", styles.layout)}>
           <article className={styles.article}>
-            <section aria-labelledby="about-title">
-              <h2 id="about-title">About the role</h2>
-              {job.about.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </section>
-            <section aria-labelledby="do-title">
-              <h2 id="do-title">What you’ll do</h2>
-              <Checklist items={job.responsibilities} />
-            </section>
-            <section aria-labelledby="bring-title">
-              <h2 id="bring-title">What you’ll bring</h2>
-              <Checklist items={job.requirements} />
-            </section>
+            {job.about.length > 0 && (
+              <section aria-labelledby="about-title">
+                <h2 id="about-title">About the role</h2>
+                {job.about.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </section>
+            )}
+            {job.responsibilities.length > 0 && (
+              <section aria-labelledby="do-title">
+                <h2 id="do-title">What you’ll do</h2>
+                <Checklist items={job.responsibilities} />
+              </section>
+            )}
+            {job.requirements.length > 0 && (
+              <section aria-labelledby="bring-title">
+                <h2 id="bring-title">What you’ll bring</h2>
+                <Checklist items={job.requirements} />
+              </section>
+            )}
             {job.niceToHave.length > 0 && (
               <section aria-labelledby="bonus-title">
                 <h2 id="bonus-title">Nice to have</h2>
                 <Checklist items={job.niceToHave} />
               </section>
             )}
-            <section aria-labelledby="skills-title">
-              <h2 id="skills-title">Skills and tools</h2>
-              <ul className={styles.skills}>
-                {job.skills.map((skill) => (
-                  <li key={skill}>{skill}</li>
-                ))}
-              </ul>
-            </section>
+            {job.skills.length > 0 && (
+              <section aria-labelledby="skills-title">
+                <h2 id="skills-title">Skills and tools</h2>
+                <ul className={styles.skills}>
+                  {job.skills.map((skill) => (
+                    <li key={skill}>{skill}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <section aria-labelledby="offer-title">
               <h2 id="offer-title">What we offer</h2>
               <ul className={styles.offer}>
@@ -319,7 +338,7 @@ export function JobPage({
             </div>
             <ul className={styles.otherList}>
               {others.map((other) => {
-                const otherTeam = departmentOf(other)
+                const otherTeam = departmentOf(other, departments)
                 return (
                   <li key={other.slug} className={`c-${otherTeam.tone}`}>
                     <Link

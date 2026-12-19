@@ -53,7 +53,7 @@ const optionalLink = z
 /** The text fields of an application. The CV is checked by cvProblem. */
 export const jobApplicationSchema = z.object({
   /** The job's slug. */
-  job: z.string().trim().min(1).max(120),
+  job: z.string().trim().min(1).max(160),
   fullName: z
     .string()
     .trim()
@@ -63,7 +63,7 @@ export const jobApplicationSchema = z.object({
     .string()
     .trim()
     .pipe(z.email("Enter a valid email address."))
-    .pipe(z.string().max(255, "Use 255 characters or fewer.")),
+    .pipe(z.string().max(254, "Use 254 characters or fewer.")),
   phone: z
     .string()
     .trim()

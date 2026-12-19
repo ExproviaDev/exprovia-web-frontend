@@ -137,6 +137,11 @@
 .sent p {
   color: var(--mut);
 }
+.sent .reference b {
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
 .sentIcon {
   display: grid;
   place-items: center;

@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next"
 import { paths } from "@/config/routes"
 import { site } from "@/config/site"
-import { careersAreDemo } from "@/content/careers"
 import { getJobs } from "@/services/careerService"
 import {
   getCaseStudies,
@@ -13,8 +12,7 @@ import {
 } from "@/services/contentService"
 
 /**
- * Published, indexable routes only. Demonstration case studies, and /careers
- * while its jobs are sample data, are left out.
+ * Published, indexable routes only. Demonstration case studies are left out.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!site.indexable || !site.url) return []
@@ -26,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getInsights(),
       getSolutionPageIndex(),
       getServiceCatalog(),
-      careersAreDemo ? [] : getJobs(),
+      getJobs(),
     ])
   // Each published service page, under the category that lists it.
   const updated = new Map(
@@ -49,7 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "/",
       paths.services,
       paths.company,
-      ...(careersAreDemo ? [] : [paths.careers]),
+      paths.careers,
       ...jobs.map(({ slug }) => paths.job(slug)),
       paths.insights,
       paths.caseStudies,
