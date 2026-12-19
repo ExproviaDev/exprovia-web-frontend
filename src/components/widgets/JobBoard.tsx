@@ -16,6 +16,7 @@ import {
   LuChartNoAxesColumnIncreasing,
   LuFlame,
   LuHourglass,
+  LuLock,
   LuMapPin,
   LuSearch,
   LuSearchX,
@@ -32,6 +33,7 @@ import styles from "./JobBoard.module.css"
 /**
  * What the board shows of a job: `posted` is the formatted date, and
  * `closes` the days left to apply (0 on the last day) and the closing date.
+ * A closed job (`status`) stays listed, marked "Closed", without Apply.
  */
 export type BoardJob = Pick<
   JobSummary,
@@ -47,6 +49,7 @@ export type BoardJob = Pick<
   | "skills"
   | "postedAt"
   | "closesAt"
+  | "status"
 > & { posted: string; closes?: { days: number; date: string } }
 
 /** The board's order; "" is the newest first. */
@@ -67,7 +70,7 @@ type Filters = {
 
 const empty: Filters = { q: "", team: "", place: "", type: "", sort: "" }
 
-/** Jobs in the chosen order; ties keep the newest first. */
+/** Jobs in the chosen order, closed ones last; ties keep the newest first. */
 function sortJobs(jobs: readonly BoardJob[], sort: string): BoardJob[] {
   const newest = (a: BoardJob, b: BoardJob) =>
     b.postedAt.localeCompare(a.postedAt)
@@ -80,7 +83,11 @@ function sortJobs(jobs: readonly BoardJob[], sort: string): BoardJob[] {
     title: (a, b) =>
       a.title.localeCompare(b.title, "en", { sensitivity: "base" }),
   }
-  return [...jobs].sort(order[sort] ?? newest)
+  const closedLast = (a: BoardJob, b: BoardJob) =>
+    Number(a.status === "closed") - Number(b.status === "closed")
+  return [...jobs].sort(
+    (a, b) => closedLast(a, b) || (order[sort] ?? newest)(a, b),
+  )
 }
 
 /** The hero search tells the board what to show through this event. */
@@ -339,8 +346,10 @@ export function JobBoard({
     jobs.filter((job) => matches(job, filters, label(job.department))),
     filters.sort,
   )
+  // Only open positions count; closed ones are listed after them.
+  const open = jobs.filter((job) => job.status === "open")
   const counts = new Map<string, number>()
-  for (const job of jobs)
+  for (const job of open)
     counts.set(job.department, (counts.get(job.department) ?? 0) + 1)
   const filtered = Boolean(
     filters.q || filters.team || filters.place || filters.type,
@@ -432,10 +441,10 @@ export function JobBoard({
             aria-pressed={!filters.team}
             onClick={() => update({ team: "" })}
           >
-            All teams <span>{jobs.length}</span>
+            All teams <span>{open.length}</span>
           </button>
           {departments
-            .filter(({ id }) => counts.has(id))
+            .filter(({ id }) => jobs.some((job) => job.department === id))
             .map(({ id, label: name, tone: teamTone }) => (
               <button
                 key={id}
@@ -444,14 +453,14 @@ export function JobBoard({
                 aria-pressed={filters.team === id}
                 onClick={() => update({ team: filters.team === id ? "" : id })}
               >
-                {name} <span>{counts.get(id)}</span>
+                {name} <span>{counts.get(id) ?? 0}</span>
               </button>
             ))}
         </div>
         <p className={styles.count} role="status">
-          {shown.length === jobs.length
-            ? `${jobs.length} open position${jobs.length === 1 ? "" : "s"}`
-            : `Showing ${shown.length} of ${jobs.length} positions`}
+          {filtered
+            ? `Showing ${shown.length} of ${jobs.length} positions`
+            : `${open.length} open position${open.length === 1 ? "" : "s"}`}
           {filtered && (
             <button
               type="button"
@@ -466,7 +475,11 @@ export function JobBoard({
       {shown.length > 0 ? (
         <ul className={styles.list}>
           {shown.map((job) => (
-            <li key={job.slug} className={`c-${tone(job.department)}`}>
+            <li
+              key={job.slug}
+              className={`c-${tone(job.department)}`}
+              data-status={job.status}
+            >
               <article className={cn("card glass", styles.job)}>
                 <div className={styles.jobMain}>
                   <p className={styles.jobTeam}>
@@ -478,17 +491,31 @@ export function JobBoard({
                         Hiring fast
                       </span>
                     )}
-                    {job.closes && (
+                    {job.status === "closed" ? (
                       <span
-                        className={styles.deadline}
-                        data-soon={job.closes.days <= 7 || undefined}
-                        title={`Applications close ${job.closes.date}`}
+                        className={styles.closed}
+                        title={
+                          job.closes
+                            ? `Applications closed ${job.closes.date}`
+                            : undefined
+                        }
                       >
-                        <LuHourglass size={13} aria-hidden="true" />
-                        {job.closes.days === 0
-                          ? "Last day to apply"
-                          : `${job.closes.days} day${job.closes.days === 1 ? "" : "s"} left`}
+                        <LuLock size={13} aria-hidden="true" />
+                        Closed
                       </span>
+                    ) : (
+                      job.closes && (
+                        <span
+                          className={styles.deadline}
+                          data-soon={job.closes.days <= 7 || undefined}
+                          title={`Applications close ${job.closes.date}`}
+                        >
+                          <LuHourglass size={13} aria-hidden="true" />
+                          {job.closes.days === 0
+                            ? "Last day to apply"
+                            : `${job.closes.days} day${job.closes.days === 1 ? "" : "s"} left`}
+                        </span>
+                      )
                     )}
                   </p>
                   <h3>
@@ -531,15 +558,17 @@ export function JobBoard({
                 </div>
                 <div className={styles.jobSide}>
                   <span className={styles.posted}>Posted {job.posted}</span>
-                  <div className={styles.jobActions}>
-                    <Link
-                      className="btn pri sm"
-                      href={paths.job(job.slug)}
-                      aria-label={`Apply for ${job.title}`}
-                    >
-                      Apply now
-                    </Link>
-                  </div>
+                  {job.status === "open" && (
+                    <div className={styles.jobActions}>
+                      <Link
+                        className="btn pri sm"
+                        href={paths.job(job.slug)}
+                        aria-label={`Apply for ${job.title}`}
+                      >
+                        Apply now
+                      </Link>
+                    </div>
+                  )}
                 </div>
               </article>
             </li>

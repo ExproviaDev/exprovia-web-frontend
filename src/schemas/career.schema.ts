@@ -1,13 +1,17 @@
 /**
  * Contract for /careers: the jobs, the teams that hire, from the backend.
  *
- * GET /careers/jobs?limit=&cursor=  → { items: JobSummary[], nextCursor, total }
- * GET /careers/jobs/{slug}          → Job (404 JOB_NOT_FOUND once it closes)
+ * GET /careers/jobs?closed=true&limit=&cursor=
+ *                                   → { items: JobSummary[], nextCursor, total }
+ * GET /careers/jobs/{slug}          → Job
  * GET /careers/departments          → { items: Department[] }
  *
- * Only this site's open jobs come back: published, closing today or later
- * (UTC). Unknown extra fields are ignored. List items are checked one by
- * one, so one malformed job is skipped instead of emptying the board.
+ * A job is "open" until the end of its closing day (UTC), then "closed"
+ * for 30 days: it stays on the board (after the open ones) and its page
+ * says so, without the form. After that, or once HR closes it, it is gone
+ * (404 JOB_NOT_FOUND). Unknown extra fields are ignored. List items are
+ * checked one by one, so one malformed job is skipped instead of emptying
+ * the board.
  */
 import { z } from "zod"
 
@@ -72,6 +76,10 @@ export const jobSummarySchema = z.object({
   postedAt: isoDate,
   /** null: no closing date. */
   closesAt: isoDate.nullable().catch(null),
+  /** "closed" once the closing day has passed. */
+  status: z.enum(["open", "closed"]).catch("open"),
+  /** Days left to apply (UTC): 0 on the last day and after; null without a closing date. */
+  daysLeft: z.number().int().nonnegative().nullable().catch(null),
   /** Marked "Hiring fast". */
   urgent: z.boolean().catch(false),
   /** One or two sentences for the board and the page's description. */
@@ -80,6 +88,10 @@ export const jobSummarySchema = z.object({
   skills: lines,
 })
 export type JobSummary = z.output<typeof jobSummarySchema>
+
+/** Whether people can still apply. */
+export const isOpenJob = (job: Pick<JobSummary, "status">) =>
+  job.status === "open"
 
 /** A job's own page. Each list may be empty; its section then hides. */
 export const jobSchema = jobSummarySchema.extend({

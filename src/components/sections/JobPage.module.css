@@ -3,13 +3,20 @@
    job's team colour. */
 
 /* ───────── hero ───────── */
+/* Not a full-screen hero: as tall as its content, with set room around it.
+   (section.hero outranks the shared hero's min-height and padding.) */
+section.hero {
+  min-height: auto;
+  justify-content: flex-start;
+  padding: var(--space-28) 0 clamp(var(--space-56), 6vw, var(--space-88));
+}
 .heroBody {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-18);
   max-width: 920px;
-  padding-top: clamp(var(--space-32), 4.4vw, var(--space-64));
+  padding-top: clamp(var(--space-28), 3.6vw, var(--space-48));
 }
 .heroBody h1 {
   font-size: clamp(var(--text-size-36), 5vw, var(--text-size-54));
@@ -50,6 +57,28 @@
   font-size: var(--text-size-12);
   letter-spacing: 0;
   text-transform: none;
+}
+/* Days left to apply, or Closed once the closing day has passed. */
+.deadline,
+.closed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-10);
+  border-radius: var(--radius-999);
+  background: var(--palette-brand-green-opacity-12);
+  color: var(--palette-brand-green-text);
+  font-size: var(--text-size-12);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.deadline[data-soon] {
+  background: var(--palette-brand-orange-opacity-12);
+  color: var(--palette-brand-orange);
+}
+.closed {
+  background: var(--line);
+  color: var(--fg);
 }
 .chips {
   display: flex;
@@ -283,6 +312,49 @@
 }
 
 /* ───────── apply ───────── */
+/* A closed job: a note instead of Apply, and a panel instead of the form. */
+.closedNote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-14);
+  background: var(--line);
+  color: var(--fg);
+  font-size: var(--text-size-14);
+  font-weight: 600;
+}
+.closedPanel {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-14);
+  max-width: 720px;
+  margin-inline: auto;
+  padding: clamp(var(--space-28), 4vw, var(--space-48));
+  text-align: center;
+}
+.closedPanel h2 {
+  font-size: clamp(var(--text-size-24), 3vw, var(--text-size-36));
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.closedPanel p {
+  max-width: 56ch;
+  color: var(--mut);
+}
+.closedPanel p a {
+  color: var(--P);
+  font-weight: 600;
+}
+.closedIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--tt);
+  color: var(--tc);
+}
 .apply {
   position: relative;
   overflow: hidden;

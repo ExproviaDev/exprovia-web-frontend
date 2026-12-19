@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { daysLeft, isOpen } from "../src/content/careers"
 import { jobSchema } from "../src/schemas/career.schema"
 import { jobPostingJsonLd } from "../src/utils/jobPosting"
 import { fixtureApiOrigin } from "./support/fixture-env.mjs"
@@ -46,15 +45,37 @@ test("job board searches and filters the open positions", async ({ page }) => {
   await page.goto("/careers")
   const board = page.locator("#open-positions")
   const rows = board.locator("article")
+  const openRows = board.locator('li[data-status="open"] article')
   const total = await rows.count()
-  expect(total).toBeGreaterThan(3)
+  const open = await openRows.count()
+  expect(open).toBeGreaterThan(3)
+  // A job closed in the last 30 days is listed after the open ones.
+  await expect(board.locator('li[data-status="closed"]')).toHaveCount(1)
+  expect(total).toBe(open + 1)
+  await expect(board.locator("li[data-status]").last()).toHaveAttribute(
+    "data-status",
+    "closed",
+  )
+  // Only open positions count, here and in the hero.
   await expect(board.getByRole("status").first()).toHaveText(
-    `${total} open positions`,
+    `${open} open positions`,
+  )
+  await expect(
+    board.getByRole("button", { name: `All teams ${open}` }),
+  ).toBeVisible()
+  await expect(page.getByLabel("Careers at a glance")).toContainText(
+    `${open}open positions`,
   )
 
-  // Every row opens its job page from its title and from Apply, and says
-  // how long it stays open.
-  for (const row of await rows.all()) {
+  // A closed job says so, with no Apply.
+  const closedRow = rows.last()
+  await expect(closedRow).toContainText("Closed")
+  await expect(closedRow).not.toContainText(/days? left/)
+  await expect(closedRow.getByRole("link")).toHaveCount(1)
+
+  // Every open row opens its job page from its title and from Apply, and
+  // says how long it stays open.
+  for (const row of await openRows.all()) {
     const href = await row
       .getByRole("heading")
       .getByRole("link")
@@ -140,8 +161,9 @@ test("job board searches and filters the open positions", async ({ page }) => {
   // A team without an open job gets no chip.
   await expect(board.getByRole("button", { name: /^Sales/ })).toHaveCount(0)
 
-  // The order: newest first, or A–Z, or the one closing soonest first.
-  const titles = () => rows.getByRole("heading").allTextContents()
+  // The order: newest first, or A–Z, or the one closing soonest first; the
+  // closed job stays last.
+  const titles = () => openRows.getByRole("heading").allTextContents()
   const sortBy = board.getByRole("combobox", { name: /^Sort by:/ })
   await expect(sortBy).toHaveAccessibleName("Sort by: Newest")
   await sortBy.click()
@@ -155,11 +177,13 @@ test("job board searches and filters the open positions", async ({ page }) => {
   )
   await sortBy.click()
   await page.getByRole("option", { name: "Closing soon" }).click()
+  await expect(rows.last()).toContainText("Closed")
   const left = (
-    await rows
-      .locator("text=/\d+ days? left|Last day to apply/")
+    await openRows
+      .getByText(/^(\d+ days? left|Last day to apply)$/)
       .allTextContents()
   ).map((text) => (text.startsWith("Last") ? 0 : parseInt(text)))
+  expect(left).toHaveLength(open)
   expect(left).toEqual([...left].sort((a, b) => a - b))
   await sortBy.click()
   await page.getByRole("option", { name: "Newest" }).click()
@@ -200,15 +224,55 @@ test("job board searches and filters the open positions", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`${target}$`))
 })
 
-test("a job counts down to its closing day and then closes", () => {
-  const now = new Date("2027-01-20T18:30:00Z")
-  expect(daysLeft("2027-01-31", now)).toBe(11)
-  expect(daysLeft("2027-01-21", now)).toBe(1)
-  expect(daysLeft("2027-01-20", now)).toBe(0)
-  expect(daysLeft("2027-01-19", now)).toBe(-1)
-  expect(isOpen({ closesAt: "2027-01-20" }, now)).toBe(true)
-  expect(isOpen({ closesAt: "2027-01-19" }, now)).toBe(false)
-  expect(isOpen({}, now)).toBe(true)
+test("a closed job keeps its page for 30 days, without the form", async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const response = await page.goto("/careers/qa-engineer")
+  expect(response?.status()).toBe(200)
+  const hero = page.locator("main > section").first()
+  await expect(hero).toContainText("Closed")
+  await expect(hero).not.toContainText("Hiring fast")
+  await expect(
+    page.getByRole("link", { name: /Apply for this job/ }),
+  ).toHaveCount(0)
+  await expect(page.getByRole("link", { name: /^Apply now/ })).toHaveCount(0)
+  await expect(page.getByRole("form", { name: /^Apply for / })).toHaveCount(0)
+  await expect(
+    page.getByRole("heading", { name: "Applications for this job are closed" }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole("complementary", { name: "Job overview" }),
+  ).toContainText("Applications for this job are closed.")
+  // Only open jobs are offered instead.
+  const others = page.getByRole("region", { name: "Other open positions" })
+  await expect(others.getByRole("link").first()).toBeVisible()
+  await expect(others).not.toContainText("QA Engineer")
+
+  // Applying anyway: the backend refuses, and its reason reaches the form.
+  const late = await request.post("/api/careers/applications", {
+    multipart: {
+      job: "qa-engineer",
+      fullName: "Jane Cooper",
+      email: "jane@example.com",
+      consent: "on",
+      cv: {
+        name: "cv.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.from("%PDF"),
+      },
+    },
+  })
+  expect(late.status()).toBe(404)
+  expect(await late.json()).toMatchObject({
+    error: {
+      code: "JOB_CLOSED",
+      message: expect.stringMatching(
+        /^The application time for this job is over\. It closed on [A-Z][a-z]+ \d{1,2}, \d{4}\.$/,
+      ),
+    },
+  })
 })
 
 test("a job page describes the role and opens unknown jobs as 404", async ({
@@ -424,7 +488,11 @@ test("the application route refuses other sites and bad requests", async ({
 test("careers pages fit mobile, tablet and desktop widths", async ({
   page,
 }) => {
-  for (const path of ["/careers", "/careers/senior-ai-engineer"]) {
+  for (const path of [
+    "/careers",
+    "/careers/senior-ai-engineer",
+    "/careers/qa-engineer",
+  ]) {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(path)
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()

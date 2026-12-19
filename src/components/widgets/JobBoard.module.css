@@ -438,6 +438,19 @@
   background: var(--palette-brand-orange-opacity-12);
   color: var(--palette-brand-orange);
 }
+/* A job whose closing day has passed: listed after the open ones. */
+.closed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-10);
+  border-radius: var(--radius-999);
+  background: var(--line);
+  color: var(--fg);
+  font-size: var(--text-size-12);
+  letter-spacing: 0;
+  text-transform: none;
+}
 .list .job h3 {
   font-size: clamp(var(--text-size-18), 1.6vw, var(--text-size-22));
   letter-spacing: -0.015em;
