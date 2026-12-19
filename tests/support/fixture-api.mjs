@@ -270,8 +270,16 @@ function insightsList(url) {
 
 // ───────── Careers ─────────
 // The saved jobs were written on JOBS_SAVED_ON. Their dates move with today,
-// so they stay open (and "N days left" stays true) whenever the suite runs.
+// so the open ones stay open (and "N days left" stays true), and the closed
+// one stays closed within its 30 days, whenever the suite runs.
 const JOBS_SAVED_ON = Date.UTC(2026, 11, 19)
+const DAY = 86_400_000
+/** A job past its closing day still shows, as "closed", this long. */
+const CLOSED_SHOWN_DAYS = 30
+const todayUtc = () => {
+  const now = new Date()
+  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+}
 
 function shiftDate(iso) {
   if (!iso) return iso
@@ -284,13 +292,34 @@ function shiftDate(iso) {
     .slice(0, 10)
 }
 
-/** Every open job, full detail. */
+/**
+ * Every job the site can see, full detail, with `status` and `daysLeft` as
+ * the backend works them out: open until the end of the closing day (UTC),
+ * then closed for 30 days, then gone.
+ */
 function careerJobs() {
-  return fixture("careers.jobs").map((job) => ({
-    ...job,
-    postedAt: shiftDate(job.postedAt),
-    closesAt: shiftDate(job.closesAt),
-  }))
+  const today = todayUtc()
+  return fixture("careers.jobs")
+    .map((job) => {
+      const closesAt = shiftDate(job.closesAt)
+      const days = closesAt
+        ? Math.round((Date.parse(`${closesAt}T00:00:00Z`) - today) / DAY)
+        : null
+      return {
+        ...job,
+        postedAt: shiftDate(job.postedAt),
+        closesAt,
+        status: days !== null && days < 0 ? "closed" : "open",
+        daysLeft: days === null ? null : Math.max(0, days),
+      }
+    })
+    .filter(
+      (job) =>
+        job.status === "open" ||
+        (job.daysLeft === 0 &&
+          todayUtc() - Date.parse(`${job.closesAt}T00:00:00Z`) <=
+            CLOSED_SHOWN_DAYS * DAY),
+    )
 }
 
 const detailOnly = [
@@ -331,9 +360,16 @@ function careerJobList(url) {
         (!params.get("employment") ||
           job.employment === params.get("employment")) &&
         job.slug !== params.get("exclude") &&
-        (!q || [job.title, ...job.skills].join(" ").toLowerCase().includes(q)),
+        (!q ||
+          [job.title, ...job.skills].join(" ").toLowerCase().includes(q)) &&
+        (job.status === "open" || params.get("closed") === "true"),
     )
-    .sort(careerSorts[sort])
+    // Closed jobs always after the open ones.
+    .sort(
+      (a, b) =>
+        Number(a.status === "closed") - Number(b.status === "closed") ||
+        careerSorts[sort](a, b),
+    )
   const cursor = params.get("cursor")
   const start = cursor ? Number(Buffer.from(cursor, "base64url").toString()) : 0
   if (!Number.isInteger(start) || start < 0 || start > jobs.length)
@@ -520,15 +556,20 @@ async function createApplication(request, response, buffer) {
       "Upload your CV as a PDF, DOC or DOCX file.",
     )
   const job = fields.job || "open-application"
-  if (
-    job !== "open-application" &&
-    !careerJobs().some(({ slug }) => slug === job)
-  )
+  const listed = careerJobs().find(({ slug }) => slug === job)
+  if (job !== "open-application" && !listed)
     return fail(
       response,
       404,
       "JOB_CLOSED",
       "This job is no longer accepting applications.",
+    )
+  if (listed?.status === "closed")
+    return fail(
+      response,
+      404,
+      "JOB_CLOSED",
+      `The application time for this job is over. It closed on ${new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${listed.closesAt}T00:00:00Z`))}.`,
     )
   // One application per email and job (the backend: within 30 days).
   const email = fields.email.toLowerCase()

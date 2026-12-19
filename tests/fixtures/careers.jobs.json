@@ -393,6 +393,55 @@
         "title": "AI Engineering Intern",
         "description": "Learn to build AI products for real clients, paired with a senior engineer, in a three-month paid internship."
       }
+    },
+    {
+      "slug": "qa-engineer",
+      "title": "QA Engineer (Automation)",
+      "department": "engineering",
+      "location": "Anywhere (UTC−6 to UTC+6)",
+      "workplace": "Remote",
+      "employment": "Full-time",
+      "level": "Mid-level",
+      "experience": "3+ years",
+      "salary": "$55k – $75k / year",
+      "baseSalary": {
+        "currency": "USD",
+        "min": 55000,
+        "max": 75000,
+        "unit": "YEAR"
+      },
+      "jobLocation": null,
+      "remoteCountries": [],
+      "timeZone": null,
+      "postedAt": "2026-11-20",
+      "closesAt": "2026-12-10",
+      "urgent": false,
+      "summary": "Build the automated tests that keep our clients’ web apps and AI agents working release after release.",
+      "skills": [
+        "Playwright",
+        "Cypress",
+        "TypeScript",
+        "CI/CD"
+      ],
+      "about": [
+        "You will own end-to-end and API test suites across client projects, and make releases boring in the best way."
+      ],
+      "responsibilities": [
+        "Write and maintain end-to-end and API tests.",
+        "Run tests in CI and keep them fast and reliable.",
+        "Report bugs with clear steps to reproduce."
+      ],
+      "requirements": [
+        "3+ years in QA automation.",
+        "Strong Playwright or Cypress experience."
+      ],
+      "niceToHave": [
+        "Testing LLM features and conversational agents."
+      ],
+      "seo": {
+        "title": "QA Engineer (Automation)",
+        "description": "Build the automated tests that keep our clients’ web apps and AI agents working release after release."
+      }
     }
   ]
 }

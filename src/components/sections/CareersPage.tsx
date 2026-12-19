@@ -7,13 +7,13 @@ import {
   careerBenefits,
   careerFaqs,
   careerReasons,
-  daysLeft,
   departmentOf,
   formatJobDate,
   hiringSteps,
 } from "@/content/careers"
 import {
   employmentTypes,
+  isOpenJob,
   workplaces,
   type Department,
   type JobSummary,
@@ -66,15 +66,17 @@ export function CareersPage({
   departments,
   summary,
 }: {
-  /** Open positions, newest first. */
+  /** The board: open positions, newest first, then those closed lately. */
   jobs: readonly JobSummary[]
   /** GET /careers/departments, in order; only those with a job show. */
   departments: readonly Department[]
   /** GET /reviews/summary; null leaves the rating out. */
   summary: ReviewSummary | null
 }) {
-  // Teams with an open job, in the dashboard's order; a job whose team the
-  // API does not list still gets a chip, named after its id.
+  // Only open positions count, in the numbers and the popular searches.
+  const open = jobs.filter(isOpenJob)
+  // Teams with a job on the board, in the dashboard's order; a job whose
+  // team the API does not list still gets a chip, named after its id.
   const teams = [
     ...departments.filter(({ id }) =>
       jobs.some((job) => job.department === id),
@@ -83,10 +85,13 @@ export function CareersPage({
       .filter((id) => !departments.some((team) => team.id === id))
       .map((id) => departmentOf({ department: id }, departments)),
   ]
-  const remote = jobs.filter(({ workplace }) => workplace === "Remote").length
+  const hiring = teams.filter(({ id }) =>
+    open.some((job) => job.department === id),
+  )
+  const remote = open.filter(({ workplace }) => workplace === "Remote").length
   // The skills asked for most, as one-click searches.
   const skillCounts = new Map<string, number>()
-  for (const job of jobs)
+  for (const job of open)
     for (const skill of job.skills)
       skillCounts.set(skill, (skillCounts.get(skill) ?? 0) + 1)
   const popular = [...skillCounts]
@@ -96,11 +101,11 @@ export function CareersPage({
   const stats = [
     {
       icon: "LuBriefcaseBusiness",
-      value: jobs.length,
+      value: open.length,
       label: "open positions",
       tone: "p",
     },
-    { icon: "LuUsers", value: teams.length, label: "teams hiring", tone: "t" },
+    { icon: "LuUsers", value: hiring.length, label: "teams hiring", tone: "t" },
     ...(remote > 0
       ? [{ icon: "LuHouse", value: remote, label: "remote roles", tone: "s" }]
       : []),
@@ -144,8 +149,8 @@ export function CareersPage({
           <div className={styles.heroCopy}>
             <span className={styles.heroKick}>
               <span className={styles.beacon} aria-hidden="true" />
-              {jobs.length > 0
-                ? `We’re hiring: ${jobs.length} open position${jobs.length === 1 ? "" : "s"}`
+              {open.length > 0
+                ? `We’re hiring: ${open.length} open position${open.length === 1 ? "" : "s"}`
                 : "Open applications welcome"}
             </span>
             <h1 id="careers-title">
@@ -203,8 +208,8 @@ export function CareersPage({
                 <a className={styles.statLink} href="#open-positions">
                   <small>Ready when you are</small>
                   <span>
-                    {jobs.length > 0
-                      ? `See all ${jobs.length} role${jobs.length === 1 ? "" : "s"}`
+                    {open.length > 0
+                      ? `See all ${open.length} role${open.length === 1 ? "" : "s"}`
                       : "Send an open application"}
                     <ServiceIcon name="LuArrowRight" size={20} />
                   </span>
@@ -246,13 +251,15 @@ export function CareersPage({
               skills: job.skills,
               postedAt: job.postedAt,
               closesAt: job.closesAt,
+              status: job.status,
               posted: formatJobDate(job.postedAt),
-              closes: job.closesAt
-                ? {
-                    days: daysLeft(job.closesAt),
-                    date: formatJobDate(job.closesAt),
-                  }
-                : undefined,
+              closes:
+                job.closesAt && job.daysLeft !== null
+                  ? {
+                      days: job.daysLeft,
+                      date: formatJobDate(job.closesAt),
+                    }
+                  : undefined,
             }))}
             departments={teams}
             workplaces={workplaces}

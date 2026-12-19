@@ -189,26 +189,6 @@ export function formatJobDate(iso: string) {
   return dateFormat.format(new Date(`${iso}T00:00:00Z`))
 }
 
-const DAY = 86_400_000
-
-/**
- * Whole days from today to a job's closing date, both in UTC: 0 on the last
- * day, negative once it has closed.
- */
-export function daysLeft(closesAt: string, now = new Date()) {
-  const today = Date.UTC(
-    now.getUTCFullYear(),
-    now.getUTCMonth(),
-    now.getUTCDate(),
-  )
-  return Math.round((Date.parse(`${closesAt}T00:00:00Z`) - today) / DAY)
-}
-
-/** A job is open until the end of its closing day; one without one stays open. */
-export function isOpen(job: { closesAt?: string | null }, now = new Date()) {
-  return !job.closesAt || daysLeft(job.closesAt, now) >= 0
-}
-
 /** A job's team, or one named after its id when the API does not list it. */
 export function departmentOf(
   job: { department: string },

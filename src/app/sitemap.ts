@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next"
 import { paths } from "@/config/routes"
 import { site } from "@/config/site"
-import { getJobs } from "@/services/careerService"
+import { getOpenJobs } from "@/services/careerService"
 import {
   getCaseStudies,
   getInsights,
@@ -24,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getInsights(),
       getSolutionPageIndex(),
       getServiceCatalog(),
-      getJobs(),
+      getOpenJobs(),
     ])
   // Each published service page, under the category that lists it.
   const updated = new Map(

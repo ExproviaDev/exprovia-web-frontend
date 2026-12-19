@@ -2,11 +2,11 @@ import "server-only"
 
 import { cache } from "react"
 import { z } from "zod"
-import { isOpen } from "@/content/careers"
 import { unwrapApiData } from "@/schemas/apiEnvelope"
 import {
   departmentListSchema,
   departmentSchema,
+  isOpenJob,
   jobPageSchema,
   jobSchema,
   jobSummarySchema,
@@ -26,7 +26,8 @@ import type { Visitor } from "./leadService"
  * - "career-job:<slug>": one job page
  *
  * Without a site key, or while the API is down, the board is empty and job
- * pages are 404s: the page itself never breaks.
+ * pages are 404s: the page itself never breaks. Only open jobs count:
+ * the numbers, the sitemap, static params and JobPosting data.
  */
 
 const REVALIDATE = 3600
@@ -52,8 +53,8 @@ function parseEach<T>(
 }
 
 /**
- * Open positions, the newest first. GET /careers/jobs, every page. A job
- * leaves the board once its closing date has passed, even between refreshes.
+ * The board's jobs: the open ones, newest first, then those closed in the
+ * last 30 days. GET /careers/jobs?closed=true, every page.
  */
 export const getJobs = cache(async (): Promise<readonly JobSummary[]> => {
   if (!isApiConfigured()) return []
@@ -64,6 +65,7 @@ export const getJobs = cache(async (): Promise<readonly JobSummary[]> => {
       const search = new URLSearchParams({
         limit: String(PAGE_LIMIT),
         sort: "newest",
+        closed: "true",
       })
       if (cursor) search.set("cursor", cursor)
       const endpoint = `/careers/jobs?${search}` as const
@@ -80,20 +82,27 @@ export const getJobs = cache(async (): Promise<readonly JobSummary[]> => {
       cursor = data.nextCursor
       if (!cursor) break
     }
-    const now = new Date()
-    return jobs
-      .filter((job) => isOpen(job, now))
-      .sort((a, b) => b.postedAt.localeCompare(a.postedAt))
+    return jobs.sort(
+      (a, b) =>
+        Number(isOpenJob(b)) - Number(isOpenJob(a)) ||
+        b.postedAt.localeCompare(a.postedAt),
+    )
   } catch (error) {
     console.error("[careers] Could not load the jobs; none shown.", error)
     return []
   }
 })
 
+/** Only the jobs people can still apply for, newest first. */
+export async function getOpenJobs(): Promise<readonly JobSummary[]> {
+  return (await getJobs()).filter(isOpenJob)
+}
+
 /**
- * One open job with its full description, or undefined when it is closed,
- * unknown or not this site's (404 JOB_NOT_FOUND, or 400 for a malformed
- * slug). GET /careers/jobs/{slug}.
+ * One job with its full description, open or closed in the last 30 days
+ * (`status`), or undefined when it is unknown, closed by HR, closed longer
+ * ago or not this site's (404 JOB_NOT_FOUND, or 400 for a malformed slug).
+ * GET /careers/jobs/{slug}.
  */
 export const getJob = cache(async (slug: string): Promise<Job | undefined> => {
   if (!/^[a-z0-9-]{1,160}$/.test(slug) || !isApiConfigured()) return undefined
@@ -111,7 +120,7 @@ export const getJob = cache(async (slug: string): Promise<Job | undefined> => {
       throw new Error(`Invalid job from ${endpoint}`, {
         cause: z.prettifyError(parsed.error),
       })
-    return isOpen(parsed.data) ? parsed.data : undefined
+    return parsed.data
   } catch (error) {
     if (
       error instanceof ApiError &&

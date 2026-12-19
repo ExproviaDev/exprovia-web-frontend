@@ -59,6 +59,7 @@ export function JobPage({
   departments: readonly Department[]
 }) {
   const team = departmentOf(job, departments)
+  const closed = job.status === "closed"
   const overview = [
     { icon: "LuUsers", label: "Team", value: team.label },
     { icon: "LuMapPin", label: "Location", value: job.location },
@@ -90,7 +91,7 @@ export function JobPage({
       ? [
           {
             icon: "LuCalendarClock",
-            label: "Apply by",
+            label: closed ? "Closed on" : "Apply by",
             value: formatJobDate(job.closesAt),
           },
         ]
@@ -123,10 +124,29 @@ export function JobPage({
             <p className={styles.team}>
               <span className={styles.dot} aria-hidden="true" />
               {team.label}
-              {job.urgent && (
-                <span className={styles.urgent}>
-                  <ServiceIcon name="LuFlame" size={13} /> Hiring fast
+              {closed ? (
+                <span className={styles.closed}>
+                  <ServiceIcon name="LuLock" size={13} /> Closed
                 </span>
+              ) : (
+                <>
+                  {job.urgent && (
+                    <span className={styles.urgent}>
+                      <ServiceIcon name="LuFlame" size={13} /> Hiring fast
+                    </span>
+                  )}
+                  {job.daysLeft !== null && (
+                    <span
+                      className={styles.deadline}
+                      data-soon={job.daysLeft <= 7 || undefined}
+                    >
+                      <ServiceIcon name="LuHourglass" size={13} />
+                      {job.daysLeft === 0
+                        ? "Last day to apply"
+                        : `${job.daysLeft} day${job.daysLeft === 1 ? "" : "s"} left`}
+                    </span>
+                  )}
+                </>
               )}
             </p>
             <h1 id="job-title">{job.title}</h1>
@@ -156,11 +176,13 @@ export function JobPage({
               )}
             </ul>
             <div className={shared.actions}>
-              <a className="btn pri lg" href="#apply">
-                Apply for this job <Arrow />
-              </a>
+              {!closed && (
+                <a className="btn pri lg" href="#apply">
+                  Apply for this job <Arrow />
+                </a>
+              )}
               <Link
-                className="btn ghost lg"
+                className={closed ? "btn pri lg" : "btn ghost lg"}
                 href={`${paths.careers}#open-positions`}
               >
                 <Arrow back /> All open positions
@@ -242,9 +264,16 @@ export function JobPage({
                   </div>
                 ))}
               </dl>
-              <a className="btn pri lg" href="#apply">
-                Apply now <Arrow />
-              </a>
+              {closed ? (
+                <p className={styles.closedNote} role="note">
+                  <ServiceIcon name="LuLock" size={16} />
+                  Applications for this job are closed.
+                </p>
+              ) : (
+                <a className="btn pri lg" href="#apply">
+                  Apply now <Arrow />
+                </a>
+              )}
               <p className={styles.ask}>
                 Questions about this role?{" "}
                 <a
@@ -272,50 +301,86 @@ export function JobPage({
         </div>
       </section>
 
-      {/* ───────── apply ───────── */}
-      <section
-        className={cn("sec", styles.apply)}
-        id="apply"
-        aria-labelledby="apply-title"
-      >
-        <div className="blob b-s" aria-hidden="true" />
-        <div className={cn("wrap", styles.applyGrid)}>
-          <div className={styles.applyCopy}>
-            <span className="kick">Apply</span>
-            <h2 id="apply-title">Apply for {job.title}</h2>
-            <p>
-              It takes about five minutes. Fill in your details, attach your CV
-              and tell us a little about the work you want to do.
-            </p>
-            <ol className={styles.include}>
-              {applicationChecklist.map(({ title, text, icon }) => (
-                <li key={title} className="card glass">
-                  <span className={styles.offerIcon}>
-                    <ServiceIcon name={icon} size={18} />
-                  </span>
-                  <span>
-                    <b>{title}</b>
-                    <small>{text}</small>
-                  </span>
-                </li>
-              ))}
-            </ol>
-            <p className={styles.ask}>
-              Prefer email? Send your CV to{" "}
-              <a
-                href={`mailto:${site.email}?subject=${encodeURIComponent(`Application: ${job.title}`)}`}
+      {/* ───────── apply (or why not) ───────── */}
+      {closed ? (
+        <section
+          className={cn("sec", styles.apply)}
+          id="apply"
+          aria-labelledby="apply-title"
+        >
+          <div className="wrap">
+            <div className={cn("card glass", styles.closedPanel)}>
+              <span className={styles.closedIcon} aria-hidden="true">
+                <ServiceIcon name="LuLock" size={24} />
+              </span>
+              <h2 id="apply-title">Applications for this job are closed</h2>
+              <p>
+                {job.closesAt
+                  ? `This role stopped taking applications on ${formatJobDate(job.closesAt)}.`
+                  : "This role no longer takes applications."}{" "}
+                See the positions that are open now, or send an open application
+                to{" "}
+                <a
+                  href={`mailto:${site.email}?subject=${encodeURIComponent("Open application")}`}
+                >
+                  {site.email}
+                </a>
+                .
+              </p>
+              <Link
+                className="btn pri lg"
+                href={`${paths.careers}#open-positions`}
               >
-                {site.email}
-              </a>
-              .
-            </p>
+                See open positions <Arrow />
+              </Link>
+            </div>
           </div>
-          <ApplicationForm
-            job={{ slug: job.slug, title: job.title }}
-            email={site.email}
-          />
-        </div>
-      </section>
+        </section>
+      ) : (
+        <section
+          className={cn("sec", styles.apply)}
+          id="apply"
+          aria-labelledby="apply-title"
+        >
+          <div className="blob b-s" aria-hidden="true" />
+          <div className={cn("wrap", styles.applyGrid)}>
+            <div className={styles.applyCopy}>
+              <span className="kick">Apply</span>
+              <h2 id="apply-title">Apply for {job.title}</h2>
+              <p>
+                It takes about five minutes. Fill in your details, attach your
+                CV and tell us a little about the work you want to do.
+              </p>
+              <ol className={styles.include}>
+                {applicationChecklist.map(({ title, text, icon }) => (
+                  <li key={title} className="card glass">
+                    <span className={styles.offerIcon}>
+                      <ServiceIcon name={icon} size={18} />
+                    </span>
+                    <span>
+                      <b>{title}</b>
+                      <small>{text}</small>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <p className={styles.ask}>
+                Prefer email? Send your CV to{" "}
+                <a
+                  href={`mailto:${site.email}?subject=${encodeURIComponent(`Application: ${job.title}`)}`}
+                >
+                  {site.email}
+                </a>
+                .
+              </p>
+            </div>
+            <ApplicationForm
+              job={{ slug: job.slug, title: job.title }}
+              email={site.email}
+            />
+          </div>
+        </section>
+      )}
 
       {/* ───────── other positions ───────── */}
       {others.length > 0 && (
