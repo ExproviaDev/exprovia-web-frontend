@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { daysLeft, isOpen } from "../src/content/careers"
+import { jobSchema } from "../src/schemas/career.schema"
+import { jobPostingJsonLd } from "../src/utils/jobPosting"
 import { fixtureApiOrigin } from "./support/fixture-env.mjs"
 
 type Received = {
@@ -133,6 +137,34 @@ test("job board searches and filters the open positions", async ({ page }) => {
   await expect(place).toHaveAccessibleName("Workplace: Any workplace")
   await expect(rows).toHaveCount(total)
 
+  // A team without an open job gets no chip.
+  await expect(board.getByRole("button", { name: /^Sales/ })).toHaveCount(0)
+
+  // The order: newest first, or A–Z, or the one closing soonest first.
+  const titles = () => rows.getByRole("heading").allTextContents()
+  const sortBy = board.getByRole("combobox", { name: /^Sort by:/ })
+  await expect(sortBy).toHaveAccessibleName("Sort by: Newest")
+  await sortBy.click()
+  await page.getByRole("option", { name: "A–Z" }).click()
+  await expect(page).toHaveURL(/\?sort=title#open-positions$/)
+  const sorted = await titles()
+  expect(sorted).toEqual(
+    [...sorted].sort((a, b) =>
+      a.localeCompare(b, "en", { sensitivity: "base" }),
+    ),
+  )
+  await sortBy.click()
+  await page.getByRole("option", { name: "Closing soon" }).click()
+  const left = (
+    await rows
+      .locator("text=/\d+ days? left|Last day to apply/")
+      .allTextContents()
+  ).map((text) => (text.startsWith("Last") ? 0 : parseInt(text)))
+  expect(left).toEqual([...left].sort((a, b) => a - b))
+  await sortBy.click()
+  await page.getByRole("option", { name: "Newest" }).click()
+  await expect(rows).toHaveCount(total)
+
   // The open application is still an email away.
   await expect(
     board.getByRole("link", { name: /Send an open application/ }),
@@ -151,15 +183,8 @@ test("job board searches and filters the open positions", async ({ page }) => {
   ).toBeVisible()
   await expect(page.locator("#careers-faq details")).toHaveCount(4)
 
-  // Sample jobs stay out of search results, and the overview carries no
-  // JobPosting structured data.
-  // Streaming can briefly leave two robots tags; every one must say noindex.
-  await expect(
-    page.locator('meta[name="robots"][content*="noindex"]').first(),
-  ).toBeAttached()
-  await expect(
-    page.locator('meta[name="robots"]:not([content*="noindex"])'),
-  ).toHaveCount(0)
+  // Each job carries JobPosting structured data on its own page; the
+  // overview carries none.
   const data = await page
     .locator("script[type='application/ld+json']")
     .allTextContents()
@@ -217,16 +242,71 @@ test("a job page describes the role and opens unknown jobs as 404", async ({
   await expect(
     page.getByRole("form", { name: `Apply for ${title}` }),
   ).toBeAttached()
-  // Streaming can briefly leave two robots tags; every one must say noindex.
-  await expect(
-    page.locator('meta[name="robots"][content*="noindex"]').first(),
-  ).toBeAttached()
-  await expect(
-    page.locator('meta[name="robots"]:not([content*="noindex"])'),
-  ).toHaveCount(0)
 
   const response = await page.goto("/careers/not-a-real-job")
   expect(response?.status()).toBe(404)
+})
+
+test("each job's JobPosting comes from its API fields", () => {
+  const saved = (
+    JSON.parse(
+      readFileSync(join(__dirname, "fixtures/careers.jobs.json"), "utf8"),
+    ) as { data: unknown[] }
+  ).data.map((job) => jobSchema.parse(job))
+  const posting = (slug: string) =>
+    jobPostingJsonLd(saved.find((job) => job.slug === slug)!)
+
+  expect(posting("full-stack-engineer")).toMatchObject({
+    title: "Full-Stack Engineer (Next.js & Node.js)",
+    employmentType: "FULL_TIME",
+    validThrough: "2027-01-24",
+    baseSalary: {
+      currency: "USD",
+      value: { minValue: 75000, maxValue: 105000, unitText: "YEAR" },
+    },
+    jobLocation: {
+      address: {
+        addressLocality: "Austin",
+        addressRegion: "TX",
+        addressCountry: "US",
+      },
+    },
+  })
+
+  // A remote job names the countries it is open to, and no place.
+  const remote = posting("product-designer")
+  expect(remote).toMatchObject({ jobLocationType: "TELECOMMUTE" })
+  expect(remote).not.toHaveProperty("jobLocation")
+  expect(remote.applicantLocationRequirements).toEqual(
+    ["US", "CA", "GB", "DE"].map((name) => ({ "@type": "Country", name })),
+  )
+
+  // No salary and no closing date: neither is claimed.
+  const open = jobSchema.parse({
+    ...saved.find((job) => job.slug === "mobile-engineer"),
+    closesAt: null,
+  })
+  expect(jobPostingJsonLd(open)).not.toHaveProperty("baseSalary")
+  expect(jobPostingJsonLd(open)).not.toHaveProperty("validThrough")
+})
+
+test("a job page fits its long location and hides a missing salary", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/careers/product-designer")
+  await expect(page.locator("main")).toContainText(
+    "United States, Canada and 2 more (US Eastern Time, UTC-5/-4)",
+  )
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  )
+
+  await page.goto("/careers/mobile-engineer")
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+  await expect(
+    page.getByRole("complementary", { name: "Job overview" }),
+  ).not.toContainText("Salary")
 })
 
 test("the application form checks the fields and sends the CV", async ({
@@ -253,8 +333,10 @@ test("the application form checks the fields and sends the CV", async ({
   await expect(form).toContainText("Use a PDF or Word file.")
 
   const before = (await received()).length
+  // A new address each run: the backend takes one application per email.
+  const email = `jane+${Date.now()}@example.com`
   await form.getByLabel("Full name").fill("Jane Cooper")
-  await form.getByLabel("Email").fill("jane@example.com")
+  await form.getByLabel("Email").fill(email)
   await form
     .getByLabel("LinkedIn (optional)")
     .fill("https://linkedin.com/in/jane")
@@ -270,23 +352,39 @@ test("the application form checks the fields and sends the CV", async ({
   await expect(
     page.getByText("Thank you, your application is in."),
   ).toBeVisible()
+  await expect(page.getByText(/Your reference: EXP-2026-\d{5}/)).toBeVisible()
 
   const all = await received()
   expect(all).toHaveLength(before + 1)
   const sent = all.at(-1)!
   expect(sent.fields).toMatchObject({
     job: "full-stack-engineer",
-    jobTitle: "Full-Stack Engineer (Next.js & Node.js)",
     fullName: "Jane Cooper",
-    email: "jane@example.com",
+    email,
+    consent: "true",
     linkedinUrl: "https://linkedin.com/in/jane",
     coverLetter: "I love Next.js.",
   })
   expect(sent.fields).not.toHaveProperty("website")
+  expect(sent.fields).not.toHaveProperty("jobTitle")
   expect(sent.cv).toMatchObject({
     name: "jane-cooper-cv.pdf",
     type: "application/pdf",
   })
+
+  // A second application for the same job says why it was refused.
+  await page.getByRole("button", { name: "Send another application" }).click()
+  await form.getByLabel("Full name").fill("Jane Cooper")
+  await form.getByLabel("Email").fill(email)
+  await cv.setInputFiles({
+    name: "jane-cooper-cv.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4 test cv"),
+  })
+  await form.getByRole("checkbox").check()
+  await form.getByRole("button", { name: "Submit application" }).click()
+  await expect(form).toContainText("You have already applied for this job.")
+  expect(await received()).toHaveLength(before + 1)
 })
 
 test("the application route refuses other sites and bad requests", async ({
@@ -317,6 +415,10 @@ test("the application route refuses other sites and bad requests", async ({
     },
   })
   expect(closed.status()).toBe(404)
+  expect(await closed.json()).toMatchObject({
+    success: false,
+    error: { code: "JOB_CLOSED" },
+  })
 })
 
 test("careers pages fit mobile, tablet and desktop widths", async ({

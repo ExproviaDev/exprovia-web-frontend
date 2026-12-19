@@ -3,9 +3,8 @@ import { CareersPage } from "@/components/sections/CareersPage"
 import { JsonLd } from "@/components/ui/JsonLd"
 import { pages } from "@/config/routes"
 import { site } from "@/config/site"
-import { careersAreDemo } from "@/content/careers"
 import { clientCountries } from "@/content/company"
-import { getJobs } from "@/services/careerService"
+import { getDepartments, getJobs } from "@/services/careerService"
 import { getReviewSummary } from "@/services/contentService"
 import { breadcrumbJsonLd, organization } from "@/utils/jsonLd"
 
@@ -17,8 +16,6 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: canonical ? { canonical } : undefined,
-  // Sample jobs stay out of search results (see src/content/careers.ts).
-  robots: careersAreDemo ? { index: false, follow: true } : undefined,
   openGraph: {
     type: "website",
     title: `Careers at ${site.name}`,
@@ -34,13 +31,18 @@ export const metadata: Metadata = {
 }
 
 // Rebuilt at most hourly, so the days left on each job stay current and a job
-// leaves the board once its closing date has passed.
+// leaves the board once its closing date has passed. Publishing or closing a
+// job in the dashboard refreshes it sooner (the "career-jobs" tag).
 export const revalidate = 3600
 
 // Each job carries JobPosting structured data on its own page (Google's job
 // posting guidelines); this overview carries none.
 export default async function CareersRoute() {
-  const [jobs, summary] = await Promise.all([getJobs(), getReviewSummary()])
+  const [jobs, departments, summary] = await Promise.all([
+    getJobs(),
+    getDepartments(),
+    getReviewSummary(),
+  ])
 
   return (
     <>
@@ -55,7 +57,7 @@ export default async function CareersRoute() {
           ]}
         />
       )}
-      <CareersPage jobs={jobs} summary={summary} />
+      <CareersPage jobs={jobs} departments={departments} summary={summary} />
     </>
   )
 }

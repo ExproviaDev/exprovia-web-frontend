@@ -8,13 +8,16 @@ import {
   careerFaqs,
   careerReasons,
   daysLeft,
-  departments,
-  employmentTypes,
+  departmentOf,
   formatJobDate,
   hiringSteps,
-  workplaces,
-  type Job,
 } from "@/content/careers"
+import {
+  employmentTypes,
+  workplaces,
+  type Department,
+  type JobSummary,
+} from "@/schemas/career.schema"
 import { clientCountries, companyPrinciples } from "@/content/company"
 import type { ReviewSummary } from "@/types/api.types"
 import { cn } from "@/utils/cn"
@@ -60,16 +63,26 @@ const gallery: readonly {
 
 export function CareersPage({
   jobs,
+  departments,
   summary,
 }: {
   /** Open positions, newest first. */
-  jobs: readonly Job[]
+  jobs: readonly JobSummary[]
+  /** GET /careers/departments, in order; only those with a job show. */
+  departments: readonly Department[]
   /** GET /reviews/summary; null leaves the rating out. */
   summary: ReviewSummary | null
 }) {
-  const teams = departments.filter(({ id }) =>
-    jobs.some((job) => job.department === id),
-  )
+  // Teams with an open job, in the dashboard's order; a job whose team the
+  // API does not list still gets a chip, named after its id.
+  const teams = [
+    ...departments.filter(({ id }) =>
+      jobs.some((job) => job.department === id),
+    ),
+    ...[...new Set(jobs.map((job) => job.department))]
+      .filter((id) => !departments.some((team) => team.id === id))
+      .map((id) => departmentOf({ department: id }, departments)),
+  ]
   const remote = jobs.filter(({ workplace }) => workplace === "Remote").length
   // The skills asked for most, as one-click searches.
   const skillCounts = new Map<string, number>()
@@ -190,7 +203,9 @@ export function CareersPage({
                 <a className={styles.statLink} href="#open-positions">
                   <small>Ready when you are</small>
                   <span>
-                    See all {jobs.length} roles
+                    {jobs.length > 0
+                      ? `See all ${jobs.length} role${jobs.length === 1 ? "" : "s"}`
+                      : "Send an open application"}
                     <ServiceIcon name="LuArrowRight" size={20} />
                   </span>
                 </a>
@@ -229,6 +244,8 @@ export function CareersPage({
               salary: job.salary,
               urgent: job.urgent,
               skills: job.skills,
+              postedAt: job.postedAt,
+              closesAt: job.closesAt,
               posted: formatJobDate(job.postedAt),
               closes: job.closesAt
                 ? {

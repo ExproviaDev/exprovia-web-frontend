@@ -187,7 +187,7 @@
 }
 .toolbar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 230px 210px;
+  grid-template-columns: minmax(0, 1fr) 210px 190px 190px;
   gap: var(--space-10);
   padding: var(--space-10);
   border: 1px solid var(--line);
@@ -571,7 +571,7 @@
 }
 @media (max-width: 900px) {
   .toolbar {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .query {
     grid-column: 1 / -1;

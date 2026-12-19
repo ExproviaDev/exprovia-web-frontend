@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react"
 import {
+  LuArrowDownUp,
   LuArrowRight,
   LuBriefcaseBusiness,
   LuBuilding2,
@@ -24,7 +25,7 @@ import {
 } from "react-icons/lu"
 import { Dropdown, type DropdownOption } from "@/components/ui/Dropdown"
 import { paths } from "@/config/routes"
-import type { Department, Job } from "@/content/careers"
+import type { Department, JobSummary } from "@/schemas/career.schema"
 import { cn } from "@/utils/cn"
 import styles from "./JobBoard.module.css"
 
@@ -33,7 +34,7 @@ import styles from "./JobBoard.module.css"
  * `closes` the days left to apply (0 on the last day) and the closing date.
  */
 export type BoardJob = Pick<
-  Job,
+  JobSummary,
   | "slug"
   | "title"
   | "department"
@@ -44,11 +45,43 @@ export type BoardJob = Pick<
   | "salary"
   | "urgent"
   | "skills"
+  | "postedAt"
+  | "closesAt"
 > & { posted: string; closes?: { days: number; date: string } }
 
-type Filters = { q: string; team: string; place: string; type: string }
+/** The board's order; "" is the newest first. */
+const sorts = [
+  { value: "", label: "Newest" },
+  { value: "oldest", label: "Oldest" },
+  { value: "closing", label: "Closing soon" },
+  { value: "title", label: "A–Z" },
+] as const
 
-const empty: Filters = { q: "", team: "", place: "", type: "" }
+type Filters = {
+  q: string
+  team: string
+  place: string
+  type: string
+  sort: string
+}
+
+const empty: Filters = { q: "", team: "", place: "", type: "", sort: "" }
+
+/** Jobs in the chosen order; ties keep the newest first. */
+function sortJobs(jobs: readonly BoardJob[], sort: string): BoardJob[] {
+  const newest = (a: BoardJob, b: BoardJob) =>
+    b.postedAt.localeCompare(a.postedAt)
+  const order: Record<string, (a: BoardJob, b: BoardJob) => number> = {
+    oldest: (a, b) => -newest(a, b),
+    // Jobs without a closing date last.
+    closing: (a, b) =>
+      (a.closesAt ?? "9999").localeCompare(b.closesAt ?? "9999") ||
+      newest(a, b),
+    title: (a, b) =>
+      a.title.localeCompare(b.title, "en", { sensitivity: "base" }),
+  }
+  return [...jobs].sort(order[sort] ?? newest)
+}
 
 /** The hero search tells the board what to show through this event. */
 const SEARCH_EVENT = "careers:search"
@@ -62,6 +95,9 @@ function filtersFromUrl(): Filters {
     team: params.get("team") ?? "",
     place: params.get("place") ?? "",
     type: params.get("type") ?? "",
+    sort: sorts.some(({ value }) => value === params.get("sort"))
+      ? (params.get("sort") ?? "")
+      : "",
   }
 }
 
@@ -299,13 +335,31 @@ export function JobBoard({
     departments.find((team) => team.id === id)?.label ?? id
   const tone = (id: string) =>
     departments.find((team) => team.id === id)?.tone ?? "p"
-  const shown = jobs.filter((job) =>
-    matches(job, filters, label(job.department)),
+  const shown = sortJobs(
+    jobs.filter((job) => matches(job, filters, label(job.department))),
+    filters.sort,
   )
   const counts = new Map<string, number>()
   for (const job of jobs)
     counts.set(job.department, (counts.get(job.department) ?? 0) + 1)
-  const filtered = Object.values(filters).some(Boolean)
+  const filtered = Boolean(
+    filters.q || filters.team || filters.place || filters.type,
+  )
+
+  // No job open at all: nothing to search, so say so plainly.
+  if (jobs.length === 0)
+    return (
+      <div className={cn(styles.board, styles.empty)} role="status">
+        <span aria-hidden="true">
+          <LuBriefcaseBusiness size={26} />
+        </span>
+        <b>No open positions right now.</b>
+        <p>
+          New roles appear here first. Until then, send an open application and
+          we’ll keep it on file.
+        </p>
+      </div>
+    )
 
   return (
     <div className={styles.board}>
@@ -358,6 +412,13 @@ export function JobBoard({
             })),
           ]}
         />
+        <FilterPicker
+          label="Sort by"
+          icon={<LuArrowDownUp size={18} />}
+          value={filters.sort}
+          onChange={(sort) => update({ sort })}
+          options={sorts}
+        />
       </div>
 
       <div className={styles.bar}>
@@ -392,7 +453,10 @@ export function JobBoard({
             ? `${jobs.length} open position${jobs.length === 1 ? "" : "s"}`
             : `Showing ${shown.length} of ${jobs.length} positions`}
           {filtered && (
-            <button type="button" onClick={() => update(empty)}>
+            <button
+              type="button"
+              onClick={() => update({ ...empty, sort: filters.sort })}
+            >
               Clear filters
             </button>
           )}
@@ -491,7 +555,7 @@ export function JobBoard({
           <button
             className="btn ghost sm"
             type="button"
-            onClick={() => update(empty)}
+            onClick={() => update({ ...empty, sort: filters.sort })}
           >
             Show all positions
           </button>

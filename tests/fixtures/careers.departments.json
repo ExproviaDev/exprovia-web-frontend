@@ -1,0 +1,37 @@
+{
+  "success": true,
+  "data": {
+    "items": [
+      {
+        "id": "ai-engineering",
+        "label": "AI Engineering",
+        "tone": "p",
+        "order": 1
+      },
+      {
+        "id": "engineering",
+        "label": "Engineering",
+        "tone": "t",
+        "order": 2
+      },
+      {
+        "id": "design",
+        "label": "Design",
+        "tone": "s",
+        "order": 3
+      },
+      {
+        "id": "delivery",
+        "label": "Delivery",
+        "tone": "p",
+        "order": 4
+      },
+      {
+        "id": "sales",
+        "label": "Sales",
+        "tone": "s",
+        "order": 5
+      }
+    ]
+  }
+}

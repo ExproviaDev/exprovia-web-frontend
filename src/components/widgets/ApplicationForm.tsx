@@ -14,7 +14,7 @@ import styles from "./ApplicationForm.module.css"
 type Status =
   | { state: "idle" }
   | { state: "sending" }
-  | { state: "sent" }
+  | { state: "sent"; reference?: string }
   | { state: "failed"; message: string }
 
 type Errors = Partial<Record<JobApplicationField, string>>
@@ -136,26 +136,36 @@ export function ApplicationForm({
         headers: { accept: "application/json" },
         body: data,
       })
+      const body: unknown = await response.json().catch(() => undefined)
       if (response.ok) {
         element.reset()
         setFile(null)
-        setStatus({ state: "sent" })
+        const reference =
+          typeof body === "object" &&
+          body !== null &&
+          "reference" in body &&
+          typeof body.reference === "string"
+            ? body.reference
+            : undefined
+        setStatus({ state: "sent", reference })
         return
       }
-      const body: unknown = await response.json().catch(() => undefined)
       const error =
         typeof body === "object" && body !== null && "error" in body
           ? (body.error as {
               code?: string
               message?: string
-              fields?: Record<string, string[] | undefined>
+              fields?: Record<string, string | string[] | undefined>
             })
           : {}
       if (error.code === "VALIDATION_ERROR" && error.fields) {
         // The server found what the browser missed: show it on the fields.
         const server: Errors = {}
-        for (const field of fieldOrder)
-          if (error.fields[field]?.[0]) server[field] = error.fields[field][0]
+        for (const field of fieldOrder) {
+          const message = error.fields[field]
+          const first = Array.isArray(message) ? message[0] : message
+          if (first) server[field] = first
+        }
         setErrors(server)
         const firstServer = fieldOrder.find((field) => server[field])
         if (firstServer)
@@ -191,6 +201,11 @@ export function ApplicationForm({
         <p>
           We received your application for {job.title} and will reply by email.
         </p>
+        {status.reference && (
+          <p className={styles.reference}>
+            Your reference: <b>{status.reference}</b>
+          </p>
+        )}
         <button
           className="btn ghost"
           type="button"
@@ -236,7 +251,7 @@ export function ApplicationForm({
             autoComplete="email"
             placeholder="jane@example.com"
             required
-            maxLength={255}
+            maxLength={254}
             {...invalid("email")}
           />
         </label>
