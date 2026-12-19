@@ -1,15 +1,10 @@
+import type { CSSProperties } from "react"
 import Link from "next/link"
 import { ContentImage } from "@/components/ui/ContentImage"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
-import {
-  ServiceExplorer,
-  type ExplorerItem,
-} from "@/components/widgets/ServiceExplorer"
-import { pages } from "@/config/routes"
+import { anchors, pages } from "@/config/routes"
 import type { FeaturedService, Tone } from "@/types/api.types"
 import styles from "./ServicesGrid.module.css"
-
-const pad = (n: number) => String(n).padStart(2, "0")
 
 /** The brand colour for a category without a colour of its own. */
 const toneColor: Record<Tone, string> = {
@@ -17,16 +12,15 @@ const toneColor: Record<Tone, string> = {
   s: "var(--S)",
   t: "var(--T)",
 }
-/** The most points and expertise chips a service shows. */
-const MAX_POINTS = 4
-const MAX_CHIPS = 4
+/** The most points a service card lists. */
+const MAX_POINTS = 3
 
-function Arrow() {
+function Arrow({ size = 16 }: { size?: number }) {
   return (
     <svg
       viewBox="0 0 16 16"
-      width="16"
-      height="16"
+      width={size}
+      height={size}
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
@@ -48,84 +42,13 @@ function Check() {
 }
 
 /**
- * Homepage "Our services": the featured service categories from the API in
- * an explorer as wide as the page. Everything comes from the dashboard: the
- * picture (shown whole), colour, icon, text, the category's services as
- * points and its tags as expertise.
+ * Homepage "Our services": the featured service categories from the API as
+ * wide cards, two to a row. Everything comes from the dashboard: the picture
+ * (shown whole), colour, icon, text and the category's services as points.
+ * The whole card links to the category.
  */
 export function ServicesGrid({ services }: { services: FeaturedService[] }) {
   if (!services.length) return null
-  const total = pad(services.length)
-
-  const items: ExplorerItem[] = services.map((service, i) => {
-    const points = (
-      service.services.length ? service.services : service.features
-    ).slice(0, MAX_POINTS)
-    const chips = service.tags.slice(0, MAX_CHIPS)
-    return {
-      id: service.id,
-      title: service.title,
-      color: service.color ?? toneColor[service.tone],
-      art: (
-        <div className={styles.shot}>
-          {service.imageUrl ? (
-            <ContentImage
-              src={service.imageUrl}
-              className={styles.photo}
-              sizes="(max-width: 1024px) 92vw, 56vw"
-              maxWidth={1600}
-            />
-          ) : (
-            <span className={styles.icon}>
-              <ServiceIcon name={service.icon} size={64} />
-            </span>
-          )}
-        </div>
-      ),
-      overlay: (
-        <div className={styles.overlay}>
-          <span className={styles.badge}>
-            <span className={styles.badgeIcon}>
-              <ServiceIcon name={service.icon} size={18} />
-            </span>
-            {pad(i + 1)} <i>/ {total}</i>
-          </span>
-          {chips.length > 0 && (
-            <ul className={styles.chips}>
-              {chips.map((tag) => (
-                <li key={tag}>{tag}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-      ),
-      content: (
-        <>
-          <p className={styles.text}>{service.description}</p>
-          {points.length > 0 && (
-            <ul className={styles.points}>
-              {points.map((point) => (
-                <li key={point}>
-                  <Check />
-                  {point}
-                </li>
-              ))}
-            </ul>
-          )}
-          <Link
-            className={styles.go}
-            href={service.href}
-            aria-label={`Explore service: ${service.title}`}
-          >
-            Explore service
-            <span className={styles.goIcon}>
-              <Arrow />
-            </span>
-          </Link>
-        </>
-      ),
-    }
-  })
 
   return (
     <section
@@ -147,13 +70,84 @@ export function ServicesGrid({ services }: { services: FeaturedService[] }) {
           </p>
         </div>
 
-        <div data-reveal="rise">
-          <ServiceExplorer items={items} />
-        </div>
+        <ul className={`${styles.grid} m-slide`} data-reveal-group>
+          {services.map((service) => {
+            const points = (
+              service.services.length ? service.services : service.features
+            ).slice(0, MAX_POINTS)
+            return (
+              <li
+                key={service.id}
+                data-reveal="fade"
+                style={
+                  {
+                    "--a": service.color ?? toneColor[service.tone],
+                  } as CSSProperties
+                }
+              >
+                <article className={styles.card} data-spotlight>
+                  <div className={styles.media} aria-hidden="true">
+                    <div className={styles.shot}>
+                      {service.imageUrl ? (
+                        <ContentImage
+                          src={service.imageUrl}
+                          className={styles.photo}
+                          sizes="(max-width: 660px) 84vw, (max-width: 1100px) 44vw, 300px"
+                          maxWidth={900}
+                        />
+                      ) : (
+                        <span className={styles.art}>
+                          <ServiceIcon name={service.icon} size={64} />
+                        </span>
+                      )}
+                    </div>
+                  </div>
 
-        <div className={styles.cta}>
+                  <div className={styles.body}>
+                    <div className={styles.top}>
+                      <span className={styles.icon}>
+                        <ServiceIcon name={service.icon} size={22} />
+                      </span>
+                      <h3 className={styles.title}>
+                        <Link className={styles.link} href={service.href}>
+                          {service.title}
+                        </Link>
+                      </h3>
+                      <span className={styles.go} aria-hidden="true">
+                        <Arrow size={17} />
+                      </span>
+                    </div>
+                    <p className={styles.text}>{service.description}</p>
+                    {points.length > 0 && (
+                      <ul className={styles.points}>
+                        {points.map((point) => (
+                          <li key={point}>
+                            <Check />
+                            {point}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <span className={styles.more} aria-hidden="true">
+                      View details
+                      <Arrow size={14} />
+                    </span>
+                  </div>
+                </article>
+              </li>
+            )
+          })}
+        </ul>
+
+        <div className={styles.cta} data-reveal="rise">
           <Link className="btn pri lg" href={pages.services}>
             Explore all services
+            <Arrow />
+          </Link>
+          <span className={styles.rule} aria-hidden="true" />
+          <Link className={styles.talk} href={anchors.contact}>
+            Talk to our team
+            <Arrow size={14} />
           </Link>
         </div>
       </div>

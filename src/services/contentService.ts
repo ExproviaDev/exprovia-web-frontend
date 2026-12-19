@@ -469,13 +469,13 @@ export const getCaseStudiesPage = cache(
   },
 )
 
-/** Case studies the homepage shows: one row of three. */
-export const HOME_CASE_STUDIES = 3
+/** Case studies the homepage shows: two rows of three. */
+export const HOME_CASE_STUDIES = 6
 
 /**
  * The homepage's featured case studies: GET /case-studies?featured=true.
- * Those the dashboard marks featured come first, in its order; the row is
- * filled up to three with the next ones it lists. Empty (the section hides)
+ * Those the dashboard marks featured come first, in its order; the grid is
+ * filled up to six with the next ones it lists. Empty (the section hides)
  * if the call fails.
  */
 export const getFeaturedCaseStudies = cache(

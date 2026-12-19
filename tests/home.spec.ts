@@ -58,31 +58,14 @@ test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
   // rendered count rather than a fixed number.
   const serviceCards = await page.locator("#services article").count()
   expect(serviceCards).toBeGreaterThan(0)
-  // Each service has its dashboard picture (or its icon) on the stage.
-  await expect(page.locator("#services [data-stage] > div")).toHaveCount(
-    serviceCards,
-  )
-  // One service is open at a time, with its services from the API and a
-  // link to its category; opening another closes it.
-  const toggles = page.locator("#services article h3 button")
-  await expect(toggles.first()).toHaveAttribute("aria-expanded", "true")
+  // Each card links to its category, with its services from the API.
+  await expect(page.locator("#services article h3 a")).toHaveCount(serviceCards)
   await expect(page.locator("#services article ul").first()).not.toBeEmpty()
-  await expect(
-    page.getByRole("link", { name: /^Explore service: / }),
-  ).toHaveCount(1)
-  if (serviceCards > 1) {
-    await toggles.nth(1).click()
-    await expect(toggles.nth(1)).toHaveAttribute("aria-expanded", "true")
-    await expect(toggles.first()).toHaveAttribute("aria-expanded", "false")
-    await expect(
-      page.getByRole("link", { name: /^Explore service: / }),
-    ).toHaveCount(1)
-  }
 
   // Featured case studies link to their pages and to all of them.
   const cases = page.locator("#case-studies article")
   expect(await cases.count()).toBeGreaterThan(0)
-  expect(await cases.count()).toBeLessThanOrEqual(3)
+  expect(await cases.count()).toBeLessThanOrEqual(6)
   for (const href of await page
     .locator("#case-studies article a")
     .evaluateAll((links) => links.map((link) => link.getAttribute("href"))))
@@ -624,50 +607,56 @@ test("site chat answers suggested and typed questions and restores focus", async
   ).toBeVisible()
 })
 
-test("services open one at a time, as wide as the page", async ({ page }) => {
+test("services are wide cards, two to a row, as wide as the page", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/")
   const section = page.locator("#services")
-  const items = section.locator("article")
-  const count = await items.count()
-  expect(count).toBeGreaterThan(1)
-  const toggles = items.locator("h3 button")
-  const stage = section.locator("[data-stage]")
+  const cards = section.locator("article")
+  expect(await cards.count()).toBeGreaterThan(1)
 
-  // The explorer is as wide as the heading row above it.
-  const [head, explorer] = await Promise.all([
+  // The cards fill the width of the heading row, two to a row.
+  const [head, grid, first, second] = await Promise.all([
     section.locator(".sh").boundingBox(),
-    stage.locator("..").boundingBox(),
+    cards.first().locator("xpath=../..").boundingBox(),
+    cards.nth(0).boundingBox(),
+    cards.nth(1).boundingBox(),
   ])
-  expect(Math.abs(head!.x - explorer!.x)).toBeLessThanOrEqual(1)
-  expect(Math.abs(head!.width - explorer!.width)).toBeLessThanOrEqual(1)
+  expect(Math.abs(head!.x - grid!.x)).toBeLessThanOrEqual(1)
+  expect(Math.abs(head!.width - grid!.width)).toBeLessThanOrEqual(1)
+  expect(Math.abs(first!.y - second!.y)).toBeLessThanOrEqual(1)
+  expect(second!.x).toBeGreaterThan(first!.x + first!.width)
 
-  // Desktop: the open service's picture is large on the stage.
-  await expect(stage).toBeVisible()
-  await expect(stage.locator("[data-active]")).toHaveCount(1)
-  await toggles.nth(1).click()
-  await expect(toggles.nth(1)).toHaveAttribute("aria-expanded", "true")
-  await expect(toggles.first()).toHaveAttribute("aria-expanded", "false")
-  await expect(stage.locator(":scope > div").nth(1)).toHaveAttribute(
-    "data-active",
-  )
-  // Keyboard: Enter on a service opens it.
-  await toggles.nth(2).focus()
-  await page.keyboard.press("Enter")
-  await expect(toggles.nth(2)).toHaveAttribute("aria-expanded", "true")
-  await expect(
-    items.nth(2).getByRole("link", { name: /^Explore service: / }),
-  ).toBeVisible()
-  // A closed service's link is out of reach.
-  await expect(
-    items.first().getByRole("link", { name: /^Explore service: / }),
-  ).toHaveCount(0)
+  // Each card has its picture (or icon), its points and one link, to its
+  // category; clicking anywhere on the card follows it.
+  await expect(cards.first().locator("img, svg").first()).toBeVisible()
+  await expect(cards.first().locator("ul li").first()).toBeVisible()
+  await expect(cards.first().getByRole("link")).toHaveCount(1)
+  const href = await cards.first().getByRole("link").getAttribute("href")
+  expect(href).toMatch(/^\/services\//)
+  await cards.first().scrollIntoViewIfNeeded()
+  const box = (await cards.first().boundingBox())!
+  await page.mouse.click(box.x + 30, box.y + box.height / 2)
+  await expect(page).toHaveURL(new RegExp(`${href}$`))
+  await page.goBack()
 
-  // Phones: no stage; the open service shows its own picture.
+  await expect(
+    section.getByRole("link", { name: "Explore all services" }),
+  ).toHaveAttribute("href", "/services")
+  await expect(
+    section.getByRole("link", { name: "Talk to our team" }),
+  ).toHaveAttribute("href", "/#contact")
+
+  // Phones: one card at a time, the picture on top, nothing wider than the
+  // screen.
   await page.setViewportSize({ width: 390, height: 844 })
-  await expect(stage).toBeHidden()
-  await items.nth(2).scrollIntoViewIfNeeded()
-  await expect(items.nth(2).locator("img, svg").first()).toBeVisible()
+  await cards.first().scrollIntoViewIfNeeded()
+  const [picture, title] = await Promise.all([
+    cards.first().locator("[aria-hidden]").first().boundingBox(),
+    cards.first().locator("h3").boundingBox(),
+  ])
+  expect(picture!.y + picture!.height).toBeLessThanOrEqual(title!.y)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   )
@@ -677,6 +666,7 @@ test("long card sections swipe sideways on phones", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/")
   for (const list of [
+    "#services ul.m-slide",
     "#process ol",
     "#engagement ul",
     "#why ul.m-slide",

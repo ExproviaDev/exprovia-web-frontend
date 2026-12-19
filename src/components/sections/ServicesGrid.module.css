@@ -1,8 +1,7 @@
-/* Homepage "Our services": an explorer as wide as the page. The services run
-   down the left, one open at a time; its picture fills a tinted stage on the
-   right. Each service sets --a, its colour from the dashboard; tints are
-   mixed from it. Below 1025px the stage moves inside the open service
-   (widgets/ServiceExplorer.tsx). */
+/* Homepage "Our services": wide cards, two to a row, each with its picture
+   on a slanted panel in its own colour and its text beside it. Each card's
+   <li> sets --a, the category's colour from the dashboard; every tint is
+   mixed from it. Phones swipe through the cards (.m-slide in site.css). */
 
 .section {
   overflow: clip;
@@ -31,217 +30,238 @@
   background: var(--palette-brand-green-opacity-18);
 }
 
-.explorer {
+.grid {
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: start;
-  gap: clamp(var(--space-28), 3.6vw, var(--space-64));
-}
-
-/* ───────── the list ───────── */
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(var(--space-16), 1.8vw, var(--space-24));
   margin: 0;
   padding: 0;
   list-style: none;
-  counter-reset: none;
 }
-.item {
-  --at: color-mix(in srgb, var(--a) 9%, var(--palette-white));
-  position: relative;
-  border-radius: var(--radius-24);
-  border: 1px solid transparent;
-  transition:
-    background-color 0.5s var(--ease),
-    border-color 0.5s var(--ease),
-    box-shadow 0.5s var(--ease);
-}
-/* The line between closed services. */
-.item + .item::after {
-  content: "";
-  position: absolute;
-  left: var(--space-24);
-  right: var(--space-24);
-  top: calc(-1 * var(--space-4) - 0.5px);
-  height: 1px;
-  background: var(--line);
-  transition: opacity 0.4s;
-}
-.item[data-open]::after,
-.item[data-open] + .item::after {
-  opacity: 0;
-}
-.item[data-open] {
-  background: linear-gradient(
-    150deg,
-    var(--palette-white),
-    color-mix(in srgb, var(--a) 6%, var(--palette-white))
-  );
-  border-color: color-mix(in srgb, var(--a) 22%, var(--palette-white));
-  box-shadow:
-    0 28px 56px -30px color-mix(in srgb, var(--a) 45%, transparent),
-    0 2px 6px rgba(20, 20, 60, 0.04);
-}
-/* The open service's edge, in its colour. */
-.item::before {
-  content: "";
-  position: absolute;
-  left: -1px;
-  top: var(--space-24);
-  bottom: var(--space-24);
-  width: 3px;
-  border-radius: 3px;
-  background: linear-gradient(
-    var(--a),
-    color-mix(in srgb, var(--a) 50%, var(--palette-white))
-  );
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform 0.6s var(--ease);
-}
-.item[data-open]::before {
-  transform: scaleY(1);
-}
-.item article {
+.grid > li {
+  display: flex;
   min-width: 0;
 }
 
-.head {
-  margin: 0;
+/* ───────── the card ───────── */
+.card {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-8);
+  border-radius: var(--radius-24);
+  border: 1px solid var(--line);
+  background: var(--palette-white);
+  box-shadow:
+    0 1px 2px rgba(20, 20, 60, 0.04),
+    0 16px 36px -28px rgba(20, 20, 60, 0.28);
+  transition:
+    transform 0.6s var(--ease),
+    border-color 0.6s var(--ease),
+    box-shadow 0.6s var(--ease);
 }
-.toggle {
+/* A soft light in the card's colour that follows the pointer
+   (--mx/--my from ui/ScrollReveal.tsx). */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px 300px at var(--mx, 70%) var(--my, 0%),
+    color-mix(in srgb, var(--a) 9%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+.card:focus-within {
+  border-color: color-mix(in srgb, var(--a) 45%, var(--palette-white));
+}
+.card:focus-within::before {
+  opacity: 1;
+}
+
+/* ───────── the picture panel ───────── */
+.media {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 228px;
+  padding: var(--space-16) 10% var(--space-16) var(--space-12);
+  border-radius: var(--radius-18, 18px);
+  overflow: hidden;
+}
+/* Two slanted layers: a deeper band along the edge, then the panel. */
+.media::before,
+.media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transition: clip-path 0.7s var(--ease);
+}
+.media::before {
+  z-index: -2;
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--a) 38%, var(--palette-white)),
+    color-mix(in srgb, var(--a) 16%, var(--palette-white))
+  );
+}
+.media::after {
+  z-index: -1;
+  clip-path: polygon(0 0, 94% 0, 80% 100%, 0 100%);
+  background:
+    radial-gradient(
+        circle,
+        color-mix(in srgb, var(--a) 28%, transparent) 1px,
+        transparent 1.6px
+      )
+      0 0 / 18px 18px,
+    radial-gradient(
+      80% 70% at 20% 10%,
+      color-mix(in srgb, var(--a) 22%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--a) 14%, var(--palette-white)),
+      color-mix(in srgb, var(--a) 5%, var(--palette-white))
+    );
+}
+/* The picture, whole: a frame of its own shape, never cropped. */
+.shot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-12, 12px);
+  overflow: hidden;
+  box-shadow:
+    0 22px 34px -20px color-mix(in srgb, var(--a) 70%, rgba(20, 20, 60, 0.6)),
+    0 0 0 1px var(--palette-white-opacity-70);
+  transition:
+    transform 0.8s var(--ease),
+    box-shadow 0.8s var(--ease);
+}
+.photo {
+  object-fit: contain;
+}
+/* No picture: the category's icon, large. */
+.art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--palette-white-opacity-70);
+  color: var(--a);
+}
+
+/* ───────── the text ───────── */
+.body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-16) var(--space-16) var(--space-16) var(--space-12);
+}
+.top {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-16);
-  width: 100%;
-  padding: var(--space-20) var(--space-24);
-  border: 0;
-  border-radius: var(--radius-24);
-  background: none;
-  color: var(--fg);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+  gap: var(--space-14);
 }
-.toggle:focus-visible {
-  outline: 3px solid var(--a);
-  outline-offset: -3px;
-}
-.num {
-  font: 600 var(--text-size-14) / 1 var(--fd);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
-  color: var(--mut);
-  transition: color 0.4s;
-}
-.item[data-open] .num {
-  color: var(--a);
-}
-.title {
-  font: 600 clamp(var(--text-size-18), 1.5vw, var(--text-size-22)) / 1.25
-    var(--fd);
-  letter-spacing: -0.015em;
-  transition: color 0.4s;
-}
-.chev {
+.icon {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-14, 14px);
+  background: color-mix(in srgb, var(--a) 12%, var(--palette-white));
+  color: var(--a);
+  transition:
+    background-color 0.5s var(--ease),
+    color 0.5s var(--ease),
+    transform 0.6s var(--ease);
+}
+.title {
+  margin: 0;
+  font: 600 clamp(var(--text-size-18), 1.35vw, var(--text-size-20)) / 1.25
+    var(--fd);
+  letter-spacing: -0.015em;
+  color: var(--fg);
+}
+/* The whole card is the link. */
+.link {
+  color: inherit;
+  outline: none;
+  transition: color 0.4s var(--ease);
+}
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-24);
+}
+.link:focus-visible::after {
+  outline: 3px solid var(--a);
+  outline-offset: 3px;
+}
+.go {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   border: 1px solid var(--line);
-  color: var(--mut);
+  background: var(--palette-white);
+  color: var(--fg);
   transition:
-    transform 0.5s var(--ease),
-    background-color 0.4s,
-    border-color 0.4s,
-    color 0.4s;
-}
-.chev svg {
-  width: 17px;
-  height: 17px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.item[data-open] .chev {
-  transform: rotate(90deg);
-  border-color: transparent;
-  background: var(--a);
-  color: var(--palette-white);
-}
-@media (hover: hover) and (pointer: fine) {
-  .item:not([data-open]) .toggle:hover .title {
-    color: var(--a);
-  }
-  .item:not([data-open]) .toggle:hover .chev {
-    border-color: color-mix(in srgb, var(--a) 40%, var(--palette-white));
-    color: var(--a);
-    transform: translateX(3px);
-  }
-}
-
-/* The open service's text: the row grows to its height. */
-.body {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  /* Hidden once it has closed, so nothing in it can be reached. */
-  visibility: hidden;
-  transition:
-    grid-template-rows 0.6s var(--ease),
-    opacity 0.45s var(--ease),
-    visibility 0s linear 0.6s;
-}
-.item[data-open] .body {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  visibility: visible;
-  transition-delay: 0s;
-}
-.bodyInner {
-  min-height: 0;
-  overflow: hidden;
-  padding: 0 var(--space-24);
-}
-.item[data-open] .bodyInner {
-  padding-bottom: var(--space-24);
+    background-color 0.5s var(--ease),
+    border-color 0.5s var(--ease),
+    color 0.5s var(--ease),
+    transform 0.6s var(--ease);
 }
 .text {
-  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  margin: var(--space-14) 0 0;
   color: var(--mut);
-  font-size: var(--text-size-16);
-  line-height: 1.65;
+  font-size: var(--text-size-15);
+  line-height: 1.55;
 }
 .points {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-10) var(--space-20);
-  margin: var(--space-20) 0 0;
+  gap: var(--space-8);
+  margin: var(--space-14) 0 0;
   padding: 0;
   list-style: none;
 }
 .points li {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-10);
-  font-size: var(--text-size-15);
+  min-width: 0;
+  font-size: var(--text-size-14);
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.35;
   color: var(--fg);
 }
 .points svg {
   flex: none;
   width: 18px;
   height: 18px;
-  margin-top: 1px;
   padding: 3px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--a) 14%, var(--palette-white));
@@ -251,257 +271,154 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.go {
+.more {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-12);
-  margin-top: var(--space-24);
-  padding: var(--space-6) var(--space-6) var(--space-6) var(--space-20);
-  border-radius: var(--radius-999);
-  border: 1px solid color-mix(in srgb, var(--a) 30%, var(--palette-white));
-  background: var(--palette-white);
-  color: var(--fg);
-  font: 600 var(--text-size-15) / 1.2 var(--fd);
-  transition:
-    background-color 0.4s var(--ease),
-    border-color 0.4s var(--ease),
-    color 0.4s var(--ease);
+  gap: var(--space-6);
+  margin-top: auto;
+  padding-top: var(--space-16);
+  color: color-mix(in srgb, var(--a) 82%, var(--fg));
+  font: 600 var(--text-size-14) / 1.2 var(--fd);
 }
-.goIcon {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--a);
-  color: var(--palette-white);
-  transition:
-    transform 0.4s var(--ease),
-    background-color 0.4s var(--ease),
-    color 0.4s var(--ease);
+.more svg {
+  transition: transform 0.5s var(--ease);
 }
-.go:focus-visible {
-  outline: 3px solid var(--a);
-  outline-offset: 3px;
-}
+
+/* ───────── hover ───────── */
 @media (hover: hover) and (pointer: fine) {
-  .go:hover {
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--a) 35%, var(--palette-white));
+    box-shadow:
+      0 1px 2px rgba(20, 20, 60, 0.04),
+      0 34px 60px -36px color-mix(in srgb, var(--a) 65%, transparent);
+  }
+  .card:hover::before {
+    opacity: 1;
+  }
+  .card:hover .media::before {
+    clip-path: polygon(0 0, 100% 0, 90% 100%, 0 100%);
+  }
+  .card:hover .media::after {
+    clip-path: polygon(0 0, 96% 0, 84% 100%, 0 100%);
+  }
+  .card:hover .shot {
+    transform: translateY(-4px) scale(1.03);
+  }
+  .card:hover .icon {
     background: var(--a);
-    border-color: var(--a);
     color: var(--palette-white);
+    transform: rotate(-6deg);
   }
-  .go:hover .goIcon {
-    background: var(--palette-white);
-    color: var(--a);
-    transform: translateX(2px);
+  .card:hover .link {
+    color: color-mix(in srgb, var(--a) 70%, var(--fg));
+  }
+  .card:hover .go {
+    border-color: var(--a);
+    background: var(--a);
+    color: var(--palette-white);
+    transform: rotate(-45deg);
+  }
+  .card:hover .more svg {
+    transform: translateX(4px);
   }
 }
 
-/* ───────── the stage ───────── */
-.stage {
-  position: sticky;
-  top: calc(var(--header-height) + var(--space-24));
-  overflow: hidden;
-  isolation: isolate;
-  aspect-ratio: 7 / 5;
-  border-radius: var(--radius-32, 32px);
-  border: 1px solid color-mix(in srgb, var(--a) 20%, var(--palette-white));
-  background: var(--palette-white);
-  box-shadow:
-    0 50px 90px -50px color-mix(in srgb, var(--a) 55%, transparent),
-    0 18px 40px -28px rgba(20, 20, 60, 0.25);
-  transition:
-    border-color 0.6s var(--ease),
-    box-shadow 0.6s var(--ease);
-}
-/* Each service's slide: its own tint, dots and picture, crossfading. */
-.slide {
-  --at: color-mix(in srgb, var(--a) 14%, var(--palette-white));
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(
-      70% 60% at 18% 8%,
-      color-mix(in srgb, var(--a) 26%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      60% 55% at 100% 100%,
-      color-mix(in srgb, var(--a) 18%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(
-      160deg,
-      var(--at),
-      color-mix(in srgb, var(--a) 6%, var(--palette-white))
-    );
-  opacity: 0;
-  transition: opacity 0.7s var(--ease);
-}
-.slide::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(
-    color-mix(in srgb, var(--a) 30%, transparent) 1px,
-    transparent 1.6px
-  );
-  background-size: 22px 22px;
-  -webkit-mask-image: radial-gradient(
-    ellipse 75% 70% at 50% 45%,
-    #000,
-    transparent 80%
-  );
-  mask-image: radial-gradient(
-    ellipse 75% 70% at 50% 45%,
-    #000,
-    transparent 80%
-  );
-  opacity: 0.55;
-}
-.slide[data-active] {
-  opacity: 1;
-}
-/* The picture, whole: it never crops. */
-.shot {
-  position: absolute;
-  inset: 13% 6% 15%;
-  transform: scale(0.96) translateY(14px);
-  transition: transform 0.9s var(--ease);
-}
-.slide[data-active] .shot {
-  transform: none;
-}
-.photo {
-  object-fit: contain;
-  filter: drop-shadow(0 28px 36px rgba(20, 20, 60, 0.22));
-}
-.icon {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  color: var(--a);
-}
-
-.overlay {
-  position: absolute;
-  inset: var(--space-20) var(--space-20) var(--space-20);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  pointer-events: none;
-}
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-10);
-  padding: var(--space-6) var(--space-14) var(--space-6) var(--space-6);
-  border-radius: var(--radius-999);
-  background: var(--palette-white-opacity-70);
-  border: 1px solid var(--palette-white);
-  backdrop-filter: blur(10px);
-  color: var(--fg);
-  font: 600 var(--text-size-14) / 1 var(--fd);
-  font-variant-numeric: tabular-nums;
-}
-.badge i {
-  font-style: normal;
-  color: var(--mut);
-}
-.badgeIcon {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--a);
-  color: var(--palette-white);
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.chips li {
-  padding: var(--space-6) var(--space-12);
-  border-radius: var(--radius-999);
-  background: var(--palette-white-opacity-70);
-  border: 1px solid var(--palette-white);
-  backdrop-filter: blur(10px);
-  color: var(--fg);
-  font-size: var(--text-size-13);
-  font-weight: 500;
-}
-
-/* Inside the open service on narrow screens only. */
-.itemArt {
-  display: none;
-}
-
+/* ───────── below the cards ───────── */
 .cta {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  margin-top: var(--space-64);
+  gap: var(--space-12) var(--space-24);
+  margin-top: clamp(var(--space-36), 4vw, var(--space-56));
+}
+.cta svg {
+  transition: transform 0.4s var(--ease, ease);
+}
+.rule {
+  width: 1px;
+  height: 28px;
+  background: var(--line);
+}
+.talk {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-4);
+  color: var(--fg);
+  font: 600 var(--text-size-16) / 1.2 var(--fd);
+}
+.talk:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 4px;
+  border-radius: var(--radius-8, 8px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cta a:hover svg {
+    transform: translateX(4px);
+  }
+  .talk:hover {
+    color: var(--acc);
+  }
 }
 
-/* ───────── tablets and phones ───────── */
-@media (max-width: 1024px) {
-  .explorer {
+/* ───────── tablets: one card to a row ───────── */
+@media (max-width: 1100px) {
+  .grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .stage {
-    display: none;
+  .card {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
   }
-  .itemArt {
-    position: relative;
-    display: block;
-    overflow: hidden;
-    aspect-ratio: 16 / 11;
-    margin-bottom: var(--space-20);
-    border-radius: var(--radius-20, 20px);
-    border: 1px solid color-mix(in srgb, var(--a) 18%, var(--palette-white));
-  }
-  .itemArt .shot {
-    inset: 8% 5%;
+  .body {
+    padding: var(--space-20) var(--space-20) var(--space-20) var(--space-16);
   }
 }
-@media (max-width: 560px) {
-  .toggle {
-    gap: var(--space-12);
-    padding: var(--space-16) var(--space-18);
-  }
-  .bodyInner {
-    padding: 0 var(--space-18);
-  }
-  .item[data-open] .bodyInner {
-    padding-bottom: var(--space-20);
-  }
-  .points {
+
+/* ───────── phones: the picture on top, swiping sideways ───────── */
+@media (max-width: 660px) {
+  .card {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
-  .chev {
-    width: 34px;
-    height: 34px;
+  .media {
+    min-height: 0;
+    padding: var(--space-16) var(--space-16) var(--space-28);
   }
-  .cta {
-    margin-top: var(--space-40);
+  .media::before {
+    clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%);
+  }
+  .media::after {
+    clip-path: polygon(0 0, 100% 0, 100% 78%, 0 94%);
+  }
+  .body {
+    padding: var(--space-16) var(--space-10) var(--space-10);
+  }
+  .icon {
+    width: 42px;
+    height: 42px;
+  }
+  .go {
+    width: 36px;
+    height: 36px;
+  }
+  .rule {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .item,
-  .item::before,
-  .chev,
-  .body,
-  .slide,
+  .card,
+  .card::before,
+  .media::before,
+  .media::after,
   .shot,
+  .icon,
+  .link,
   .go,
-  .goIcon {
+  .more svg,
+  .cta svg {
     transition: none;
   }
 }
