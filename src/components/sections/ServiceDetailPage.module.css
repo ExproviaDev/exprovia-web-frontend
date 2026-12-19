@@ -966,8 +966,11 @@
   align-items: start;
 }
 .trust h2 {
-  font-size: clamp(var(--text-size-34), 4vw, var(--text-size-58));
-  letter-spacing: -0.02em;
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
   margin-bottom: var(--space-16);
 }
 .trustGrid {
@@ -1008,8 +1011,11 @@
   border: 1px solid var(--palette-brand-purple-opacity-12);
 }
 .proof h2 {
-  font-size: clamp(var(--text-size-26), 3vw, var(--text-size-40));
-  letter-spacing: -0.02em;
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
 }
 .proof p {
   max-width: 60ch;

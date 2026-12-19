@@ -67,8 +67,11 @@
   box-shadow: 0 0 0 4px var(--palette-brand-green-opacity-18);
 }
 .cta h2 {
-  font-size: clamp(var(--text-size-30), 4.2vw, var(--text-size-58));
-  letter-spacing: -0.035em;
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
   max-width: 16ch;
 }
 .lead {

@@ -593,10 +593,12 @@
   text-transform: uppercase;
 }
 .ctaCopy h2 {
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
   max-width: 22ch;
-  font-size: clamp(var(--text-size-30), 3.4vw, var(--text-size-44));
-  letter-spacing: -0.035em;
-  line-height: 1.08;
 }
 .ctaCopy > p {
   max-width: 56ch;
@@ -807,9 +809,12 @@
   gap: var(--space-10);
 }
 .impactHead h2 {
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
   color: var(--palette-white);
-  font-size: clamp(var(--text-size-30), 3.4vw, var(--text-size-44));
-  letter-spacing: -0.03em;
 }
 .impactHead p {
   max-width: 46ch;

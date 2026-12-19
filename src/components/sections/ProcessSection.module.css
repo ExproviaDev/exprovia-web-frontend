@@ -74,24 +74,14 @@
   margin: 26px 0 clamp(var(--space-36), 4vw, 56px);
 }
 .head h2 {
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
   max-width: 12.5em;
   margin: 0;
-  font-size: clamp(var(--text-size-34), 4.4vw, var(--text-size-54));
-  line-height: 1.04;
-  letter-spacing: -0.03em;
   color: var(--palette-white);
-}
-.head h2 em {
-  font-style: normal;
-  background: linear-gradient(
-    90deg,
-    var(--palette-white),
-    #c9bbff 60%,
-    #8cf9c6
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 .head p {
   max-width: 360px;

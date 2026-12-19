@@ -1,6 +1,7 @@
 import { HeroSection } from "@/components/sections/HeroSection"
 import { TrustSection } from "@/components/sections/TrustSection"
 import { ServicesGrid } from "@/components/sections/ServicesGrid"
+import { FeaturedCaseStudiesSection } from "@/components/sections/FeaturedCaseStudiesSection"
 import { ProcessSection } from "@/components/sections/ProcessSection"
 import { EngagementModelsSection } from "@/components/sections/EngagementModelsSection"
 import { WhyChooseUsSection } from "@/components/sections/WhyChooseUsSection"
@@ -16,7 +17,11 @@ import { faqs } from "@/content/faqs"
 import { faqJsonLd, organization, website } from "@/utils/jsonLd"
 
 import { withReviewFigures } from "@/content/site"
-import { getBootstrapData, getReviewSummary } from "@/services/contentService"
+import {
+  getBootstrapData,
+  getFeaturedCaseStudies,
+  getReviewSummary,
+} from "@/services/contentService"
 import { getHomeServiceCards } from "@/services/serviceCategoryService"
 
 /** The share title: the brand first, then what it builds. */
@@ -38,11 +43,13 @@ export const metadata: Metadata = {
   },
 }
 export default async function Home() {
-  const [{ homepage: content }, featuredServices, summary] = await Promise.all([
-    getBootstrapData(),
-    getHomeServiceCards(),
-    getReviewSummary(),
-  ])
+  const [{ homepage: content }, featuredServices, summary, caseStudies] =
+    await Promise.all([
+      getBootstrapData(),
+      getHomeServiceCards(),
+      getReviewSummary(),
+      getFeaturedCaseStudies(),
+    ])
   // The hero's review figures come from GET /reviews/summary.
   const homepage = withReviewFigures(content, summary)
   return (
@@ -55,6 +62,7 @@ export default async function Home() {
         label={homepage.trust_label}
       />
       <ServicesGrid services={featuredServices} />
+      <FeaturedCaseStudiesSection studies={caseStudies} />
       <ProcessSection />
       <TechnologyStackSection />
       <EngagementModelsSection />

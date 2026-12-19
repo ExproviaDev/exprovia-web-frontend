@@ -241,9 +241,6 @@
 .links {
   background: var(--palette-shade-f8f4ff);
 }
-.links :global(.sh h2) {
-  font-size: clamp(var(--text-size-30), 3.6vw, var(--text-size-52));
-}
 .destinations {
   margin: 0;
   padding: 0;

@@ -110,9 +110,6 @@
 .articles {
   background: var(--palette-shade-f8f4ff);
 }
-.articles :global(.sh h2) {
-  font-size: clamp(var(--text-size-34), 4.1vw, var(--text-size-58));
-}
 .card {
   height: 100%;
 }

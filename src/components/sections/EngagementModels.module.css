@@ -21,36 +21,6 @@
     var(--bg);
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: var(--space-14);
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--P);
-}
-.eyebrow i {
-  width: 26px;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--P), var(--S));
-}
-
-.grad {
-  background: linear-gradient(
-    90deg,
-    var(--P),
-    color-mix(in srgb, var(--P) 55%, var(--palette-brand-orange)) 55%,
-    var(--S)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -91,23 +61,46 @@
   z-index: -1;
   opacity: 0;
   background: radial-gradient(
-    300px 200px at 0% 0%,
+    360px circle at var(--mx, 30%) var(--my, 0%),
     var(--abg),
     transparent 70%
   );
-  transition: opacity 0.35s;
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* The edge: a light in the model's colour that runs along the rounded
+   border after the cursor (--mx/--my from ScrollReveal), over a soft ring of
+   the same colour. Touch and keyboard light the top. */
 .card::after {
   content: "";
   position: absolute;
-  left: 28px;
-  right: 28px;
-  top: 0;
-  height: 3px;
-  border-radius: 0 0 4px 4px;
-  background: linear-gradient(90deg, var(--a), var(--a2));
+  inset: 0;
+  z-index: 2;
+  padding: 2px;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      240px circle at var(--mx, 50%) var(--my, 0%),
+      var(--a),
+      var(--a2) 35%,
+      transparent 75%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--a) 45%, transparent),
+      color-mix(in srgb, var(--a2) 20%, transparent) 55%,
+      color-mix(in srgb, var(--a) 30%, transparent)
+    );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
   opacity: 0;
-  transition: opacity 0.35s;
+  pointer-events: none;
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .card:hover,
 .card:focus-within {

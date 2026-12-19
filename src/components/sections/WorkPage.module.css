@@ -96,9 +96,6 @@
 .projects {
   background: var(--palette-white);
 }
-.projects :global(.sh h2) {
-  font-size: clamp(var(--text-size-34), 4.1vw, var(--text-size-58));
-}
 /* cards are not links themselves, so the heading does not underline */
 .card:hover h3 {
   text-decoration: none;
@@ -292,8 +289,11 @@
   text-transform: uppercase;
 }
 .measure h2 {
-  font-size: clamp(var(--text-size-28), 3.2vw, var(--text-size-40));
-  letter-spacing: -0.035em;
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
 }
 .measureCopy > p {
   max-width: 56ch;

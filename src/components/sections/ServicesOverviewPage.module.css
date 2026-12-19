@@ -120,10 +120,6 @@
 .catalogSection :global(.sh) {
   margin-bottom: var(--space-32);
 }
-.catalogSection :global(.sh h2) {
-  font-size: clamp(var(--text-size-34), 4.1vw, var(--text-size-58));
-}
-
 /* ───────── category cards: each opens /services/category/{slug} ───────── */
 .categories {
   display: grid;
@@ -329,8 +325,11 @@
   text-transform: uppercase;
 }
 .sprint h2 {
-  font-size: clamp(var(--text-size-28), 3.2vw, var(--text-size-40));
-  letter-spacing: -0.035em;
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
 }
 .sprintCopy > p {
   max-width: 56ch;
@@ -381,7 +380,11 @@
   align-items: start;
 }
 .faqGrid h2 {
-  font-size: clamp(var(--text-size-34), 4vw, var(--text-size-58));
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
 }
 .faqGrid .lede {
   margin-top: var(--space-12);

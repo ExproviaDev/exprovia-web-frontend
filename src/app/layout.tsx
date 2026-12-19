@@ -26,6 +26,14 @@ const outfit = localFont({
   display: "swap",
 })
 
+/** Body text. Headings stay in Outfit. */
+const inter = localFont({
+  src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+  weight: "100 900",
+  variable: "--font-inter",
+  display: "swap",
+})
+
 export const metadata: Metadata = {
   metadataBase: site.url,
   title: { default: site.title, template: "%s | " + site.name },
@@ -58,7 +66,7 @@ export default async function RootLayout({
     rating: footerRating(summary),
   }
   return (
-    <html lang="en" className={outfit.variable}>
+    <html lang="en" className={`${outfit.variable} ${inter.variable}`}>
       <body suppressHydrationWarning>
         <a className="skip" href="#main">
           Skip to content

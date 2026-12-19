@@ -68,14 +68,8 @@ export function EngagementModelsSection() {
       <div className={"wrap"}>
         <div className={"sh"} data-reveal="rise">
           <div>
-            <span className={styles.eyebrow}>
-              <i aria-hidden="true" />
-              {"Engagement models"}
-            </span>
-            <h2 id={"h-ways"}>
-              {"Ways to "}
-              <span className={styles.grad}>{"work with us"}</span>
-            </h2>
+            <span className="kick">Engagement models</span>
+            <h2 id={"h-ways"}>{"Ways to work with us"}</h2>
           </div>
           <p className={"lede"}>
             {
@@ -89,6 +83,7 @@ export function EngagementModelsSection() {
               key={title}
               className={styles.card}
               style={{ "--a": toneColor[tone] } as CSSProperties}
+              data-spotlight
               data-reveal="fade"
             >
               <span className={styles.num} aria-hidden="true">

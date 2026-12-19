@@ -469,6 +469,40 @@ export const getCaseStudiesPage = cache(
   },
 )
 
+/** Case studies the homepage shows: one row of three. */
+export const HOME_CASE_STUDIES = 3
+
+/**
+ * The homepage's featured case studies: GET /case-studies?featured=true.
+ * Those the dashboard marks featured come first, in its order; the row is
+ * filled up to three with the next ones it lists. Empty (the section hides)
+ * if the call fails.
+ */
+export const getFeaturedCaseStudies = cache(
+  async (): Promise<readonly CaseStudySummary[]> => {
+    if (!isApiConfigured()) return []
+    try {
+      const { page } = await fetchPageOrFirst(
+        "/case-studies",
+        { featured: "true", limit: 12 },
+        undefined,
+        CASE_STUDY_LIST,
+      )
+      const studies = parseCaseStudyCards(page.data, page.endpoint)
+      return [
+        ...studies.filter((study) => study.featured),
+        ...studies.filter((study) => !study.featured),
+      ].slice(0, HOME_CASE_STUDIES)
+    } catch (error) {
+      console.error(
+        "[case-studies] Could not load the featured case studies; the homepage section is hidden.",
+        error,
+      )
+      return []
+    }
+  },
+)
+
 /** One published case study, or undefined when it does not exist. */
 export const getCaseStudy = cache(
   async (slug: string): Promise<CaseStudy | undefined> => {

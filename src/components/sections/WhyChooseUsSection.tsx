@@ -87,10 +87,7 @@ export function WhyChooseUsSection() {
         <div className={"sh"} data-reveal="rise">
           <div>
             <span className="kick">Why Exprovia</span>
-            <h2 id={"h-why"}>
-              {"A team you can "}
-              <em className={styles.em}>{"trust with your business."}</em>
-            </h2>
+            <h2 id={"h-why"}>{"A team you can trust with your business."}</h2>
           </div>
           <p className={"lede"}>
             <b className={styles.name}>{"Exprovia LLC"}</b>

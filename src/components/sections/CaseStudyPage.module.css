@@ -271,9 +271,11 @@
 }
 .sectionTitle h2,
 .cta h2 {
-  font-size: clamp(1.9rem, 3.7vw, 3.5rem);
-  line-height: 1.05;
-  letter-spacing: -0.043em;
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
   text-wrap: balance;
 }
 .sectionIntro {

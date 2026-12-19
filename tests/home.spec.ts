@@ -12,9 +12,9 @@ test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
   })
 
   await page.goto("/")
-  // Hero, trust, services, process, technology, ways to work, why
-  // Exprovia, reviews, contact and FAQ, in that order.
-  await expect(page.locator("main > section")).toHaveCount(10)
+  // Hero, trust, services, case studies, process, technology, ways to
+  // work, why Exprovia, reviews, contact and FAQ, in that order.
+  await expect(page.locator("main > section")).toHaveCount(11)
   expect(
     await page
       .locator("main > section[id]")
@@ -22,6 +22,7 @@ test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
   ).toEqual([
     "top",
     "services",
+    "case-studies",
     "process",
     "engagement",
     "why",
@@ -57,19 +58,38 @@ test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
   // rendered count rather than a fixed number.
   const serviceCards = await page.locator("#services article").count()
   expect(serviceCards).toBeGreaterThan(0)
-  // Each panel shows its dashboard picture (or its icon without one), its
-  // services from the API, and links to its category.
-  expect(
-    await page
-      .locator("#services article")
-      .evaluateAll((panels) =>
-        panels.every((panel) => panel.firstElementChild?.querySelector("img, svg")),
-      ),
-  ).toBe(true)
+  // Each service has its dashboard picture (or its icon) on the stage.
+  await expect(page.locator("#services [data-stage] > div")).toHaveCount(
+    serviceCards,
+  )
+  // One service is open at a time, with its services from the API and a
+  // link to its category; opening another closes it.
+  const toggles = page.locator("#services article h3 button")
+  await expect(toggles.first()).toHaveAttribute("aria-expanded", "true")
   await expect(page.locator("#services article ul").first()).not.toBeEmpty()
   await expect(
     page.getByRole("link", { name: /^Explore service: / }),
-  ).toHaveCount(serviceCards)
+  ).toHaveCount(1)
+  if (serviceCards > 1) {
+    await toggles.nth(1).click()
+    await expect(toggles.nth(1)).toHaveAttribute("aria-expanded", "true")
+    await expect(toggles.first()).toHaveAttribute("aria-expanded", "false")
+    await expect(
+      page.getByRole("link", { name: /^Explore service: / }),
+    ).toHaveCount(1)
+  }
+
+  // Featured case studies link to their pages and to all of them.
+  const cases = page.locator("#case-studies article")
+  expect(await cases.count()).toBeGreaterThan(0)
+  expect(await cases.count()).toBeLessThanOrEqual(3)
+  for (const href of await page
+    .locator("#case-studies article a")
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href"))))
+    expect(href).toMatch(/^\/case-studies\/[a-z0-9-]+$/)
+  await expect(
+    page.getByRole("link", { name: "View all case studies" }),
+  ).toHaveAttribute("href", "/case-studies")
   expect(
     await page
       .locator("video")
@@ -604,57 +624,53 @@ test("site chat answers suggested and typed questions and restores focus", async
   ).toBeVisible()
 })
 
-test("services stack on desktop and swipe sideways on phones", async ({
-  page,
-}) => {
+test("services open one at a time, as wide as the page", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto("/")
-  const panels = page.locator("#services article")
-  const count = await panels.count()
+  const section = page.locator("#services")
+  const items = section.locator("article")
+  const count = await items.count()
   expect(count).toBeGreaterThan(1)
-  // Desktop: each panel sticks below the header as the next one covers it.
-  await expect(panels.first()).toHaveCSS("position", "sticky")
-  await expect(page.getByRole("button", { name: "Next service" })).toBeHidden()
-  // While the second panel covers the first, the first shrinks and darkens
-  // (not with reduced motion, which the suite uses by default).
-  await page.emulateMedia({ reducedMotion: "no-preference" })
-  await page.evaluate(() => {
-    const second = document.querySelectorAll("#services article")[1]
-    window.scrollTo(0, second.getBoundingClientRect().top + window.scrollY - 400)
-  })
-  await expect
-    .poll(() =>
-      panels.first().evaluate((panel) => getComputedStyle(panel).transform),
-    )
-    .not.toBe("none")
-  await expect
-    .poll(() =>
-      panels
-        .first()
-        .locator("[data-shade]")
-        .evaluate((shade) => Number(getComputedStyle(shade).opacity)),
-    )
-    .toBeGreaterThan(0)
-  await page.emulateMedia({ reducedMotion: "reduce" })
-  await expect
-    .poll(() =>
-      panels.first().evaluate((panel) => getComputedStyle(panel).transform),
-    )
-    .toBe("none")
+  const toggles = items.locator("h3 button")
+  const stage = section.locator("[data-stage]")
 
-  // Phones: one row of panels with arrows and a dot per service.
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto("/")
-  const row = page.getByRole("region", { name: "Our services" })
-  await row.scrollIntoViewIfNeeded()
-  expect(
-    await row.evaluate((element) => element.scrollWidth > element.clientWidth),
-  ).toBe(true)
-  await expect(page.getByRole("button", { name: /^Go to / })).toHaveCount(count)
-  await page.getByRole("button", { name: "Next service" }).click()
+  // The explorer is as wide as the heading row above it.
+  const [head, explorer] = await Promise.all([
+    section.locator(".sh").boundingBox(),
+    stage.locator("..").boundingBox(),
+  ])
+  expect(Math.abs(head!.x - explorer!.x)).toBeLessThanOrEqual(1)
+  expect(Math.abs(head!.width - explorer!.width)).toBeLessThanOrEqual(1)
+
+  // Desktop: the open service's picture is large on the stage.
+  await expect(stage).toBeVisible()
+  await expect(stage.locator("[data-active]")).toHaveCount(1)
+  await toggles.nth(1).click()
+  await expect(toggles.nth(1)).toHaveAttribute("aria-expanded", "true")
+  await expect(toggles.first()).toHaveAttribute("aria-expanded", "false")
+  await expect(stage.locator(":scope > div").nth(1)).toHaveAttribute(
+    "data-active",
+  )
+  // Keyboard: Enter on a service opens it.
+  await toggles.nth(2).focus()
+  await page.keyboard.press("Enter")
+  await expect(toggles.nth(2)).toHaveAttribute("aria-expanded", "true")
   await expect(
-    page.getByRole("button", { name: /^Go to / }).nth(1),
-  ).toHaveAttribute("aria-current", "true")
+    items.nth(2).getByRole("link", { name: /^Explore service: / }),
+  ).toBeVisible()
+  // A closed service's link is out of reach.
+  await expect(
+    items.first().getByRole("link", { name: /^Explore service: / }),
+  ).toHaveCount(0)
+
+  // Phones: no stage; the open service shows its own picture.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(stage).toBeHidden()
+  await items.nth(2).scrollIntoViewIfNeeded()
+  await expect(items.nth(2).locator("img, svg").first()).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  )
 })
 
 test("long card sections swipe sideways on phones", async ({ page }) => {

@@ -71,10 +71,15 @@ img {
   gap: var(--space-24);
   margin-bottom: clamp(var(--space-36), 4vw, var(--space-60));
 }
-.sh h2 {
-  font-size: clamp(var(--text-size-34), 4.4vw, var(--text-size-54));
+/* Every section heading on the site (see --section-title-* tokens). */
+.sh h2,
+.section-title {
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
   max-width: 900px;
-  letter-spacing: -0.02em;
 }
 .kick {
   display: inline-block;
@@ -96,7 +101,7 @@ img {
   min-height: 46px;
   padding: var(--space-12) var(--space-22);
   border-radius: var(--rb, var(--radius-999));
-  font: 600 15px/1.2 var(--fb);
+  font: 600 15px/1.2 var(--fd);
   border: 1px solid var(--palette-transparent);
   cursor: pointer;
   transition:
@@ -1245,7 +1250,11 @@ img {
   overflow: hidden;
 }
 .band h2 {
-  font-size: clamp(var(--text-size-30), 3.6vw, var(--text-size-52));
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
   max-width: 760px;
 }
 .band p {
@@ -1359,8 +1368,11 @@ details p {
   gap: var(--space-16);
 }
 .con-t h2 {
-  font-size: clamp(var(--text-size-38), 4.8vw, var(--text-size-68));
-  letter-spacing: -0.02em;
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
 }
 .con-t p {
   color: var(--mut);
