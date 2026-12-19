@@ -48,5 +48,12 @@ export function toServiceCard(
     // An unknown colour falls back to rotating tones, so cards still vary.
     tone: categoryTone(category, index),
     imageUrl: category.imageUrl,
+    // Only a plain hex colour; anything else falls back to the tone.
+    color: /^#[0-9a-f]{6}$/i.test(category.color ?? "")
+      ? category.color
+      : undefined,
+    icon: category.icon,
+    tags: category.tags,
+    services: category.services.map(({ title }) => title),
   }
 }
