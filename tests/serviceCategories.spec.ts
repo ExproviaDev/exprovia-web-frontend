@@ -91,6 +91,12 @@ test.describe("service category card", () => {
       href: "/services/ai-web-product",
       tone: "s",
       imageUrl: "https://res.cloudinary.com/demo/02-ai-web-product.svg",
+      // The homepage panel also draws the API's colour, icon, every tag and
+      // the category's services.
+      color: "#E85F2A",
+      icon: "code",
+      tags: ["AI Websites", "WordPress", "SaaS & MVP", "Extra"],
+      services: [],
     })
   })
 
