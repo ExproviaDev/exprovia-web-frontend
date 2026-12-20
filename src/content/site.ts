@@ -1,5 +1,6 @@
 import { anchors, pages } from "@/config/routes"
 import { clientLogos } from "@/content/clients"
+import { clientCountryCount } from "@/content/company"
 import type {
   BootstrapResponse,
   FooterNavigation,
@@ -109,7 +110,7 @@ export const siteContent: BootstrapResponse = {
     },
     // Real client logos only; the section stays hidden while this is empty.
     trusted_logos: clientLogos,
-    trust_label: "Trusted by global clients in over 24 countries worldwide",
+    trust_label: `Trusted by global clients in ${clientCountryCount} countries worldwide`,
   },
 }
 

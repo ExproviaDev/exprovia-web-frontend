@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
 import { anchors, pages } from "@/config/routes"
+import { clientCountryCount } from "@/content/company"
 import type {
   clientCountries as ClientCountries,
   reviewThemes as ReviewThemes,
@@ -89,8 +90,8 @@ export function ReviewsPage({
               </h1>
               <p>
                 {summary
-                  ? `Business owners and teams across ${countries.length} countries rate working with us ${summary.average} out of 5. Here is what they say about working together.`
-                  : `Business owners and teams across ${countries.length} countries say what it is like to work with us.`}
+                  ? `Business owners and teams across ${clientCountryCount} countries rate working with us ${summary.average} out of 5. Here is what they say about working together.`
+                  : `Business owners and teams across ${clientCountryCount} countries say what it is like to work with us.`}
               </p>
               <StatTiles
                 items={[
@@ -111,7 +112,7 @@ export function ReviewsPage({
                       ]
                     : []),
                   {
-                    value: countries.length,
+                    value: clientCountryCount,
                     label: "countries",
                     icon: "LuGlobe",
                     tone: "t",

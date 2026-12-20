@@ -149,7 +149,13 @@ export const dataProtections: readonly {
   },
 ]
 
-/** Countries our clients are based in. */
+/**
+ * How many countries our clients are based in. Every "N countries" on the
+ * site reads this number, so the pages always agree.
+ */
+export const clientCountryCount = 15
+
+/** Some of those countries, named on the Company and Reviews pages. */
 export const clientCountries = [
   "United Kingdom",
   "United States",

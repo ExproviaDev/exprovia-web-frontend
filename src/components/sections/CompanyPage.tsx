@@ -13,6 +13,7 @@ import { site } from "@/config/site"
 import { clientLogos } from "@/content/clients"
 import {
   clientCountries,
+  clientCountryCount,
   companyPrinciples,
   dataProtections,
 } from "@/content/company"
@@ -125,7 +126,7 @@ export function CompanyPage({
                       ]
                     : []),
                   {
-                    value: clientCountries.length,
+                    value: clientCountryCount,
                     label: "countries served",
                     icon: "LuGlobe",
                     tone: "t",
@@ -162,7 +163,7 @@ export function CompanyPage({
               </figcaption>
               <span className={cn("glass", styles.heroBadge)}>
                 <ServiceIcon name="globe" size={18} />
-                Clients in {clientCountries.length} countries
+                Clients in {clientCountryCount} countries
               </span>
             </figure>
           </div>
@@ -295,8 +296,7 @@ export function CompanyPage({
               <div className={styles.trustCopy}>
                 <span className={shared.measureEyebrow}>Where we work</span>
                 <h2 id="clients-title">
-                  One team, two hubs, clients in {clientCountries.length}{" "}
-                  countries.
+                  One team, two hubs, clients in {clientCountryCount} countries.
                 </h2>
                 <p>
                   {site.legalName} is registered in Austin, Texas, where our
@@ -324,7 +324,7 @@ export function CompanyPage({
                   </>
                 )}
                 <div>
-                  <dt>{clientCountries.length}</dt>
+                  <dt>{clientCountryCount}</dt>
                   <dd>countries served</dd>
                 </div>
               </dl>

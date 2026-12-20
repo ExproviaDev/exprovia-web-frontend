@@ -23,7 +23,7 @@ function logoSize({ width, height }: TrustedLogo) {
   return { width: Math.round(w), height: Math.round(w / ratio) }
 }
 
-/** Sets a figure such as "24 countries" in bold within the caption. */
+/** Sets a figure such as "15 countries" in bold within the caption. */
 function emphasiseCount(label: string) {
   const parts = label.split(/(\d+\+?\s+countries)/i)
   return parts.map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))
