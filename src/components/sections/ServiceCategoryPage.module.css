@@ -407,6 +407,35 @@
     max-width: 560px;
   }
 }
+/* Laptops: the picture starts level with the first line of the text, not
+   centred beside it, and stays in view under the header while the text
+   scrolls by. Both columns are the same width, so the picture is larger,
+   and it always shows whole. Desktop, tablet and phone are unchanged. */
+@media (min-width: 1024px) and (max-width: 1599px) {
+  /* clip cuts the glow at the edges as hidden does, and lets sticky work.
+     section. outranks the shared .hero's overflow: hidden. */
+  section.hero {
+    overflow: clip;
+  }
+  .hero .heroGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-48);
+  }
+  .hero .visual {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-28));
+    max-width: none;
+  }
+  .hero .image {
+    object-fit: contain;
+  }
+}
+@media (min-width: 1280px) and (max-width: 1599px) {
+  .hero .heroGrid {
+    gap: var(--space-56);
+  }
+}
 @media (max-width: 900px) {
   .services {
     grid-template-columns: minmax(0, 1fr);

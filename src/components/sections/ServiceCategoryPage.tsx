@@ -64,7 +64,10 @@ export function ServiceCategoryPage({
         />
       )}
 
-      <section className={overview.hero} aria-labelledby="category-title">
+      <section
+        className={cn(overview.hero, styles.hero)}
+        aria-labelledby="category-title"
+      >
         <div className="blob b-p" aria-hidden="true" />
         <div className="blob b-t" aria-hidden="true" />
         <div className="wrap">
@@ -81,7 +84,7 @@ export function ServiceCategoryPage({
               <li aria-current="page">{category.title}</li>
             </ol>
           </nav>
-          <div className={overview.heroGrid}>
+          <div className={cn(overview.heroGrid, styles.heroGrid)}>
             <div className={overview.heroCopy}>
               <span className="kick">
                 <span className={styles.kickIcon}>
@@ -136,7 +139,7 @@ export function ServiceCategoryPage({
                 <ContentImage
                   className={styles.image}
                   src={category.imageUrl}
-                  sizes="(max-width: 1100px) 92vw, 560px"
+                  sizes="(max-width: 1023px) 92vw, (max-width: 1599px) 46vw, 560px"
                   maxWidth={1300}
                   preload
                 />
