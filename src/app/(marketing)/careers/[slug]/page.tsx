@@ -4,7 +4,12 @@ import { JobPage } from "@/components/sections/JobPage"
 import { JsonLd } from "@/components/ui/JsonLd"
 import { paths } from "@/config/routes"
 import { site } from "@/config/site"
-import { getDepartments, getJob, getOpenJobs } from "@/services/careerService"
+import {
+  getDepartments,
+  getJob,
+  getOpenJobs,
+  getOtherJobs,
+} from "@/services/careerService"
 import { jobPostingJsonLd } from "@/utils/jobPosting"
 import { breadcrumbJsonLd } from "@/utils/jsonLd"
 
@@ -56,19 +61,11 @@ export default async function JobRoute({ params }: Props) {
   const { slug } = await params
   const job = await getJob(slug)
   if (!job) notFound()
-  const [jobs, departments] = await Promise.all([
-    getOpenJobs(),
+  // Other open jobs from the API: the same team first, then the newest.
+  const [others, departments] = await Promise.all([
+    getOtherJobs(job),
     getDepartments(),
   ])
-  // Other jobs in the same team first, then the newest.
-  const others = jobs
-    .filter((item) => item.slug !== job.slug)
-    .sort(
-      (a, b) =>
-        Number(b.department === job.department) -
-        Number(a.department === job.department),
-    )
-    .slice(0, 3)
 
   return (
     <>

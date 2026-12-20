@@ -4,7 +4,11 @@ import { JsonLd } from "@/components/ui/JsonLd"
 import { pages } from "@/config/routes"
 import { site } from "@/config/site"
 import { clientCountries } from "@/content/company"
-import { getDepartments, getJobs } from "@/services/careerService"
+import {
+  getCareerStats,
+  getDepartments,
+  getJobBoard,
+} from "@/services/careerService"
 import { getReviewSummary } from "@/services/contentService"
 import { breadcrumbJsonLd, organization } from "@/utils/jsonLd"
 
@@ -38,8 +42,9 @@ export const revalidate = 3600
 // Each job carries JobPosting structured data on its own page (Google's job
 // posting guidelines); this overview carries none.
 export default async function CareersRoute() {
-  const [jobs, departments, summary] = await Promise.all([
-    getJobs(),
+  const [board, stats, departments, summary] = await Promise.all([
+    getJobBoard(),
+    getCareerStats(),
     getDepartments(),
     getReviewSummary(),
   ])
@@ -57,7 +62,12 @@ export default async function CareersRoute() {
           ]}
         />
       )}
-      <CareersPage jobs={jobs} departments={departments} summary={summary} />
+      <CareersPage
+        board={board}
+        careerStats={stats}
+        departments={departments}
+        summary={summary}
+      />
     </>
   )
 }

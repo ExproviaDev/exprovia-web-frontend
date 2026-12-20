@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
@@ -7,19 +8,18 @@ import {
   careerBenefits,
   careerFaqs,
   careerReasons,
-  departmentOf,
-  formatJobDate,
   hiringSteps,
 } from "@/content/careers"
 import {
   employmentTypes,
-  isOpenJob,
   workplaces,
+  type CareerStats,
   type Department,
-  type JobSummary,
 } from "@/schemas/career.schema"
+import type { JobPage } from "@/services/careerService"
 import { clientCountries, companyPrinciples } from "@/content/company"
 import type { ReviewSummary } from "@/types/api.types"
+import { toBoardJob } from "@/utils/careerBoard"
 import { cn } from "@/utils/cn"
 import styles from "./CareersPage.module.css"
 import shared from "./WorkPage.module.css"
@@ -62,50 +62,38 @@ const gallery: readonly {
 ]
 
 export function CareersPage({
-  jobs,
+  board,
+  careerStats,
   departments,
   summary,
 }: {
-  /** The board: open positions, newest first, then those closed lately. */
-  jobs: readonly JobSummary[]
-  /** GET /careers/departments, in order; only those with a job show. */
+  /** The board's first page: open positions, newest first, then closed. */
+  board: JobPage
+  /** GET /careers/stats; null leaves its numbers to the departments. */
+  careerStats: CareerStats | null
+  /** GET /careers/departments, in order, with each team's open jobs. */
   departments: readonly Department[]
   /** GET /reviews/summary; null leaves the rating out. */
   summary: ReviewSummary | null
 }) {
-  // Only open positions count, in the numbers and the popular searches.
-  const open = jobs.filter(isOpenJob)
-  // Teams with a job on the board, in the dashboard's order; a job whose
-  // team the API does not list still gets a chip, named after its id.
-  const teams = [
-    ...departments.filter(({ id }) =>
-      jobs.some((job) => job.department === id),
-    ),
-    ...[...new Set(jobs.map((job) => job.department))]
-      .filter((id) => !departments.some((team) => team.id === id))
-      .map((id) => departmentOf({ department: id }, departments)),
-  ]
-  const hiring = teams.filter(({ id }) =>
-    open.some((job) => job.department === id),
-  )
-  const remote = open.filter(({ workplace }) => workplace === "Remote").length
-  // The skills asked for most, as one-click searches.
-  const skillCounts = new Map<string, number>()
-  for (const job of open)
-    for (const skill of job.skills)
-      skillCounts.set(skill, (skillCounts.get(skill) ?? 0) + 1)
-  const popular = [...skillCounts]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 4)
-    .map(([skill]) => skill)
+  // Every number comes from the API: GET /careers/stats, and without it the
+  // open jobs GET /careers/departments gives each team.
+  const hiring = departments.filter(({ openJobs }) => openJobs > 0)
+  const openCount =
+    careerStats?.openJobs ??
+    hiring.reduce((count, { openJobs }) => count + openJobs, 0)
+  const hiringCount = careerStats?.hiringTeams ?? hiring.length
+  const remote = careerStats?.remoteJobs ?? 0
+  // The skills the most open jobs ask for, as one-click searches.
+  const popular = careerStats?.topSkills ?? []
   const stats = [
     {
       icon: "LuBriefcaseBusiness",
-      value: open.length,
+      value: openCount,
       label: "open positions",
       tone: "p",
     },
-    { icon: "LuUsers", value: hiring.length, label: "teams hiring", tone: "t" },
+    { icon: "LuUsers", value: hiringCount, label: "teams hiring", tone: "t" },
     ...(remote > 0
       ? [{ icon: "LuHouse", value: remote, label: "remote roles", tone: "s" }]
       : []),
@@ -149,8 +137,8 @@ export function CareersPage({
           <div className={styles.heroCopy}>
             <span className={styles.heroKick}>
               <span className={styles.beacon} aria-hidden="true" />
-              {open.length > 0
-                ? `We’re hiring: ${open.length} open position${open.length === 1 ? "" : "s"}`
+              {openCount > 0
+                ? `We’re hiring: ${openCount} open position${openCount === 1 ? "" : "s"}`
                 : "Open applications welcome"}
             </span>
             <h1 id="careers-title">
@@ -165,7 +153,7 @@ export function CareersPage({
           </div>
           <div className={styles.search}>
             <HeroJobSearch
-              departments={teams}
+              departments={hiring}
               workplaces={workplaces}
               popular={popular}
             />
@@ -204,12 +192,22 @@ export function CareersPage({
                   <span>{label}</span>
                 </li>
               ))}
-              <li>
+              {/* The last tile fills the rest of its row, so no cell is
+                  left empty whichever numbers the API has. */}
+              <li
+                className={styles.statCta}
+                style={
+                  {
+                    "--span3": 3 - (stats.length % 3),
+                    "--span2": 2 - (stats.length % 2),
+                  } as CSSProperties
+                }
+              >
                 <a className={styles.statLink} href="#open-positions">
                   <small>Ready when you are</small>
                   <span>
-                    {open.length > 0
-                      ? `See all ${open.length} role${open.length === 1 ? "" : "s"}`
+                    {openCount > 0
+                      ? `See all ${openCount} role${openCount === 1 ? "" : "s"}`
                       : "Send an open application"}
                     <ServiceIcon name="LuArrowRight" size={20} />
                   </span>
@@ -238,30 +236,13 @@ export function CareersPage({
             </p>
           </div>
           <JobBoard
-            jobs={jobs.map((job) => ({
-              slug: job.slug,
-              title: job.title,
-              department: job.department,
-              location: job.location,
-              workplace: job.workplace,
-              employment: job.employment,
-              level: job.level,
-              salary: job.salary,
-              urgent: job.urgent,
-              skills: job.skills,
-              postedAt: job.postedAt,
-              closesAt: job.closesAt,
-              status: job.status,
-              posted: formatJobDate(job.postedAt),
-              closes:
-                job.closesAt && job.daysLeft !== null
-                  ? {
-                      days: job.daysLeft,
-                      date: formatJobDate(job.closesAt),
-                    }
-                  : undefined,
-            }))}
-            departments={teams}
+            initial={{
+              items: board.items.map(toBoardJob),
+              nextCursor: board.nextCursor,
+              total: board.total,
+            }}
+            openCount={openCount}
+            departments={departments}
             workplaces={workplaces}
             employmentTypes={employmentTypes}
           />

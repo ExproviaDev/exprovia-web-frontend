@@ -26,6 +26,10 @@ export const employmentTypes = [
 ] as const
 export type EmploymentType = (typeof employmentTypes)[number]
 
+/** The API's orders for GET /careers/jobs (`sort`). */
+export const jobSorts = ["newest", "oldest", "closing", "title"] as const
+export type JobSort = (typeof jobSorts)[number]
+
 const text = z.string().trim().min(1)
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD")
 /** A list of lines; blank lines are dropped. */
@@ -109,6 +113,8 @@ export type Job = z.output<typeof jobSchema>
 export const jobPageSchema = z.object({
   items: z.array(z.unknown()),
   nextCursor: z.string().min(1).nullable().catch(null),
+  /** Every job that matches, on all pages. */
+  total: z.number().int().nonnegative().optional().catch(undefined),
 })
 
 /** A team that hires; jobs name one, and the board filters by them. */
@@ -117,9 +123,21 @@ export const departmentSchema = z.object({
   label: text,
   tone: z.enum(["p", "s", "t"]).catch("p"),
   order: z.number().catch(0),
+  /** The team's open jobs on this website. */
+  openJobs: z.number().int().nonnegative().catch(0),
 })
 export type Department = z.output<typeof departmentSchema>
 
 export const departmentListSchema = z.object({
   items: z.array(z.unknown()),
 })
+
+/** GET /careers/stats: the hero's numbers, open jobs only. */
+export const careerStatsSchema = z.object({
+  openJobs: z.number().int().nonnegative(),
+  hiringTeams: z.number().int().nonnegative(),
+  remoteJobs: z.number().int().nonnegative(),
+  /** Up to four skills the most open jobs ask for: the hero's searches. */
+  topSkills: z.array(z.string().trim().min(1)).max(10).catch([]),
+})
+export type CareerStats = z.output<typeof careerStatsSchema>
