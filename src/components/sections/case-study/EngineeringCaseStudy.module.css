@@ -11,6 +11,11 @@
   max-width: 16ch;
 }
 
+/* The picture with the key numbers under it. */
+.heroSide {
+  min-width: 0;
+}
+
 .heroStats {
   margin-top: clamp(var(--space-22), 3vw, var(--space-36));
   padding-top: var(--space-18);

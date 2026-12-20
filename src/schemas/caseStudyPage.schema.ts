@@ -351,7 +351,7 @@ const summaryShape = {
       "Illustrative studies are labelled as demonstrations and kept out of search results and the sitemap.",
     ),
   cover: image.describe(
-    "The hero image. Also used on listing cards and for social sharing. Use a 16:10 image: the hero frame is 16:10 on every screen, so all of it shows.",
+    "The hero image. Also used on listing cards and for social sharing. Use a 5:4 image, such as 1600×1280: the hero frame is 5:4 on every screen, so all of it shows.",
   ),
   metrics: list(metric).describe(
     "Headline results. The hero shows the first three; a metrics block shows all.",

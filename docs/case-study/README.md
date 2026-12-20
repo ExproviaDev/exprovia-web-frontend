@@ -54,18 +54,18 @@ record
 
 ### Listing fields
 
-| Field      | Required | Meaning                                                                                                                                                                               |
-| ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `slug`     | yes      | URL segment: `/case-studies/{slug}`.                                                                                                                                                  |
-| `client`   | yes      | Client or product name. Appears in the breadcrumb, the page title and listing cards.                                                                                                  |
-| `headline` | yes      | Title on listing cards, such as the Work page. The page's H1 is `hero.headline`.                                                                                                      |
-| `summary`  | yes      | One or two sentences. Appears under the H1 and as the meta description.                                                                                                               |
-| `demo`     | no       | `true` for illustrative studies. Defaults to `false`.                                                                                                                                 |
-| `cover`    | yes      | `{ src, alt }`. The hero image. Also used on listing cards and for social sharing. Use a 16:10 image, such as 2400×1500: the hero frame is 16:10 on every screen, so all of it shows. |
-| `metrics`  | no       | `[{ value, label, detail? }]`. The hero shows the first three, and a `metrics` block shows all of them. Listing cards show the first two.                                             |
-| `industry` | no       | Client industry, such as "Healthcare". The first tag on listing cards.                                                                                                                |
-| `duration` | no       | Delivery time, such as "8 weeks". Shown next to the client on listing cards.                                                                                                          |
-| `services` | no       | What was built, such as `["AI agent", "WhatsApp"]`. Listing cards show the first two as tags.                                                                                         |
+| Field      | Required | Meaning                                                                                                                                                                           |
+| ---------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `slug`     | yes      | URL segment: `/case-studies/{slug}`.                                                                                                                                              |
+| `client`   | yes      | Client or product name. Appears in the breadcrumb, the page title and listing cards.                                                                                              |
+| `headline` | yes      | Title on listing cards, such as the Work page. The page's H1 is `hero.headline`.                                                                                                  |
+| `summary`  | yes      | One or two sentences. Appears under the H1 and as the meta description.                                                                                                           |
+| `demo`     | no       | `true` for illustrative studies. Defaults to `false`.                                                                                                                             |
+| `cover`    | yes      | `{ src, alt }`. The hero image. Also used on listing cards and for social sharing. Use a 5:4 image, such as 1600×1280: the hero frame is 5:4 on every screen, so all of it shows. |
+| `metrics`  | no       | `[{ value, label, detail? }]`. The hero shows the first three, and a `metrics` block shows all of them. Listing cards show the first two.                                         |
+| `industry` | no       | Client industry, such as "Healthcare". The first tag on listing cards.                                                                                                            |
+| `duration` | no       | Delivery time, such as "8 weeks". Shown next to the client on listing cards.                                                                                                      |
+| `services` | no       | What was built, such as `["AI agent", "WhatsApp"]`. Listing cards show the first two as tags.                                                                                     |
 
 ### `hero`
 
