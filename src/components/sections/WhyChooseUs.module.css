@@ -11,17 +11,6 @@
     var(--bg);
 }
 
-.em {
-  font-style: normal;
-  background: linear-gradient(
-    90deg,
-    var(--P),
-    color-mix(in srgb, var(--P) 60%, white)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
 .name {
   font-weight: 600;
   color: var(--ink);

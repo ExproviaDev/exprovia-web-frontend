@@ -469,6 +469,40 @@ export const getCaseStudiesPage = cache(
   },
 )
 
+/** Case studies the homepage shows: two rows of three. */
+export const HOME_CASE_STUDIES = 6
+
+/**
+ * The homepage's featured case studies: GET /case-studies?featured=true.
+ * Those the dashboard marks featured come first, in its order; the grid is
+ * filled up to six with the next ones it lists. Empty (the section hides)
+ * if the call fails.
+ */
+export const getFeaturedCaseStudies = cache(
+  async (): Promise<readonly CaseStudySummary[]> => {
+    if (!isApiConfigured()) return []
+    try {
+      const { page } = await fetchPageOrFirst(
+        "/case-studies",
+        { featured: "true", limit: 12 },
+        undefined,
+        CASE_STUDY_LIST,
+      )
+      const studies = parseCaseStudyCards(page.data, page.endpoint)
+      return [
+        ...studies.filter((study) => study.featured),
+        ...studies.filter((study) => !study.featured),
+      ].slice(0, HOME_CASE_STUDIES)
+    } catch (error) {
+      console.error(
+        "[case-studies] Could not load the featured case studies; the homepage section is hidden.",
+        error,
+      )
+      return []
+    }
+  },
+)
+
 /** One published case study, or undefined when it does not exist. */
 export const getCaseStudy = cache(
   async (slug: string): Promise<CaseStudy | undefined> => {
@@ -936,6 +970,29 @@ export const getHomeInsights = cache(async (): Promise<readonly Insight[]> => {
     return []
   }
 })
+
+/** Articles the homepage shows: one row of three. */
+export const HOME_FEATURED_INSIGHTS = 3
+
+/**
+ * The homepage's insights: the articles chosen for the homepage
+ * (GET /home-insights), then the Editor's picks (GET /insights?featured=true),
+ * filled up to three with the newest articles. Empty (the section hides)
+ * only when the API has no articles or every call fails.
+ */
+export const getFeaturedInsights = cache(
+  async (): Promise<readonly Insight[]> => {
+    const [chosen, featured, newest] = await Promise.all([
+      getHomeInsights(),
+      getInsightsPage({ featured: true, limit: HOME_FEATURED_INSIGHTS }),
+      getInsightsPage({ limit: HOME_FEATURED_INSIGHTS * 2 }),
+    ])
+    const seen = new Set<string>()
+    return [...chosen, ...featured.items, ...newest.items]
+      .filter(({ slug }) => !seen.has(slug) && seen.add(slug))
+      .slice(0, HOME_FEATURED_INSIGHTS)
+  },
+)
 
 /** One published article, or undefined when it does not exist. */
 export const getInsight = cache(

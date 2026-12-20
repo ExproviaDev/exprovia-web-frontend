@@ -113,8 +113,7 @@ export function ProcessSection() {
         </span>
         <div className={styles.head} data-reveal="rise">
           <h2 id={"h-proc"}>
-            {"From first conversation to launch, "}
-            <em>{"and long after"}</em>
+            {"From first conversation to launch, and long after"}
           </h2>
           <p>
             {

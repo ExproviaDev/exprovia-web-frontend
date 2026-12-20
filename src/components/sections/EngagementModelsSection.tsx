@@ -68,14 +68,8 @@ export function EngagementModelsSection() {
       <div className={"wrap"}>
         <div className={"sh"} data-reveal="rise">
           <div>
-            <span className={styles.eyebrow}>
-              <i aria-hidden="true" />
-              {"Engagement models"}
-            </span>
-            <h2 id={"h-ways"}>
-              {"Ways to "}
-              <span className={styles.grad}>{"work with us"}</span>
-            </h2>
+            <span className="kick">Engagement models</span>
+            <h2 id={"h-ways"}>{"Ways to work with us"}</h2>
           </div>
           <p className={"lede"}>
             {
@@ -84,41 +78,45 @@ export function EngagementModelsSection() {
           </p>
         </div>
         <ul className={`${styles.grid} m-slide`} data-reveal-group>
-          {engagementModels.map(({ title, text, tone, best, icon }, i) => (
-            <li
-              key={title}
-              className={styles.card}
-              style={{ "--a": toneColor[tone] } as CSSProperties}
-              data-reveal="fade"
-            >
-              <span className={styles.num} aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className={styles.ico} aria-hidden="true">
-                <svg viewBox="0 0 24 24">{icons[icon]}</svg>
-              </span>
-              <h3>
-                <Link className={styles.link} href={anchors.contact}>
-                  {title}
-                </Link>
-              </h3>
-              <p>{text}</p>
-              <div className={styles.foot}>
-                <span className={styles.best}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  <span className={"sr-only"}>{"Best for: "}</span>
-                  {best}
+          {engagementModels.map(
+            ({ title, text, tone, best, icon, anchor }, i) => (
+              <li
+                key={title}
+                id={anchor}
+                className={styles.card}
+                style={{ "--a": toneColor[tone] } as CSSProperties}
+                data-spotlight
+                data-reveal="fade"
+              >
+                <span className={styles.num} aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
                 </span>
-                <span className={styles.go} aria-hidden="true">
-                  <svg viewBox="0 0 24 24">
-                    <path d="M5 12h14M13 6l6 6-6 6" />
-                  </svg>
+                <span className={styles.ico} aria-hidden="true">
+                  <svg viewBox="0 0 24 24">{icons[icon]}</svg>
                 </span>
-              </div>
-            </li>
-          ))}
+                <h3>
+                  <Link className={styles.link} href={anchors.contact}>
+                    {title}
+                  </Link>
+                </h3>
+                <p>{text}</p>
+                <div className={styles.foot}>
+                  <span className={styles.best}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    <span className={"sr-only"}>{"Best for: "}</span>
+                    {best}
+                  </span>
+                  <span className={styles.go} aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </span>
+                </div>
+              </li>
+            ),
+          )}
         </ul>
       </div>
     </section>

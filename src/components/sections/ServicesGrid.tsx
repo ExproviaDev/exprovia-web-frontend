@@ -1,15 +1,23 @@
-import Image from "next/image"
 import Link from "next/link"
 import type { CSSProperties } from "react"
+import { ContentImage } from "@/components/ui/ContentImage"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
 import { ServiceStack } from "@/components/widgets/ServiceStack"
 import { pages } from "@/config/routes"
-import { fallbackHomeService, homeServiceLooks } from "@/content/homeServices"
-import type { FeaturedService } from "@/types/api.types"
-import { fallbackServiceArt, serviceArt } from "./serviceArt"
+import type { FeaturedService, Tone } from "@/types/api.types"
 import styles from "./ServicesGrid.module.css"
 
 const pad = (n: number) => String(n).padStart(2, "0")
+
+/** The brand colour for a category without a colour of its own. */
+const toneColor: Record<Tone, string> = {
+  p: "var(--P)",
+  s: "var(--S)",
+  t: "var(--T)",
+}
+/** The most points and chips that fit a panel. */
+const MAX_POINTS = 3
+const MAX_CHIPS = 5
 
 function Arrow() {
   return (
@@ -32,8 +40,9 @@ function Arrow() {
 /**
  * Homepage "Our services": the featured service categories from the API as
  * large panels that stack over each other while scrolling (a swipeable row
- * on phones). Each shows an illustration, the API's text and points, and
- * the tech stack from src/content/homeServices.ts.
+ * on phones). Everything in a panel comes from the dashboard: the picture,
+ * colour, text, the category's services as points and its tags as chips.
+ * The picture fills its side of the panel, edge to edge.
  */
 export function ServicesGrid({ services }: { services: FeaturedService[] }) {
   if (!services.length) return null
@@ -48,7 +57,9 @@ export function ServicesGrid({ services }: { services: FeaturedService[] }) {
         <div className="sh" data-reveal="rise">
           <div>
             <span className="kick">Our services</span>
-            <h2 id="h-svc">AI, web and mobile app development under one roof</h2>
+            <h2 id="h-svc">
+              AI, web and mobile app development under one roof
+            </h2>
           </div>
           <p className="lede">
             Start with one service, or combine them into a single platform built
@@ -58,7 +69,10 @@ export function ServicesGrid({ services }: { services: FeaturedService[] }) {
 
         <ServiceStack names={services.map(({ title }) => title)}>
           {services.map((service, i) => {
-            const look = homeServiceLooks[service.id] ?? fallbackHomeService
+            const points = (
+              service.services.length ? service.services : service.features
+            ).slice(0, MAX_POINTS)
+            const chips = service.tags.slice(0, MAX_CHIPS)
             return (
               <article
                 key={service.id}
@@ -66,71 +80,68 @@ export function ServicesGrid({ services }: { services: FeaturedService[] }) {
                 style={
                   {
                     "--i": i,
-                    "--a": look.accent.main,
-                    "--as": look.accent.soft,
-                    "--ad": look.accent.deep,
+                    "--a": service.color ?? toneColor[service.tone],
                   } as CSSProperties
                 }
               >
-                <div className={styles.art} aria-hidden="true">
-                  <svg
-                    viewBox="0 0 480 280"
-                    focusable="false"
-                    dangerouslySetInnerHTML={{
-                      __html: serviceArt[service.id] ?? fallbackServiceArt,
-                    }}
-                  />
+                <div className={styles.art}>
+                  {service.imageUrl ? (
+                    <div className={styles.shot}>
+                      <ContentImage
+                        src={service.imageUrl}
+                        className={styles.photo}
+                        sizes="(max-width: 1100px) 86vw, 56vw"
+                        maxWidth={1800}
+                      />
+                    </div>
+                  ) : (
+                    <span className={styles.icon} aria-hidden="true">
+                      <ServiceIcon name={service.icon} size={56} />
+                    </span>
+                  )}
                 </div>
                 <div className={styles.info}>
-                  <div className={styles.meta}>
-                    <span className={styles.count}>
-                      {pad(i + 1)} <i>/ {total}</i>
-                    </span>
-                  </div>
                   <h3>{service.title}</h3>
                   <p>{service.description}</p>
-                  {service.features.length > 0 && (
+                  {points.length > 0 && (
                     <ul className={styles.points}>
-                      {service.features.map((feature) => (
-                        <li key={feature}>{feature}</li>
+                      {points.map((point) => (
+                        <li key={point}>
+                          <span>{point}</span>
+                        </li>
                       ))}
                     </ul>
                   )}
-                  {look.tools.length > 0 && (
+                  {chips.length > 0 && (
                     <div className={styles.tech}>
-                      <span className={styles.label}>Tech stack</span>
+                      <span className={styles.label}>Expertise</span>
                       <ul className={styles.chips}>
-                        {look.tools.map((tool) => (
-                          <li key={tool.name}>
-                            {tool.logo ? (
-                              <Image
-                                src={`/icons/${tool.logo}.svg`}
-                                alt=""
-                                width={20}
-                                height={20}
-                                unoptimized
-                              />
-                            ) : (
-                              <span className={styles.toolIcon} aria-hidden="true">
-                                <ServiceIcon name={tool.icon} size={18} />
-                              </span>
-                            )}
-                            {tool.name}
-                          </li>
+                        {chips.map((tag) => (
+                          <li key={tag}>{tag}</li>
                         ))}
                       </ul>
                     </div>
                   )}
-                  <Link
-                    className={styles.go}
-                    href={service.href}
-                    aria-label={`Explore service: ${service.title}`}
-                  >
-                    Explore service
-                    <span className={styles.arr}>
-                      <Arrow />
+                  <div className={styles.foot}>
+                    <Link
+                      className={styles.go}
+                      href={service.href}
+                      aria-label={`Explore service: ${service.title}`}
+                    >
+                      Explore service
+                      <span className={styles.arr}>
+                        <Arrow />
+                      </span>
+                    </Link>
+                    <span className={styles.badge}>
+                      <span className={styles.badgeIcon} aria-hidden="true">
+                        <ServiceIcon name={service.icon} size={18} />
+                      </span>
+                      <span className={styles.count}>
+                        {pad(i + 1)} <i>/ {total}</i>
+                      </span>
                     </span>
-                  </Link>
+                  </div>
                 </div>
                 <span className={styles.shade} data-shade aria-hidden="true" />
               </article>

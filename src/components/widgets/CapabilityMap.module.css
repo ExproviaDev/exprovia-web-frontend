@@ -220,6 +220,7 @@
   color: var(--palette-white);
   font-size: var(--text-size-13);
   font-weight: 600;
+  transition: background-color 0.25s ease;
 }
 .explore:hover,
 .explore:focus-visible {

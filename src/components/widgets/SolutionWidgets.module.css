@@ -37,8 +37,11 @@
 }
 
 .demoHead h2 {
-  font-size: clamp(var(--text-size-34), 3.8vw, var(--text-size-52));
-  letter-spacing: -0.035em;
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
 }
 
 .demoHead p {
