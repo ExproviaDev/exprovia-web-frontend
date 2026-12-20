@@ -407,7 +407,7 @@ test("Velora case study is linked, responsive, and interactive", async ({
   await expect(
     main.getByRole("img", { name: /Lifestyle products/ }),
   ).toBeVisible()
-  // Above the roadmap, product screens cycle with a zoom on their own.
+  // Above the roadmap, product screens cycle on their own.
   const showcase = main.getByRole("region", {
     name: "Three screens, one support journey",
   })

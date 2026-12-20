@@ -108,10 +108,12 @@
   margin-top: var(--space-26);
 }
 
+/* 16:10 on every screen, like the product screens, so a 16:10 cover shows
+   whole on desktop, tablet and phone. */
 .cover {
   position: relative;
   isolation: isolate;
-  aspect-ratio: 1.24;
+  aspect-ratio: 16 / 10;
   margin: 0;
   border: 1px solid var(--palette-white-opacity-80);
   border-radius: clamp(var(--radius-20), 3vw, var(--radius-36));
@@ -515,9 +517,6 @@
   .heroGrid,
   .content {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .cover {
-    aspect-ratio: 1.5;
   }
   .toc {
     position: static;

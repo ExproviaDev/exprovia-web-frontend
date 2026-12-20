@@ -54,18 +54,18 @@ record
 
 ### Listing fields
 
-| Field      | Required | Meaning                                                                                                                                                                       |
-| ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `slug`     | yes      | URL segment: `/case-studies/{slug}`.                                                                                                                                          |
-| `client`   | yes      | Client or product name. Appears in the breadcrumb, the page title and listing cards.                                                                                          |
-| `headline` | yes      | Title on listing cards, such as the Work page. The page's H1 is `hero.headline`.                                                                                              |
-| `summary`  | yes      | One or two sentences. Appears under the H1 and as the meta description.                                                                                                       |
-| `demo`     | no       | `true` for illustrative studies. Defaults to `false`.                                                                                                                         |
-| `cover`    | yes      | `{ src, alt }`. The hero image. Also used on listing cards and for social sharing. Use a 16:10 website screenshot, such as 2400×1500; cards keep the top of the page in view. |
-| `metrics`  | no       | `[{ value, label, detail? }]`. The hero shows the first three, and a `metrics` block shows all of them. Listing cards show the first two.                                     |
-| `industry` | no       | Client industry, such as "Healthcare". The first tag on listing cards.                                                                                                        |
-| `duration` | no       | Delivery time, such as "8 weeks". Shown next to the client on listing cards.                                                                                                  |
-| `services` | no       | What was built, such as `["AI agent", "WhatsApp"]`. Listing cards show the first two as tags.                                                                                 |
+| Field      | Required | Meaning                                                                                                                                                                               |
+| ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `slug`     | yes      | URL segment: `/case-studies/{slug}`.                                                                                                                                                  |
+| `client`   | yes      | Client or product name. Appears in the breadcrumb, the page title and listing cards.                                                                                                  |
+| `headline` | yes      | Title on listing cards, such as the Work page. The page's H1 is `hero.headline`.                                                                                                      |
+| `summary`  | yes      | One or two sentences. Appears under the H1 and as the meta description.                                                                                                               |
+| `demo`     | no       | `true` for illustrative studies. Defaults to `false`.                                                                                                                                 |
+| `cover`    | yes      | `{ src, alt }`. The hero image. Also used on listing cards and for social sharing. Use a 16:10 image, such as 2400×1500: the hero frame is 16:10 on every screen, so all of it shows. |
+| `metrics`  | no       | `[{ value, label, detail? }]`. The hero shows the first three, and a `metrics` block shows all of them. Listing cards show the first two.                                             |
+| `industry` | no       | Client industry, such as "Healthcare". The first tag on listing cards.                                                                                                                |
+| `duration` | no       | Delivery time, such as "8 weeks". Shown next to the client on listing cards.                                                                                                          |
+| `services` | no       | What was built, such as `["AI agent", "WhatsApp"]`. Listing cards show the first two as tags.                                                                                         |
 
 ### `hero`
 
@@ -83,8 +83,9 @@ An optional band between the hero and the roadmap. The slideshow sits on the
 right. On the left are the title and a list of the screens: the screen that is
 playing is highlighted, shows its caption, and has a progress bar. It advances on its
 own, but only while on screen, and it holds the first screen for visitors who
-prefer reduced motion. Choosing a screen in the list shows it in full, without
-the zoom, and pauses the slideshow for 12 seconds. Leave `showcase` out to hide the band.
+prefer reduced motion. Choosing a screen in the list shows it and pauses the
+slideshow for 12 seconds. The frame is 16:10 on every screen, so a 16:10 image
+shows whole. Leave `showcase` out to hide the band.
 
 | Field     | Required | Meaning                                                                                                                                                                                          |
 | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

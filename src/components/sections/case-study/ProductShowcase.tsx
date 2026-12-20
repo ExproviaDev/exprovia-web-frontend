@@ -13,10 +13,10 @@ type Showcase = NonNullable<CaseStudy["showcase"]>
 const HOLD_MS = 12000
 
 /**
- * Product screens that crossfade with a slow zoom, beside a list of the
- * screens. It advances only while on screen and holds the first screen for
- * reduced motion. Choosing a screen in the list shows it in full and pauses
- * the slideshow for a while.
+ * Product screens that crossfade, beside a list of the screens. Each screen
+ * shows whole in a 16:10 frame. It advances only while on screen and holds
+ * the first screen for reduced motion. Choosing a screen in the list shows it
+ * and pauses the slideshow for a while.
  */
 export function ProductShowcase({
   showcase: { eyebrow, title, intro, slides },
@@ -133,7 +133,7 @@ export function ProductShowcase({
         ))}
       </ol>
 
-      <div className={styles.frame} data-held={held || undefined}>
+      <div className={styles.frame}>
         <figure className={styles.screen}>
           {slides.map(({ src, alt }, index) => (
             <div
