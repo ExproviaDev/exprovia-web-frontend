@@ -174,7 +174,11 @@
   color: var(--mut);
   font-size: var(--text-size-13);
 }
-/* The last tile opens the list of roles. */
+/* The last tile opens the list of roles, across the rest of its row. */
+.statCta {
+  display: grid;
+  grid-column: span var(--span3, 1);
+}
 .statLink {
   display: flex;
   flex-direction: column;
@@ -649,6 +653,9 @@
   }
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .statCta {
+    grid-column: span var(--span2, 1);
   }
 }
 @media (max-width: 640px) {

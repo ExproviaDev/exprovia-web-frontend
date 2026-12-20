@@ -1,0 +1,447 @@
+{
+  "success": true,
+  "data": [
+    {
+      "slug": "senior-ai-engineer",
+      "title": "Senior AI Engineer (LLMs & Agents)",
+      "department": "ai-engineering",
+      "location": "Anywhere (UTC−6 to UTC+6)",
+      "workplace": "Remote",
+      "employment": "Full-time",
+      "level": "Senior",
+      "experience": "5+ years",
+      "salary": "$90k – $130k / year",
+      "baseSalary": {
+        "currency": "USD",
+        "min": 90000,
+        "max": 130000,
+        "unit": "YEAR"
+      },
+      "jobLocation": null,
+      "remoteCountries": [],
+      "timeZone": null,
+      "postedAt": "2026-12-12",
+      "closesAt": "2027-01-31",
+      "urgent": true,
+      "summary": "Design and ship AI agents that answer customers, qualify leads and run workflows for clients, from the first prototype to production.",
+      "skills": [
+        "Python",
+        "TypeScript",
+        "OpenAI",
+        "Claude",
+        "RAG",
+        "PostgreSQL"
+      ],
+      "about": [
+        "You will lead the engineering of AI agents and assistants that our clients run every day: chat and voice agents, retrieval over company knowledge, and agents that act in CRMs, help desks and internal tools.",
+        "You will choose the right model for each job (OpenAI, Claude or Gemini), design the prompts, tools and evaluations around it, and own the system after launch."
+      ],
+      "responsibilities": [
+        "Design agent architectures: tools, memory, retrieval and guardrails.",
+        "Build evaluation sets and track quality, latency and cost per conversation.",
+        "Connect agents to client systems through APIs, webhooks and databases.",
+        "Review code and mentor engineers on LLM patterns that hold up in production.",
+        "Join client calls to turn a business problem into a technical plan."
+      ],
+      "requirements": [
+        "5+ years building production software, 1+ year with LLM applications.",
+        "Strong TypeScript or Python, and solid API design.",
+        "Hands-on experience with retrieval (embeddings, vector databases, chunking).",
+        "Clear written English for specs, pull requests and client updates."
+      ],
+      "niceToHave": [
+        "Voice agents or real-time speech pipelines.",
+        "Fine-tuning or running open-weight models.",
+        "Experience in a client-facing agency or consultancy."
+      ],
+      "seo": {
+        "title": "Senior AI Engineer (LLMs & Agents)",
+        "description": "Design and ship AI agents that answer customers, qualify leads and run workflows for clients, from the first prototype to production."
+      }
+    },
+    {
+      "slug": "full-stack-engineer",
+      "title": "Full-Stack Engineer (Next.js & Node.js)",
+      "department": "engineering",
+      "location": "Austin, TX (US Central Time, UTC-6/-5)",
+      "workplace": "Hybrid",
+      "employment": "Full-time",
+      "level": "Mid-level",
+      "experience": "3+ years",
+      "salary": "$75k – $105k / year",
+      "baseSalary": {
+        "currency": "USD",
+        "min": 75000,
+        "max": 105000,
+        "unit": "YEAR"
+      },
+      "jobLocation": {
+        "city": "Austin",
+        "region": "TX",
+        "country": "US"
+      },
+      "remoteCountries": [],
+      "timeZone": {
+        "id": "America/Chicago",
+        "label": "US Central Time, UTC-6/-5"
+      },
+      "postedAt": "2026-12-10",
+      "closesAt": "2027-01-24",
+      "urgent": false,
+      "summary": "Build fast, accessible web apps and SaaS dashboards around our AI products, from the database to the last pixel.",
+      "skills": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "Node.js",
+        "PostgreSQL"
+      ],
+      "about": [
+        "You will build the web side of what we ship: marketing sites, SaaS dashboards, admin tools and the interfaces our AI agents live in.",
+        "You will work in small teams with a designer and an AI engineer, and you will own features from the ticket to production."
+      ],
+      "responsibilities": [
+        "Build features with Next.js, React and Node.js, end to end.",
+        "Design APIs and database schemas that stay simple as products grow.",
+        "Keep pages fast and accessible, and measure both.",
+        "Write tests that catch real bugs, and review your teammates' code."
+      ],
+      "requirements": [
+        "3+ years with React and TypeScript in production.",
+        "Experience with Node.js APIs and a relational database.",
+        "Care for performance, accessibility and clean UI.",
+        "Comfortable working in English with clients in other time zones."
+      ],
+      "niceToHave": [
+        "Next.js App Router and Server Components.",
+        "Stripe, auth providers or multi-tenant SaaS.",
+        "Playwright or another end-to-end test tool."
+      ],
+      "seo": {
+        "title": "Full-Stack Engineer (Next.js & Node.js)",
+        "description": "Build fast, accessible web apps and SaaS dashboards around our AI products, from the database to the last pixel."
+      }
+    },
+    {
+      "slug": "ai-automation-engineer",
+      "title": "AI Automation Engineer",
+      "department": "ai-engineering",
+      "location": "Anywhere (UTC−6 to UTC+6)",
+      "workplace": "Remote",
+      "employment": "Full-time",
+      "level": "Mid-level",
+      "experience": "2+ years",
+      "salary": "$60k – $85k / year",
+      "baseSalary": {
+        "currency": "USD",
+        "min": 60000,
+        "max": 85000,
+        "unit": "YEAR"
+      },
+      "jobLocation": null,
+      "remoteCountries": [],
+      "timeZone": null,
+      "postedAt": "2026-12-08",
+      "closesAt": "2027-01-20",
+      "urgent": false,
+      "summary": "Automate the busywork of growing businesses: connect their tools, add AI where it helps and keep every workflow observable.",
+      "skills": [
+        "n8n",
+        "Make",
+        "APIs",
+        "JavaScript",
+        "Python",
+        "HubSpot"
+      ],
+      "about": [
+        "You will turn manual processes into reliable automations: lead routing, document processing, reporting and the follow-ups nobody has time for.",
+        "You will use workflow tools where they fit and write code where they don’t, always with logging and alerts so clients can trust what runs."
+      ],
+      "responsibilities": [
+        "Map a client’s process with them and design the automation.",
+        "Build workflows in n8n or Make, and custom steps in code.",
+        "Add AI steps for extraction, classification and drafting.",
+        "Monitor runs, fix failures and report the time saved."
+      ],
+      "requirements": [
+        "2+ years building integrations or automations.",
+        "Working knowledge of REST APIs, webhooks and JSON.",
+        "JavaScript or Python for the steps tools can’t do.",
+        "A habit of documenting what you build."
+      ],
+      "niceToHave": [
+        "HubSpot, Salesforce or Zoho experience.",
+        "Experience with document AI or OCR."
+      ],
+      "seo": {
+        "title": "AI Automation Engineer",
+        "description": "Automate the busywork of growing businesses: connect their tools, add AI where it helps and keep every workflow observable."
+      }
+    },
+    {
+      "slug": "product-designer",
+      "title": "Product Designer (UI/UX)",
+      "department": "design",
+      "location": "United States, Canada and 2 more (US Eastern Time, UTC-5/-4)",
+      "workplace": "Remote",
+      "employment": "Full-time",
+      "level": "Mid-level",
+      "experience": "3+ years",
+      "salary": "$65k – $90k / year",
+      "baseSalary": {
+        "currency": "USD",
+        "min": 65000,
+        "max": 90000,
+        "unit": "YEAR"
+      },
+      "jobLocation": null,
+      "remoteCountries": [
+        "US",
+        "CA",
+        "GB",
+        "DE"
+      ],
+      "timeZone": {
+        "id": "America/New_York",
+        "label": "US Eastern Time, UTC-5/-4"
+      },
+      "postedAt": "2026-12-05",
+      "closesAt": "2027-01-15",
+      "urgent": false,
+      "summary": "Design the screens, flows and design systems for AI products and websites that people understand on the first try.",
+      "skills": [
+        "Figma",
+        "Design systems",
+        "Prototyping",
+        "UX research"
+      ],
+      "about": [
+        "You will design websites, dashboards and the conversation flows of AI assistants, from research and wireframes to a polished design system.",
+        "You will work next to engineers every day, so what you design is what ships."
+      ],
+      "responsibilities": [
+        "Run discovery with clients and turn it into flows and wireframes.",
+        "Design high-fidelity UI and interactive prototypes in Figma.",
+        "Build and maintain design systems with clear tokens and components.",
+        "Test designs with users and improve them with what you learn."
+      ],
+      "requirements": [
+        "3+ years of product or UI/UX design, with a portfolio of shipped work.",
+        "Expert Figma skills, including components and auto layout.",
+        "Strong typography, layout and accessibility fundamentals."
+      ],
+      "niceToHave": [
+        "Designing chat or voice interfaces.",
+        "Motion design or prototyping in code."
+      ],
+      "seo": {
+        "title": "Product Designer (UI/UX)",
+        "description": "Design the screens, flows and design systems for AI products and websites that people understand on the first try."
+      }
+    },
+    {
+      "slug": "mobile-engineer",
+      "title": "Mobile Engineer (React Native)",
+      "department": "engineering",
+      "location": "Anywhere (UTC−6 to UTC+6)",
+      "workplace": "Remote",
+      "employment": "Contract",
+      "level": "Mid-level",
+      "experience": "3+ years",
+      "salary": null,
+      "baseSalary": null,
+      "jobLocation": null,
+      "remoteCountries": [],
+      "timeZone": null,
+      "postedAt": "2026-12-03",
+      "closesAt": "2027-01-10",
+      "urgent": false,
+      "summary": "Build iOS and Android apps with React Native for client products, with AI features that work on the go.",
+      "skills": [
+        "React Native",
+        "TypeScript",
+        "iOS",
+        "Android",
+        "Expo"
+      ],
+      "about": [
+        "You will build cross-platform mobile apps for our clients, from the first build to the app store release and the updates after it.",
+        "This is a six-month contract with the option to extend or join full-time."
+      ],
+      "responsibilities": [
+        "Build screens and features in React Native and TypeScript.",
+        "Integrate APIs, push notifications, payments and analytics.",
+        "Ship releases to the App Store and Google Play.",
+        "Profile and fix performance issues on real devices."
+      ],
+      "requirements": [
+        "3+ years of mobile development, 2+ with React Native.",
+        "At least one app you shipped to the stores.",
+        "Comfortable with native modules when a library falls short."
+      ],
+      "niceToHave": [
+        "Flutter or native Swift/Kotlin.",
+        "Offline-first apps."
+      ],
+      "seo": {
+        "title": "Mobile Engineer (React Native)",
+        "description": "Build iOS and Android apps with React Native for client products, with AI features that work on the go."
+      }
+    },
+    {
+      "slug": "technical-project-manager",
+      "title": "Technical Project Manager",
+      "department": "delivery",
+      "location": "Austin, TX (US Central Time, UTC-6/-5)",
+      "workplace": "Hybrid",
+      "employment": "Full-time",
+      "level": "Senior",
+      "experience": "5+ years",
+      "salary": "$85k – $115k / year",
+      "baseSalary": {
+        "currency": "USD",
+        "min": 85000,
+        "max": 115000,
+        "unit": "YEAR"
+      },
+      "jobLocation": {
+        "city": "Austin",
+        "region": "TX",
+        "country": "US"
+      },
+      "remoteCountries": [],
+      "timeZone": {
+        "id": "America/Chicago",
+        "label": "US Central Time, UTC-6/-5"
+      },
+      "postedAt": "2026-11-28",
+      "closesAt": "2027-01-08",
+      "urgent": false,
+      "summary": "Lead client projects from the discovery sprint to launch: scope, plan, unblock the team and keep everyone on the same page.",
+      "skills": [
+        "Agile",
+        "Jira",
+        "Client management",
+        "Scoping"
+      ],
+      "about": [
+        "You will run several client projects at once, each with a small team of engineers and designers.",
+        "You will keep scope, budget and timeline honest, and make sure clients always know what happens next."
+      ],
+      "responsibilities": [
+        "Run discovery sprints and turn them into a scoped plan.",
+        "Plan sprints, track progress and remove blockers.",
+        "Hold weekly client updates and manage changes in scope.",
+        "Report on delivery, budget and quality to leadership."
+      ],
+      "requirements": [
+        "5+ years managing software projects for clients.",
+        "Enough technical depth to discuss architecture and trade-offs.",
+        "Excellent written and spoken English."
+      ],
+      "niceToHave": [
+        "Experience delivering AI or data projects.",
+        "Scrum or PMP certification."
+      ],
+      "seo": {
+        "title": "Technical Project Manager",
+        "description": "Lead client projects from the discovery sprint to launch: scope, plan, unblock the team and keep everyone on the same page."
+      }
+    },
+    {
+      "slug": "ai-engineering-intern",
+      "title": "AI Engineering Intern",
+      "department": "ai-engineering",
+      "location": "Anywhere (UTC−6 to UTC+6)",
+      "workplace": "Remote",
+      "employment": "Internship",
+      "level": "Entry level",
+      "experience": "Students & graduates",
+      "salary": "Paid internship",
+      "baseSalary": null,
+      "jobLocation": null,
+      "remoteCountries": [],
+      "timeZone": null,
+      "postedAt": "2026-12-14",
+      "closesAt": "2027-02-15",
+      "urgent": false,
+      "summary": "Learn to build AI products for real clients, paired with a senior engineer, in a three-month paid internship.",
+      "skills": [
+        "Python",
+        "JavaScript",
+        "LLMs",
+        "Git"
+      ],
+      "about": [
+        "You will join an AI engineering team for three months and work on real client projects, with a senior engineer as your mentor.",
+        "Strong interns get an offer to stay on full-time."
+      ],
+      "responsibilities": [
+        "Build and test features in AI agents and automations.",
+        "Prepare evaluation data and compare models.",
+        "Write documentation for what you build."
+      ],
+      "requirements": [
+        "Studying or recently graduated in computer science or a related field.",
+        "Some Python or JavaScript, from coursework or your own projects.",
+        "Curiosity about LLMs and a project to show us, however small."
+      ],
+      "niceToHave": [
+        "A GitHub profile with your projects."
+      ],
+      "seo": {
+        "title": "AI Engineering Intern",
+        "description": "Learn to build AI products for real clients, paired with a senior engineer, in a three-month paid internship."
+      }
+    },
+    {
+      "slug": "qa-engineer",
+      "title": "QA Engineer (Automation)",
+      "department": "engineering",
+      "location": "Anywhere (UTC−6 to UTC+6)",
+      "workplace": "Remote",
+      "employment": "Full-time",
+      "level": "Mid-level",
+      "experience": "3+ years",
+      "salary": "$55k – $75k / year",
+      "baseSalary": {
+        "currency": "USD",
+        "min": 55000,
+        "max": 75000,
+        "unit": "YEAR"
+      },
+      "jobLocation": null,
+      "remoteCountries": [],
+      "timeZone": null,
+      "postedAt": "2026-11-20",
+      "closesAt": "2026-12-10",
+      "urgent": false,
+      "summary": "Build the automated tests that keep our clients’ web apps and AI agents working release after release.",
+      "skills": [
+        "Playwright",
+        "Cypress",
+        "TypeScript",
+        "CI/CD"
+      ],
+      "about": [
+        "You will own end-to-end and API test suites across client projects, and make releases boring in the best way."
+      ],
+      "responsibilities": [
+        "Write and maintain end-to-end and API tests.",
+        "Run tests in CI and keep them fast and reliable.",
+        "Report bugs with clear steps to reproduce."
+      ],
+      "requirements": [
+        "3+ years in QA automation.",
+        "Strong Playwright or Cypress experience."
+      ],
+      "niceToHave": [
+        "Testing LLM features and conversational agents."
+      ],
+      "seo": {
+        "title": "QA Engineer (Automation)",
+        "description": "Build the automated tests that keep our clients’ web apps and AI agents working release after release."
+      }
+    }
+  ]
+}

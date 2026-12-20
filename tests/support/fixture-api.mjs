@@ -268,8 +268,179 @@ function insightsList(url) {
   return paginate(items, url)
 }
 
+// ───────── Careers ─────────
+// The saved jobs were written on JOBS_SAVED_ON. Their dates move with today,
+// so the open ones stay open (and "N days left" stays true), and the closed
+// one stays closed within its 30 days, whenever the suite runs.
+const JOBS_SAVED_ON = Date.UTC(2026, 11, 19)
+const DAY = 86_400_000
+/** A job past its closing day still shows, as "closed", this long. */
+const CLOSED_SHOWN_DAYS = 30
+const todayUtc = () => {
+  const now = new Date()
+  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+}
+
+function shiftDate(iso) {
+  if (!iso) return iso
+  const today = new Date()
+  const offset =
+    Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()) -
+    JOBS_SAVED_ON
+  return new Date(Date.parse(`${iso}T00:00:00Z`) + offset)
+    .toISOString()
+    .slice(0, 10)
+}
+
+/**
+ * Every job the site can see, full detail, with `status` and `daysLeft` as
+ * the backend works them out: open until the end of the closing day (UTC),
+ * then closed for 30 days, then gone.
+ */
+function careerJobs() {
+  const today = todayUtc()
+  return fixture("careers.jobs")
+    .map((job) => {
+      const closesAt = shiftDate(job.closesAt)
+      const days = closesAt
+        ? Math.round((Date.parse(`${closesAt}T00:00:00Z`) - today) / DAY)
+        : null
+      return {
+        ...job,
+        postedAt: shiftDate(job.postedAt),
+        closesAt,
+        status: days !== null && days < 0 ? "closed" : "open",
+        daysLeft: days === null ? null : Math.max(0, days),
+      }
+    })
+    .filter(
+      (job) =>
+        job.status === "open" ||
+        (job.daysLeft === 0 &&
+          todayUtc() - Date.parse(`${job.closesAt}T00:00:00Z`) <=
+            CLOSED_SHOWN_DAYS * DAY),
+    )
+}
+
+const detailOnly = [
+  "about",
+  "responsibilities",
+  "requirements",
+  "niceToHave",
+  "seo",
+]
+const careerSummary = (job) =>
+  Object.fromEntries(
+    Object.entries(job).filter(([key]) => !detailOnly.includes(key)),
+  )
+
+const careerSorts = {
+  newest: (a, b) => b.postedAt.localeCompare(a.postedAt),
+  oldest: (a, b) => a.postedAt.localeCompare(b.postedAt),
+  closing: (a, b) => (a.closesAt ?? "9999").localeCompare(b.closesAt ?? "9999"),
+  title: (a, b) => a.title.localeCompare(b.title),
+}
+
+/** GET /careers/jobs: { items, nextCursor, total }, as the backend sends it. */
+function careerJobList(url) {
+  const params = url.searchParams
+  const sort = params.get("sort") ?? "newest"
+  if (!(sort in careerSorts)) return new Invalid("sort")
+  const limit = Number(params.get("limit") ?? DEFAULT_LIMIT)
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100)
+    return new Invalid("limit")
+  const q = params.get("q")?.trim().toLowerCase()
+  // The backend searches from 2 to 100 characters, every word in any field
+  // of the card.
+  if (q !== undefined && (q.length < 2 || q.length > 100))
+    return new Invalid("q")
+  const words = q ? q.split(/\s+/) : []
+  const cardText = (job) =>
+    [
+      job.title,
+      ...job.skills,
+      departmentLabel(job.department),
+      job.location,
+      job.workplace,
+      job.employment,
+      job.level,
+    ]
+      .join(" ")
+      .toLowerCase()
+  const jobs = careerJobs()
+    .filter(
+      (job) =>
+        (!params.get("department") ||
+          job.department === params.get("department")) &&
+        (!params.get("workplace") ||
+          job.workplace === params.get("workplace")) &&
+        (!params.get("employment") ||
+          job.employment === params.get("employment")) &&
+        job.slug !== params.get("exclude") &&
+        words.every((word) => cardText(job).includes(word)) &&
+        (job.status === "open" || params.get("closed") === "true"),
+    )
+    // Closed jobs always after the open ones.
+    .sort(
+      (a, b) =>
+        Number(a.status === "closed") - Number(b.status === "closed") ||
+        careerSorts[sort](a, b),
+    )
+  const cursor = params.get("cursor")
+  const start = cursor ? Number(Buffer.from(cursor, "base64url").toString()) : 0
+  if (!Number.isInteger(start) || start < 0 || start > jobs.length)
+    return new Invalid("cursor")
+  const end = start + limit
+  return {
+    items: jobs.slice(start, end).map(careerSummary),
+    nextCursor: end < jobs.length ? encodeCursor(end) : null,
+    total: jobs.length,
+  }
+}
+
+/** GET /careers/stats: open jobs, the teams and remote roles among them, and
+ * the four skills the most open jobs ask for. */
+function careerStats() {
+  const open = careerJobs().filter((job) => job.status === "open")
+  const skills = new Map()
+  for (const job of open)
+    for (const skill of job.skills)
+      skills.set(skill, (skills.get(skill) ?? 0) + 1)
+  return {
+    openJobs: open.length,
+    hiringTeams: new Set(open.map((job) => job.department)).size,
+    remoteJobs: open.filter((job) => job.workplace === "Remote").length,
+    topSkills: [...skills]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 4)
+      .map(([skill]) => skill),
+  }
+}
+
+/** GET /careers/departments: each team with its open jobs. */
+function careerDepartments() {
+  const open = careerJobs().filter((job) => job.status === "open")
+  return {
+    items: fixture("careers.departments").items.map((team) => ({
+      ...team,
+      openJobs: open.filter((job) => job.department === team.id).length,
+    })),
+  }
+}
+
+const departmentLabel = (id) =>
+  fixture("careers.departments").items.find((team) => team.id === id)?.label ??
+  id
+
 /** GET routes: path pattern → data, or undefined for a 404. */
 const routes = [
+  [/^\/careers\/jobs$/, (_, url) => careerJobList(url)],
+  [
+    /^\/careers\/jobs\/([a-z0-9-]+)$/,
+    ([, slug]) => careerJobs().find((job) => job.slug === slug),
+  ],
+  [/^\/careers\/departments$/, () => careerDepartments()],
+  [/^\/careers\/stats$/, () => careerStats()],
   [/^\/service-categories\/menu$/, () => serviceMenu()],
   [/^\/service-categories$/, (_, url) => serviceCategoryList(url)],
   [
@@ -415,12 +586,59 @@ async function createApplication(request, response, buffer) {
   const valid =
     (fields.fullName ?? "").trim().length >= 2 &&
     /^[^@\s]+@[^@\s]+$/.test(fields.email ?? "") &&
-    Boolean(fields.job) &&
     cv instanceof File &&
     cv.size > 0
   if (!valid)
     return fail(response, 400, "VALIDATION_ERROR", "Validation failed")
+  if (fields.consent !== "true")
+    return send(response, 400, {
+      success: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Validation failed",
+        fields: { consent: "Consent is required" },
+      },
+    })
+  if (!/\.(pdf|docx?)$/i.test(cv.name))
+    return fail(
+      response,
+      415,
+      "INVALID_FILE",
+      "Upload your CV as a PDF, DOC or DOCX file.",
+    )
+  const job = fields.job || "open-application"
+  const listed = careerJobs().find(({ slug }) => slug === job)
+  if (job !== "open-application" && !listed)
+    return fail(
+      response,
+      404,
+      "JOB_CLOSED",
+      "This job is no longer accepting applications.",
+    )
+  if (listed?.status === "closed")
+    return fail(
+      response,
+      404,
+      "JOB_CLOSED",
+      `The application time for this job is over. It closed on ${new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${listed.closesAt}T00:00:00Z`))}.`,
+    )
+  // One application per email and job (the backend: within 30 days).
+  const email = fields.email.toLowerCase()
+  if (
+    applications.some(
+      (sent) =>
+        (sent.fields.job || "open-application") === job &&
+        sent.fields.email.toLowerCase() === email,
+    )
+  )
+    return fail(
+      response,
+      409,
+      "DUPLICATE_APPLICATION",
+      "You have already applied for this job.",
+    )
   const applicationId = `fixture-application-${applications.length + 1}`
+  const reference = `EXP-2026-${String(applications.length + 1).padStart(5, "0")}`
   applications.push({
     applicationId,
     fields,
@@ -430,7 +648,7 @@ async function createApplication(request, response, buffer) {
       "user-agent": request.headers["user-agent"],
     },
   })
-  send(response, 201, { success: true, applicationId })
+  send(response, 201, { success: true, data: { id: applicationId, reference } })
 }
 
 const server = createServer((request, response) => {
