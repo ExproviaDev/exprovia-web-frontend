@@ -135,15 +135,20 @@ export function ServiceCategoryPage({
               </div>
             </div>
             {category.imageUrl && (
-              <MediaFrame className={styles.visual} shapeOf={category.imageUrl}>
-                <ContentImage
-                  className={styles.image}
-                  src={category.imageUrl}
-                  sizes="(max-width: 1023px) 92vw, (max-width: 1599px) 46vw, 560px"
-                  maxWidth={1300}
-                  preload
-                />
-              </MediaFrame>
+              <div className={styles.heroSide}>
+                <MediaFrame
+                  className={styles.visual}
+                  shapeOf={category.imageUrl}
+                >
+                  <ContentImage
+                    className={styles.image}
+                    src={category.imageUrl}
+                    sizes="(max-width: 1023px) 92vw, (max-width: 1599px) 46vw, 560px"
+                    maxWidth={1300}
+                    preload
+                  />
+                </MediaFrame>
+              </div>
             )}
           </div>
         </div>
