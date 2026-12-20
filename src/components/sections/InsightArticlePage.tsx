@@ -7,6 +7,7 @@ import type { Insight, InsightBlock } from "@/types/api.types"
 import { cn } from "@/utils/cn"
 import { InsightCard } from "./InsightCard"
 import { Arrow, formatDate } from "./InsightsPage"
+import { ArticleToc } from "@/components/widgets/ArticleToc"
 import styles from "./InsightsPage.module.css"
 import shared from "./WorkPage.module.css"
 
@@ -206,16 +207,7 @@ export function InsightArticlePage({
           <div className={styles.layout}>
             {toc.length > 0 && (
               <aside className={styles.aside}>
-                <nav aria-label="On this page" className={styles.toc}>
-                  <b>On this page</b>
-                  <ol>
-                    {toc.map(({ id, text }) => (
-                      <li key={id}>
-                        <a href={`#${id}`}>{text}</a>
-                      </li>
-                    ))}
-                  </ol>
-                </nav>
+                <ArticleToc items={toc} />
                 <Link
                   className={cn("btn pri", styles.asideCta)}
                   href={anchors.contact}

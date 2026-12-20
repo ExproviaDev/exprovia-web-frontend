@@ -3,7 +3,6 @@ import Link from "next/link"
 import { ChatLink } from "@/components/widgets/ChatLink"
 import type { FooterNavigation } from "@/types/api.types"
 import { site } from "@/config/site"
-import { anchors } from "@/config/routes"
 import { ScrollTopLink } from "@/components/ui/ScrollTopLink"
 import styles from "./Footer.module.css"
 
@@ -74,43 +73,6 @@ export function Footer({
               </ChatLink>
             </div>
           )}
-          {/* The AI Discovery Sprint offer, which links such as "See the
-              Discovery Sprint" reach at /#sprint. */}
-          <div className={styles.sprint} id="sprint">
-            <div>
-              <p className={styles.sprintKick}>AI Discovery Sprint</p>
-              <h3>
-                Not sure where AI fits in your business? Find out in 10 days.
-              </h3>
-              <p>
-                A prioritized use case map, a working prototype and a priced
-                implementation roadmap. Fixed price from $1,500.
-              </p>
-            </div>
-            <ul className={styles.sprintList}>
-              {["Use case map", "Working prototype", "Costed roadmap"].map(
-                (item) => (
-                  <li key={item}>
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.6"
-                      aria-hidden="true"
-                    >
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
-                    {item}
-                  </li>
-                ),
-              )}
-            </ul>
-            <Link className={`btn lg ${styles.ghost}`} href={anchors.contact}>
-              Book a Discovery Sprint <Arrow />
-            </Link>
-          </div>
         </div>
 
         <div className={styles.columns} data-reveal="fade">

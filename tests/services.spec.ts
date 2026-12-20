@@ -23,8 +23,17 @@ async function expectNoOverflow(page: Page) {
   const widths = await page.evaluate(() => ({
     document: document.documentElement.scrollWidth,
     viewport: document.documentElement.clientWidth,
+    // the hero clips what overflows it, so check its text and buttons too
+    hero: Math.max(
+      ...[
+        ...document.querySelectorAll(
+          "main > section:first-of-type :is(p, h1, a)",
+        ),
+      ].map((el) => el.getBoundingClientRect().right),
+    ),
   }))
   expect(widths.document).toBeLessThanOrEqual(widths.viewport)
+  expect(widths.hero).toBeLessThanOrEqual(widths.viewport)
 }
 
 test("service overview shows a card for every category", async ({ page }) => {

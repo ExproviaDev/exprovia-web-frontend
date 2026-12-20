@@ -362,6 +362,9 @@ const summaryShape = {
   duration: optional(text).describe(
     'Delivery time for listing cards, e.g. "8 weeks". Shown next to the client.',
   ),
+  featured: optional(z.boolean())
+    .default(false)
+    .describe("Shown in the homepage's featured case studies."),
   services: list(text).describe(
     'What was built, for listing cards, e.g. ["AI agent", "WhatsApp"]. The card shows the first two after the industry.',
   ),

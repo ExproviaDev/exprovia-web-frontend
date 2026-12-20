@@ -966,27 +966,102 @@
   align-items: start;
 }
 .trust h2 {
-  font-size: clamp(var(--text-size-34), 4vw, var(--text-size-58));
-  letter-spacing: -0.02em;
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
   margin-bottom: var(--space-16);
+}
+/* The safeguards sit as numbered cards on a soft panel; on desktop the
+   heading stays in view while they scroll by. */
+.security {
+  background:
+    radial-gradient(
+      55% 60% at 100% 0%,
+      var(--palette-brand-purple-opacity-10),
+      var(--palette-transparent) 70%
+    ),
+    radial-gradient(
+      45% 50% at 0% 100%,
+      var(--palette-brand-green-opacity-12),
+      var(--palette-transparent) 70%
+    );
 }
 .trustGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-28) var(--space-32);
+  gap: var(--space-16);
 }
-.trustGrid > div {
+.trustCard {
+  --soft: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-10);
+  min-width: 0;
+  padding: clamp(var(--space-20), 2.2vw, var(--space-28));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-22);
+  background: var(--palette-white);
+  box-shadow: 0 18px 36px -32px var(--palette-ink-opacity-45);
+  transition:
+    transform 0.7s var(--soft),
+    border-color 0.7s var(--soft),
+    box-shadow 0.7s var(--soft);
+}
+.trustTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-12);
+  margin-bottom: var(--space-6);
+}
+.trustTop .icon {
+  transition:
+    background-color 0.6s var(--soft),
+    color 0.6s var(--soft);
+}
+.trustNo {
+  font-family: var(--fd);
+  font-size: var(--text-size-14);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--palette-ink-opacity-35);
+  font-variant-numeric: tabular-nums;
 }
 .trustGrid h3 {
-  margin-top: var(--space-6);
   font-size: var(--text-size-20);
 }
 .trustGrid p {
   color: var(--mut);
   font-size: var(--text-size-15);
+}
+@media (hover: hover) and (pointer: fine) {
+  .trustCard:hover {
+    transform: translateY(-4px);
+    border-color: var(--palette-brand-purple-opacity-32);
+    box-shadow: 0 30px 50px -36px var(--palette-brand-purple-opacity-70);
+  }
+  .trustCard:hover .icon {
+    background: var(--P);
+    color: var(--palette-white);
+  }
+}
+@media (min-width: 1101px) {
+  :global(.sec).security {
+    overflow: clip;
+  }
+  .trustIntro {
+    position: sticky;
+    top: 140px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trustCard,
+  .trustTop .icon {
+    transition: none;
+  }
 }
 
 .proof {
@@ -1008,8 +1083,11 @@
   border: 1px solid var(--palette-brand-purple-opacity-12);
 }
 .proof h2 {
-  font-size: clamp(var(--text-size-26), 3vw, var(--text-size-40));
-  letter-spacing: -0.02em;
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
 }
 .proof p {
   max-width: 60ch;

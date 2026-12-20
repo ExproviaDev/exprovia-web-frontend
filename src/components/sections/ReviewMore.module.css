@@ -30,9 +30,16 @@
   translate: 3px 0;
 }
 
-.more:hover {
+/* The underline is always there, clear until hover, so it fades in. */
+.more {
   text-decoration: underline;
+  text-decoration-color: transparent;
   text-underline-offset: 3px;
+  transition: text-decoration-color 0.3s ease;
+}
+
+.more:hover {
+  text-decoration-color: currentColor;
 }
 
 .more:focus-visible {

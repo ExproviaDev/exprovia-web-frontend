@@ -1,7 +1,15 @@
 /* Site-wide typography, layout, spacing, and corner radii. */
 :root {
   /* Typography and shared layout */
+  /* Two fonts: Outfit for every heading (and display labels), Inter for
+     body text. */
   --font-site: var(--font-outfit), "Outfit", sans-serif;
+  --font-text: var(--font-inter), "Inter", system-ui, sans-serif;
+  /* Every section heading on the site: one font, size, weight and colour. */
+  --section-title-size: clamp(var(--text-size-34), 4.4vw, var(--text-size-54));
+  --section-title-weight: 600;
+  --section-title-leading: 1.08;
+  --section-title-tracking: -0.02em;
   --content-max-width: 1680px;
   --gut: clamp(20px, 4vw, 72px);
   --section-padding: clamp(80px, 9vw, 140px);
@@ -143,5 +151,5 @@
 body {
   --r: var(--radius-24);
   --fd: var(--font-site);
-  --fb: var(--font-site);
+  --fb: var(--font-text);
 }

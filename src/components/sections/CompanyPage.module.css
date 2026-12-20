@@ -69,9 +69,11 @@
   gap: var(--space-18);
 }
 .missionCopy h2 {
-  font-size: clamp(var(--text-size-30), 3.6vw, var(--text-size-52));
-  letter-spacing: -0.035em;
-  line-height: 1.08;
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
 }
 .missionCopy p {
   max-width: 58ch;
@@ -228,8 +230,11 @@
   gap: var(--space-14);
 }
 .trustCopy h2 {
-  font-size: clamp(var(--text-size-28), 3.2vw, var(--text-size-40));
-  letter-spacing: -0.035em;
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
 }
 .trustCopy p {
   max-width: 56ch;
@@ -429,9 +434,11 @@
   gap: var(--space-18);
 }
 .securityCopy h2 {
-  font-size: clamp(var(--text-size-30), 3.6vw, var(--text-size-52));
-  letter-spacing: -0.035em;
-  line-height: 1.08;
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
 }
 .securityCopy p {
   max-width: 54ch;
@@ -497,8 +504,11 @@
   gap: var(--space-16);
 }
 .contactCopy h2 {
-  font-size: clamp(var(--text-size-28), 3.2vw, var(--text-size-40));
-  letter-spacing: -0.035em;
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
 }
 .contactCopy p {
   max-width: 52ch;

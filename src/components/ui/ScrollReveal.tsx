@@ -5,7 +5,7 @@ import { useEffect } from "react"
 
 /** Cards that get a soft cursor-following highlight on hover. */
 const SPOTLIGHT =
-  ".card, .svc, .goal, .ind, .model, .rev, .case, .post, .why-pts > div, .steps li"
+  ".card, .svc, .goal, .ind, .model, .rev, .case, .post, .why-pts > div, .steps li, [data-spotlight]"
 
 /**
  * Site-wide scroll reveal. Elements marked `data-reveal="rise" | "fade"` that

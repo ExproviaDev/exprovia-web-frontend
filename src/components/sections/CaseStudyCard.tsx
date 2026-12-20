@@ -45,9 +45,9 @@ function DiagonalArrow() {
 }
 
 /**
- * A project showcase: the cover (ideally a 16:10 website screenshot) sits in
- * a browser frame on a tinted stage, above the client, delivery time,
- * headline, project tags and two headline results. No excerpt, so it reads as a portfolio piece, not a blog post.
+ * A project showcase: the cover fills the top of the card edge to edge, at
+ * its own shape so all of it shows, above the client, delivery time,
+ * headline, a two-line summary, project tags and two headline results.
  */
 /** How many outcomes a card shows. */
 export const CARD_METRICS = 2
@@ -71,34 +71,18 @@ export function CaseStudyCard({
         aria-label={`${study.client}: ${study.headline}`}
       >
         <div className={styles.stage}>
-          <div className={styles.stageTop}>
-            <span className={styles.caseNo}>
-              Case {String(index + 1).padStart(2, "0")}
-            </span>
-            {study.demo && (
-              <span className={styles.demoTag}>Demonstration project</span>
-            )}
-          </div>
-          <div className={styles.browser} aria-hidden="true">
-            <div className={styles.browserBar}>
-              <span className={styles.browserDots}>
-                <i />
-                <i />
-                <i />
-              </span>
-              <span className={styles.browserUrl}>{study.client}</span>
-            </div>
-            <div className={styles.shot}>
-              <Image
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
-                src={sizedImage(study.cover.src, 800)}
-                alt=""
-                loading="lazy"
-                unoptimized={isRemote(study.cover.src)}
-              />
-            </div>
-          </div>
+          {/* The cover at its own shape (4:3 until it loads), so none of
+              it is cut off and there is no empty band around it. */}
+          <Image
+            className={styles.shot}
+            width={1600}
+            height={1200}
+            sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
+            src={sizedImage(study.cover.src, 1000)}
+            alt=""
+            loading="lazy"
+            unoptimized={isRemote(study.cover.src)}
+          />
         </div>
         <div className={styles.body}>
           <div className={styles.meta}>
@@ -106,14 +90,23 @@ export function CaseStudyCard({
               <i aria-hidden="true" />
               {study.client}
             </span>
-            {study.duration && (
-              <span className={styles.duration}>
-                <ClockIcon />
-                {study.duration}
+            <span className={styles.metaEnd}>
+              {study.duration && (
+                <span className={styles.duration}>
+                  <ClockIcon />
+                  {study.duration}
+                </span>
+              )}
+              {study.demo && (
+                <span className={styles.demoTag}>Demonstration project</span>
+              )}
+              <span className={styles.caseNo}>
+                Case {String(index + 1).padStart(2, "0")}
               </span>
-            )}
+            </span>
           </div>
           <h3>{study.headline}</h3>
+          {study.summary && <p className={styles.summary}>{study.summary}</p>}
           {(study.industry || services.length > 0) && (
             <ul className={styles.tags} aria-label="Project details">
               {study.industry && (

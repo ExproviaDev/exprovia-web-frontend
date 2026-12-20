@@ -334,9 +334,11 @@ section.hero {
   text-align: center;
 }
 .closedPanel h2 {
-  font-size: clamp(var(--text-size-24), 3vw, var(--text-size-36));
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
 }
 .closedPanel p {
   max-width: 56ch;
@@ -379,9 +381,11 @@ section.hero {
   margin: 0;
 }
 .applyCopy h2 {
-  font-size: clamp(var(--text-size-30), 3.4vw, var(--text-size-44));
-  letter-spacing: -0.035em;
-  line-height: 1.1;
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
 }
 .applyCopy > p:not(.ask) {
   color: var(--mut);
