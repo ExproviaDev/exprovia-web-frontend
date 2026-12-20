@@ -3,11 +3,11 @@ import { CompanyPage } from "@/components/sections/CompanyPage"
 import { JsonLd } from "@/components/ui/JsonLd"
 import { pages } from "@/config/routes"
 import { site } from "@/config/site"
-import { clientCountries } from "@/content/company"
+import { clientCountryCount } from "@/content/company"
 import { getReviewSummary, getServiceCatalog } from "@/services/contentService"
 import { breadcrumbJsonLd, organization } from "@/utils/jsonLd"
 
-const description = `Exprovia is an AI software development company building AI agents, automation, websites and mobile apps for growing businesses in ${clientCountries.length} countries.`
+const description = `Exprovia is an AI software development company building AI agents, automation, websites and mobile apps for growing businesses in ${clientCountryCount} countries.`
 const canonical = site.url ? new URL(pages.company, site.url).href : undefined
 
 export const metadata: Metadata = {

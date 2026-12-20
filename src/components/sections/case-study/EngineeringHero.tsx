@@ -11,15 +11,17 @@ export function EngineeringHero({ study }: { study: CaseStudy }) {
   return (
     <header className={`${legacy.hero} ${styles.hero}`}>
       <div className="wrap">
-        <nav aria-label="Breadcrumb" className={legacy.breadcrumb}>
-          <Link href="/">Home</Link>
-          <span aria-hidden="true">/</span>
-          <Link href={paths.caseStudies}>Case studies</Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{study.client}</span>
-        </nav>
         <div className={legacy.heroGrid}>
           <div className={legacy.intro}>
+            {/* Inside the text column, so the picture beside it starts level
+                with the breadcrumb and no space is left above it. */}
+            <nav aria-label="Breadcrumb" className={legacy.breadcrumb}>
+              <Link href="/">Home</Link>
+              <span aria-hidden="true">/</span>
+              <Link href={paths.caseStudies}>Case studies</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{study.client}</span>
+            </nav>
             <p className={legacy.eyebrow}>{hero.eyebrow}</p>
             <p className={legacy.client}>{study.client}</p>
             <h1 id="case-title">{hero.headline}</h1>
@@ -34,6 +36,23 @@ export function EngineeringHero({ study }: { study: CaseStudy }) {
                 </a>
               )}
             </div>
+          </div>
+          {/* The key numbers sit under the picture, so the two columns end
+              close together whatever the length of the text. */}
+          <div className={styles.heroSide}>
+            <figure className={legacy.cover}>
+              <Image
+                src={sizedImage(study.cover.src, 1300)}
+                alt={study.cover.alt}
+                fill
+                preload
+                unoptimized={isRemote(study.cover.src)}
+                sizes="(max-width: 850px) 92vw, 46vw"
+              />
+              {hero.coverCaption && (
+                <figcaption>{hero.coverCaption}</figcaption>
+              )}
+            </figure>
             {study.metrics.length > 0 && (
               <div className={styles.heroStats}>
                 <p>At a glance</p>
@@ -48,17 +67,6 @@ export function EngineeringHero({ study }: { study: CaseStudy }) {
               </div>
             )}
           </div>
-          <figure className={legacy.cover}>
-            <Image
-              src={sizedImage(study.cover.src, 1300)}
-              alt={study.cover.alt}
-              fill
-              preload
-              unoptimized={isRemote(study.cover.src)}
-              sizes="(max-width: 850px) 92vw, 46vw"
-            />
-            {hero.coverCaption && <figcaption>{hero.coverCaption}</figcaption>}
-          </figure>
         </div>
         {hero.facts.length > 0 && (
           <dl className={`${legacy.facts} ${styles.metadata}`}>

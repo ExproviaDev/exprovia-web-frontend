@@ -48,7 +48,7 @@
         "src",
         "alt"
       ],
-      "description": "The hero image. Also used on listing cards and for social sharing."
+      "description": "The hero image. Also used on listing cards and for social sharing. Use a 4:3 image, such as 1600×1200: the hero frame is 4:3 on every screen, so all of it shows."
     },
     "metrics": {
       "description": "Headline results. The hero shows the first three; a metrics block shows all.",
@@ -88,6 +88,10 @@
       "description": "Delivery time for listing cards, e.g. \"8 weeks\". Shown next to the client.",
       "type": "string",
       "minLength": 1
+    },
+    "featured": {
+      "description": "Shown in the homepage's featured case studies.",
+      "type": "boolean"
     },
     "services": {
       "description": "What was built, for listing cards, e.g. [\"AI agent\", \"WhatsApp\"]. The card shows the first two after the industry.",
@@ -197,7 +201,7 @@
               "title"
             ]
           },
-          "description": "Screens that crossfade with a slow zoom, with no controls. Use 16:10 images cropped to the screen."
+          "description": "Screens that crossfade, with no controls. Use 16:10 images: the frame is 16:10 on every screen, so all of each image shows."
         }
       },
       "required": [

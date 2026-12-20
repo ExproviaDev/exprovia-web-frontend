@@ -351,7 +351,7 @@ const summaryShape = {
       "Illustrative studies are labelled as demonstrations and kept out of search results and the sitemap.",
     ),
   cover: image.describe(
-    "The hero image. Also used on listing cards and for social sharing.",
+    "The hero image. Also used on listing cards and for social sharing. Use a 4:3 image, such as 1600×1200: the hero frame is 4:3 on every screen, so all of it shows.",
   ),
   metrics: list(metric).describe(
     "Headline results. The hero shows the first three; a metrics block shows all.",
@@ -400,7 +400,7 @@ export const caseStudyPageSchema = z
           )
           .min(1)
           .describe(
-            "Screens that crossfade with a slow zoom, with no controls. Use 16:10 images cropped to the screen.",
+            "Screens that crossfade, with no controls. Use 16:10 images: the frame is 16:10 on every screen, so all of each image shows.",
           ),
       }),
     ).describe(

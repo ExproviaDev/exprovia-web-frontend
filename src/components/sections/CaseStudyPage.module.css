@@ -52,10 +52,12 @@
   text-decoration: underline;
 }
 
+/* Both columns start at the top: the text with its breadcrumb, the picture
+   level with it. */
 .heroGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
-  align-items: center;
+  align-items: start;
   gap: clamp(var(--space-28), 5vw, var(--space-82));
 }
 
@@ -108,10 +110,13 @@
   margin-top: var(--space-26);
 }
 
+/* 4:3 on every screen, so a 4:3 cover shows whole on desktop, tablet and
+   phone. That shape fills the column beside the text and still fits on a
+   laptop's first screen with the key numbers starting under it. */
 .cover {
   position: relative;
   isolation: isolate;
-  aspect-ratio: 1.24;
+  aspect-ratio: 4 / 3;
   margin: 0;
   border: 1px solid var(--palette-white-opacity-80);
   border-radius: clamp(var(--radius-20), 3vw, var(--radius-36));
@@ -515,9 +520,6 @@
   .heroGrid,
   .content {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .cover {
-    aspect-ratio: 1.5;
   }
   .toc {
     position: static;

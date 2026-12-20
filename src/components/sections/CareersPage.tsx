@@ -17,7 +17,7 @@ import {
   type Department,
 } from "@/schemas/career.schema"
 import type { JobPage } from "@/services/careerService"
-import { clientCountries, companyPrinciples } from "@/content/company"
+import { clientCountryCount, companyPrinciples } from "@/content/company"
 import type { ReviewSummary } from "@/types/api.types"
 import { toBoardJob } from "@/utils/careerBoard"
 import { cn } from "@/utils/cn"
@@ -99,7 +99,7 @@ export function CareersPage({
       : []),
     {
       icon: "LuGlobe",
-      value: clientCountries.length,
+      value: clientCountryCount,
       label: "client countries",
       tone: "p",
     },
@@ -146,9 +146,9 @@ export function CareersPage({
             </h1>
             <p>
               Exprovia designs, builds and runs AI agents, automation and
-              software for growing businesses in {clientCountries.length}{" "}
-              countries. Join engineers and designers who ship systems that
-              work, not demos.
+              software for growing businesses in {clientCountryCount} countries.
+              Join engineers and designers who ship systems that work, not
+              demos.
             </p>
           </div>
           <div className={styles.search}>

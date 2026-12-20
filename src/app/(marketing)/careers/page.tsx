@@ -3,7 +3,7 @@ import { CareersPage } from "@/components/sections/CareersPage"
 import { JsonLd } from "@/components/ui/JsonLd"
 import { pages } from "@/config/routes"
 import { site } from "@/config/site"
-import { clientCountries } from "@/content/company"
+import { clientCountryCount } from "@/content/company"
 import {
   getCareerStats,
   getDepartments,
@@ -13,7 +13,7 @@ import { getReviewSummary } from "@/services/contentService"
 import { breadcrumbJsonLd, organization } from "@/utils/jsonLd"
 
 const title = "Careers: AI Engineering and Design Jobs"
-const description = `Join Exprovia and build AI agents, automation and software that businesses in ${clientCountries.length} countries run on. See open positions and apply online.`
+const description = `Join Exprovia and build AI agents, automation and software that businesses in ${clientCountryCount} countries run on. See open positions and apply online.`
 const canonical = site.url ? new URL(pages.careers, site.url).href : undefined
 
 export const metadata: Metadata = {
