@@ -12,6 +12,9 @@
 .title {
   max-width: 14ch;
 }
+.heroSide {
+  min-width: 0;
+}
 /* the dashboard picture, edge to edge in its 16:9 frame */
 .visual {
   position: relative;
@@ -258,6 +261,13 @@
   background: var(--fi-bg);
   color: var(--fi-fg);
 }
+/* The button and the icons are drawn only; the card's link takes the click.
+   Without this, the hover lift (a transform) raises them above the link's
+   cover, so a click on them does nothing. */
+.action,
+.glyph {
+  pointer-events: none;
+}
 .action,
 .ask {
   display: inline-flex;
@@ -416,15 +426,20 @@
      section. outranks the shared .hero's overflow: hidden. */
   section.hero {
     overflow: clip;
+    /* room under the picture when it reaches the end of the hero */
+    padding-bottom: clamp(var(--space-48), 5vw, var(--space-72));
   }
   .hero .heroGrid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
     gap: var(--space-48);
   }
-  .hero .visual {
+  /* the wrapper sticks, so the picture's frame stays relative for its image */
+  .hero .heroSide {
     position: sticky;
     top: calc(var(--header-height) + var(--space-28));
+  }
+  .hero .visual {
     max-width: none;
   }
   .hero .image {
