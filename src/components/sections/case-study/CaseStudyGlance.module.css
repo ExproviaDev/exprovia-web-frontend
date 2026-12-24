@@ -1,0 +1,186 @@
+/* "The project at a glance" (CaseStudyGlance.tsx), between the hero and the
+   product screens. Uses the case study colours set on the page
+   (CaseStudyPage.module.css): --case-line, --case-lilac, --case-purple. */
+
+.glance {
+  position: relative;
+  padding: clamp(var(--space-56), 7vw, var(--space-96)) 0;
+  background:
+    radial-gradient(
+      48% 70% at 100% 0%,
+      var(--palette-brand-purple-opacity-10),
+      var(--palette-transparent) 70%
+    ),
+    radial-gradient(
+      40% 60% at 0% 100%,
+      var(--palette-brand-green-opacity-12),
+      var(--palette-transparent) 72%
+    ),
+    var(--palette-shade-fdfbf8);
+  border-bottom: 1px solid var(--case-line);
+}
+.glance :global(.kick) {
+  margin-bottom: var(--space-14);
+}
+.title {
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
+}
+.title span {
+  color: var(--case-purple);
+}
+
+/* The numbers: up to four in a row, each a card with a short accent bar. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-16);
+  margin: clamp(var(--space-28), 3.4vw, var(--space-44)) 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 1024px) {
+  .stats[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .stats[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.stats li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  padding: clamp(var(--space-22), 2.2vw, var(--space-30))
+    clamp(var(--space-20), 2vw, var(--space-28));
+  border: 1px solid var(--case-line);
+  border-radius: var(--radius-22);
+  background:
+    radial-gradient(
+      70% 80% at 100% 0%,
+      var(--case-lilac),
+      var(--palette-transparent) 70%
+    ),
+    var(--palette-white);
+  box-shadow: 0 24px 50px -40px var(--palette-shade-371d5e-alpha-0-45);
+}
+.stats li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: clamp(var(--space-20), 2vw, var(--space-28));
+  width: 44px;
+  height: 4px;
+  border-radius: 0 0 var(--radius-4) var(--radius-4);
+  background: linear-gradient(90deg, var(--case-purple), var(--G));
+}
+.value {
+  color: var(--case-purple);
+  font-family: var(--fd);
+  font-size: clamp(var(--text-size-38), 3.6vw, var(--text-size-54));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.label {
+  margin-top: var(--space-14);
+  color: var(--fg);
+  font-size: var(--text-size-17);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.detail {
+  margin-top: var(--space-8);
+  color: var(--mut);
+  font-size: var(--text-size-14);
+  line-height: 1.55;
+}
+
+/* The facts: one card of cells, a hairline between them. A long value takes
+   a wider cell. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  margin: var(--space-16) 0 0;
+  overflow: hidden;
+  border: 1px solid var(--case-line);
+  border-radius: var(--radius-22);
+  background: var(--case-line);
+}
+.facts div {
+  flex: 1 1 22%;
+  min-width: 200px;
+  padding: var(--space-20) clamp(var(--space-20), 2vw, var(--space-26));
+  background: var(--palette-white);
+}
+.facts div[data-wide] {
+  flex-basis: 30%;
+}
+.facts dt {
+  color: var(--case-purple);
+  font-size: var(--text-size-12);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.facts dd {
+  margin: var(--space-8) 0 0;
+  color: var(--fg);
+  font-size: var(--text-size-16);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: var(--space-20) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.chips li {
+  padding: var(--space-6) var(--space-14);
+  border: 1px solid var(--case-line);
+  border-radius: var(--radius-999);
+  background: var(--palette-white);
+  color: var(--fg);
+  font-size: var(--text-size-14);
+  font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-10);
+  }
+  .stats li {
+    padding: var(--space-20) var(--space-16) var(--space-18);
+    border-radius: var(--radius-18);
+  }
+  .stats li::before {
+    left: var(--space-16);
+  }
+  .value {
+    font-size: clamp(var(--text-size-28), 8.4vw, var(--text-size-38));
+  }
+  .label {
+    margin-top: var(--space-10);
+    font-size: var(--text-size-15);
+  }
+  .detail {
+    font-size: var(--text-size-13);
+  }
+  .facts div {
+    flex-basis: 100%;
+    min-width: 0;
+    padding: var(--space-16);
+  }
+}

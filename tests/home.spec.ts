@@ -12,9 +12,10 @@ test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
   })
 
   await page.goto("/")
-  // Hero, trust, services, case studies, process, technology, ways to
-  // work, why Exprovia, reviews, insights, contact and FAQ, in that order.
-  await expect(page.locator("main > section")).toHaveCount(12)
+  // Hero, trust, services, solutions, case studies, process, technology,
+  // ways to work, why Exprovia, reviews, insights, contact and FAQ, in that
+  // order.
+  await expect(page.locator("main > section")).toHaveCount(13)
   expect(
     await page
       .locator("main > section[id]")
@@ -22,6 +23,7 @@ test("homepage anchors, media, metadata and 404", async ({ page, request }) => {
   ).toEqual([
     "top",
     "services",
+    "solutions",
     "case-studies",
     "process",
     "engagement",
@@ -358,12 +360,15 @@ test("Velora case study is linked, responsive, and interactive", async ({
   const roadmap = main.getByRole("navigation", { name: "Case Study Roadmap" })
   const currentSection = roadmap.locator('[aria-current="location"]')
   await expect(currentSection).toContainText("Overview")
-  await expect(currentSection).toHaveCSS(
-    "background-color",
-    "rgb(15, 254, 139)",
-  )
+  // The section in view gets a soft tint and a bar at its side.
+  await expect
+    .poll(() =>
+      currentSection.evaluate((link) => getComputedStyle(link).boxShadow),
+    )
+    .toContain("inset")
+  // Each phase's summary carries its number, as "03".
   await roadmap
-    .getByText("System Design & Development", { exact: true })
+    .locator("summary", { hasText: "System Design & Development" })
     .click()
   await roadmap.getByRole("link", { name: "Architecture", exact: true }).click()
   await expect(page).toHaveURL(/#architecture$/)
@@ -497,7 +502,7 @@ test("Velora case study is linked, responsive, and interactive", async ({
   await mobileRoadmap.focus()
   await page.keyboard.press("Enter")
   await expect(mobileRoadmap).toHaveAttribute("aria-expanded", "true")
-  await roadmap.getByText("Strategy & Planning", { exact: true }).click()
+  await roadmap.locator("summary", { hasText: "Strategy & Planning" }).click()
   const risks = roadmap.getByRole("link", { name: "Risk assessment" })
   await risks.focus()
   await page.keyboard.press("Enter")
@@ -628,17 +633,19 @@ test("services stack on desktop and swipe sideways on phones", async ({
   const panels = page.locator("#services article")
   const count = await panels.count()
   expect(count).toBeGreaterThan(1)
-  // Desktop: each panel sticks below the header as the next one covers it.
-  await expect(panels.first()).toHaveCSS("position", "sticky")
-  await expect(page.getByRole("button", { name: "Next service" })).toBeHidden()
-  // While the second panel covers the first, the first shrinks and darkens
+  // Desktop: the deck holds still below the header while the cards stack
   // (not with reduced motion, which the suite uses by default).
+  const deck = page.locator("#services [data-pinned]")
+  await expect(deck).toHaveCount(0)
   await page.emulateMedia({ reducedMotion: "no-preference" })
+  await expect(deck).toHaveCount(1)
+  await expect(page.getByRole("button", { name: "Next card" })).toBeHidden()
+  // While the second card comes over the first, the first sinks and darkens.
   await page.evaluate(() => {
-    const second = document.querySelectorAll("#services article")[1]
+    const root = document.querySelector("#services [data-pinned]")!
     window.scrollTo(
       0,
-      second.getBoundingClientRect().top + window.scrollY - 400,
+      root.getBoundingClientRect().top + window.scrollY + innerHeight * 0.8,
     )
   })
   await expect
@@ -655,13 +662,15 @@ test("services stack on desktop and swipe sideways on phones", async ({
     )
     .toBeGreaterThan(0)
   await page.emulateMedia({ reducedMotion: "reduce" })
+  await expect(deck).toHaveCount(0)
   await expect
     .poll(() =>
       panels.first().evaluate((panel) => getComputedStyle(panel).transform),
     )
     .toBe("none")
 
-  // Phones: one row of panels with arrows and a dot per service.
+  // Phones: one row of cards with arrows and a dot per card, the closing
+  // "Have a project in mind?" card included.
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/")
   const row = page.getByRole("region", { name: "Our services" })
@@ -669,11 +678,12 @@ test("services stack on desktop and swipe sideways on phones", async ({
   expect(
     await row.evaluate((element) => element.scrollWidth > element.clientWidth),
   ).toBe(true)
-  await expect(page.getByRole("button", { name: /^Go to / })).toHaveCount(count)
-  await page.getByRole("button", { name: "Next service" }).click()
-  await expect(
-    page.getByRole("button", { name: /^Go to / }).nth(1),
-  ).toHaveAttribute("aria-current", "true")
+  const dots = page
+    .locator("#services")
+    .getByRole("button", { name: /^Go to / })
+  await expect(dots).toHaveCount(count + 1)
+  await page.getByRole("button", { name: "Next card" }).click()
+  await expect(dots.nth(1)).toHaveAttribute("aria-current", "true")
 })
 
 test("long card sections swipe sideways on phones", async ({ page }) => {
@@ -697,6 +707,32 @@ test("long card sections swipe sideways on phones", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   )
+})
+
+test("card grids on the other pages swipe sideways on phones", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  let rows = 0
+  for (const path of ["/services", "/solutions", "/company", "/careers"]) {
+    await page.goto(path)
+    // Every row of three or more cards swipes; the page itself never does.
+    const stuck = await page.evaluate(() =>
+      [...document.querySelectorAll("main .m-slide")]
+        .filter(
+          (list) =>
+            list.getClientRects().length > 0 && list.children.length >= 3,
+        )
+        .map((list) => list.scrollWidth > list.clientWidth),
+    )
+    rows += stuck.length
+    expect(stuck, path).not.toContain(false)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      path,
+    ).toBe(390)
+  }
+  expect(rows).toBeGreaterThan(3)
 })
 
 test("/#sprint leads to the AI Discovery Sprint in the ways to work with us", async ({
@@ -1000,7 +1036,8 @@ test("the trust row shows client logos at an even, readable size", async ({
       images.map((image) => image.getAttribute("alt")),
     ))
       expect(alt?.trim()).toBeTruthy()
-    // Every picture loads, and none is too large or too small to read.
+    // Every picture loads, and none is too large or too small to read. A very
+    // wide wordmark may pass the usual width to stay readable.
     const sizes = await named.evaluateAll((images) =>
       (images as HTMLImageElement[]).map((image) => ({
         loaded: image.complete && image.naturalWidth > 0,
@@ -1010,8 +1047,8 @@ test("the trust row shows client logos at an even, readable size", async ({
     )
     for (const size of sizes) {
       expect(size.height).toBeGreaterThanOrEqual(11)
-      expect(size.height).toBeLessThanOrEqual(42)
-      expect(size.width).toBeLessThanOrEqual(240)
+      expect(size.height).toBeLessThanOrEqual(60)
+      expect(size.width).toBeLessThanOrEqual(320)
     }
     await named.last().scrollIntoViewIfNeeded()
     await expect
@@ -1056,4 +1093,84 @@ test("the technology section shows every group with working logos", async ({
       ),
     )
     .toBe(0)
+})
+
+test("home solutions, case studies and insights move as designed", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/")
+  // Solutions: every row links to its page; pointing at a row shows it on
+  // the stage beside the list.
+  const solutions = page.locator("#solutions")
+  const rows = solutions.locator("li")
+  const count = await rows.count()
+  expect(count).toBeGreaterThan(0)
+  expect(count).toBeLessThanOrEqual(6)
+  for (const href of await solutions
+    .locator("li a")
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href"))))
+    expect(href).toMatch(/^\/solutions\/[a-z0-9-]+$/)
+  await expect(
+    solutions.getByRole("link", { name: "View all solutions" }),
+  ).toHaveAttribute("href", "/solutions")
+  if (count > 1) {
+    await rows.nth(1).hover()
+    await expect(rows.nth(1)).toHaveAttribute("data-active")
+    await expect(solutions.locator("[aria-hidden] [class*=count]")).toHaveText(
+      /^02 \/ /,
+    )
+    // With motion allowed it moves on by itself, but not while the pointer
+    // is on it. (The suite runs with reduced motion, which keeps it still.)
+    await page.emulateMedia({ reducedMotion: "no-preference" })
+    await page.waitForTimeout(5600)
+    await expect(rows.nth(1)).toHaveAttribute("data-active")
+    await page.mouse.move(4, 4)
+    await expect(rows.nth(2 % count)).toHaveAttribute("data-active", {
+      timeout: 7000,
+    })
+    await page.emulateMedia({ reducedMotion: "reduce" })
+  }
+  // Case studies: the panels stick under the header as they stack.
+  await expect(page.locator("#case-studies article").first()).toHaveCSS(
+    "position",
+    "sticky",
+  )
+  // Insights: three cards in view, and a button moves the row on. It goes
+  // round: after the last card it slides on to the first, never back.
+  const rail = page.getByRole("group", { name: "Insights" })
+  const articles = await rail.locator("[data-real] article").count()
+  if (articles > 3) {
+    await rail.scrollIntoViewIfNeeded()
+    await rail.hover()
+    const left = () => rail.evaluate((element) => element.scrollLeft)
+    const start = await left()
+    const next = page.getByRole("button", { name: "Next articles" })
+    await next.click()
+    await expect.poll(left).toBeGreaterThan(start)
+    for (let step = 1; step < articles; step++) {
+      await page.waitForTimeout(700)
+      await next.click()
+    }
+    await expect.poll(left).toBeCloseTo(start, -1)
+    // The copies before and after the real cards are out of reach.
+    await expect(rail.locator("[data-copy]")).toHaveAttribute("inert", "")
+  }
+
+  // Phones: solutions and case studies are rows to swipe.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/")
+  for (const list of ["#solutions ul", "#case-studies [role=region]"]) {
+    const row = page.locator(list).first()
+    await row.scrollIntoViewIfNeeded()
+    expect(
+      await row.evaluate(
+        (element) => element.scrollWidth > element.clientWidth,
+      ),
+      list,
+    ).toBe(true)
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  )
 })

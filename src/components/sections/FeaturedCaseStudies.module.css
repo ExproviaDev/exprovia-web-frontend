@@ -1,157 +1,496 @@
-/* Homepage featured case studies: the /case-studies cards in rows of three, and a
-   button to all of them. */
-.section {
+/* Homepage "Case studies" (FeaturedCaseStudiesSection.tsx, CasePanels.tsx):
+   one large panel a study. From 1101px a white card with the 4:3 cover on
+   the left and the text on the right; the panels are sticky, each a little
+   lower than the one before, so the next one slides over it, and the
+   covered one shrinks and darkens (CasePanels). Up to 1100px a row to swipe,
+   with round buttons and dots under it. Each panel has an accent (--a, set
+   inline), --as a soft tint of it and --ad a deep shade of it. */
+section.section {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   background:
     radial-gradient(
       560px 400px at 100% 0%,
-      var(--palette-brand-purple-opacity-10),
-      transparent 70%
-    ),
-    radial-gradient(
-      520px 380px at 0% 100%,
-      color-mix(in srgb, var(--palette-brand-teal) 12%, transparent),
+      color-mix(in srgb, var(--P) 8%, transparent),
       transparent 70%
     ),
     var(--bg);
 }
 
-/* Tablets: the row swipes sideways instead of leaving one card alone. */
-@media (min-width: 661px) and (max-width: 1100px) {
-  .grid.grid {
-    display: flex;
-    gap: var(--space-20);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--gut);
-    margin-inline: calc(-1 * var(--gut));
-    padding: 0 var(--gut) var(--space-14);
-    scrollbar-width: none;
-  }
-  .grid.grid::-webkit-scrollbar {
-    display: none;
-  }
-  .grid.grid > li {
-    flex: 0 0 min(46%, 420px);
-    scroll-snap-align: start;
-  }
+.rail {
+  --ink: var(--palette-shade-150f30);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-/* Phones: one card at a time, the next peeking in. */
-@media (max-width: 660px) {
-  .grid.grid {
-    display: flex;
-    gap: var(--space-14);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--gut);
-    margin-inline: calc(-1 * var(--gut));
-    padding: 0 var(--gut) var(--space-14);
-    scrollbar-width: none;
-  }
-  .grid.grid::-webkit-scrollbar {
-    display: none;
-  }
-  .grid.grid > li {
-    flex: 0 0 min(86%, 360px);
-    scroll-snap-align: start;
-  }
-}
-
-.more {
+.panels {
   display: flex;
-  justify-content: center;
-  margin-top: clamp(var(--space-36), 4vw, var(--space-56));
+  flex-direction: column;
+  gap: var(--space-32);
+}
+.panel {
+  --a: var(--P);
+  --as: color-mix(in srgb, var(--a) 12%, var(--palette-white));
+  --ad: color-mix(in srgb, var(--a) 72%, var(--palette-shade-150f30));
+  min-width: 0;
 }
 
-/* View all: a deep pill whose arrow swaps for a new one on hover, with a
-   light that sweeps across. */
-.all {
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+/* ---------- Card ---------- */
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-32);
+  background: var(--palette-white);
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent),
+    0 30px 60px -28px color-mix(in srgb, var(--ink) 35%, transparent);
+  transform-origin: 50% 0;
+}
+/* Over everything in the card; CasePanels raises its opacity. */
+.shade {
+  position: absolute;
+  inset: -1px;
+  z-index: 3;
+  border-radius: inherit;
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Cover: whole, in a 4:3 frame ---------- */
+.media {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-16);
-  min-height: 60px;
-  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-28);
-  border-radius: var(--radius-999);
-  background: var(--palette-primary);
-  color: var(--palette-white);
-  font: 600 var(--text-size-16) / 1.2 var(--fd);
-  letter-spacing: -0.005em;
-  box-shadow:
-    0 18px 36px -16px rgba(var(--rgb-primary), 0.7),
-    inset 0 1px 0 var(--palette-white-opacity-14);
-  transition:
-    transform 0.5s var(--ease),
-    box-shadow 0.5s var(--ease);
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  align-self: start;
+  border-radius: var(--radius-24);
+  background: var(--as);
 }
-.all::before {
+.fill {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  object-fit: cover;
+  filter: blur(24px) saturate(1.1);
+  opacity: 0.7;
+}
+.media .pic {
+  z-index: 1;
+  object-fit: contain;
+  transition: transform 1.2s var(--ease);
+}
+/* A thin edge over the cover. */
+.media::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    105deg,
-    transparent 30%,
-    var(--palette-white-opacity-14) 48%,
-    transparent 66%
-  );
-  transform: translateX(-100%);
-  transition: transform 0.9s var(--ease);
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
+  pointer-events: none;
 }
-.allIcon {
-  position: relative;
+
+/* ---------- Text ---------- */
+.body {
+  min-width: 0;
+}
+.text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6) var(--space-14);
+  margin-bottom: var(--space-12);
+  color: var(--ad);
+  font-size: var(--text-size-12);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.client::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: var(--space-8);
+  border-radius: 50%;
+  background: var(--a);
+  vertical-align: 1px;
+}
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--mut);
+  font-size: var(--text-size-13);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.meta svg {
+  width: 14px;
+  height: 14px;
+}
+.demo {
+  padding: var(--space-4) var(--space-10);
+  border-radius: var(--radius-999);
+  background: var(--as);
+  font-size: var(--text-size-11);
+  letter-spacing: 0.06em;
+}
+.title {
+  color: var(--fg);
+  font-family: var(--fd);
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.desc {
+  display: -webkit-box;
+  margin-top: var(--space-12);
   overflow: hidden;
+  color: var(--mut);
+  font-size: var(--text-size-16);
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+/* The results: two tiles a row. */
+.stats {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+  margin-top: var(--space-16);
+}
+.stats > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 3px;
+  padding: var(--space-10) var(--space-14);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-14);
+  background: color-mix(in srgb, var(--a) 6%, var(--palette-white));
+}
+.stats dd {
+  margin: 0;
+  color: var(--ad);
+  font-family: var(--fd);
+  font-size: var(--text-size-20);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.stats dt {
+  overflow: hidden;
+  color: var(--mut);
+  font-size: var(--text-size-12-5);
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Footer: the button and the position badge ---------- */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-10) var(--space-12);
+  margin-top: var(--space-20);
+}
+.cta svg {
+  transition: transform 0.3s ease;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-12) var(--space-4) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-999);
+  background: var(--palette-white);
+  font-size: var(--text-size-13);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.badgeIcon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  border-radius: 50%;
+  background: var(--a);
+  color: var(--palette-white);
+}
+.badgeIcon svg {
+  width: 16px;
+  height: 16px;
+}
+.pos {
+  color: var(--mut);
+  letter-spacing: 0.02em;
+}
+.pos b {
+  color: var(--ad);
+  font-weight: 800;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Round buttons and dots under the swipe row ---------- */
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-12);
+}
+.navBtn {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--line);
   border-radius: 50%;
   background: var(--palette-white);
-  color: var(--palette-primary);
-  transition: transform 0.5s var(--ease);
+  box-shadow: 0 8px 16px -12px color-mix(in srgb, var(--ink) 50%, transparent);
+  color: var(--fg);
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    opacity 0.3s ease;
 }
-.allIcon svg {
-  grid-area: 1 / 1;
-  transition: transform 0.5s var(--ease);
+.navBtn svg {
+  width: 18px;
+  height: 18px;
 }
-.allIcon svg + svg {
-  transform: translateX(-160%);
+.navBtn:disabled {
+  cursor: default;
+  opacity: 0.4;
 }
-.all:focus-visible {
-  outline: 3px solid var(--acc);
-  outline-offset: 4px;
+.dots {
+  display: flex;
+  align-items: center;
 }
-@media (hover: hover) and (pointer: fine) {
-  .all:hover {
-    transform: translateY(-2px);
+/* The button is the touch target; its ::before is the dot. */
+.dot {
+  display: grid;
+  height: 24px;
+  place-items: center;
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--radius-999);
+  background: none;
+  cursor: pointer;
+}
+.dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-999);
+  background: color-mix(in srgb, var(--fg) 20%, transparent);
+  transition:
+    width 0.35s var(--ease),
+    background-color 0.3s ease;
+}
+.dot[aria-current="true"]::before {
+  width: 26px;
+  background: var(--Pr);
+}
+.panels:focus-visible,
+.navBtn:focus-visible,
+.dot:focus-visible {
+  outline: 2px solid var(--P);
+  outline-offset: 2px;
+}
+
+/* ---------- Phones and tablets: a row to swipe ---------- */
+@media (max-width: 1100px) {
+  .panels {
+    flex-direction: row;
+    gap: var(--space-14);
+    /* Bleeds to the screen edges; the padding below the row is room for
+       the cards' shadow, taken back by the margin. */
+    margin: -6px calc(-1 * var(--gut)) -14px;
+    padding: 6px var(--gut) 38px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .panels::-webkit-scrollbar {
+    display: none;
+  }
+  .panels:focus-visible {
+    outline-offset: -3px;
+    border-radius: var(--radius-32);
+  }
+  .panel {
+    display: flex;
+    flex: 0 0 min((100% + 2 * var(--gut)) * 0.86, 440px);
+    scroll-snap-align: center;
+  }
+  .card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: var(--space-10);
+    border-radius: var(--radius-28);
     box-shadow:
-      0 26px 44px -18px rgba(var(--rgb-primary), 0.8),
-      inset 0 1px 0 var(--palette-white-opacity-14);
+      0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent),
+      0 20px 36px -24px color-mix(in srgb, var(--ink) 35%, transparent);
   }
-  .all:hover::before {
-    transform: translateX(100%);
+  .media {
+    flex: none;
+    border-radius: var(--radius-20);
   }
-  .all:hover .allIcon {
-    transform: scale(1.06);
+  /* The footer sits at the bottom, so the panels of the row end alike. */
+  .body,
+  .text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
   }
-  .all:hover .allIcon svg {
-    transform: translateX(160%);
+  .text {
+    padding: var(--space-18) var(--space-8) var(--space-8);
   }
-  .all:hover .allIcon svg + svg {
-    transform: translateX(0);
+  .foot {
+    margin-top: auto;
+    padding-top: var(--space-20);
+  }
+}
+
+/* ---------- Desktop: cover | text, stacked while scrolling ---------- */
+@media (min-width: 1101px) {
+  .card {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  }
+  /* The column takes the cover's height and never adds to it: with size
+     containment its content cannot stretch the row. */
+  .body {
+    container: panel-body / size;
+  }
+  .text {
+    height: 100%;
+    justify-content: center;
+    padding: var(--space-14) var(--space-28) var(--space-14) var(--space-36);
+  }
+  .title,
+  .desc {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+  .stats {
+    margin-top: var(--space-14);
+  }
+  .foot {
+    margin-top: var(--space-18);
+  }
+  .nav {
+    display: none;
+  }
+  @container panel-body (height < 470px) {
+    .desc {
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+  }
+  /* A short column: a two-line title and lower tiles. */
+  @container panel-body (height < 440px) {
+    .title {
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+    .kicker {
+      margin-bottom: var(--space-8);
+    }
+    .stats {
+      gap: 6px;
+      margin-top: var(--space-12);
+    }
+    .stats > div {
+      padding: 7px var(--space-12);
+    }
+    .stats dd {
+      font-size: var(--text-size-18);
+    }
+    .foot {
+      margin-top: var(--space-14);
+    }
+  }
+  /* Shorter still: all four results in one row. */
+  @container panel-body (height < 390px) {
+    .stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}
+/* Sticky only when a whole panel fits under the header. */
+@media (min-width: 1101px) and (min-height: 680px) {
+  .panel {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-16) + var(--i, 0) * 10px);
+  }
+}
+@media (min-width: 1101px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
+  .card {
+    will-change: transform;
+  }
+  .shade {
+    will-change: opacity;
+  }
+}
+
+/* ---------- Hover, for a mouse only ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .panel:hover .pic {
+    transform: scale(1.03);
+  }
+  .cta:hover svg {
+    transform: translateX(3px);
+  }
+  .navBtn:not(:disabled):hover {
+    border-color: var(--Pr);
+    background: var(--Pr);
+    color: var(--palette-white);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .all,
-  .all::before,
-  .allIcon,
-  .allIcon svg {
+  .panel:hover .pic,
+  .cta:hover svg {
+    transform: none;
+  }
+  .media .pic,
+  .dot::before,
+  .navBtn {
     transition: none;
   }
 }

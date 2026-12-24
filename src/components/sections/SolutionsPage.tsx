@@ -39,7 +39,7 @@ function SolutionGrid({
   notListed: boolean
 }) {
   return (
-    <div className="g4" data-reveal-group>
+    <div className="g4 m-slide" data-reveal-group>
       {items.map((item) => (
         <Link
           key={item.slug}

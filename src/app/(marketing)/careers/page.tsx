@@ -9,7 +9,6 @@ import {
   getDepartments,
   getJobBoard,
 } from "@/services/careerService"
-import { getReviewSummary } from "@/services/contentService"
 import { breadcrumbJsonLd, organization } from "@/utils/jsonLd"
 
 const title = "Careers: AI Engineering and Design Jobs"
@@ -42,11 +41,10 @@ export const revalidate = 3600
 // Each job carries JobPosting structured data on its own page (Google's job
 // posting guidelines); this overview carries none.
 export default async function CareersRoute() {
-  const [board, stats, departments, summary] = await Promise.all([
+  const [board, stats, departments] = await Promise.all([
     getJobBoard(),
     getCareerStats(),
     getDepartments(),
-    getReviewSummary(),
   ])
 
   return (
@@ -66,7 +64,6 @@ export default async function CareersRoute() {
         board={board}
         careerStats={stats}
         departments={departments}
-        summary={summary}
       />
     </>
   )

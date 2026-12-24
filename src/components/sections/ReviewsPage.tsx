@@ -224,7 +224,7 @@ export function ReviewsPage({
               words.
             </p>
           </div>
-          <ul className={styles.themes} data-reveal-group>
+          <ul className={`${styles.themes} m-slide`} data-reveal-group>
             {themes.map((theme, index) => {
               const review = byId.get(theme.reviewId)
               return (

@@ -292,7 +292,7 @@ export function InsightArticlePage({
               </p>
             </div>
             <div className={styles.ctaActions}>
-              <Link className="btn pri lg" href={anchors.contact}>
+              <Link className="btn mint lg" href={anchors.contact}>
                 Book a free consultation <Arrow />
               </Link>
               <Link
@@ -321,7 +321,7 @@ export function InsightArticlePage({
                 All articles <Arrow />
               </Link>
             </div>
-            <div className="g3" data-reveal-group>
+            <div className="g3 m-slide" data-reveal-group>
               {related.map((item) => (
                 <InsightCard key={item.slug} insight={item} />
               ))}

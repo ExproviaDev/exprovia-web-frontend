@@ -1,6 +1,7 @@
 import { HeroSection } from "@/components/sections/HeroSection"
 import { TrustSection } from "@/components/sections/TrustSection"
 import { ServicesGrid } from "@/components/sections/ServicesGrid"
+import { HomeSolutionsSection } from "@/components/sections/HomeSolutionsSection"
 import { FeaturedCaseStudiesSection } from "@/components/sections/FeaturedCaseStudiesSection"
 import { ProcessSection } from "@/components/sections/ProcessSection"
 import { EngagementModelsSection } from "@/components/sections/EngagementModelsSection"
@@ -22,6 +23,7 @@ import {
   getBootstrapData,
   getFeaturedCaseStudies,
   getFeaturedInsights,
+  getHomeSolutions,
   getReviewSummary,
 } from "@/services/contentService"
 import { getHomeServiceCards } from "@/services/serviceCategoryService"
@@ -51,12 +53,14 @@ export default async function Home() {
     summary,
     caseStudies,
     insights,
+    solutions,
   ] = await Promise.all([
     getBootstrapData(),
     getHomeServiceCards(),
     getReviewSummary(),
     getFeaturedCaseStudies(),
     getFeaturedInsights(),
+    getHomeSolutions(),
   ])
   // The hero's review figures come from GET /reviews/summary.
   const homepage = withReviewFigures(content, summary)
@@ -70,6 +74,7 @@ export default async function Home() {
         label={homepage.trust_label}
       />
       <ServicesGrid services={featuredServices} />
+      <HomeSolutionsSection solutions={solutions} />
       <FeaturedCaseStudiesSection studies={caseStudies} />
       <ProcessSection />
       <TechnologyStackSection />

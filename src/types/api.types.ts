@@ -85,8 +85,12 @@ export interface FeaturedService {
   icon?: string
   /** All of the category's tags, in dashboard order. */
   tags: string[]
-  /** The titles of the category's first services, from the API. */
-  services: string[]
+  /** The category's short line from the dashboard, when it has one. */
+  tagline?: string
+  /** How many live services the category has (more than `services` lists). */
+  serviceCount: number
+  /** The category's first services, from the API; a link when it has a page. */
+  services: { title: string; href?: string }[]
 }
 
 export interface BootstrapResponse {

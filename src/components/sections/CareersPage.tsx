@@ -1,8 +1,7 @@
-import type { CSSProperties } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { ServiceIcon } from "@/components/ui/ServiceIcon"
-import { HeroJobSearch, JobBoard } from "@/components/widgets/JobBoard"
+import { JobBoard, TeamLink } from "@/components/widgets/JobBoard"
 import { site } from "@/config/site"
 import {
   careerBenefits,
@@ -18,7 +17,6 @@ import {
 } from "@/schemas/career.schema"
 import type { JobPage } from "@/services/careerService"
 import { clientCountryCount, companyPrinciples } from "@/content/company"
-import type { ReviewSummary } from "@/types/api.types"
 import { toBoardJob } from "@/utils/careerBoard"
 import { cn } from "@/utils/cn"
 import styles from "./CareersPage.module.css"
@@ -45,27 +43,10 @@ function Arrow() {
 /** An email to the team for an open application. */
 export const openApplicationHref = `mailto:${site.email}?subject=${encodeURIComponent("Open application")}`
 
-/** The photo collage under the hero search (decorative). */
-const gallery: readonly {
-  src: string
-  chip?: { icon: string; text: string }
-}[] = [
-  {
-    src: "/images/home/photo-1522071901873-411886a10004.jpg",
-    chip: { icon: "LuRocket", text: "Built to run, not to demo" },
-  },
-  { src: "/images/home/photo-1551434678-e076c223a692.jpg" },
-  {
-    src: "/images/home/photo-1531545514256-b1400bc00f31.jpg",
-    chip: { icon: "LuHouse", text: "Remote & hybrid" },
-  },
-]
-
 export function CareersPage({
   board,
   careerStats,
   departments,
-  summary,
 }: {
   /** The board's first page: open positions, newest first, then closed. */
   board: JobPage
@@ -73,8 +54,6 @@ export function CareersPage({
   careerStats: CareerStats | null
   /** GET /careers/departments, in order, with each team's open jobs. */
   departments: readonly Department[]
-  /** GET /reviews/summary; null leaves the rating out. */
-  summary: ReviewSummary | null
 }) {
   // Every number comes from the API: GET /careers/stats, and without it the
   // open jobs GET /careers/departments gives each team.
@@ -83,37 +62,19 @@ export function CareersPage({
     careerStats?.openJobs ??
     hiring.reduce((count, { openJobs }) => count + openJobs, 0)
   const hiringCount = careerStats?.hiringTeams ?? hiring.length
-  const remote = careerStats?.remoteJobs ?? 0
-  // The skills the most open jobs ask for, as one-click searches.
-  const popular = careerStats?.topSkills ?? []
-  const stats = [
-    {
-      icon: "LuBriefcaseBusiness",
-      value: openCount,
-      label: "open positions",
-      tone: "p",
-    },
-    { icon: "LuUsers", value: hiringCount, label: "teams hiring", tone: "t" },
-    ...(remote > 0
-      ? [{ icon: "LuHouse", value: remote, label: "remote roles", tone: "s" }]
+  const remoteCount = careerStats?.remoteJobs ?? 0
+  const plural = (count: number, word: string) =>
+    `${count} ${word}${count === 1 ? "" : "s"}`
+  // The hero's short facts: only what the API has.
+  const facts = [
+    ...(hiringCount > 0
+      ? [{ icon: "LuUsers", text: `${plural(hiringCount, "team")} hiring` }]
       : []),
-    {
-      icon: "LuGlobe",
-      value: clientCountryCount,
-      label: "client countries",
-      tone: "p",
-    },
-    ...(summary
-      ? [
-          {
-            icon: "LuStar",
-            value: `${summary.average}★`,
-            label: "client rating",
-            tone: "s",
-          },
-        ]
+    ...(remoteCount > 0
+      ? [{ icon: "LuHouse", text: plural(remoteCount, "remote role") }]
       : []),
-  ] as const
+    { icon: "LuGlobe", text: `Clients in ${clientCountryCount} countries` },
+  ]
 
   return (
     <main id="main" tabIndex={-1} className={shared.page}>
@@ -124,7 +85,7 @@ export function CareersPage({
       >
         <div className="blob b-p" aria-hidden="true" />
         <div className="blob b-t" aria-hidden="true" />
-        <div className={cn("wrap", styles.heroTop)}>
+        <div className="wrap">
           <nav aria-label="Breadcrumb" className={shared.breadcrumb}>
             <ol>
               <li>
@@ -134,86 +95,105 @@ export function CareersPage({
               <li aria-current="page">Careers</li>
             </ol>
           </nav>
-          <div className={styles.heroCopy}>
-            <span className={styles.heroKick}>
-              <span className={styles.beacon} aria-hidden="true" />
-              {openCount > 0
-                ? `We’re hiring: ${openCount} open position${openCount === 1 ? "" : "s"}`
-                : "Open applications welcome"}
-            </span>
-            <h1 id="careers-title">
-              Build the future of AI <span>with us.</span>
-            </h1>
-            <p>
-              Exprovia designs, builds and runs AI agents, automation and
-              software for growing businesses in {clientCountryCount} countries.
-              Join engineers and designers who ship systems that work, not
-              demos.
-            </p>
-          </div>
-          <div className={styles.search}>
-            <HeroJobSearch
-              departments={hiring}
-              workplaces={workplaces}
-              popular={popular}
-            />
-          </div>
-        </div>
-        <div className={cn("wrap", styles.showcase)}>
-          <div className={styles.bento}>
-            {gallery.map(({ src, chip }, index) => (
-              <figure key={src} className={styles.photo} aria-hidden="true">
-                <Image
-                  fill
-                  priority={index < 2}
-                  sizes={
-                    index === 0
-                      ? "(max-width: 760px) 100vw, 42vw"
-                      : "(max-width: 760px) 50vw, 30vw"
-                  }
-                  src={src}
-                  alt=""
-                />
-                {chip && (
-                  <figcaption className={cn("glass ov", styles.photoChip)}>
-                    <ServiceIcon name={chip.icon} size={16} />
-                    {chip.text}
-                  </figcaption>
+          <div className={cn(shared.heroGrid, styles.heroGrid)}>
+            <div className={shared.heroCopy}>
+              <span className={styles.heroKick}>
+                <span className={styles.beacon} aria-hidden="true" />
+                {openCount > 0
+                  ? `We’re hiring: ${plural(openCount, "open position")}`
+                  : "Open applications welcome"}
+              </span>
+              <h1 id="careers-title">
+                Build the future of AI <span>with us.</span>
+              </h1>
+              <p>
+                Exprovia designs, builds and runs AI agents, automation and
+                software for growing businesses in {clientCountryCount}{" "}
+                countries. Join engineers and designers who ship systems that
+                work, not demos.
+              </p>
+              <div className={shared.actions}>
+                <a className="btn pri lg" href="#open-positions">
+                  {openCount > 0 ? "See open positions" : "See the job board"}{" "}
+                  <Arrow />
+                </a>
+                <a className="btn ghost lg" href={openApplicationHref}>
+                  Send an open application
+                </a>
+              </div>
+              <ul className={styles.heroFacts}>
+                {facts.map(({ icon, text }) => (
+                  <li key={text}>
+                    <ServiceIcon name={icon} size={16} />
+                    {text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* The teams hiring now: each opens its positions below. */}
+            <div className={styles.heroPanel} data-reveal="fade">
+              <div className={cn("glass", styles.roles)}>
+                <p className={styles.rolesHead}>
+                  <span>Open roles by team</span>
+                  <b>{openCount}</b>
+                </p>
+                {hiring.length > 0 ? (
+                  <ul aria-label="Open roles by team">
+                    {hiring.map(({ id, label, tone, openJobs }) => (
+                      <li key={id} className={`c-${tone}`}>
+                        <TeamLink team={id} className={styles.role}>
+                          <span className={styles.roleDot} aria-hidden="true" />
+                          <span className={styles.roleName}>{label}</span>
+                          <span className={styles.roleCount}>
+                            {plural(openJobs, "role")}
+                          </span>
+                          <ServiceIcon name="LuArrowRight" size={16} />
+                        </TeamLink>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className={styles.rolesEmpty}>
+                    No open roles right now. Send an open application and we
+                    will keep it on file for the next opening.
+                  </p>
                 )}
-              </figure>
-            ))}
-            <ul className={styles.stats} aria-label="Careers at a glance">
-              {stats.map(({ icon, value, label, tone }) => (
-                <li key={label} className={cn(styles.stat, `c-${tone}`)}>
-                  <span className={styles.statIcon} aria-hidden="true">
-                    <ServiceIcon name={icon} size={20} />
+                <a className={styles.rolesAll} href="#open-positions">
+                  {openCount > 0
+                    ? `See all ${plural(openCount, "position")}`
+                    : "See the job board"}
+                  <ServiceIcon name="LuArrowDown" size={16} />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* How hiring works, at a glance: the steps are told in full in
+              the hiring process section further down. */}
+          <div className={cn("glass", styles.steps)} data-reveal="fade">
+            <p className={styles.stepsLabel}>
+              Hiring in {hiringSteps.length} steps
+            </p>
+            <ol aria-label="How hiring works">
+              {hiringSteps.map(({ title, focus, icon, tone }, index) => (
+                <li key={title} className={`c-${tone}`}>
+                  <span className={styles.stepIcon} aria-hidden="true">
+                    <ServiceIcon name={icon} size={18} />
                   </span>
-                  <b>{value}</b>
-                  <span>{label}</span>
+                  <span className={styles.stepText}>
+                    <small>
+                      {String(index + 1).padStart(2, "0")} · {focus}
+                    </small>
+                    <b>{title}</b>
+                  </span>
                 </li>
               ))}
-              {/* The last tile fills the rest of its row, so no cell is
-                  left empty whichever numbers the API has. */}
-              <li
-                className={styles.statCta}
-                style={
-                  {
-                    "--span3": 3 - (stats.length % 3),
-                    "--span2": 2 - (stats.length % 2),
-                  } as CSSProperties
-                }
-              >
-                <a className={styles.statLink} href="#open-positions">
-                  <small>Ready when you are</small>
-                  <span>
-                    {openCount > 0
-                      ? `See all ${openCount} role${openCount === 1 ? "" : "s"}`
-                      : "Send an open application"}
-                    <ServiceIcon name="LuArrowRight" size={20} />
-                  </span>
-                </a>
-              </li>
-            </ul>
+            </ol>
+            <a className={styles.stepsLink} href="#hiring-process">
+              How hiring works
+              <ServiceIcon name="LuArrowDown" size={16} />
+            </a>
           </div>
         </div>
       </section>
@@ -260,7 +240,7 @@ export function CareersPage({
               </p>
             </div>
             <div className={styles.openActions}>
-              <a className="btn pri" href={openApplicationHref}>
+              <a className="btn mint" href={openApplicationHref}>
                 Send an open application <Arrow />
               </a>
               <a className={styles.openMail} href={openApplicationHref}>
@@ -288,7 +268,7 @@ export function CareersPage({
               with every role.
             </p>
           </div>
-          <ul className={styles.benefitGrid} data-reveal-group>
+          <ul className={`${styles.benefitGrid} m-slide`} data-reveal-group>
             {careerBenefits.map(({ title, text, icon, tone }) => (
               <li
                 key={title}
@@ -372,7 +352,10 @@ export function CareersPage({
               to a dedicated team.
             </p>
           </div>
-          <ul className={cn("g3", styles.principleList)} data-reveal-group>
+          <ul
+            className={cn("g3", styles.principleList, "m-slide")}
+            data-reveal-group
+          >
             {companyPrinciples.map(({ title, text, icon, tone }, index) => (
               <li
                 key={title}

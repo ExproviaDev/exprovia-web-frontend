@@ -65,7 +65,10 @@ export function CategoryServiceList({
               key={service.id}
               id={service.id}
               {...arrival}
-              className={cn(serviceCardClass(service, index), arrival.className)}
+              className={cn(
+                serviceCardClass(service, index),
+                arrival.className,
+              )}
             >
               <CategoryServiceCardBody
                 service={service}

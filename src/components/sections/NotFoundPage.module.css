@@ -301,7 +301,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .dest:hover .go {
-    background: var(--P);
+    background: var(--Pr);
     color: var(--palette-white);
     transform: translateX(3px);
   }

@@ -153,7 +153,7 @@ export function InsightsFilter({
       </p>
       <ul
         ref={grid}
-        className={`g3 ${styles.grid}`}
+        className={`g3 ${styles.grid} m-slide`}
         aria-busy={loading || undefined}
       >
         {items.map((insight, index) => (

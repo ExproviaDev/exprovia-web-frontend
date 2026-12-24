@@ -53,7 +53,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--P), var(--palette-shade-8f7cff));
+  background: linear-gradient(135deg, var(--Pr), var(--Pr-hover));
   color: var(--palette-white);
 }
 .avatar {
@@ -163,9 +163,9 @@
   max-width: 78%;
   border-radius: var(--radius-18) var(--radius-18) var(--radius-4)
     var(--radius-18);
-  background: linear-gradient(135deg, var(--P), var(--palette-shade-7b61ff));
+  background: linear-gradient(135deg, var(--Pr), var(--Pr-hover));
   color: var(--palette-white);
-  box-shadow: 0 10px 20px -14px var(--palette-brand-purple-opacity-90);
+  box-shadow: 0 10px 20px -14px rgba(var(--rgb-primary), 0.7);
 }
 .bot {
   border-radius: var(--radius-18) var(--radius-18) var(--radius-18)
@@ -238,8 +238,8 @@
     color 0.3s;
 }
 .chips li[data-picked] {
-  background: var(--P);
-  border-color: var(--P);
+  background: var(--Pr);
+  border-color: var(--Pr);
   color: var(--palette-white);
 }
 

@@ -971,13 +971,13 @@ export const getHomeInsights = cache(async (): Promise<readonly Insight[]> => {
   }
 })
 
-/** Articles the homepage shows: one row of three. */
-export const HOME_FEATURED_INSIGHTS = 3
+/** Articles the homepage shows: a sliding row, three in view. */
+export const HOME_FEATURED_INSIGHTS = 6
 
 /**
  * The homepage's insights: the articles chosen for the homepage
  * (GET /home-insights), then the Editor's picks (GET /insights?featured=true),
- * filled up to three with the newest articles. Empty (the section hides)
+ * filled up to six with the newest articles. Empty (the section hides)
  * only when the API has no articles or every call fails.
  */
 export const getFeaturedInsights = cache(
@@ -1123,6 +1123,53 @@ export const getFeaturedSolutionGroups = cache(
       )
       return []
     }
+  },
+)
+
+/** Solutions the homepage shows at most. */
+const HOME_SOLUTIONS = 6
+
+/** A solution on the homepage, with the badge of its group. */
+export type HomeSolution = SolutionPageSummary & { badge: string }
+
+/**
+ * The homepage's solutions: those of the featured groups (all groups while
+ * none is featured), one from each group in turn, in their order, six at
+ * most. Empty (the section hides) when there are none or the calls fail.
+ */
+export const getHomeSolutions = cache(
+  async (): Promise<readonly HomeSolution[]> => {
+    const featured = await getFeaturedSolutionGroups()
+    let groups: readonly SolutionGroupWithSolutions[] = featured
+    if (!groups.some((group) => group.solutions.length)) {
+      try {
+        groups = await getSolutionCatalog()
+      } catch (error) {
+        console.error(
+          "[solutions] Could not load the solutions; the homepage section is hidden.",
+          error,
+        )
+        return []
+      }
+    }
+    const lists = groups.map((group) =>
+      group.solutions.map((solution) => ({
+        ...solution,
+        badge: group.badge ?? group.label,
+      })),
+    )
+    const picked: HomeSolution[] = []
+    const seen = new Set<string>()
+    for (let row = 0; picked.length < HOME_SOLUTIONS; row++) {
+      const next = lists.flatMap((list) => list[row] ?? [])
+      if (!next.length) break
+      for (const solution of next)
+        if (!seen.has(solution.slug) && picked.length < HOME_SOLUTIONS) {
+          seen.add(solution.slug)
+          picked.push(solution)
+        }
+    }
+    return picked
   },
 )
 

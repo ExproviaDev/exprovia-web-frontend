@@ -62,7 +62,7 @@ export function ServiceCategoryList({
     <>
       <ul
         ref={grid}
-        className={styles.categories}
+        className={`${styles.categories} m-slide`}
         aria-busy={loading || undefined}
       >
         {items.map((pillar, index) => {

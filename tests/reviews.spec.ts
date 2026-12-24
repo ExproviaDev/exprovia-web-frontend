@@ -234,19 +234,6 @@ test("Learn more on the reviews wall opens the full review", async ({
   await expect(dialog).toBeHidden()
 })
 
-test("the company page shows the featured reviews, at most six", async ({
-  page,
-}) => {
-  await page.goto("/company")
-  const cards = page.locator("#reviews figure")
-  const count = await cards.count()
-  expect(count).toBeGreaterThan(0)
-  expect(count).toBeLessThanOrEqual(6)
-  await expect(
-    page.locator("#reviews").getByRole("link", { name: "View all reviews" }),
-  ).toHaveAttribute("href", "/reviews")
-})
-
 test("footer rating links to the reviews page", async ({ page }) => {
   await page.goto("/")
   await expect(

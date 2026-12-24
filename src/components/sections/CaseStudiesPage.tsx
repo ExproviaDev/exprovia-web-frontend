@@ -285,7 +285,7 @@ export function CaseStudiesPage({
               can see how we think, not only what we shipped.
             </p>
           </div>
-          <ol className={styles.phases} data-reveal-group>
+          <ol className={`${styles.phases} m-slide`} data-reveal-group>
             {storyPhases.map(({ title, text }, index) => (
               <li
                 key={title}

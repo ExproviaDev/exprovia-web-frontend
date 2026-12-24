@@ -1,0 +1,80 @@
+/* The heading and the "View all" button of the homepage Solutions, Case
+   studies and Insights sections (HomeSectionHead.tsx). */
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  margin-bottom: clamp(var(--space-36), 4vw, var(--space-56));
+}
+.copy {
+  max-width: 700px;
+}
+.title {
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
+  text-wrap: balance;
+}
+.title span {
+  color: var(--P);
+}
+.lede {
+  max-width: 58ch;
+  margin-top: var(--space-14);
+  color: var(--mut);
+  font-size: var(--text-size-18);
+  line-height: 1.6;
+}
+
+/* The button: its arrow in a light ring that slides on hover. */
+.all.all {
+  gap: var(--space-12);
+  padding-inline-end: var(--space-8);
+}
+.allIcon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: var(--radius-999);
+  background: var(--palette-white);
+  color: var(--P);
+  transition: transform 0.3s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .all:hover .allIcon {
+    transform: translateX(3px);
+  }
+}
+
+.side {
+  display: none;
+}
+.more {
+  margin-top: var(--space-36);
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-48);
+  }
+  .side {
+    display: block;
+    flex: none;
+  }
+  .more {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .allIcon {
+    transition: none;
+  }
+}

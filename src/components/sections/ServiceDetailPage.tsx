@@ -327,7 +327,7 @@ export function ServiceDetailPage({
           <div className="blob b-p" />
           <div className="wrap">
             <SectionHeading id="use-cases-title" {...useCases} />
-            <div className="g3" data-reveal-group>
+            <div className="g3 m-slide" data-reveal-group>
               {useCases.items.map(
                 ({ icon, title, description, examples }, index) => (
                   <article
@@ -403,7 +403,7 @@ export function ServiceDetailPage({
           <div className="wrap">
             <SectionHeading id="architecture-title" {...architecture} />
             <ol
-              className={styles.flow}
+              className={`${styles.flow} m-slide`}
               style={
                 {
                   "--cols": columnsFor(architecture.stages.length, 4),
@@ -445,7 +445,7 @@ export function ServiceDetailPage({
         >
           <div className="wrap">
             <SectionHeading id="integrations-title" {...integrations} />
-            <div className={styles.integrations} data-reveal-group>
+            <div className={`${styles.integrations} m-slide`} data-reveal-group>
               {integrations.groups.map(
                 ({ title, icon, description, items }, index, groups) => (
                   <article
@@ -528,7 +528,7 @@ export function ServiceDetailPage({
           <div className="wrap">
             <SectionHeading id="pricing-title" {...engagements} />
             <div
-              className={styles.plans}
+              className={`${styles.plans} m-slide`}
               style={
                 {
                   "--cols": columnsFor(engagements.plans.length, 3),
@@ -607,7 +607,10 @@ export function ServiceDetailPage({
                   <h2 id="trust-title">{trust.heading}</h2>
                   {trust.intro && <p className="lede">{trust.intro}</p>}
                 </div>
-                <div className={styles.trustGrid} data-reveal-group>
+                <div
+                  className={`${styles.trustGrid} m-slide`}
+                  data-reveal-group
+                >
                   {trust.items.map(({ icon, title, description }, i) => (
                     <div
                       key={title}
@@ -789,7 +792,7 @@ function ProcessSection({
         )}
 
         <ol
-          className={styles.steps}
+          className={`${styles.steps} m-slide`}
           style={
             {
               "--cols": columnsFor(process.steps.length, 5),

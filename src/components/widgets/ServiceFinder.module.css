@@ -62,7 +62,7 @@
     color 0.2s;
 }
 .goals button[aria-pressed="true"] .goalIcon {
-  background: var(--P);
+  background: var(--Pr);
   color: var(--palette-white);
 }
 .goalCheck {

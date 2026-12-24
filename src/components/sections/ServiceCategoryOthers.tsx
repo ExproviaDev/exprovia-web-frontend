@@ -42,7 +42,7 @@ export function ServiceCategoryOthers({
             All services <Arrow />
           </Link>
         </div>
-        <ul className={styles.cards} data-reveal-group>
+        <ul className={`${styles.cards} m-slide`} data-reveal-group>
           {others.map((other) => {
             const more = other.services.length - shownServices
             return (

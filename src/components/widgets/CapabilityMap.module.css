@@ -224,7 +224,7 @@
 }
 .explore:hover,
 .explore:focus-visible {
-  background: var(--P);
+  background: var(--Pr);
 }
 .detail ul {
   display: flex;

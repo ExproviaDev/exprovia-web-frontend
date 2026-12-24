@@ -47,7 +47,7 @@ record
 │                    industry, duration, services
 ├── hero             eyebrow, headline, coverCaption, facts[], demoSectionId
 ├── showcase         eyebrow, title, intro, slides[]   (optional)
-└── phases[]         title, summary
+└── phases[]         title, summary, image
     └── sections[]   id, navLabel, title, intro, aliases[]
         └── blocks[] { "type": "...", ... }
 ```
@@ -62,7 +62,7 @@ record
 | `summary`  | yes      | One or two sentences. Appears under the H1 and as the meta description.                                                                                                           |
 | `demo`     | no       | `true` for illustrative studies. Defaults to `false`.                                                                                                                             |
 | `cover`    | yes      | `{ src, alt }`. The hero image. Also used on listing cards and for social sharing. Use a 4:3 image, such as 1600×1200: the hero frame is 4:3 on every screen, so all of it shows. |
-| `metrics`  | no       | `[{ value, label, detail? }]`. The hero shows the first three, and a `metrics` block shows all of them. Listing cards show the first two.                                         |
+| `metrics`  | no       | `[{ value, label, detail? }]`. The at-a-glance section under the hero shows them all, and so does a `metrics` block. Listing cards show the first two.                            |
 | `industry` | no       | Client industry, such as "Healthcare". The first tag on listing cards.                                                                                                            |
 | `duration` | no       | Delivery time, such as "8 weeks". Shown next to the client on listing cards.                                                                                                      |
 | `services` | no       | What was built, such as `["AI agent", "WhatsApp"]`. Listing cards show the first two as tags.                                                                                     |
@@ -74,41 +74,43 @@ record
 | `headline`      | yes      | The page's H1.                                                                                       |
 | `eyebrow`       | no       | Small label above the client name. Defaults to "Software engineering case study".                    |
 | `coverCaption`  | no       | Caption on the hero image.                                                                           |
-| `facts`         | no       | `[{ label, value }]`. The project facts grid under the hero.                                         |
+| `facts`         | no       | `[{ label, value }]`. The project facts grid in the at-a-glance section under the hero.              |
 | `demoSectionId` | no       | Section `id` that the "Try the Interactive Demo" button scrolls to. Leave it out to hide the button. |
 
 ### `showcase`
 
-An optional band between the hero and the roadmap. The slideshow sits on the
-right. On the left are the title and a list of the screens: the screen that is
-playing is highlighted, shows its caption, and has a progress bar. It advances on its
-own, but only while on screen, and it holds the first screen for visitors who
-prefer reduced motion. Choosing a screen in the list shows it and pauses the
-slideshow for 12 seconds. The frame is 16:10 on every screen, so a 16:10 image
+An optional band between the hero and the roadmap. The heading sits in the
+middle on top, and the open screen under it, with the screens before and after
+it at its sides on wide screens. Under the frame are the open screen's number,
+title and caption, and a mark for each screen that fills while it plays. It
+advances on its own, but only while on screen, and it holds the first screen
+for visitors who prefer reduced motion. Choosing a screen (its mark, or a
+screen at the side) shows it and pauses the slideshow for 12 seconds. The frame is 16:10 on every screen, so a 16:10 image
 shows whole. Leave `showcase` out to hide the band.
 
-| Field     | Required | Meaning                                                                                                                                                                                          |
-| --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `title`   | yes      | Band heading.                                                                                                                                                                                    |
-| `eyebrow` | no       | Small label above the heading. Defaults to "Product screens".                                                                                                                                    |
-| `intro`   | no       | A sentence or two under the heading.                                                                                                                                                             |
-| `slides`  | yes      | `[{ src, alt, title, caption? }]`, at least one. Use 16:10 images about 2400×1500, cropped to the screen with no outer margin. `title` names the screen in the list, and `caption` describes it. |
+| Field     | Required | Meaning                                                                                                                                                                                              |
+| --------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`   | yes      | Band heading.                                                                                                                                                                                        |
+| `eyebrow` | no       | Small label above the heading. Defaults to "Product screens".                                                                                                                                        |
+| `intro`   | no       | A sentence or two under the heading.                                                                                                                                                                 |
+| `slides`  | yes      | `[{ src, alt, title, caption? }]`, at least one. Use 16:10 images about 2400×1500, cropped to the screen with no outer margin. `title` names the screen under the frame, and `caption` describes it. |
 
 ### `phases[]` and `sections[]`
 
 A phase is a numbered group, such as "Phase 01 · Discovery". Its sections are
 numbered 1.1, 1.2 and so on, and they appear in the sticky roadmap navigation.
 
-| Field              | Required | Meaning                                                    |
-| ------------------ | -------- | ---------------------------------------------------------- |
-| `phase.title`      | yes      | Phase heading.                                             |
-| `phase.summary`    | no       | One line under the phase heading.                          |
-| `section.id`       | yes      | Anchor id.                                                 |
-| `section.navLabel` | yes      | Short label in the roadmap navigation.                     |
-| `section.title`    | yes      | Section heading.                                           |
-| `section.intro`    | no       | Lead paragraph under the heading.                          |
-| `section.aliases`  | no       | Extra anchor ids that lead to this section, for old links. |
-| `section.blocks`   | no       | Content blocks, drawn in order.                            |
+| Field              | Required | Meaning                                                                                                      |
+| ------------------ | -------- | ------------------------------------------------------------------------------------------------------------ |
+| `phase.title`      | yes      | Phase heading.                                                                                               |
+| `phase.summary`    | no       | One line under the phase heading.                                                                            |
+| `phase.image`      | no       | `{ src, alt }` or `null`. A picture above the phase heading, shown whole. `null` or left out shows no frame. |
+| `section.id`       | yes      | Anchor id.                                                                                                   |
+| `section.navLabel` | yes      | Short label in the roadmap navigation.                                                                       |
+| `section.title`    | yes      | Section heading.                                                                                             |
+| `section.intro`    | no       | Lead paragraph under the heading.                                                                            |
+| `section.aliases`  | no       | Extra anchor ids that lead to this section, for old links.                                                   |
+| `section.blocks`   | no       | Content blocks, drawn in order.                                                                              |
 
 ## Blocks
 

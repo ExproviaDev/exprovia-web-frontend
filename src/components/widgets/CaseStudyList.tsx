@@ -49,7 +49,7 @@ export function CaseStudyList({
     <>
       <ul
         ref={grid}
-        className={styles.grid}
+        className={`${styles.grid} m-slide`}
         data-reveal-group
         aria-busy={loading || undefined}
       >

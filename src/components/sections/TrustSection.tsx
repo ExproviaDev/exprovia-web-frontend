@@ -3,12 +3,12 @@ import type { CSSProperties } from "react"
 import type { TrustedLogo } from "@/types/api.types"
 
 /** The area, in px², a logo covers, so wide and square logos weigh alike. */
-const LOGO_AREA = 3000
+const LOGO_AREA = 6000
 /** No logo shorter or taller than this, in px. */
-const MIN_HEIGHT = 13
-const MAX_HEIGHT = 42
+const MIN_HEIGHT = 18
+const MAX_HEIGHT = 60
 /** No logo wider than this, in px, unless it would fall under MIN_HEIGHT. */
-const MAX_WIDTH = 150
+const MAX_WIDTH = 220
 /** Seconds the row takes to pass one logo, so the speed stays even. */
 const SECONDS_PER_LOGO = 3.5
 

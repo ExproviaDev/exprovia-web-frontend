@@ -331,7 +331,7 @@ export function ServicesOverviewPage({
                 Turn your idea into a practical plan in 10 days, before
                 committing to a full build.
               </p>
-              <Link className="btn pri" href={anchors.contact}>
+              <Link className="btn mint" href={anchors.contact}>
                 Book a Discovery Sprint <Arrow />
               </Link>
             </div>
@@ -386,7 +386,7 @@ export function ServicesOverviewPage({
               oversight and a plan for what happens after launch.
             </p>
           </div>
-          <div className={styles.bento}>
+          <div className={`${styles.bento} m-slide`}>
             <article className={cn(styles.tile, styles.tileEngineering)}>
               <div className={styles.tileCopy}>
                 <span className={styles.tileIcon}>

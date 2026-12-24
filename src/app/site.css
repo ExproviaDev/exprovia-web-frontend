@@ -130,8 +130,8 @@ img {
   font-size: var(--text-size-14);
 }
 .btn.pri {
-  background: var(--acc);
-  color: var(--accfg);
+  background: var(--Pr);
+  color: var(--Pr-fg);
 }
 .btn.ghost {
   border-color: var(--line2, var(--line));
@@ -240,8 +240,8 @@ img {
   font-size: var(--text-size-13);
   font-weight: 700;
   border: 2px solid var(--bg);
-  background: var(--acc);
-  color: var(--accfg);
+  background: var(--Pr);
+  color: var(--Pr-fg);
 }
 .avs span:nth-child(2) {
   background: var(--acc2);
@@ -326,8 +326,8 @@ img {
   background: var(--palette-shade-7f7f8c-alpha-0-12);
 }
 .msg.a {
-  background: var(--acc);
-  color: var(--accfg);
+  background: var(--Pr);
+  color: var(--Pr-fg);
 }
 .ok {
   display: flex;
@@ -515,7 +515,7 @@ img {
    when hovered. */
 .logos span > * {
   filter: grayscale(1) contrast(1.08);
-  opacity: 0.62;
+  opacity: 0.78;
   transition:
     transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
     filter 0.35s,
@@ -610,16 +610,16 @@ img {
 }
 .svc:focus-visible .go {
   transform: rotate(45deg);
-  background: var(--acc);
-  color: var(--accfg);
-  border-color: var(--acc);
+  background: var(--Pr);
+  color: var(--Pr-fg);
+  border-color: var(--Pr);
 }
 @media (hover: hover) and (pointer: fine) {
   .svc:hover .go {
     transform: rotate(45deg);
-    background: var(--acc);
-    color: var(--accfg);
-    border-color: var(--acc);
+    background: var(--Pr);
+    color: var(--Pr-fg);
+    border-color: var(--Pr);
   }
 }
 .goals {
@@ -681,9 +681,9 @@ img {
   color: var(--mut);
 }
 .fstep.on {
-  background: var(--acc);
-  color: var(--accfg);
-  border-color: var(--acc);
+  background: var(--Pr);
+  color: var(--Pr-fg);
+  border-color: var(--Pr);
   transform: translateY(-6px);
 }
 .fstep.on small,
@@ -792,7 +792,7 @@ img {
   display: block;
 }
 .ui-side i:first-child {
-  background: var(--acc);
+  background: var(--Pr);
   width: 70%;
 }
 .ui-main {
@@ -845,7 +845,7 @@ img {
 }
 .ui-c span {
   flex: 1;
-  background: var(--acc);
+  background: var(--Pr);
   opacity: 0.35;
   border-radius: var(--radius-2) var(--radius-2) 0 0;
   transform-origin: bottom;
@@ -978,7 +978,7 @@ img {
   top: 38%;
   width: 14px;
   height: 14px;
-  background: var(--acc);
+  background: var(--Pr);
   border-radius: 50% 50% 50% 0;
   transform: rotate(-45deg);
   animation: bob 1.8s ease-in-out infinite;
@@ -1017,9 +1017,9 @@ img {
   border: 1px solid var(--line);
 }
 .arch span.ai {
-  background: var(--acc);
-  color: var(--accfg);
-  border-color: var(--acc);
+  background: var(--Pr);
+  color: var(--Pr-fg);
+  border-color: var(--Pr);
 }
 .arch em {
   font-style: normal;
@@ -1082,9 +1082,9 @@ img {
   font-size: var(--text-size-14);
 }
 .ind.x {
-  background: var(--acc);
-  color: var(--accfg);
-  border-color: var(--acc);
+  background: var(--Pr);
+  color: var(--Pr-fg);
+  border-color: var(--Pr);
 }
 .ind.x span {
   color: var(--accfg);
@@ -1121,7 +1121,7 @@ img {
   top: 0;
   height: 3px;
   width: 0;
-  background: var(--acc);
+  background: var(--Pr);
   transition: width 1s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .steps.in li::after {
@@ -1252,8 +1252,8 @@ img {
   gap: var(--space-28);
   padding: clamp(var(--space-40), 5vw, var(--space-80));
   border-radius: var(--r);
-  background: var(--acc);
-  color: var(--accfg);
+  background: var(--Pr);
+  color: var(--Pr-fg);
   position: relative;
   overflow: hidden;
 }
@@ -1768,7 +1768,7 @@ h3 {
 }
 .bt-st {
   grid-area: s;
-  background: var(--P);
+  background: var(--Pr);
   color: var(--palette-white);
   display: flex;
   flex-direction: column;
@@ -1835,7 +1835,7 @@ h3 {
   color: var(--palette-white);
 }
 .msg.a {
-  background: var(--P);
+  background: var(--Pr);
 }
 /* section bgs */
 .trust {
@@ -2221,9 +2221,9 @@ h3 {
   border: 1px solid var(--line);
 }
 .arch span.ai {
-  background: var(--P);
+  background: var(--Pr);
   color: var(--palette-white);
-  border-color: var(--P);
+  border-color: var(--Pr);
 }
 .blk {
   border-radius: var(--radius-20);
@@ -2791,27 +2791,32 @@ summary::after {
   }
 }
 
-/* Phone slider: on phones, a list of long cards becomes one row that swipes
-   sideways, each card snapping into place with the next one peeking in. */
+/* Phone slider: on phones, a list of three or more cards becomes one row
+   that swipes sideways, each card snapping into place with the next one
+   peeking in. Two cards stay one under the other. The row reaches the
+   screen's edges; inside a padded panel, --slide-gut is that panel's padding. */
 @media (max-width: 660px) {
   /* Doubled so a section's own grid margins and padding do not undo it. */
-  .m-slide.m-slide {
+  .m-slide.m-slide:has(> :nth-child(3)) {
     display: flex;
+    align-items: stretch;
     gap: var(--space-14);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--gut);
-    margin-inline: calc(-1 * var(--gut));
-    padding-inline: var(--gut);
+    scroll-padding-inline: var(--slide-gut, var(--gut));
+    margin-inline: calc(-1 * var(--slide-gut, var(--gut)));
+    padding-inline: var(--slide-gut, var(--gut));
     padding-bottom: var(--space-14);
     scrollbar-width: none;
   }
-  .m-slide.m-slide::-webkit-scrollbar {
+  .m-slide.m-slide:has(> :nth-child(3))::-webkit-scrollbar {
     display: none;
   }
-  .m-slide.m-slide > * {
+  .m-slide.m-slide:has(> :nth-child(3)) > * {
     flex: 0 0 min(84%, 340px);
+    min-width: 0;
+    margin: 0;
     scroll-snap-align: start;
   }
 }

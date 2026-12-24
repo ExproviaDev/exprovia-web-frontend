@@ -89,7 +89,7 @@
 }
 .field:focus-within .fieldIcon,
 .field:has([data-open]) .fieldIcon {
-  background: var(--P);
+  background: var(--Pr);
   color: var(--palette-white);
 }
 .fieldBody {

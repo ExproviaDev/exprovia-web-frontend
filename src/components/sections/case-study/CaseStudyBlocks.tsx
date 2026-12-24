@@ -39,7 +39,7 @@ function Metrics({ metrics }: Pick<CaseStudy, "metrics">) {
 function ContactActions() {
   return (
     <div className={legacy.actions}>
-      <Link className="btn pri" href={anchors.contact}>
+      <Link className="btn mint" href={anchors.contact}>
         Discuss Your Project
       </Link>
       <Link className="btn inv" href={anchors.contact}>

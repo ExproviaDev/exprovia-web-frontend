@@ -93,18 +93,48 @@
     0 18px 40px -22px var(--palette-ink-opacity-25);
   scroll-margin-top: 120px;
   transition:
-    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 0.35s;
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.5s ease;
+}
+/* A soft light in the corner by the icons, brought up on hover. */
+.service::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -30%;
+  right: -20%;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    var(--glow, var(--palette-brand-purple-opacity-18)),
+    transparent
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
 }
 .linked {
   cursor: pointer;
 }
 @media (hover: hover) and (pointer: fine) {
   .linked:hover {
-    transform: translateY(-5px);
+    transform: translateY(-6px);
+    border-color: var(--hover-line, var(--palette-brand-purple-opacity-28));
     box-shadow:
       0 2px 4px var(--palette-ink-opacity-4),
-      0 30px 54px -24px var(--palette-ink-opacity-40);
+      0 34px 60px -26px var(--palette-ink-opacity-40);
+  }
+  .linked:hover::after {
+    opacity: 1;
+  }
+  .linked:hover .glyph {
+    transform: scale(1.05);
+  }
+  .linked:hover .num {
+    color: var(--num-hover, var(--palette-brand-purple-opacity-28));
   }
 }
 .linked:focus-within {
@@ -121,7 +151,11 @@
 }
 .v2 {
   border-color: var(--palette-brand-purple-opacity-18);
-  background: linear-gradient(165deg, var(--palette-shade-f1ecff), var(--palette-white) 70%);
+  background: linear-gradient(
+    165deg,
+    var(--palette-shade-f1ecff),
+    var(--palette-white) 70%
+  );
 }
 .v0,
 .v3 {
@@ -131,6 +165,9 @@
   --fi-bg: var(--palette-white-opacity-12);
   --fi-fg: var(--palette-white);
   --num: var(--palette-white-opacity-12);
+  --num-hover: var(--palette-white-opacity-24);
+  --hover-line: var(--palette-white-opacity-16);
+  --glow: var(--palette-white-opacity-12);
   border-color: var(--palette-transparent);
 }
 .v0 {
@@ -140,8 +177,9 @@
   --arr-fg: var(--Pr-fg);
   background: linear-gradient(
     150deg,
-    var(--P) 0%,
-    color-mix(in srgb, var(--P) 62%, black) 100%
+    color-mix(in srgb, var(--Pr) 80%, var(--P)) 0%,
+    var(--Pr) 52%,
+    color-mix(in srgb, var(--Pr) 76%, black) 100%
   );
 }
 .v3 {
@@ -201,6 +239,7 @@
   margin-bottom: var(--space-20);
 }
 .num {
+  transition: color 0.5s ease;
   color: var(--num);
   font: 600 var(--text-size-68) / 0.9 var(--fd);
   letter-spacing: -0.05em;
@@ -284,8 +323,8 @@
   background: var(--btn-bg);
   color: var(--btn-fg);
   transition:
-    transform 0.25s,
-    box-shadow 0.25s;
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.4s ease;
 }
 .arr {
   display: grid;
@@ -302,7 +341,7 @@
 }
 .action svg,
 .ask svg {
-  transition: translate 0.2s;
+  transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @media (hover: hover) and (pointer: fine) {
   .linked:hover .action {
@@ -324,6 +363,8 @@
   width: 100%;
   height: auto;
   overflow: visible;
+  transform-origin: 60% 50%;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .glyph [data-part="halo"] {
   fill: var(--P);
@@ -350,8 +391,10 @@
   color: var(--palette-white);
 }
 .glyph [data-part="main"] rect {
-  fill: var(--P);
-  filter: drop-shadow(0 12px 18px rgba(58, 46, 196, 0.4));
+  fill: var(--Pr);
+  filter: drop-shadow(
+    0 12px 18px color-mix(in srgb, var(--Pr) 38%, transparent)
+  );
 }
 @keyframes glyphFloat {
   50% {
@@ -378,7 +421,7 @@
   filter: none;
 }
 .v0 .glyph [data-part="main"] {
-  color: var(--P);
+  color: var(--Pr);
 }
 .v0 .glyph [data-part="main"] rect {
   fill: var(--palette-white);
@@ -426,8 +469,6 @@
      section. outranks the shared .hero's overflow: hidden. */
   section.hero {
     overflow: clip;
-    /* room under the picture when it reaches the end of the hero */
-    padding-bottom: clamp(var(--space-48), 5vw, var(--space-72));
   }
   .hero .heroGrid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -485,6 +526,10 @@
     animation: none;
   }
   .service,
+  .service::after,
+  .num,
+  .glyph,
+  .action,
   .action svg,
   .ask svg {
     transition: none;
