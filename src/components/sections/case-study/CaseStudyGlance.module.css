@@ -178,7 +178,8 @@
   .detail {
     font-size: var(--text-size-13);
   }
-  .facts div {
+  .facts div,
+  .facts div[data-wide] {
     flex-basis: 100%;
     min-width: 0;
     padding: var(--space-16);
