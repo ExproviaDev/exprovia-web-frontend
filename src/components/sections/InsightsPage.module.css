@@ -115,9 +115,10 @@
 }
 
 /* ───────── article hero ───────── */
-.articleHero {
-  /* Room below the cover, so it does not sit on the edge of the hero. */
-  padding-bottom: clamp(var(--space-56), 6vw, var(--space-96));
+/* Room below the cover, so it does not sit on the edge of the hero.
+   section. outranks the shared hero's desktop padding. */
+section.articleHero {
+  padding-bottom: clamp(var(--space-64), 7vw, var(--space-104));
   border-bottom: 0;
 }
 .crumbCurrent {

@@ -2,19 +2,32 @@ import { paths } from "@/config/routes"
 import { site } from "@/config/site"
 import { JsonLd } from "@/components/ui/JsonLd"
 import type { CaseStudy } from "@/schemas/caseStudyPage.schema"
+import type { CaseStudySummary } from "@/types/api.types"
 import legacy from "../CaseStudyPage.module.css"
 import { CaseStudyBlockView } from "./CaseStudyBlocks"
+import { CaseStudyGlance } from "./CaseStudyGlance"
 import { EngineeringHero } from "./EngineeringHero"
 import { EngineeringNavigation } from "./EngineeringNavigation"
 import { EngineeringSection, PhaseHeader } from "./EngineeringParts"
+import { MoreCaseStudies } from "./MoreCaseStudies"
 import { ProductShowcase } from "./ProductShowcase"
 import styles from "./EngineeringCaseStudy.module.css"
 
 /**
  * A case study page drawn entirely from its content record: phases hold
  * sections, and sections hold typed blocks (see caseStudyPage.schema.ts).
+ * Top to bottom: the hero (text and cover), the project at a glance
+ * (numbers and facts), the product screens, the roadmap beside the phases,
+ * and more case studies.
  */
-export function EngineeringCaseStudyPage({ study }: { study: CaseStudy }) {
+export function EngineeringCaseStudyPage({
+  study,
+  more = [],
+}: {
+  study: CaseStudy
+  /** Other case studies, shown as cards at the end. */
+  more?: readonly CaseStudySummary[]
+}) {
   return (
     <main id="main" tabIndex={-1} className={`${legacy.page} ${styles.page}`}>
       <JsonLd
@@ -31,6 +44,7 @@ export function EngineeringCaseStudyPage({ study }: { study: CaseStudy }) {
         }}
       />
       <EngineeringHero study={study} />
+      <CaseStudyGlance study={study} />
       {study.showcase && <ProductShowcase showcase={study.showcase} />}
       <div className={`wrap ${legacy.content} ${styles.layout}`}>
         <EngineeringNavigation
@@ -79,6 +93,7 @@ export function EngineeringCaseStudyPage({ study }: { study: CaseStudy }) {
           ))}
         </article>
       </div>
+      <MoreCaseStudies studies={more} />
     </main>
   )
 }

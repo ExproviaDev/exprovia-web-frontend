@@ -82,3 +82,22 @@ test("case study listing and detail fit mobile, tablet and desktop widths", asyn
     }
   }
 })
+
+test("case study facts take a full row each on phones", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/case-studies/velora")
+  const facts = page.locator('dl[aria-label="Project facts"] > div')
+  expect(await facts.count()).toBeGreaterThan(1)
+  // Every fact starts at the same place and is as wide as the others, the
+  // long ones too, so none shares its row.
+  const boxes = await facts.evaluateAll((cells) =>
+    cells.map((cell) => {
+      const { left, width } = cell.getBoundingClientRect()
+      return { left: Math.round(left), width: Math.round(width) }
+    }),
+  )
+  for (const box of boxes) expect(box).toEqual(boxes[0])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  )
+})

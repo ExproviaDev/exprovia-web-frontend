@@ -1,9 +1,20 @@
-/* Homepage "Our services": one tall panel per service, sticky so each new
-   panel slides over the one before. Illustration left, text and tech stack
-   right. Phones and tablets: a swipeable row with dots and arrows
-   (widgets/ServiceStack.tsx). Each panel sets --i (position) and its accent
-   --a, the category's colour from the dashboard; the soft tint --as and
-   deep shade --ad are mixed from it. */
+/* Homepage "Our services" (ServicesGrid.tsx, widgets/ServiceStack.tsx).
+
+   Left (narrow): the heading, the links to every service and to talk, and
+   (while the deck is stacked) the number and name of the category on top.
+   Right (wide): one dark card a category, then a closing card. Each card
+   sets --a, the category's colour from the dashboard.
+
+   Three ways to show the deck:
+   - stacked ([data-pinned], laptops and desktops): the stage holds still
+     while the page scrolls along the track, and the script places every
+     card from how far through the deck the scroll is: rising from below the
+     screen, on top, or stepped back behind it (up a little, smaller and
+     dimmer, so the top edges of the cards before it show). Only transform
+     and opacity change while scrolling;
+   - a column with the left side in view (laptops too short to stack, reduced
+     motion, before the script runs);
+   - a swipeable row with dots and arrows (phones and tablets). */
 
 .section {
   overflow: clip;
@@ -26,326 +37,427 @@
 .section::after {
   width: 640px;
   height: 360px;
-  left: 50%;
+  left: 30%;
   bottom: -220px;
-  transform: translateX(-50%);
   background: var(--palette-brand-green-opacity-18);
 }
 
-/* ───────── stack (desktop) ───────── */
-.stack {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-32);
-}
-.panel {
-  position: sticky;
-  top: calc(var(--header-height) + var(--space-16) + var(--i) * 10px);
+.layout {
   display: grid;
-  /* the picture takes the larger side; its 16:9 shape sets the height */
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  align-items: stretch;
-  padding: var(--space-12);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-34);
-  background: var(--palette-white);
-  box-shadow:
-    0 1px 2px var(--palette-ink-opacity-6),
-    0 30px 60px -28px var(--palette-ink-opacity-35);
-  transform-origin: 50% 0;
-  will-change: transform;
-  --as: color-mix(in srgb, var(--a) 14%, var(--palette-white));
-  --ad: color-mix(in srgb, var(--a) 72%, #10122e);
+  gap: var(--space-40);
 }
-/* darkens the panel a little as the next one covers it (ServiceStack) */
+.side,
+.deckWrap {
+  min-width: 0;
+}
+.deck {
+  display: grid;
+  gap: var(--space-22);
+}
+@media (min-width: 1024px) {
+  /* The cards take most of the width; the column beside them is narrow. */
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+    align-items: start;
+    gap: var(--space-40);
+  }
+  /* As a column the heading stays in view beside the cards. */
+  .side {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-40));
+  }
+}
+@media (min-width: 1280px) {
+  .layout {
+    gap: var(--space-56);
+  }
+}
+
+/* ───────── the left column ───────── */
+.heading {
+  font-family: var(--fd);
+  font-size: var(--section-title-size);
+  font-weight: var(--section-title-weight);
+  line-height: var(--section-title-leading);
+  letter-spacing: var(--section-title-tracking);
+  text-wrap: balance;
+}
+.lede {
+  margin-top: var(--space-16);
+  max-width: 46ch;
+  color: var(--mut);
+  font-size: var(--text-size-17);
+  line-height: 1.65;
+}
+/* Beside the cards the heading is a size smaller than elsewhere. */
+@media (min-width: 1024px) {
+  .heading {
+    font-size: clamp(var(--text-size-30), 1.2rem + 1.6vw, var(--text-size-44));
+  }
+  .lede {
+    font-size: var(--text-size-16);
+  }
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16) var(--space-26);
+  margin-top: var(--space-28);
+}
+.talk {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding-bottom: var(--space-6);
+  border-bottom: 1.5px solid var(--palette-ink-opacity-18);
+  color: var(--fg);
+  font-size: var(--text-size-14-5);
+  font-weight: 600;
+  transition:
+    color 0.3s,
+    border-color 0.3s;
+}
+.talk svg {
+  transition: translate 0.3s;
+}
+.talk:hover,
+.talk:focus-visible {
+  border-color: var(--P);
+  color: var(--P);
+}
+.talk:hover svg {
+  translate: 2px -2px;
+}
+
+/* A window one line tall on a column of values; the column rolls to the
+   value in use (--at, its index, set by ServiceStack). */
+.window {
+  --line: 1.3;
+  display: block;
+  height: calc(var(--line) * 1em);
+  overflow: hidden;
+  line-height: var(--line);
+}
+.roll {
+  display: block;
+  transform: translate3d(0, calc(var(--at, 0) * var(--line) * -1em), 0);
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.roll > span {
+  display: block;
+  height: calc(var(--line) * 1em);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The number of the category on top, in a soft fill (stacked deck only). Not
+   an outline: the display font's letters are drawn from overlapping shapes,
+   and a stroke shows their inner lines. */
+.big {
+  --line: 1;
+  display: none;
+  margin: 0 0 var(--space-12) -6px;
+  padding-inline: 6px;
+  color: transparent;
+  font-family: var(--fd);
+  font-size: clamp(64px, 6vw, 96px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+/* On each number, not the box: the numbers roll inside it. */
+.big .roll > span {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--P) 32%, transparent),
+    color-mix(in srgb, var(--P) 10%, transparent)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+/* "01 / 06", a line that fills as the deck goes on, and the name. */
+.progress {
+  display: none;
+  margin-top: var(--space-36);
+}
+.progressCount {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-7);
+  color: var(--mut);
+  font-size: var(--text-size-13);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.progressCount b {
+  --line: 1.1;
+  color: var(--fg);
+  font-family: var(--fd);
+  font-size: var(--text-size-22);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.bar {
+  position: relative;
+  flex: 1;
+  align-self: center;
+  max-width: 260px;
+  height: 2px;
+  margin-left: var(--space-12);
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--palette-ink-opacity-10);
+}
+.thumb {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--P), var(--G));
+  /* The script sets how much of it shows. */
+  transform: scaleX(calc(1 / var(--n)));
+  transform-origin: left;
+}
+.name {
+  --line: 1.5;
+  margin-top: var(--space-10);
+  color: var(--mut);
+  font-size: var(--text-size-15);
+  font-weight: 600;
+}
+
+/* ───────── a card ───────── */
+.card {
+  --a: var(--P);
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--palette-white-opacity-10);
+  border-radius: var(--radius-28);
+  background:
+    radial-gradient(
+      560px 320px at 100% 0%,
+      color-mix(in srgb, var(--a) 34%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      420px 260px at 0% 100%,
+      var(--palette-brand-green-opacity-12),
+      transparent 70%
+    ),
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--P) 26%, var(--palette-shade-150f30)),
+      var(--palette-shade-150f30)
+    );
+  box-shadow:
+    inset 0 1px 0 var(--palette-white-opacity-10),
+    0 40px 80px -42px var(--palette-ink-opacity-60);
+  color: var(--palette-white);
+}
+/* Over everything in the card; shows only in the stack. */
 .shade {
   position: absolute;
   inset: 0;
-  z-index: 2;
   border-radius: inherit;
-  background: #0d1233;
+  background: var(--palette-shade-150f30);
   opacity: 0;
   pointer-events: none;
-  will-change: opacity;
 }
-
-.art {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  /* as wide as its column; 16:9 unless the text beside it is taller */
-  width: 100%;
-  min-width: 0;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius-24);
-  overflow: hidden;
-  background:
-    radial-gradient(
-        circle at 1px 1px,
-        var(--palette-ink-opacity-6) 1px,
-        transparent 1.6px
-      )
-      0 0 / 18px 18px,
-    linear-gradient(150deg, var(--as), var(--palette-white) 140%);
-}
-/* a soft glow in the category's colour */
-.art::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  right: -18%;
-  bottom: -30%;
-  width: 70%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--a);
-  opacity: 0.14;
-  filter: blur(40px);
-}
-/* the category's picture from the dashboard, edge to edge. The box has
-   the pictures' own 16:9 shape; it only grows taller (trimming the sides a
-   little) when the text beside it is longer. */
-.shot {
-  position: absolute;
-  inset: 0;
-  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.photo {
-  object-fit: cover;
-}
-/* a thin light edge and a soft shade at the bottom, over the picture */
-.art::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  background: linear-gradient(
-    180deg,
-    transparent 62%,
-    color-mix(in srgb, #0d1233 22%, transparent)
-  );
-  box-shadow: inset 0 0 0 1px var(--palette-white-opacity-14);
-  pointer-events: none;
-}
-/* the button, and the category's icon with its place in the list */
-.foot {
+.inner {
   display: flex;
-  flex-wrap: wrap;
+  height: 100%;
+  flex-direction: column;
+  padding: var(--space-26) var(--space-22);
+}
+@media (min-width: 640px) {
+  .inner {
+    padding: var(--space-32) var(--space-34);
+  }
+}
+@media (min-width: 1024px) {
+  .inner {
+    padding: var(--space-34) var(--space-40);
+  }
+}
+.top {
+  display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-12);
 }
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-10);
-  padding: var(--space-5) var(--space-14) var(--space-5) var(--space-5);
-  border-radius: var(--radius-999);
-  border: 1px solid var(--line);
-  background: var(--as);
-  color: var(--ad);
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.badgeIcon {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--a);
-  color: var(--palette-white);
-}
-@media (hover: hover) and (pointer: fine) {
-  .panel:hover .shot {
-    transform: scale(1.04);
-  }
-  .panel:hover .badge {
-    transform: rotate(-3deg);
-  }
-}
-/* no picture: the category's icon on its tint */
 .icon {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 120px;
-  height: 120px;
-  border-radius: var(--radius-32);
-  background: var(--palette-white);
-  color: var(--ad);
-  box-shadow: 0 20px 40px -20px var(--palette-ink-opacity-35);
+  width: 50px;
+  height: 50px;
+  border-radius: var(--radius-16);
+  background: linear-gradient(
+    140deg,
+    var(--a),
+    color-mix(in srgb, var(--a) 70%, var(--palette-shade-150f30))
+  );
+  box-shadow: 0 14px 26px -14px var(--a);
+  color: var(--palette-white);
 }
-
-/* Beside the picture the text never sets the height: the picture's 16:9
-   shape does, and the text fits itself to it (the container queries below
-   drop the chips, then the points, when there is not room for them). */
-.info {
-  container: info / size;
-  display: flex;
-  flex-direction: column;
-  justify-content: safe center;
-  min-width: 0;
-  overflow: hidden;
-  padding: var(--space-20) var(--space-36) var(--space-20) var(--space-40);
+.badge {
+  padding: var(--space-5) var(--space-12);
+  border: 1px solid var(--palette-white-opacity-14);
+  border-radius: var(--radius-999);
+  background: var(--palette-white-opacity-6);
+  color: var(--palette-white-opacity-75);
+  font-size: var(--text-size-11-5);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
-.info > * {
-  flex-shrink: 0;
-}
-@container info (height < 390px) {
-  .tech {
-    display: none;
-  }
-}
-@container info (height < 306px) {
-  .points {
-    display: none;
-  }
-}
-.count {
-  color: var(--ad);
+.num {
+  margin-left: auto;
+  color: transparent;
   font-family: var(--fd);
-  font-size: var(--text-size-15);
-  font-weight: 600;
+  font-size: clamp(40px, 4vw, 56px);
   font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--palette-white) 26%, transparent),
+    color-mix(in srgb, var(--palette-white) 6%, transparent)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
 }
-.count i {
-  color: #a3a7c2;
-  font-style: normal;
-  font-weight: 500;
-}
-.info h3 {
-  margin-bottom: var(--space-12);
-  font-size: clamp(var(--text-size-26), 2.4vw, var(--text-size-36));
+.title {
+  margin-top: var(--space-22);
+  color: var(--palette-white);
+  font-family: var(--fd);
+  font-size: clamp(var(--text-size-24), 1.1rem + 1vw, var(--text-size-34));
+  font-weight: 700;
+  line-height: 1.12;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
-.info > p {
-  display: -webkit-box;
-  max-width: 54ch;
-  margin-bottom: var(--space-16);
-  overflow: hidden;
-  color: var(--mut);
-  font-size: var(--text-size-16);
-  line-height: 1.6;
-  /* the text stays within the picture's height; the full text is on the
-     service page */
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+.tagline {
+  margin-top: var(--space-8);
+  color: var(--G);
+  font-size: var(--text-size-15);
+  font-weight: 600;
+  line-height: 1.45;
 }
-.points {
+.text {
+  margin-top: var(--space-14);
+  color: var(--palette-white-opacity-75);
+  font-size: var(--text-size-15-5);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.get {
+  margin-top: var(--space-22);
+  padding-top: var(--space-20);
+  border-top: 1px solid var(--palette-white-opacity-10);
+}
+.label {
+  margin-bottom: var(--space-14);
+  color: var(--palette-white-opacity-55);
+  font-size: var(--text-size-11-5);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.list {
   display: grid;
-  gap: var(--space-8);
-  margin: 0 0 var(--space-18);
+  gap: var(--space-11) var(--space-24);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.points li {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-11);
-  font-size: var(--text-size-15-5);
-  font-weight: 500;
-  line-height: 1.4;
-}
-.points span {
-  min-width: 0;
-}
-/* beside the picture each point keeps to one line, so the panel keeps the
-   picture's shape */
-@media (min-width: 1101px) {
-  .points span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+@media (min-width: 640px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-.points li::before {
-  content: "";
+.list li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-10);
+  min-width: 0;
+}
+.tick {
+  display: grid;
   flex: none;
+  place-items: center;
   width: 20px;
   height: 20px;
   margin-top: 1px;
-  border-radius: 50%;
-  background: var(--as)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23222' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 10.5l3 3 5-6'/%3E%3C/svg%3E")
-    center / 20px no-repeat;
+  border-radius: var(--radius-999);
+  background: var(--palette-brand-green-opacity-18);
+  color: var(--G);
+  font-size: var(--text-size-14);
+  font-weight: 700;
+  line-height: 1;
 }
-.tech {
-  margin-bottom: var(--space-18);
-}
-.label {
-  display: block;
-  margin-bottom: var(--space-10);
-  color: #8a8fb0;
-  font-size: var(--text-size-12-5);
+.service {
+  border-radius: 4px;
+  color: var(--palette-white-opacity-90);
+  font-size: var(--text-size-14-5);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  line-height: 1.45;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition:
+    color 0.3s,
+    text-decoration-color 0.3s;
+}
+a.service:hover {
+  color: var(--G);
+  text-decoration-color: var(--palette-brand-green-opacity-40);
+}
+.card a:focus-visible {
+  outline: 2px solid var(--palette-white);
+  outline-offset: 3px;
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-18) var(--space-22);
+  margin-top: auto;
+  padding-top: var(--space-24);
 }
 .chips {
   display: flex;
+  flex: 1 1 320px;
   flex-wrap: wrap;
-  gap: var(--space-8);
-  /* two rows at most, so the panel always fits; room above for the lift */
-  /* one row beside the picture (two on phones), so the panel keeps the
-     picture's shape */
-  --rows: 1;
-  max-height: calc(
-    var(--rows) * (2 * var(--space-7) + 1.45em + 2px) + (var(--rows) - 1) *
-      var(--space-8) + 3px
-  );
-  margin: -3px 0 0;
-  padding: 3px 0 0;
-  overflow: hidden;
+  gap: var(--space-7);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
   list-style: none;
-  font-size: var(--text-size-14);
-  line-height: 1.45;
 }
 .chips li {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-9);
-  padding: var(--space-7) var(--space-14) var(--space-7) var(--space-12);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-14);
-  background: var(--palette-white);
-  box-shadow: 0 1px 2px var(--palette-ink-opacity-6);
-  font-size: var(--text-size-14);
-  font-weight: 500;
-  transition:
-    transform 0.2s,
-    border-color 0.2s,
-    box-shadow 0.2s;
+  padding: var(--space-5) var(--space-11);
+  border: 1px solid var(--palette-white-opacity-12);
+  border-radius: var(--radius-999);
+  background: var(--palette-white-opacity-6);
+  color: var(--palette-white-opacity-75);
+  font-size: var(--text-size-12-5);
+  font-weight: 600;
+  line-height: 1.3;
 }
-.chips li::before {
-  content: "";
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--a);
-}
-@media (hover: hover) and (pointer: fine) {
-  .chips li:hover {
-    transform: translateY(-2px);
-    border-color: var(--a);
-    box-shadow: 0 8px 16px -8px var(--palette-ink-opacity-35);
-  }
-}
+/* The site's mint button on a dark card (as the category page's cards). */
 .go {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  align-self: flex-start;
-  gap: var(--space-14);
+  gap: var(--space-12);
   padding: var(--space-7) var(--space-7) var(--space-7) var(--space-22);
   border-radius: var(--radius-999);
-  background: var(--Pr);
-  color: var(--Pr-fg);
-  font-family: var(--fd);
-  font-size: var(--text-size-16);
+  background: var(--G);
+  color: var(--G-ink);
+  font-size: var(--text-size-15);
   font-weight: 600;
   transition:
     transform 0.25s,
@@ -354,67 +466,121 @@
 .arr {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: var(--palette-white);
-  color: var(--ad);
-  transition: transform 0.25s;
+  background: var(--G-ink);
+  color: var(--G);
 }
-.go:focus-visible {
-  outline: 3px solid var(--a);
-  outline-offset: 3px;
+.arr svg {
+  transition: translate 0.2s;
 }
 @media (hover: hover) and (pointer: fine) {
   .go:hover {
     transform: translateY(-2px);
-    box-shadow: 0 14px 26px -12px rgba(var(--rgb-primary), 0.6);
+    box-shadow: 0 14px 26px -12px var(--palette-brand-green-opacity-55);
   }
-  .go:hover .arr {
-    transform: translateX(3px);
+  .go:hover .arr svg {
+    translate: 3px 0;
   }
 }
 
+/* the closing card */
+.end .inner {
+  position: relative;
+  justify-content: center;
+  min-height: 320px;
+}
+.endLabel {
+  color: var(--G);
+}
+.endTitle {
+  color: var(--palette-white);
+  font-family: var(--fd);
+  font-size: clamp(var(--text-size-28), 1.4rem + 1.4vw, var(--text-size-40));
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.endText {
+  max-width: 460px;
+}
+.endGo {
+  align-self: flex-start;
+  margin-top: var(--space-28);
+}
+.endArrow {
+  position: absolute;
+  right: var(--space-28);
+  bottom: var(--space-24);
+  width: clamp(110px, 14vw, 180px);
+  color: var(--palette-white-opacity-8);
+  pointer-events: none;
+}
+
+/* the row's arrows and dots: phones and tablets only */
 .nav {
   display: none;
 }
-.cta {
+
+/* ───────── stacked ───────── */
+/* Keeps the track's margins inside the section. */
+.deckRoot[data-pinned] {
+  display: flow-root;
+}
+.deckRoot[data-pinned] .track {
+  height: calc(100vh + var(--steps) * 70vh);
+  /* The stage is a screen tall and centres its content; the room above and
+     below it is pulled out of the section (ServiceStack measures it). */
+  margin-top: calc(var(--lift, 0px) * -1);
+  margin-bottom: calc(var(--drop, 0px) * -1);
+}
+.deckRoot[data-pinned] .stage {
+  position: sticky;
+  top: 0;
   display: flex;
-  justify-content: center;
-  margin-top: var(--space-64);
+  height: 100vh;
+  align-items: center;
+  padding: var(--stage-top, 105px) 0 var(--space-20);
+  /* Cards below the screen are cut off at its edge; nothing sideways. */
+  overflow-y: clip;
+}
+.deckRoot[data-pinned] .layout {
+  width: 100%;
+  align-items: center;
+}
+.deckRoot[data-pinned] .side {
+  position: static;
+}
+.deckRoot[data-pinned] .big,
+.deckRoot[data-pinned] .progress {
+  display: block;
+}
+/* A short screen: no big number, so the column fits beside the deck. */
+.deckRoot[data-compact] .big {
+  display: none !important;
+}
+/* Every card in the same cell, as tall as the tallest; room above for the
+   cards that peek out behind the top one. Scaled down on a short screen. */
+.deckRoot[data-pinned] .deck {
+  gap: 0;
+  padding-top: 42px;
+  transform: scale(var(--fit, 1));
+  transform-origin: 50% 50%;
+}
+/* Placed by the script: its transform and opacity, and the opacity of its
+   text and its shade. */
+.deckRoot[data-pinned] .card {
+  grid-area: 1 / 1;
+  transform-origin: 50% 0;
+  will-change: transform, opacity;
 }
 
-@media (max-width: 1300px) and (min-width: 1101px) {
-  .panel {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  }
-  .info {
-    padding: var(--space-20) var(--space-24) var(--space-18) var(--space-30);
-  }
-}
-
-/* ───────── phones and tablets: swipe sideways ───────── */
-@media (max-width: 1100px) {
-  /* the picture keeps its shape; the text takes any extra height */
-  .panel {
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-  /* below the picture the text takes the room it needs */
-  .info {
-    container-type: normal;
-    overflow: visible;
-  }
-  .chips {
-    --rows: 2;
-  }
-  .info > p {
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-  }
-  .stack {
-    flex-direction: row;
+/* ───────── phones and tablets: a swipeable row ───────── */
+@media (max-width: 1023px) {
+  .deck {
+    display: flex;
     gap: var(--space-14);
-    max-width: none;
     margin: 0 calc(var(--gut) * -1);
     padding: var(--space-6) var(--gut) var(--space-22);
     overflow-x: auto;
@@ -423,52 +589,16 @@
     scroll-padding-inline: var(--gut);
     scrollbar-width: none;
   }
-  .stack::-webkit-scrollbar {
+  .deck::-webkit-scrollbar {
     display: none;
   }
-  .stack:focus-visible {
+  .deck:focus-visible {
     outline: 3px solid var(--acc);
     outline-offset: -3px;
   }
-  .panel {
-    position: relative;
-    top: auto;
-    flex: 0 0 min(86%, 420px);
-    min-width: 0;
-    height: auto;
-    grid-template-columns: minmax(0, 1fr);
-    padding: var(--space-10);
-    border-radius: var(--radius-28);
+  .card {
+    flex: 0 0 min(88%, 520px);
     scroll-snap-align: center;
-    transform: none !important;
-  }
-  .shade {
-    display: none;
-  }
-  .art {
-    aspect-ratio: 16 / 9;
-    border-radius: var(--radius-20);
-  }
-  .info {
-    flex: 1;
-    justify-content: flex-start;
-    padding: var(--space-22) var(--space-14) var(--space-14);
-  }
-  .info h3 {
-    font-size: var(--text-size-26);
-  }
-  .info > p {
-    margin-bottom: var(--space-16);
-    font-size: var(--text-size-15-5);
-  }
-  .points li {
-    font-size: var(--text-size-14-5);
-  }
-  .tech {
-    margin-bottom: var(--space-22);
-  }
-  .foot {
-    margin-top: auto;
   }
   .nav {
     display: flex;
@@ -515,14 +645,41 @@
     width: 26px;
     background: var(--Pr);
   }
-  .cta {
-    margin-top: var(--space-36);
+}
+@media (max-width: 560px) {
+  .links :global(.btn) {
+    flex: 1 1 100%;
+  }
+  .foot {
+    align-items: stretch;
+  }
+  .go {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .end .inner {
+    min-height: 0;
+  }
+  /* A phone's card stays a screen or so tall: the full text is one tap away. */
+  .text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+  .endText {
+    display: block;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .badge,
-  .shot {
+  .roll,
+  .go,
+  .arr svg,
+  .talk,
+  .talk svg,
+  .service {
     transition: none;
   }
 }

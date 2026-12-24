@@ -89,7 +89,7 @@ function ExtraBody({
   switch (block.type) {
     case "cards":
       return (
-        <div className="g3" data-reveal-group>
+        <div className="g3 m-slide" data-reveal-group>
           {block.items.map(({ icon, title, description, tags }, index) => (
             <article
               key={title}

@@ -1044,7 +1044,7 @@
     box-shadow: 0 30px 50px -36px var(--palette-brand-purple-opacity-70);
   }
   .trustCard:hover .icon {
-    background: var(--P);
+    background: var(--Pr);
     color: var(--palette-white);
   }
 }

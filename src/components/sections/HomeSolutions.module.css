@@ -1,0 +1,496 @@
+/* Homepage "Solutions" (HomeSolutionsSection.tsx, SolutionShowcase.tsx).
+   Desktop: a numbered list beside a stage with the picture (whole: the
+   pictures are 4:3, and so is the frame), the name and summary of the
+   solution in use, and its button. Below 1024px: a row of cards to swipe,
+   each with its own picture. */
+section.section {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(
+      620px 440px at 100% 10%,
+      color-mix(in srgb, var(--P) 9%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      520px 380px at 0% 100%,
+      color-mix(in srgb, var(--G) 10%, transparent),
+      transparent 70%
+    ),
+    var(--bg);
+}
+
+/* ---------- Phones and tablets: a row of cards ---------- */
+.list {
+  display: flex;
+  gap: var(--space-14);
+  margin: 0 calc(-1 * var(--gut));
+  padding: var(--space-4) var(--gut) var(--space-18);
+  overflow-x: auto;
+  list-style: none;
+  scroll-padding-inline: var(--gut);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.list::-webkit-scrollbar {
+  display: none;
+}
+.item {
+  position: relative;
+  display: flex;
+  flex: 0 0 min(82%, 340px);
+  scroll-snap-align: start;
+}
+/* The wait before the next solution (SolutionShowcase renders it only while
+   it moves on by itself). */
+.timer {
+  display: none;
+}
+@media (min-width: 640px) {
+  .item {
+    flex-basis: calc(50% - 7px);
+  }
+}
+.card {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "media media"
+    "icon badge"
+    "name name"
+    "text text"
+    "go go";
+  grid-template-rows: auto auto auto 1fr auto;
+  align-items: center;
+  padding: var(--space-14) var(--space-14) var(--space-18);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-24);
+  background: var(--palette-white);
+  box-shadow: 0 26px 50px -38px
+    color-mix(in srgb, var(--palette-shade-150f30) 45%, transparent);
+}
+.media {
+  display: block;
+  grid-area: media;
+  aspect-ratio: 4 / 3;
+  margin-bottom: var(--space-16);
+  overflow: hidden;
+  border-radius: var(--radius-14);
+  background: color-mix(in srgb, var(--P) 6%, var(--palette-white));
+}
+.media img,
+.shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.num {
+  display: none;
+}
+.icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  grid-area: icon;
+  place-items: center;
+  margin-left: var(--space-4);
+  border-radius: var(--radius-12);
+  background: color-mix(in srgb, var(--P) 10%, var(--palette-white));
+  color: var(--P);
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease;
+}
+.badge {
+  grid-area: badge;
+  justify-self: end;
+  margin-right: var(--space-4);
+  padding: var(--space-5) var(--space-12);
+  border: 1px solid color-mix(in srgb, var(--P) 18%, transparent);
+  border-radius: var(--radius-999);
+  background: color-mix(in srgb, var(--P) 6%, var(--palette-white));
+  color: var(--P);
+  font-size: var(--text-size-12);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.name {
+  grid-area: name;
+  margin: var(--space-16) var(--space-4) 0;
+  color: var(--fg);
+  font-family: var(--fd);
+  font-size: var(--text-size-18);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.link {
+  color: inherit;
+  outline: none;
+}
+/* The name is the link; it covers the whole item. */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-24);
+}
+.link:focus-visible::after {
+  outline: 2px solid var(--P);
+  outline-offset: 2px;
+}
+.text {
+  display: -webkit-box;
+  grid-area: text;
+  align-self: start;
+  margin: var(--space-8) var(--space-4) 0;
+  overflow: hidden;
+  color: var(--mut);
+  font-size: var(--text-size-14-5);
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.go {
+  display: inline-flex;
+  grid-area: go;
+  align-items: center;
+  gap: var(--space-8);
+  margin: var(--space-16) var(--space-4) 0;
+  color: var(--P);
+  font-size: var(--text-size-14);
+  font-weight: 700;
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease;
+}
+.stage {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  /* The list and the stage are equally tall: the rows share the stage's
+     height. With only a few rows (data-few) the list keeps its own height,
+     at the top, so no row becomes a tall empty box. */
+  .showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: stretch;
+    gap: var(--space-48);
+  }
+  .showcase[data-few] {
+    align-items: start;
+  }
+  .list {
+    display: grid;
+    grid-auto-rows: minmax(min-content, 1fr);
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .card {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-16);
+    padding: var(--space-14) var(--space-18) var(--space-14) var(--space-20);
+    border-color: var(--palette-transparent);
+    border-radius: var(--radius-20);
+    background: var(--palette-transparent);
+    box-shadow: none;
+    transition:
+      background-color 0.35s ease,
+      border-color 0.35s ease,
+      box-shadow 0.35s ease;
+  }
+  .link::after {
+    border-radius: var(--radius-20);
+  }
+  /* A line between the rows, hidden beside the row in use. */
+  .item + .item::before {
+    content: "";
+    position: absolute;
+    top: -4.5px;
+    right: var(--space-18);
+    left: var(--space-20);
+    height: 1px;
+    background: var(--line);
+    transition: opacity 0.35s ease;
+  }
+  .item[data-active]::before,
+  .item[data-active] + .item::before {
+    opacity: 0;
+  }
+  /* The wait is drawn round the row in use: its border is traced from the
+     top left corner, clockwise, at one speed, until the next solution comes.
+     The rectangle starts 1px in and the box is 2px smaller, so the 2px line
+     lies on the card's own border. */
+  .timer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: calc(100% - 2px);
+    height: calc(100% - 2px);
+    overflow: visible;
+    pointer-events: none;
+  }
+  .timer rect {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: timer var(--auto, 5s) linear forwards;
+  }
+  @keyframes timer {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .item[data-active] .card {
+    border-color: color-mix(in srgb, var(--P) 22%, transparent);
+    background: var(--palette-white);
+    box-shadow: 0 28px 54px -36px
+      color-mix(in srgb, var(--palette-shade-150f30) 50%, transparent);
+  }
+  .media {
+    display: none;
+  }
+  .num {
+    display: block;
+    width: 24px;
+    flex: none;
+    color: color-mix(in srgb, var(--fg) 35%, transparent);
+    font-size: var(--text-size-13);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    transition: color 0.35s ease;
+  }
+  .item[data-active] .num {
+    color: var(--P);
+  }
+  .icon {
+    flex: none;
+    margin: 0;
+  }
+  .item[data-active] .icon {
+    background: var(--Pr);
+    color: var(--palette-white);
+  }
+  .name {
+    min-width: 0;
+    flex: 1;
+    margin: 0;
+    font-size: var(--text-size-17);
+  }
+  /* The badge is under the picture too; the row has room for it only on a wide screen. */
+  .badge {
+    display: none;
+    margin: 0;
+  }
+  /* The summary is on the stage; here it stays only for screen readers. */
+  .text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* Only the arrow, in a ring. */
+  .go {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    place-items: center;
+    margin: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--fg) 5%, transparent);
+    color: color-mix(in srgb, var(--fg) 45%, transparent);
+  }
+  .go > span {
+    display: none;
+  }
+  .item[data-active] .go {
+    background: var(--G);
+    color: var(--G-ink);
+  }
+
+  /* The stage; beside a short list (data-few) it stays at the top. */
+  .stage {
+    position: relative;
+    display: block;
+  }
+  /* Soft light behind the frame, in the brand colours. */
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: 8% -4% -6% 6%;
+    z-index: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(
+        closest-side at 30% 40%,
+        color-mix(in srgb, var(--P) 26%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        closest-side at 75% 70%,
+        color-mix(in srgb, var(--G) 26%, transparent),
+        transparent
+      );
+    filter: blur(40px);
+    pointer-events: none;
+  }
+  .frame {
+    position: relative;
+    z-index: 1;
+    padding: var(--space-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-28);
+    background: var(--palette-white);
+    box-shadow: 0 60px 100px -60px
+      color-mix(in srgb, var(--palette-shade-150f30) 60%, transparent);
+  }
+  /* The pictures lie on top of each other; the one in use fades in. */
+  .shots {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-20);
+    background: color-mix(in srgb, var(--P) 6%, var(--palette-white));
+  }
+  .shot {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .shot[data-active] {
+    opacity: 1;
+  }
+  .blank {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    background:
+      radial-gradient(circle at 50% 45%, var(--palette-white), transparent 62%),
+      linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--P) 14%, var(--palette-white)),
+        color-mix(in srgb, var(--G) 16%, var(--palette-white))
+      );
+    color: var(--P);
+  }
+  /* Which one of how many, on glass in the corner of the picture. */
+  .count {
+    position: absolute;
+    top: var(--space-14);
+    right: var(--space-14);
+    padding: var(--space-6) var(--space-12);
+    border: 1px solid color-mix(in srgb, var(--palette-white) 55%, transparent);
+    border-radius: var(--radius-999);
+    background: color-mix(in srgb, var(--palette-white) 78%, transparent);
+    color: var(--mut);
+    font-size: var(--text-size-12);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .count b {
+    color: var(--P);
+  }
+  /* The captions share one cell, so the frame is as tall as the longest. */
+  .caps {
+    display: grid;
+  }
+  .cap {
+    display: flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-24);
+    padding: var(--space-22) var(--space-12) var(--space-12) var(--space-14);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.45s ease,
+      visibility 0s linear 0.45s;
+  }
+  .cap[data-active] {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.45s ease 0.1s,
+      visibility 0s;
+  }
+  .capText {
+    min-width: 0;
+  }
+  .kicker {
+    color: var(--P);
+    font-size: var(--text-size-12);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .capTitle {
+    margin-top: var(--space-6);
+    color: var(--fg);
+    font-family: var(--fd);
+    font-size: clamp(20px, 1rem + 0.7vw, 25px);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .sum {
+    display: -webkit-box;
+    max-width: 46ch;
+    margin-top: var(--space-8);
+    overflow: hidden;
+    color: var(--mut);
+    font-size: var(--text-size-15);
+    line-height: 1.6;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+  .explore {
+    flex: none;
+    align-self: flex-end;
+  }
+}
+@media (min-width: 1280px) {
+  .showcase {
+    gap: var(--space-64);
+  }
+  .badge {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .num,
+  .icon,
+  .go,
+  .shot,
+  .cap,
+  .cap[data-active],
+  .item + .item::before {
+    transition: none;
+  }
+}

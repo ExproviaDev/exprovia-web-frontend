@@ -71,16 +71,35 @@ test("job board searches and filters the open positions", async ({ page }) => {
     "data-status",
     "closed",
   )
-  // Only open positions count, here and in the hero.
+  // Only open positions count.
   await expect(board.getByRole("status").first()).toHaveText(
     `${open} open positions`,
   )
   await expect(
     board.getByRole("button", { name: `All teams ${open}` }),
   ).toBeVisible()
-  await expect(page.getByLabel("Careers at a glance")).toContainText(
-    `${open}open positions`,
-  )
+
+  // The hero ends with the hiring steps, which lead to the full process.
+  await expect(
+    page.getByRole("list", { name: "How hiring works" }).getByRole("listitem"),
+  ).toHaveCount(4)
+  await expect(
+    page.getByRole("link", { name: "How hiring works" }),
+  ).toHaveAttribute("href", "#hiring-process")
+
+  // The hero lists the teams hiring; a team there shows its positions on the
+  // board without reloading the page.
+  const heroTeams = page
+    .getByRole("list", { name: "Open roles by team" })
+    .getByRole("link")
+  expect(await heroTeams.count()).toBeGreaterThan(0)
+  const team = (await heroTeams.first().locator("span").nth(1).textContent())!
+  await heroTeams.first().click()
+  await expect(
+    board.getByRole("button", { name: new RegExp(`^${team} \\d+$`) }),
+  ).toHaveAttribute("aria-pressed", "true")
+  await board.getByRole("button", { name: `All teams ${open}` }).click()
+  await expect(rows).toHaveCount(total)
 
   // A closed job says so, with no Apply.
   const closedRow = rows.last()
@@ -126,39 +145,6 @@ test("job board searches and filters the open positions", async ({ page }) => {
   await expect(rows).toHaveCount(0)
   await expect(board).toContainText("No positions match your search.")
   await board.getByRole("button", { name: "Show all positions" }).click()
-  await expect(rows).toHaveCount(total)
-
-  // The hero search filters the board and keeps the query in the URL.
-  const hero = page.getByRole("search", { name: "Search jobs" })
-  await hero.getByRole("searchbox").fill("python")
-  const python = answered("q=python")
-  await hero.getByRole("button", { name: /Search jobs/ }).click()
-  await expect(page).toHaveURL(/\?q=python#open-positions$/)
-  await python()
-  await expect(board.getByRole("searchbox")).toHaveValue("python")
-  expect(await rows.count()).toBeLessThan(total)
-  for (const row of await rows.all()) await expect(row).toContainText(/python/i)
-
-  // A popular search runs the same way.
-  await page.getByRole("button", { name: "TypeScript", exact: true }).click()
-  await expect(page).toHaveURL(/\?q=TypeScript#open-positions$/)
-  await expect(board.getByRole("searchbox")).toHaveValue("TypeScript")
-  await board.getByRole("button", { name: "Clear search" }).click()
-  await expect(rows).toHaveCount(total)
-
-  // The hero's pickers choose a team (and a workplace) for the search.
-  await hero.getByRole("searchbox").fill("")
-  const teamPicker = hero.getByRole("combobox", { name: /^Team:/ })
-  await expect(teamPicker).toHaveAccessibleName("Team: All teams")
-  await teamPicker.click()
-  await expect(page.getByRole("listbox", { name: "Team" })).toBeVisible()
-  await page.getByRole("option", { name: "Design" }).click()
-  await expect(page.getByRole("listbox", { name: "Team" })).toBeHidden()
-  await expect(teamPicker).toHaveAccessibleName("Team: Design")
-  await hero.getByRole("button", { name: /Search jobs/ }).click()
-  await expect(page).toHaveURL(/\?team=design#open-positions$/)
-  await expect(rows).toHaveCount(1)
-  await board.getByRole("button", { name: "Clear filters" }).click()
   await expect(rows).toHaveCount(total)
 
   // The board's pickers work from the keyboard: Enter opens the list, the

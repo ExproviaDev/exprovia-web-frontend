@@ -48,7 +48,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .linkCard:hover .go {
-    background: var(--P);
+    background: var(--Pr);
     color: var(--palette-white);
     transform: translateX(3px);
   }
@@ -471,7 +471,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--P);
+  background: var(--Pr);
   color: var(--palette-white);
   font: 700 var(--text-size-16) / 1 var(--fd);
   box-shadow: 0 10px 22px -10px var(--palette-brand-purple-opacity-90);
@@ -834,6 +834,8 @@
 }
 /* three to a row, so the large values keep inside their cards */
 .impactStats {
+  /* As a row to swipe on phones (m-slide), it reaches the panel's edges. */
+  --slide-gut: clamp(var(--space-28), 4.5vw, var(--space-56));
   counter-reset: impact;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

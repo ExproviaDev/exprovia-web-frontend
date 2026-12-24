@@ -86,6 +86,10 @@
       {
         "title": "Discovery & Requirement Analysis",
         "summary": "Who the support experience serves, what slows the team down today and what a pilot must prove.",
+        "image": {
+          "src": "/images/case-studies/velora-commerce-cover.jpg",
+          "alt": "The Velora discovery workshop board"
+        },
         "sections": [
           {
             "id": "overview",
@@ -257,6 +261,7 @@
       {
         "title": "Strategy & Planning",
         "summary": "The constraints, measurable targets, risks and engineering decisions that shape the solution.",
+        "image": null,
         "sections": [
           {
             "id": "engineering",
@@ -446,6 +451,7 @@
       {
         "title": "System Design & Development",
         "summary": "How the architecture, technology choices, interface and delivery plan fit together.",
+        "image": null,
         "sections": [
           {
             "id": "architecture",
@@ -729,6 +735,7 @@
       {
         "title": "Quality Assurance & Deployment",
         "summary": "How a live release would stay secure, fast, tested and recoverable.",
+        "image": null,
         "sections": [
           {
             "id": "security",
@@ -909,6 +916,7 @@
       {
         "title": "Product Delivery & Business Impact",
         "summary": "The interactive product preview, modeled outcomes and how feedback would be gathered.",
+        "image": null,
         "sections": [
           {
             "id": "features",
@@ -1102,6 +1110,7 @@
       {
         "title": "Conclusion & Future Vision",
         "summary": "What the concept demonstrates and where the support experience could go next.",
+        "image": null,
         "sections": [
           {
             "id": "roadmap",

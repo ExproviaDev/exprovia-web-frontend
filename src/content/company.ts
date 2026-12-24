@@ -163,3 +163,72 @@ export const clientCountries = [
   "Australia",
   "Canada",
 ] as const
+
+/** The mission and the approach behind it, on /company. */
+export const companyPurpose: readonly {
+  label: string
+  title: string
+  text: string
+  icon: IconName
+  tone: Tone
+}[] = [
+  {
+    label: "Our mission",
+    title: "Take routine work off growing businesses.",
+    text: "We build AI and software that growing businesses can rely on every day: connected to the tools they already use, safe with their data and theirs to own.",
+    icon: "LuFlag",
+    tone: "p",
+  },
+  {
+    label: "Our approach",
+    title: "Start with the problem, not the technology.",
+    text: "We start with the business problem, design the system around the people who will use it, and measure every result against how the work was done before.",
+    icon: "LuCompass",
+    tone: "t",
+  },
+]
+
+/** The disciplines that work on client projects, on /company. */
+export const companyTeams: readonly {
+  title: string
+  text: string
+  icon: IconName
+  tone: Tone
+}[] = [
+  {
+    title: "AI engineering",
+    text: "AI agents, chatbots and automation connected to your tools and data, with guardrails and audit trails built in.",
+    icon: "LuBrainCircuit",
+    tone: "p",
+  },
+  {
+    title: "Web development",
+    text: "Websites, web apps and online stores on WordPress, Shopify or a custom stack, built to load fast and stay easy to run.",
+    icon: "LuCodeXml",
+    tone: "s",
+  },
+  {
+    title: "Mobile development",
+    text: "iOS and Android apps, from the first release to regular updates in the app stores.",
+    icon: "LuSmartphone",
+    tone: "t",
+  },
+  {
+    title: "Product and UX design",
+    text: "Research, flows and interfaces designed around the people who will use the system every day.",
+    icon: "LuPenTool",
+    tone: "p",
+  },
+  {
+    title: "Delivery management",
+    text: "One dedicated point of contact who plans the work, reports progress and keeps decisions moving.",
+    icon: "LuClipboardCheck",
+    tone: "s",
+  },
+  {
+    title: "Quality and support",
+    text: "Testing before launch, then monitoring, updates and fixes after it, with agreed response times.",
+    icon: "LuLifeBuoy",
+    tone: "t",
+  },
+]

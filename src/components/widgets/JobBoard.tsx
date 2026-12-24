@@ -245,6 +245,37 @@ export function HeroJobSearch({
   )
 }
 
+/**
+ * A link that shows one team's positions on the board below: it filters the
+ * board and scrolls to it without reloading. Without JavaScript it opens the
+ * same filter as a plain link.
+ */
+export function TeamLink({
+  team,
+  className,
+  children,
+}: {
+  /** The department's id, as the board's team filter takes it. */
+  team: string
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <a
+      className={className}
+      href={`?team=${encodeURIComponent(team)}#${BOARD_ID}`}
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.button)
+          return
+        event.preventDefault()
+        runSearch({ ...empty, team })
+      }}
+    >
+      {children}
+    </a>
+  )
+}
+
 type PickerProps = {
   label: string
   icon: ReactNode

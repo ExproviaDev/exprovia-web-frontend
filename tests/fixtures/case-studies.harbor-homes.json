@@ -31,6 +31,10 @@
       {
         "title": "Discovery",
         "summary": null,
+        "image": {
+          "src": "https://res.cloudinary.com/demo/image/upload/sample.jpg",
+          "alt": "Harbor Homes discovery notes"
+        },
         "sections": [
           {
             "id": "overview",
@@ -56,6 +60,7 @@
       {
         "title": "Results",
         "summary": null,
+        "image": null,
         "sections": [
           {
             "id": "results",

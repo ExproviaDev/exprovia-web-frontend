@@ -36,7 +36,18 @@
     0 1px 2px var(--palette-ink-opacity-14),
     0 14px 28px -14px rgba(var(--rgb-primary), 0.7);
 }
+/* The primary button on a dark panel, where the navy one would disappear:
+   the brand mint with ink text. */
+.btn.mint {
+  color: var(--G-ink);
+  background: var(--G);
+  border-color: var(--palette-transparent);
+  box-shadow:
+    0 1px 2px var(--palette-ink-opacity-14),
+    0 14px 28px -14px rgba(var(--rgb-brand-green), 0.55);
+}
 .btn.pri::before,
+.btn.mint::before,
 .btn.inv::before {
   content: "";
   position: absolute;
@@ -72,6 +83,7 @@
 }
 
 .btn.pri:focus-visible,
+.btn.mint:focus-visible,
 .btn.inv:focus-visible,
 .btn.ghost:focus-visible {
   transform: translateY(-1px);
@@ -79,7 +91,13 @@
 .btn.pri:focus-visible {
   background: var(--Pr-hover);
 }
+.btn.mint:focus-visible {
+  background: var(--G-deep);
+  outline: 2px solid var(--G);
+  outline-offset: 3px;
+}
 .btn.pri:focus-visible::before,
+.btn.mint:focus-visible::before,
 .btn.inv:focus-visible::before {
   translate: 110% 0;
 }
@@ -89,7 +107,7 @@
   color: var(--Pr);
 }
 @media (hover: hover) and (pointer: fine) {
-  .btn:is(.pri, .inv, .ghost):hover {
+  .btn:is(.pri, .mint, .inv, .ghost):hover {
     transform: translateY(-1px);
   }
   .btn:hover svg {
@@ -101,7 +119,14 @@
       0 2px 4px var(--palette-ink-opacity-14),
       0 18px 34px -14px rgba(var(--rgb-primary), 0.8);
   }
+  .btn.mint:hover {
+    background: var(--G-deep);
+    box-shadow:
+      0 2px 4px var(--palette-ink-opacity-14),
+      0 18px 34px -14px rgba(var(--rgb-brand-green), 0.65);
+  }
   .btn.pri:hover::before,
+  .btn.mint:hover::before,
   .btn.inv:hover::before {
     translate: 110% 0;
   }

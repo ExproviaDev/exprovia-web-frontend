@@ -193,7 +193,12 @@ export function EngineeringNavigation({
             data-phase={index}
             data-current={index === phaseIndex || undefined}
           >
-            <summary>{title}</summary>
+            <summary>
+              <span className={styles.navNumber} aria-hidden="true">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span className={styles.navTitle}>{title}</span>
+            </summary>
             {/* These links scroll the page themselves (see onClick). */}
             <ol data-scroll-self>
               {sections.map(({ id, label }) => (

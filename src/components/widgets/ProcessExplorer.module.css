@@ -69,10 +69,10 @@
 }
 .tab[aria-selected="true"] .dot {
   scale: 1.1;
-  border-color: var(--P);
-  background: var(--P);
+  border-color: var(--Pr);
+  background: var(--Pr);
   color: var(--palette-white);
-  box-shadow: 0 0 0 6px var(--palette-brand-purple-opacity-14);
+  box-shadow: 0 0 0 6px rgba(var(--rgb-primary), 0.14);
 }
 .tab:hover .dot {
   border-color: var(--P);

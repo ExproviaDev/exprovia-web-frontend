@@ -200,7 +200,7 @@ export function SolutionDetailPage({
               intro={challenges.intro}
             />
             <ol
-              className={styles.challenges}
+              className={`${styles.challenges} m-slide`}
               style={{
                 gridTemplateColumns: `repeat(${columnsFor(challenges.items.length, 3)}, minmax(0, 1fr))`,
               }}
@@ -243,6 +243,7 @@ export function SolutionDetailPage({
             <ul
               className={cn(
                 styles.caps,
+                "m-slide",
                 capabilities.items.length % 3 === 0
                   ? styles.capsThree
                   : capabilities.items.length % 2 === 0 && styles.capsBento,
@@ -308,7 +309,7 @@ export function SolutionDetailPage({
               heading={process.heading ?? "From first call to a live system."}
               intro={process.intro}
             />
-            <ol className={styles.steps} data-reveal-group>
+            <ol className={`${styles.steps} m-slide`} data-reveal-group>
               {process.steps.map(({ title, description, duration }, index) => (
                 <li key={title} data-reveal="fade">
                   <div className={styles.stepTop}>
@@ -341,7 +342,7 @@ export function SolutionDetailPage({
                   <p>{results.intro ?? results.note}</p>
                 )}
               </div>
-              <dl className={styles.impactStats}>
+              <dl className={`${styles.impactStats} m-slide`}>
                 {results.items.map(({ value, label }) => (
                   <div key={label}>
                     <dt>{value}</dt>
@@ -531,7 +532,7 @@ export function SolutionDetailPage({
                 All solutions <Arrow />
               </Link>
             </div>
-            <div className="g3" data-reveal-group>
+            <div className="g3 m-slide" data-reveal-group>
               {related.map((item) => (
                 <Link
                   key={item.slug}

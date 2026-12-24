@@ -96,6 +96,7 @@ test.describe("service category card", () => {
       color: "#E85F2A",
       icon: "code",
       tags: ["AI Websites", "WordPress", "SaaS & MVP", "Extra"],
+      serviceCount: 0,
       services: [],
     })
   })

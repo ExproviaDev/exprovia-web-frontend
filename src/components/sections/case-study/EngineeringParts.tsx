@@ -1,4 +1,6 @@
+import Image from "next/image"
 import type { ReactNode } from "react"
+import { isRemote, sizedImage } from "@/utils/image"
 import legacy from "../CaseStudyPage.module.css"
 import styles from "./EngineeringCaseStudy.module.css"
 import type { CaseStudyPhase } from "@/schemas/caseStudyPage.schema"
@@ -46,6 +48,21 @@ export function PhaseHeader({
   const label = String(number).padStart(2, "0")
   return (
     <header className={styles.phase}>
+      {/* The whole picture in its own shape, nothing cropped. Its size is
+          unknown, so 16:9 holds its place until it loads; without one
+          (null in the API) there is no frame at all. */}
+      {phase.image && (
+        <div className={styles.phasePicture}>
+          <Image
+            src={sizedImage(phase.image.src, 1800)}
+            alt={phase.image.alt}
+            width={1600}
+            height={900}
+            sizes="(min-width: 1100px) 900px, 92vw"
+            unoptimized={isRemote(phase.image.src)}
+          />
+        </div>
+      )}
       <span className={styles.phaseNumber} aria-hidden="true">
         {label}
       </span>
@@ -105,7 +122,11 @@ export function FactList({
   layout = "list",
 }: Pick<BlockOf<"facts">, "items"> & { layout?: "list" | "cards" }) {
   return (
-    <dl className={layout === "cards" ? styles.factCards : styles.facts}>
+    <dl
+      className={
+        layout === "cards" ? `${styles.factCards} m-slide` : styles.facts
+      }
+    >
       {items.map(({ label, detail }) => (
         <div key={label}>
           <dt>{label}</dt>

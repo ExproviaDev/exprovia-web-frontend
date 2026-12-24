@@ -25,11 +25,11 @@
     var(--bg);
   border-bottom: 1px solid var(--line);
 }
-/* On desktop the hero fills the screen with its content centred, so it
-   needs no extra room below. */
+/* On desktop the hero fills the screen with its content centred. When the
+   content is taller than the screen (laptops), this keeps room under it. */
 @media (min-width: 901px) {
   .hero {
-    padding-bottom: var(--space-20);
+    padding-bottom: clamp(var(--space-48), 5vw, var(--space-72));
   }
 }
 .hero > :global(.wrap) {

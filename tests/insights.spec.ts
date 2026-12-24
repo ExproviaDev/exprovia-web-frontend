@@ -73,12 +73,12 @@ test("homepage shows featured insights only when there are some", async ({
   await page.goto("/")
   const section = page.locator("#insights")
   if ((await section.count()) === 0) return
-  await expect(section.locator(".post").first()).toHaveAttribute(
+  await expect(section.locator("article a").first()).toHaveAttribute(
     "href",
     /^\/insights\/[a-z0-9-]+$/,
   )
   await expect(
-    section.getByRole("link", { name: "Read all insights" }),
+    section.getByRole("link", { name: "View all insights" }),
   ).toHaveAttribute("href", "/insights")
 })
 

@@ -16,14 +16,14 @@ export const metadata: Metadata = {
   alternates: canonical ? { canonical } : undefined,
   openGraph: {
     type: "website",
-    title: `About ${site.name} | We build AI that does real work`,
+    title: `About ${site.name} | The AI and software partner for growing businesses`,
     description,
     url: canonical,
     siteName: site.name,
   },
   twitter: {
     card: "summary",
-    title: `About ${site.name} | We build AI that does real work`,
+    title: `About ${site.name} | The AI and software partner for growing businesses`,
     description,
   },
 }

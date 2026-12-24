@@ -1,37 +1,290 @@
 /* /careers page. The hero and breadcrumb build on WorkPage.module.css, like
-   /company; the FAQ reuses the homepage's. The job board and the hero
-   search live in widgets/JobBoard.module.css. */
+   /company; the FAQ reuses the homepage's. The job board lives in
+   widgets/JobBoard.module.css. */
 
 /* ───────── hero ───────── */
-.hero {
-  padding-bottom: clamp(var(--space-56), 7vw, var(--space-104));
+/* A whole screen high, like the other heroes, and filled top to bottom:
+   the breadcrumb at the top, the copy and the teams hiring in the middle,
+   the hiring steps along the bottom. Taller content makes it taller. */
+.hero.hero {
+  justify-content: stretch;
+  padding-bottom: clamp(var(--space-28), 3vw, var(--space-40));
 }
-/* above the photos, so the search's lists open over them */
-.hero.hero > .heroTop {
-  z-index: 2;
-}
-.heroCopy {
+.hero.hero > :global(.wrap) {
   display: flex;
+  flex: 1;
   flex-direction: column;
+  gap: clamp(var(--space-28), 3vw, var(--space-40));
+}
+.heroGrid.heroGrid {
+  flex: 1;
+  padding-top: 0;
+}
+
+/* The hiring steps: a glass bar along the bottom of the hero. */
+.steps {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-20);
-  max-width: 900px;
-  margin: 0 auto;
-  padding-top: clamp(var(--space-36), 5vw, var(--space-64));
-  text-align: center;
+  gap: var(--space-16) clamp(var(--space-20), 2.4vw, var(--space-36));
+  padding: var(--space-16) clamp(var(--space-18), 2vw, var(--space-28));
+  border-radius: var(--radius-24);
+  background: var(--palette-white-opacity-70);
+  box-shadow: 0 20px 44px -34px var(--palette-ink-opacity-45);
 }
-.heroCopy h1 {
-  font-size: clamp(var(--text-size-44), 6.4vw, var(--text-size-92));
-  letter-spacing: -0.045em;
-  line-height: 0.98;
-}
-.heroCopy h1 span {
-  color: var(--G-text);
-}
-.heroCopy > p {
-  max-width: 60ch;
+.stepsLabel {
   color: var(--mut);
-  font-size: clamp(var(--text-size-16), 1.35vw, var(--text-size-18));
+  font-size: var(--text-size-12);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.steps ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-14);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+/* A short line leads from each step to the next. */
+.steps li:not(:last-child)::after {
+  content: "";
+  flex: 1;
+  min-width: var(--space-12);
+  height: 1px;
+  background: var(--line2);
+}
+.stepIcon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-12);
+  background: var(--tt);
+  color: var(--tc);
+}
+.stepText {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.stepText small {
+  color: var(--mut);
+  font-size: var(--text-size-12);
+  white-space: nowrap;
+}
+.stepText b {
+  font: 600 var(--text-size-15) / 1.25 var(--fd);
+}
+.stepsLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--P);
+  font-size: var(--text-size-14);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.stepsLink:hover,
+.stepsLink:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 1280px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .steps ol {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 900px) {
+  .steps ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .steps li::after {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .steps ol {
+    grid-template-columns: 1fr;
+  }
+}
+/* Short facts under the buttons, from the API. */
+.heroFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-20);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.heroFacts li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--mut);
+  font-size: var(--text-size-14);
+  font-weight: 600;
+}
+.heroFacts svg {
+  color: var(--P);
+}
+
+/* The teams hiring now, on a card with a second one peeking behind it. */
+.heroPanel {
+  position: relative;
+  padding: var(--space-20) var(--space-20) 0 0;
+}
+.heroPanel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 var(--space-20) var(--space-20);
+  border-radius: var(--radius-28);
+  background: linear-gradient(
+    135deg,
+    var(--palette-brand-purple-opacity-14),
+    var(--palette-brand-green-opacity-12)
+  );
+  transform: rotate(3deg);
+}
+.roles {
+  position: relative;
+  display: grid;
+  gap: var(--space-14);
+  padding: clamp(var(--space-22), 2.4vw, var(--space-30));
+  border-radius: var(--radius-28);
+  background: var(--palette-white-opacity-85);
+  box-shadow: 0 30px 60px -34px var(--palette-ink-opacity-45);
+}
+.rolesHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  color: var(--mut);
+  font-size: var(--text-size-12);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.rolesHead b {
+  display: grid;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 var(--space-10);
+  place-items: center;
+  border-radius: var(--radius-999);
+  background: var(--Pr);
+  color: var(--Pr-fg);
+  font: 700 var(--text-size-15) / 1 var(--fd);
+  letter-spacing: 0;
+}
+.roles ul {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.role {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-14) var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-16);
+  background: var(--palette-white);
+  color: var(--fg);
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+.role > svg {
+  flex: none;
+  color: var(--tc);
+  transition: transform 0.25s ease;
+}
+.role:focus-visible {
+  outline: 2px solid var(--P);
+  outline-offset: 2px;
+}
+.roleDot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--tc);
+  box-shadow: 0 0 0 4px var(--tt);
+}
+.roleName {
+  flex: 1;
+  min-width: 0;
+  font: 600 var(--text-size-16) / 1.3 var(--fd);
+}
+.roleCount {
+  flex: none;
+  padding: var(--space-4) var(--space-10);
+  border-radius: var(--radius-999);
+  background: var(--tt);
+  color: var(--tc);
+  font-size: var(--text-size-13);
+  font-weight: 600;
+}
+.rolesEmpty {
+  color: var(--mut);
+  font-size: var(--text-size-15);
+}
+.rolesAll {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-6);
+  color: var(--P);
+  font-size: var(--text-size-15);
+  font-weight: 600;
+}
+.rolesAll:hover,
+.rolesAll:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .role:hover {
+    border-color: var(--tc);
+    transform: translateX(3px);
+  }
+  .role:hover > svg {
+    transform: translateX(2px);
+  }
+}
+@media (max-width: 560px) {
+  .heroPanel {
+    padding: 0;
+  }
+  .heroPanel::before {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .role,
+  .role:hover,
+  .role:hover > svg {
+    transform: none;
+    transition: none;
+  }
 }
 .heroKick {
   display: inline-flex;
@@ -62,169 +315,7 @@
     box-shadow: 0 0 0 8px var(--palette-shade-10b981-opacity-0);
   }
 }
-.search {
-  max-width: 1080px;
-  margin: clamp(var(--space-28), 3.4vw, var(--space-40)) auto 0;
-}
-
-/* A bento under the hero search: a large photo, two smaller ones, and the
-   figures as tiles beside them. Nothing overlaps. */
-.showcase {
-  margin-top: clamp(var(--space-48), 6vw, var(--space-80));
-}
-.bento {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: clamp(200px, 19vw, 270px) auto;
-  grid-template-areas:
-    "a b c"
-    "a s s";
-  gap: clamp(var(--space-12), 1.4vw, var(--space-18));
-}
-.photo {
-  position: relative;
-  margin: 0;
-  overflow: hidden;
-  border-radius: var(--radius-28);
-  background: var(--palette-ink);
-  box-shadow: 0 30px 60px -40px var(--palette-ink-opacity-45);
-}
-.photo:nth-child(1) {
-  grid-area: a;
-}
-.photo:nth-child(2) {
-  grid-area: b;
-}
-.photo:nth-child(3) {
-  grid-area: c;
-}
-.photo img {
-  object-fit: cover;
-  transition: scale 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
 /* .ov pins a caption across the bottom; this one is a pill at the top. */
-.photo .photoChip {
-  top: 14px;
-  right: auto;
-  bottom: auto;
-  left: 14px;
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-8);
-  max-width: calc(100% - 28px);
-  padding: var(--space-8) var(--space-14);
-  border-radius: var(--radius-16);
-  color: var(--palette-ink);
-  font-size: var(--text-size-13);
-  font-weight: 600;
-  line-height: 1.3;
-}
-.photoChip svg {
-  flex: none;
-  color: var(--P);
-}
-@media (hover: hover) and (pointer: fine) {
-  .photo:hover img {
-    scale: 1.05;
-  }
-}
-.stats {
-  display: grid;
-  grid-area: s;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(var(--space-10), 1.2vw, var(--space-14));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.stat {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  align-content: center;
-  column-gap: var(--space-14);
-  min-height: 96px;
-  padding: var(--space-16) var(--space-18);
-  border: 1px solid var(--palette-white-opacity-80);
-  border-radius: var(--radius-22);
-  background: var(--palette-white-opacity-80);
-  box-shadow: 0 22px 44px -34px var(--palette-ink-opacity-45);
-  backdrop-filter: blur(14px);
-}
-.statIcon {
-  display: grid;
-  grid-row: 1 / span 2;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: var(--radius-14);
-  background: var(--tt);
-  color: var(--tc);
-}
-.stat b {
-  align-self: end;
-  color: var(--palette-ink);
-  font: 700 clamp(var(--text-size-24), 2.2vw, var(--text-size-30)) / 1.1
-    var(--fd);
-  letter-spacing: -0.02em;
-}
-.stat > span:last-child {
-  align-self: start;
-  color: var(--mut);
-  font-size: var(--text-size-13);
-}
-/* The last tile opens the list of roles, across the rest of its row. */
-.statCta {
-  display: grid;
-  grid-column: span var(--span3, 1);
-}
-.statLink {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-10);
-  min-height: 96px;
-  padding: var(--space-16) var(--space-18);
-  border-radius: var(--radius-22);
-  background:
-    radial-gradient(
-      120% 140% at 100% 0%,
-      var(--palette-shade-8f7cff) 0%,
-      transparent 60%
-    ),
-    var(--P);
-  color: var(--palette-white);
-  font-weight: 600;
-  box-shadow: 0 24px 44px -28px var(--palette-brand-purple-opacity-70);
-  transition:
-    translate 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.statLink small {
-  color: var(--palette-white-opacity-80);
-  font-size: var(--text-size-13);
-  font-weight: 500;
-}
-.statLink span {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-10);
-  font-size: var(--text-size-17);
-}
-.statLink svg {
-  transition: translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.statLink:hover,
-.statLink:focus-visible {
-  translate: 0 -2px;
-  box-shadow: 0 30px 54px -28px var(--palette-brand-purple-opacity-70);
-}
-.statLink:hover svg,
-.statLink:focus-visible svg {
-  translate: 4px 0;
-}
 
 /* A tinted square holding an icon, in the item's tone. */
 .icon {
@@ -645,20 +736,6 @@
   .openActions {
     justify-items: start;
   }
-  .bento {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: 240px 170px auto;
-    grid-template-areas:
-      "a a"
-      "b c"
-      "s s";
-  }
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .statCta {
-    grid-column: span var(--span2, 1);
-  }
 }
 @media (max-width: 640px) {
   .benefitGrid {
@@ -698,28 +775,8 @@
     right: 12px;
     bottom: 12px;
   }
-  .bento {
-    grid-template-rows: 220px 150px auto;
-  }
-  .stat,
-  .statLink {
-    min-height: 84px;
-    padding: var(--space-12) var(--space-14);
-  }
-  .stat {
-    column-gap: var(--space-10);
-  }
-  .statIcon {
-    width: 38px;
-    height: 38px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .photo img,
-  .statLink,
-  .statLink svg {
-    transition: none;
-  }
   .beacon {
     animation: none;
   }

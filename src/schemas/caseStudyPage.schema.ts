@@ -336,6 +336,9 @@ const section = z.object({
 const phase = z.object({
   title: text,
   summary: optional(text).describe("One line under the phase heading."),
+  image: optional(image).describe(
+    "A picture for the phase, shown whole in its own shape above its title. Leave it out for none.",
+  ),
   sections: z.array(section).min(1),
 })
 
@@ -354,7 +357,7 @@ const summaryShape = {
     "The hero image. Also used on listing cards and for social sharing. Use a 4:3 image, such as 1600×1200: the hero frame is 4:3 on every screen, so all of it shows.",
   ),
   metrics: list(metric).describe(
-    "Headline results. The hero shows the first three; a metrics block shows all.",
+    "Headline results, shown at a glance under the hero; a metrics block shows them again.",
   ),
   industry: optional(text).describe(
     'Client industry for listing cards, e.g. "Healthcare". Shown as the first tag.',
@@ -380,7 +383,7 @@ export const caseStudyPageSchema = z
       headline: text.describe("The page's H1."),
       coverCaption: optional(text).describe("Caption on the hero image."),
       facts: list(z.object({ label: text, value: text })).describe(
-        "Project facts in the grid below the hero.",
+        "Project facts, in the grid of the at-a-glance section under the hero.",
       ),
       demoSectionId: optional(slug).describe(
         'Section that the "Try the Interactive Demo" button opens. The button is hidden without it.',

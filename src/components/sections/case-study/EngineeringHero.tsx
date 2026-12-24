@@ -37,8 +37,6 @@ export function EngineeringHero({ study }: { study: CaseStudy }) {
               )}
             </div>
           </div>
-          {/* The key numbers sit under the picture, so the two columns end
-              close together whatever the length of the text. */}
           <div className={styles.heroSide}>
             <figure className={legacy.cover}>
               <Image
@@ -53,31 +51,8 @@ export function EngineeringHero({ study }: { study: CaseStudy }) {
                 <figcaption>{hero.coverCaption}</figcaption>
               )}
             </figure>
-            {study.metrics.length > 0 && (
-              <div className={styles.heroStats}>
-                <p>At a glance</p>
-                <dl>
-                  {study.metrics.slice(0, 3).map(({ value, label }) => (
-                    <div key={label}>
-                      <dt>{label}</dt>
-                      <dd>{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            )}
           </div>
         </div>
-        {hero.facts.length > 0 && (
-          <dl className={`${legacy.facts} ${styles.metadata}`}>
-            {hero.facts.map(({ label, value }) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
       </div>
     </header>
   )

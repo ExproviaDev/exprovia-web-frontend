@@ -104,7 +104,7 @@
 }
 
 .demoTab[aria-selected="true"] .demoTabNo {
-  background: var(--P);
+  background: var(--Pr);
   color: var(--palette-white);
 }
 
@@ -172,7 +172,7 @@
   height: 40px;
   place-items: center;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--P), var(--palette-shade-7b61ff));
+  background: linear-gradient(135deg, var(--Pr), var(--Pr-hover));
   color: var(--palette-white);
   font: 700 var(--text-size-13) / 1 var(--fd);
 }

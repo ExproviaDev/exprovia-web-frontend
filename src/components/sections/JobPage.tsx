@@ -234,7 +234,7 @@ export function JobPage({
             )}
             <section aria-labelledby="offer-title">
               <h2 id="offer-title">What we offer</h2>
-              <ul className={styles.offer}>
+              <ul className={`${styles.offer} m-slide`}>
                 {careerBenefits.map(({ title, text, icon, tone }) => (
                   <li key={title} className={cn("card glass", `c-${tone}`)}>
                     <span className={styles.offerIcon}>

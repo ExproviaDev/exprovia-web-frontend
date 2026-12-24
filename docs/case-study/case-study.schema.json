@@ -44,14 +44,11 @@
           "description": "What the image shows, for screen readers."
         }
       },
-      "required": [
-        "src",
-        "alt"
-      ],
+      "required": ["src", "alt"],
       "description": "The hero image. Also used on listing cards and for social sharing. Use a 4:3 image, such as 1600×1200: the hero frame is 4:3 on every screen, so all of it shows."
     },
     "metrics": {
-      "description": "Headline results. The hero shows the first three; a metrics block shows all.",
+      "description": "Headline results, shown at a glance under the hero; a metrics block shows them again.",
       "type": "array",
       "items": {
         "type": "object",
@@ -72,10 +69,7 @@
             "minLength": 1
           }
         },
-        "required": [
-          "value",
-          "label"
-        ]
+        "required": ["value", "label"]
       },
       "default": []
     },
@@ -120,7 +114,7 @@
           "minLength": 1
         },
         "facts": {
-          "description": "Project facts in the grid below the hero.",
+          "description": "Project facts, in the grid of the at-a-glance section under the hero.",
           "type": "array",
           "items": {
             "type": "object",
@@ -134,10 +128,7 @@
                 "minLength": 1
               }
             },
-            "required": [
-              "label",
-              "value"
-            ]
+            "required": ["label", "value"]
           },
           "default": []
         },
@@ -148,9 +139,7 @@
           "pattern": "^[a-z][a-z0-9-]*$"
         }
       },
-      "required": [
-        "headline"
-      ]
+      "required": ["headline"]
     },
     "showcase": {
       "description": "A slideshow of product screens between the hero and the roadmap. Leave it out to hide the band.",
@@ -195,19 +184,12 @@
                 "minLength": 1
               }
             },
-            "required": [
-              "src",
-              "alt",
-              "title"
-            ]
+            "required": ["src", "alt", "title"]
           },
           "description": "Screens that crossfade, with no controls. Use 16:10 images: the frame is 16:10 on every screen, so all of each image shows."
         }
       },
-      "required": [
-        "title",
-        "slides"
-      ]
+      "required": ["title", "slides"]
     },
     "phases": {
       "minItems": 1,
@@ -223,6 +205,23 @@
             "description": "One line under the phase heading.",
             "type": "string",
             "minLength": 1
+          },
+          "image": {
+            "description": "An image with alternative text.",
+            "type": "object",
+            "properties": {
+              "src": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Site path or HTTPS URL of the image."
+              },
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What the image shows, for screen readers."
+              }
+            },
+            "required": ["src", "alt"]
           },
           "sections": {
             "minItems": 1,
@@ -276,10 +275,7 @@
                           "layout": {
                             "description": "list: label and detail rows. cards: a numbered card grid.",
                             "type": "string",
-                            "enum": [
-                              "list",
-                              "cards"
-                            ]
+                            "enum": ["list", "cards"]
                           },
                           "items": {
                             "minItems": 1,
@@ -296,17 +292,11 @@
                                   "minLength": 1
                                 }
                               },
-                              "required": [
-                                "label",
-                                "detail"
-                              ]
+                              "required": ["label", "detail"]
                             }
                           }
                         },
-                        "required": [
-                          "type",
-                          "items"
-                        ],
+                        "required": ["type", "items"],
                         "description": "Labelled statements, as rows or as cards."
                       },
                       {
@@ -382,11 +372,7 @@
                             "description": "Ordered steps, first to last."
                           }
                         },
-                        "required": [
-                          "type",
-                          "label",
-                          "steps"
-                        ],
+                        "required": ["type", "label", "steps"],
                         "description": "A numbered sequence of steps."
                       },
                       {
@@ -413,10 +399,7 @@
                                 "description": "Ordered steps, first to last."
                               }
                             },
-                            "required": [
-                              "label",
-                              "steps"
-                            ],
+                            "required": ["label", "steps"],
                             "description": "The current process, tagged \"Today\"."
                           },
                           "after": {
@@ -436,18 +419,11 @@
                                 "description": "Ordered steps, first to last."
                               }
                             },
-                            "required": [
-                              "label",
-                              "steps"
-                            ],
+                            "required": ["label", "steps"],
                             "description": "The proposed process, tagged \"Pilot\"."
                           }
                         },
-                        "required": [
-                          "type",
-                          "before",
-                          "after"
-                        ],
+                        "required": ["type", "before", "after"],
                         "description": "Two workflows side by side: today and proposed."
                       },
                       {
@@ -477,17 +453,11 @@
                                   "minLength": 1
                                 }
                               },
-                              "required": [
-                                "title",
-                                "detail"
-                              ]
+                              "required": ["title", "detail"]
                             }
                           }
                         },
-                        "required": [
-                          "type",
-                          "items"
-                        ],
+                        "required": ["type", "items"],
                         "description": "Milestones on a vertical timeline."
                       },
                       {
@@ -502,10 +472,7 @@
                             "minLength": 1
                           }
                         },
-                        "required": [
-                          "type",
-                          "text"
-                        ],
+                        "required": ["type", "text"],
                         "description": "A paragraph of body text."
                       },
                       {
@@ -535,29 +502,15 @@
                                 },
                                 "likelihood": {
                                   "type": "string",
-                                  "enum": [
-                                    "Low",
-                                    "Medium",
-                                    "High"
-                                  ]
+                                  "enum": ["Low", "Medium", "High"]
                                 },
                                 "impact": {
                                   "type": "string",
-                                  "enum": [
-                                    "Low",
-                                    "Medium",
-                                    "High",
-                                    "Critical"
-                                  ]
+                                  "enum": ["Low", "Medium", "High", "Critical"]
                                 },
                                 "severity": {
                                   "type": "string",
-                                  "enum": [
-                                    "Low",
-                                    "Medium",
-                                    "High",
-                                    "Critical"
-                                  ],
+                                  "enum": ["Low", "Medium", "High", "Critical"],
                                   "description": "Overall rating shown as a badge."
                                 },
                                 "mitigation": {
@@ -580,10 +533,7 @@
                             }
                           }
                         },
-                        "required": [
-                          "type",
-                          "risks"
-                        ],
+                        "required": ["type", "risks"],
                         "description": "A likelihood by impact heat map plus a register table. Impact columns span the lowest to highest impact used."
                       },
                       {
@@ -637,10 +587,7 @@
                             }
                           }
                         },
-                        "required": [
-                          "type",
-                          "items"
-                        ],
+                        "required": ["type", "items"],
                         "description": "Engineering decisions as expandable records. The first is open."
                       },
                       {
@@ -683,11 +630,7 @@
                                       }
                                     }
                                   },
-                                  "required": [
-                                    "kind",
-                                    "title",
-                                    "tags"
-                                  ],
+                                  "required": ["kind", "title", "tags"],
                                   "description": "One layer of the system."
                                 },
                                 {
@@ -721,17 +664,11 @@
                                             }
                                           }
                                         },
-                                        "required": [
-                                          "title",
-                                          "steps"
-                                        ]
+                                        "required": ["title", "steps"]
                                       }
                                     }
                                   },
-                                  "required": [
-                                    "kind",
-                                    "items"
-                                  ],
+                                  "required": ["kind", "items"],
                                   "description": "Parallel paths drawn as columns."
                                 }
                               ]
@@ -739,10 +676,7 @@
                             "description": "Layers from top to bottom, connected in order."
                           }
                         },
-                        "required": [
-                          "type",
-                          "flow"
-                        ],
+                        "required": ["type", "flow"],
                         "description": "A layered architecture diagram."
                       },
                       {
@@ -776,10 +710,7 @@
                                   "description": "Ordered steps, first to last."
                                 }
                               },
-                              "required": [
-                                "label",
-                                "steps"
-                              ]
+                              "required": ["label", "steps"]
                             }
                           },
                           "text": {
@@ -787,11 +718,7 @@
                             "minLength": 1
                           }
                         },
-                        "required": [
-                          "type",
-                          "summary",
-                          "workflows"
-                        ],
+                        "required": ["type", "summary", "workflows"],
                         "description": "Supporting detail that stays collapsed until opened."
                       },
                       {
@@ -843,10 +770,7 @@
                                   "minLength": 1
                                 }
                               },
-                              "required": [
-                                "title",
-                                "detail"
-                              ]
+                              "required": ["title", "detail"]
                             }
                           }
                         },
@@ -971,25 +895,15 @@
                                         "minLength": 1
                                       }
                                     },
-                                    "required": [
-                                      "label",
-                                      "status"
-                                    ]
+                                    "required": ["label", "status"]
                                   }
                                 }
                               },
-                              "required": [
-                                "title",
-                                "items"
-                              ]
+                              "required": ["title", "items"]
                             }
                           }
                         },
-                        "required": [
-                          "type",
-                          "caption",
-                          "panels"
-                        ],
+                        "required": ["type", "caption", "panels"],
                         "description": "Panels from an admin screen, each with labelled statuses."
                       },
                       {
@@ -1024,12 +938,7 @@
                             "minLength": 1
                           }
                         },
-                        "required": [
-                          "type",
-                          "src",
-                          "poster",
-                          "label"
-                        ],
+                        "required": ["type", "src", "poster", "label"],
                         "description": "A silent looping video."
                       },
                       {
@@ -1040,9 +949,7 @@
                             "const": "metrics"
                           }
                         },
-                        "required": [
-                          "type"
-                        ],
+                        "required": ["type"],
                         "description": "Shows the page's top-level metrics as large figures."
                       },
                       {
@@ -1073,18 +980,11 @@
                                   "minLength": 1
                                 }
                               },
-                              "required": [
-                                "value",
-                                "label"
-                              ]
+                              "required": ["value", "label"]
                             }
                           }
                         },
-                        "required": [
-                          "type",
-                          "caption",
-                          "segments"
-                        ],
+                        "required": ["type", "caption", "segments"],
                         "description": "A proportional bar, such as how volume splits by outcome."
                       },
                       {
@@ -1095,9 +995,7 @@
                             "const": "cta"
                           }
                         },
-                        "required": [
-                          "type"
-                        ],
+                        "required": ["type"],
                         "description": "The contact buttons. The section that holds it gets the dark call-to-action style."
                       }
                     ]
@@ -1105,18 +1003,11 @@
                   "default": []
                 }
               },
-              "required": [
-                "id",
-                "navLabel",
-                "title"
-              ]
+              "required": ["id", "navLabel", "title"]
             }
           }
         },
-        "required": [
-          "title",
-          "sections"
-        ]
+        "required": ["title", "sections"]
       }
     }
   },

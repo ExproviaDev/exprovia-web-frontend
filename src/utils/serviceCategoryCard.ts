@@ -31,20 +31,16 @@ export function toServiceCard(
   /** Categories with a page (/services/{slug}) to link to. */
   catalogIds: ReadonlySet<string>,
 ): FeaturedService {
+  const text = category.cardDescription ?? category.description
+  const listed = catalogIds.has(category.slug)
   return {
     id: category.slug,
     title: category.name,
-    description:
-      category.cardDescription ??
-      category.description ??
-      category.tagline ??
-      "",
+    description: text ?? category.tagline ?? "",
     features: category.tags.slice(0, 3),
     // Link only to routes that exist: the category's own page, or the
     // services page itself for a category the catalog doesn't have yet.
-    href: catalogIds.has(category.slug)
-      ? paths.serviceCategory(category.slug)
-      : pages.services,
+    href: listed ? paths.serviceCategory(category.slug) : pages.services,
     // An unknown colour falls back to rotating tones, so cards still vary.
     tone: categoryTone(category, index),
     imageUrl: category.imageUrl,
@@ -54,6 +50,19 @@ export function toServiceCard(
       : undefined,
     icon: category.icon,
     tags: category.tags,
-    services: category.services.map(({ title }) => title),
+    // Under the name, unless the description already fell back to it.
+    tagline: text ? category.tagline : undefined,
+    serviceCount: Math.max(
+      category.serviceCount ?? 0,
+      category.services.length,
+    ),
+    // A service links to its own page once that page is published.
+    services: category.services.map((service) => ({
+      title: service.title,
+      href:
+        listed && service.pagePublished
+          ? paths.service(category.slug, service.slug)
+          : undefined,
+    })),
   }
 }
